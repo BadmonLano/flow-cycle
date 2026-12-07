@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-11-26T18:31:19.509374-05:00",
+  "updated_at": "2026-12-07T01:28:33.353525-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "BTC closes at least 12% above its close on the day of this verdict, and both BTC and the S&P 500 print a new 20-session closing high, within the next 14 days.",
-      "what_it_would_mean": "The May-2022 Luna bottom analog resolved into a confirmed risk-on reversal, so UNKNOWN/HOLD was the wrong call \u2014 the phase should have been marked as a bottom/long, not unresolved."
+      "condition": "BTC spot (Coinbase BTC-USD daily close) finishes any session in the next 14 calendar days at least 15% above the daily close on the day this verdict was issued, while 7-day realized volatility is below its level on that verdict day.",
+      "what_it_would_mean": "A clean upside break with falling vol resolves UNKNOWN/HOLD: the tape already left a distressed base, so sitting out and treating this as a May-2022 Luna-style bottom was wrong."
     },
     {
       "id": 2,
-      "condition": "BTC trades 18% or more below its close on the day of this verdict, or any top-5 USD stablecoin by market cap prints an intraday depeg of 200 bps or more versus $1.00, within the next 14 days.",
-      "what_it_would_mean": "The 86% bottom_2022_may_luna match is invalidated: this is fresh stress/continuation, not a base, so HOLD is false and the verdict should have been risk-off rather than UNKNOWN."
+      "condition": "BTC spot daily close finishes at least 20% below the verdict-day close within 14 calendar days, and Binance BTCUSDT perpetual funding is negative on at least 10 of those 14 days.",
+      "what_it_would_mean": "A fresh liquidation leg, not a completed bottom, invalidates both HOLD and the 83% match to bottom_2022_may_luna; the correct call was ongoing risk-off, not an unknown base."
     },
     {
       "id": 3,
-      "condition": "Blowoff score prints at or above 65, or the US 2-year yield rises 40 bps or more from its close on the day of this verdict while DXY makes a new 12-month high, within the next 14 days.",
-      "what_it_would_mean": "The low-blowoff (33) bottom-analog regime is falsified by either a blowoff-top regime or a rates/dollar squeeze, so UNKNOWN/HOLD cannot stand \u2014 the phase is a top or macro-tightening break, not an unresolved Luna-style bottom."
+      "condition": "VIX daily close is below 16 for 7 consecutive sessions, ICE BofA US High Yield OAS (FRED BAMLH0A0HYM2) tightens by 50 bps or more versus the verdict-day reading, and neither USDT nor USDC prints below 0.998 on Coinbase at any point in the 14-day window.",
+      "what_it_would_mean": "Calm equities vol, tightening credit, and no stablecoin stress are incompatible with a Luna-collapse bottom analog, so the pattern match anchoring this UNKNOWN/HOLD verdict is false."
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
