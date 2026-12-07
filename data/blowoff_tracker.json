@@ -1,16 +1,16 @@
 {
-  "_updated": "2026-11-26T19:37:11.090840",
-  "anchor_date": "2026-11-26",
-  "current_btc_price": 60492.995,
+  "_updated": "2026-12-07T01:26:34.985107",
+  "anchor_date": "2026-12-07",
+  "current_btc_price": 48138,
   "signatures": {
     "parabolic": {
       "score": 0.0,
       "status": "flat_or_down",
       "metrics": {
-        "gain_7d": -21.36,
-        "gain_30d": -27.01,
-        "gain_60d": -4.06,
-        "gain_90d": -6.53,
+        "gain_7d": -19.93,
+        "gain_30d": -42.6,
+        "gain_60d": -25.13,
+        "gain_90d": -25.25,
         "acceleration": 0
       }
     },
@@ -18,59 +18,58 @@
       "score": 0,
       "status": "below_cycle",
       "metrics": {
-        "cycle_bottom": 37254.167969,
-        "cycle_bottom_date": "2023-11-27",
+        "cycle_bottom": 39507.367188,
+        "cycle_bottom_date": "2024-01-22",
         "bottom_source": "rolling_1095d_fallback",
         "bottom_source_note": "FALLBACK: lowest close in a rolling 1095d window. History could not reach the prior ATH, so this bottom may be a mid-drawdown bounce, not the cycle low - treat the multiple as a floor, not a measurement.",
-        "current_multiple": 1.62,
-        "pct_of_ath": 48.5,
+        "current_multiple": 1.22,
+        "pct_of_ath": 38.6,
         "all_time_high": 124752.53125
       }
     },
     "retail": {
-      "score": 3.6,
+      "score": 4.2,
       "status": "fear_dominant",
       "metrics": {
-        "fg_current": 12,
-        "fg_avg_30d": 27.6,
-        "fg_max_30d": 68,
+        "fg_current": 6,
+        "fg_avg_30d": 14.1,
+        "fg_max_30d": 37,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.006,
-        "funding_score": 12.0,
-        "funding_raw": 0.006,
+        "btc_funding": 0.007,
+        "funding_score": 14.0,
+        "funding_raw": 0.007,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
       }
     },
     "macro": {
-      "score": 7.9,
+      "score": 11.3,
       "status": "risk_off",
       "metrics": {
-        "dxy_score": 10.4,
+        "dxy_score": 1.1,
         "stablecoin_score": 0,
-        "stablecoin_level": 248308247590.0,
-        "stablecoin_level_note": "supply $248B, 60d change -20.4% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
-        "vix_score": 10,
-        "sp500_score": 18.6,
+        "stablecoin_level": 245436605422.0,
+        "stablecoin_level_note": "supply $245B, 60d change -21.3% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
+        "vix_score": 30,
+        "sp500_score": 33.3,
         "aligned_count": 0
       }
     },
     "breadth": {
-      "score": 4.6,
-      "status": "btc_dominant",
+      "score": 0.0,
+      "status": "btc_dominant_dom_missing",
       "metrics": {
         "eth_btc_score": 0,
         "sol_btc_score": 0,
-        "btc_dom_score": 18.4,
-        "btc_dom_available": true,
+        "btc_dom_score": null,
+        "btc_dom_available": false,
         "legs_used": [
           "eth_btc",
-          "sol_btc",
-          "btc_dom"
+          "sol_btc"
         ],
-        "_dom_note": null,
+        "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
         "eth_btc_chg_30d": null,
         "sol_btc_chg_30d": null
       }
@@ -82,7 +81,7 @@
     }
   },
   "composite": {
-    "composite": 2.6,
+    "composite": 2.5,
     "alert": "quiet",
     "strict_fire": false,
     "signatures_above_70": 0,
@@ -90,7 +89,7 @@
       "required_above_70": 4,
       "current_above_70": 0,
       "required_composite": 80,
-      "current_composite": 2.6,
+      "current_composite": 2.5,
       "all_conditions_met": false
     }
   },
@@ -107,7 +106,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-11-26T19:37:11.087837",
+    "_checked_at": "2026-12-07T01:26:34.980112",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -129,12 +128,12 @@
     "verdict": "shape signature is kind-aware - the 2026-06-26 Pearson fix holds (separation check inconclusive on synthetic data)"
   },
   "trend": {
-    "composite_7_sweeps_ago": 7.4,
-    "delta_7": -4.8,
+    "composite_7_sweeps_ago": 6.0,
+    "delta_7": -3.5,
     "direction": "falling",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,
-    "rows": 50,
+    "rows": 51,
     "_note": "a rising composite that has not fired yet is a different tape from a flat one at the same level. Both read 'quiet' without this."
   }
 }
