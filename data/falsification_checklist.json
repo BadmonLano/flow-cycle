@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-07T11:09:36.128318-05:00",
+  "updated_at": "2026-12-07T14:21:53.752450-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "Blowoff score prints at or above 60 on any daily update within the next 14 days.",
-      "what_it_would_mean": "The low-blowoff (31) regime baked into HOLD is false; the tape is a classified momentum extreme, so VERDICT UNKNOWN is wrong."
+      "condition": "Within 14 days the tracked risk asset closes at least 12% above its close on the day of this call AND the blowoff score prints 65 or higher on that close.",
+      "what_it_would_mean": "A low-blowoff HOLD aligned with a May-2022-style bottom is wrong: price and the blowoff metric resolved into a melt-up, so the call should have been a directional long or blowoff warning, not UNKNOWN/HOLD."
     },
     {
       "id": 2,
-      "condition": "Pattern-match similarity to bottom_2022_may_luna falls to 60% or below on any daily print within the next 14 days.",
-      "what_it_would_mean": "The only constructive analog supporting an unclassified hold has broken; staying UNKNOWN/HOLD on an 83% Luna-bottom match is invalidated."
+      "condition": "Within 14 days the tracked risk asset closes at least 15% below the swing low that produced the 84% match to bottom_2022_may_luna, with that down day in the top decile of 90-day volume.",
+      "what_it_would_mean": "The bottom analogue is invalidated: the pattern was a failed base and a continuation cascade, so HOLD/UNKNOWN was the wrong call and should have been risk-off."
     },
     {
       "id": 3,
-      "condition": "The reference asset used for the bottom_2022_may_luna match closes at least 12% above its verdict-day close on any session within the next 14 days.",
-      "what_it_would_mean": "Phase is no longer Unknown: the analog resolved as a confirmed reversal, so SIGNAL HOLD and VERDICT UNKNOWN are false."
+      "condition": "Within 14 days a scheduled macro release (CPI, FOMC decision, or NFP) produces a same-session move of at least 2.5 standard deviations of the prior 90 daily returns, and the engine signal leaves HOLD for BUY or SELL and remains there for five consecutive sessions.",
+      "what_it_would_mean": "The regime was already resolvable; staying UNKNOWN/HOLD into a named, observable impulse that locked a directional signal proves the current verdict failed to classify a tradeable phase."
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
