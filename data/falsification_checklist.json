@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-07T14:21:53.752450-05:00",
+  "updated_at": "2026-12-07T17:39:50.992150-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "Within 14 days the tracked risk asset closes at least 12% above its close on the day of this call AND the blowoff score prints 65 or higher on that close.",
-      "what_it_would_mean": "A low-blowoff HOLD aligned with a May-2022-style bottom is wrong: price and the blowoff metric resolved into a melt-up, so the call should have been a directional long or blowoff warning, not UNKNOWN/HOLD."
+      "condition": "BTC-USD daily close is at least 15% above the verdict-date close within 14 days, with spot volume on that close above the 20-day average",
+      "what_it_would_mean": "The bottom_2022_may_luna analog resolved into a confirmed reversal, so UNKNOWN/HOLD was wrong and the signal should have been risk-on"
     },
     {
       "id": 2,
-      "condition": "Within 14 days the tracked risk asset closes at least 15% below the swing low that produced the 84% match to bottom_2022_may_luna, with that down day in the top decile of 90-day volume.",
-      "what_it_would_mean": "The bottom analogue is invalidated: the pattern was a failed base and a continuation cascade, so HOLD/UNKNOWN was the wrong call and should have been risk-off."
+      "condition": "BTC-USD daily close is at least 12% below the verdict-date close within 14 days",
+      "what_it_would_mean": "The 84% bottom-pattern match is invalidated by a fresh breakdown, so phase should have been downside continuation and the signal risk-off, not HOLD"
     },
     {
       "id": 3,
-      "condition": "Within 14 days a scheduled macro release (CPI, FOMC decision, or NFP) produces a same-session move of at least 2.5 standard deviations of the prior 90 daily returns, and the engine signal leaves HOLD for BUY or SELL and remains there for five consecutive sessions.",
-      "what_it_would_mean": "The regime was already resolvable; staying UNKNOWN/HOLD into a named, observable impulse that locked a directional signal proves the current verdict failed to classify a tradeable phase."
+      "condition": "VIX daily close above 35, or SPX weekly return of at least +7% or at most -7%, within 14 days",
+      "what_it_would_mean": "A decisive risk regime (panic or blowoff) became observable, falsifying both the low blowoff score of 31 and the Unknown/HOLD call"
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
