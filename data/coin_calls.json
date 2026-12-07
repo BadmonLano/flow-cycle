@@ -1,47 +1,79 @@
 {
-  "_updated": "2026-12-07T05:28:37.682531-05:00",
+  "_updated": "2026-12-07T06:32:40.329933-05:00",
   "calls": {
     "BTC": {
       "direction": "LONG",
-      "entry": 48299,
-      "tp": 48751,
-      "sl": 48000,
-      "horizon": "12h",
-      "note": "micro long off the held shelf. no size. wrong if 48000 fails.",
-      "source": "jordan",
-      "opened_at": "2026-12-07T03:16:29.092974-05:00",
+      "entry": 47704,
+      "tp": 49599.54,
+      "sl": 45808.46,
+      "levels_from": "forecast",
+      "levels_note": "direction flipped but levels could not be rebuilt - DO NOT SIZE off these",
+      "race_dir_hit_fc": 0.01,
+      "race_dir_hit_j6": 0.01,
+      "race_dir_veto": false,
+      "race_margin_pts": 0.74,
+      "race_epsilon_pts": 0.35,
+      "race_pick_reason": "forecast tighter by 0.74pt (>= 0.35pt threshold)",
+      "race_within_epsilon": false,
+      "race_fc_err": 7.56,
+      "race_j6_err": 8.3,
+      "race_da_err": 2.53,
+      "race_n": 113,
+      "race_err_mode": "exponential_blend_0.7_prior_0.3_new",
+      "tp_mode": "vol_sized",
+      "tp_distance_pct": 3.97,
+      "horizon": "8.7h",
+      "horizon_hours": 8.73,
+      "source": "jordan_committed",
+      "conviction": "medium",
+      "confluence_score": 1.94,
+      "confluence_votes": [
+        "BTC 200wk 0.696x AT FLOOR \u2192 long",
+        "bottom still ahead (HUNTING_BOTTOM, conf 0.8) \u2192 short",
+        "pi cycle far from top \u2192 room to run long",
+        "projection +6.1% \u2192 long"
+      ],
+      "reason": "echoes Jordan's committed up_micro \u2014 one voice: leverage direction = committed move = coin call. Set an explicit btc_call in the editorial packet to adjust levels/direction.",
+      "confluence_centered": -0.251,
+      "confluence_baseline": 2.191,
+      "projection_tp": null,
+      "projection_sl": null,
+      "levels_stale": true,
+      "horizon_policy": "committed echo - rides the stance window it mirrors, not the 72h probe default. The ticket dies when the opinion does.",
+      "vol_daily_pct": 6.588,
+      "vol_horizon_pct": 3.974,
+      "sl_distance_pct": 3.97,
+      "mirrored_from": {
+        "live_call": "up_micro",
+        "stamped_at": "2026-12-07T03:16:31.881571-05:00"
+      },
       "mechanical_confluence": {
         "direction": "FLAT",
-        "conviction": "medium",
+        "conviction": null,
         "score": 1.94,
         "votes": [
-          "BTC 200wk 0.7x AT FLOOR \u2192 long",
+          "BTC 200wk 0.696x AT FLOOR \u2192 long",
           "bottom still ahead (HUNTING_BOTTOM, conf 0.8) \u2192 short",
           "pi cycle far from top \u2192 room to run long",
           "projection +6.1% \u2192 long"
         ]
       },
-      "horizon_hours": 72,
-      "probe_locked": true,
-      "probe_age_hours": 2.2,
-      "probe_agrees_with_live_stance": true,
-      "probe_note": "explicit override, frozen 2.2h - a probe outlives the 12h stance on purpose. Still agrees with your live stance.",
+      "opened_at": "2026-12-07T06:32:40.329933-05:00",
       "advisory": {
-        "size_hint": 1.0,
+        "size_hint": 1.5,
         "flags": [
           "same_call_all_3"
         ],
         "regime_24h": "strong",
         "phase": "Denial",
-        "committed": false,
+        "committed": true,
         "why": [
+          "committed in Denial / strong tape",
           "same LONG on all 3 coins: prefer ETH (strongest mechanical agreement)"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": false
-      },
-      "resolved": true,
-      "resolved_result": "loss"
+      }
     },
     "ETH": {
       "direction": "LONG",
@@ -66,9 +98,9 @@
       },
       "horizon_hours": 72,
       "probe_locked": true,
-      "probe_age_hours": 2.2,
+      "probe_age_hours": 3.3,
       "probe_agrees_with_live_stance": true,
-      "probe_note": "explicit override, frozen 2.2h - a probe outlives the 12h stance on purpose. Still agrees with your live stance.",
+      "probe_note": "explicit override, frozen 3.3h - a probe outlives the 12h stance on purpose. Still agrees with your live stance.",
       "advisory": {
         "size_hint": 1.0,
         "flags": [
@@ -80,7 +112,11 @@
         "why": [],
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": true
-      }
+      },
+      "age_hours": 3.27,
+      "hours_left": 68.73,
+      "locked": true,
+      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
     "SOL": {
       "direction": "LONG",
@@ -105,9 +141,9 @@
       },
       "horizon_hours": 72,
       "probe_locked": true,
-      "probe_age_hours": 2.2,
+      "probe_age_hours": 3.3,
       "probe_agrees_with_live_stance": true,
-      "probe_note": "explicit override, frozen 2.2h - a probe outlives the 12h stance on purpose. Still agrees with your live stance.",
+      "probe_note": "explicit override, frozen 3.3h - a probe outlives the 12h stance on purpose. Still agrees with your live stance.",
       "advisory": {
         "size_hint": 1.0,
         "flags": [
@@ -121,11 +157,15 @@
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": false
-      }
+      },
+      "age_hours": 3.27,
+      "hours_left": 68.73,
+      "locked": true,
+      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-07T05:28:37.667497-05:00",
+    "_updated": "2026-12-07T06:32:40.529557-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
@@ -142,9 +182,12 @@
       "calls.<COIN>.locked",
       "calls.<COIN>.levels_stale"
     ],
-    "do_not_size_when": {},
+    "do_not_size_when": {
+      "BTC": [
+        "levels_stale - direction flipped without a level rebuild"
+      ]
+    },
     "safe_to_size": [
-      "BTC",
       "ETH",
       "SOL"
     ],
