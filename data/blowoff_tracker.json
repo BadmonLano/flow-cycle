@@ -1,16 +1,16 @@
 {
-  "_updated": "2026-12-08T11:18:17.880809",
+  "_updated": "2026-12-08T12:16:15.315477",
   "anchor_date": "2026-12-08",
-  "current_btc_price": 46373,
+  "current_btc_price": 46254,
   "signatures": {
     "parabolic": {
       "score": 0.0,
       "status": "flat_or_down",
       "metrics": {
-        "gain_7d": -24.19,
-        "gain_30d": -42.76,
-        "gain_60d": -32.69,
-        "gain_90d": -29.07,
+        "gain_7d": -22.6,
+        "gain_30d": -43.15,
+        "gain_60d": -40.26,
+        "gain_90d": -29.61,
         "acceleration": 0
       }
     },
@@ -18,12 +18,13 @@
       "score": 0,
       "status": "below_cycle",
       "metrics": {
-        "cycle_bottom": 39507.367188,
-        "cycle_bottom_date": "2024-01-22",
-        "bottom_source": "rolling_1095d_fallback",
-        "bottom_source_note": "FALLBACK: lowest close in a rolling 1095d window. History could not reach the prior ATH, so this bottom may be a mid-drawdown bounce, not the cycle low - treat the multiple as a floor, not a measurement.",
-        "current_multiple": 1.17,
-        "pct_of_ath": 37.2,
+        "cycle_bottom": 43042.3858409438,
+        "cycle_bottom_date": "2026-12-06",
+        "bottom_source": "zigzag20_cycle_low",
+        "zigzag_state": "down",
+        "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
+        "current_multiple": 1.07,
+        "pct_of_ath": 37.1,
         "all_time_high": 124752.53125
       }
     },
@@ -38,6 +39,11 @@
         "fg_days_above_85": 0,
         "btc_funding": 0.004,
         "funding_score": 8.0,
+        "legs_used": [
+          "fear_greed",
+          "funding"
+        ],
+        "_funding_missing_note": null,
         "funding_raw": 0.004,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
@@ -45,29 +51,36 @@
       }
     },
     "macro": {
-      "score": 7.4,
+      "score": 7.8,
       "status": "risk_off",
       "metrics": {
-        "dxy_score": 6.9,
+        "dxy_score": 6.7,
         "stablecoin_score": 0,
-        "stablecoin_level": 246153298000.0,
-        "stablecoin_level_note": "supply $246B, 60d change -21.1% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
+        "stablecoin_available": true,
+        "legs_used": [
+          "dxy",
+          "stablecoin",
+          "vix",
+          "sp500"
+        ],
+        "stablecoin_level": 246317338183.0,
+        "stablecoin_source": "defillama_6_majors",
+        "stablecoin_rows_same_source": 34,
+        "stablecoin_level_note": "supply $246B, 60d change -6.8% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
         "vix_score": 10,
-        "sp500_score": 22.6,
+        "sp500_score": 25.2,
         "aligned_count": 0
       }
     },
     "breadth": {
-      "score": 9.0,
-      "status": "btc_dominant",
+      "score": 36.1,
+      "status": "mixed_leadership",
       "metrics": {
-        "eth_btc_score": 0,
-        "sol_btc_score": 0,
+        "eth_btc_score": null,
+        "sol_btc_score": null,
         "btc_dom_score": 36.1,
         "btc_dom_available": true,
         "legs_used": [
-          "eth_btc",
-          "sol_btc",
           "btc_dom"
         ],
         "_dom_note": null,
@@ -77,12 +90,17 @@
     },
     "shape": {
       "score": 0,
-      "status": "insufficient_data",
-      "metrics": {}
+      "status": "no_match",
+      "metrics": {
+        "best_match": "2018_dec_bottom",
+        "best_kind": "bottom",
+        "best_similarity": 0.832,
+        "top_signal_sim": 0.0
+      }
     }
   },
   "composite": {
-    "composite": 2.9,
+    "composite": 7.1,
     "alert": "quiet",
     "strict_fire": false,
     "signatures_above_70": 0,
@@ -90,7 +108,7 @@
       "required_above_70": 4,
       "current_above_70": 0,
       "required_composite": 80,
-      "current_composite": 2.9,
+      "current_composite": 7.1,
       "all_conditions_met": false
     }
   },
@@ -107,7 +125,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-08T11:18:17.877780",
+    "_checked_at": "2026-12-08T12:16:13.731553",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -128,9 +146,186 @@
     "passed": true,
     "verdict": "shape signature is kind-aware - the 2026-06-26 Pearson fix holds (separation check inconclusive on synthetic data)"
   },
+  "signatures_available": "6/6",
+  "signatures_available_n": 6,
+  "signatures_total": 6,
+  "signatures_missing": [],
+  "cycle_tops": {
+    "version": "ct1-structure-baseline",
+    "as_of": "2026-12-08",
+    "btc": 46254.0,
+    "tier": "MACRO",
+    "tier_meaning": {
+      "ARM": "warning - big leg near its high; heat, not a timing call",
+      "CONFIRM": "actionable - the leg rolled over (-10% off the high and below the 50d MA)",
+      "MACRO": "regime - an ATH-zone top held 240d+; about an 8-month lag by design"
+    },
+    "arm": {
+      "active": false,
+      "fired_today": false,
+      "last_armed_on": "2026-08-30",
+      "cooldown_until": "2026-09-29",
+      "needs": "up-leg with gain >= 30% off the cycle low and a close within 8% of the leg high, 2 closes running"
+    },
+    "confirm": {
+      "active": false,
+      "last": {
+        "date": "2026-10-29",
+        "top_date": "2026-09-22",
+        "top_px": 86596.74,
+        "px": 77264.46,
+        "lag_days": 37,
+        "giveback_pct": 10.8,
+        "outcome": "true_top",
+        "resolved_on": "2026-11-13",
+        "confirm_in_macro": true
+      }
+    },
+    "macro": {
+      "status": "confirmed",
+      "active": true,
+      "top_date": "2025-10-06",
+      "top_px": 124752.53,
+      "days_since_top": 428,
+      "confirmed_on": "2026-06-03",
+      "invalidated_on": null,
+      "regime_ended_on": null,
+      "rebound_high_ratio": 0.85,
+      "needs": null
+    },
+    "confirm_in_macro": false,
+    "structure": {
+      "state": "down",
+      "cycle_low": 43042.39,
+      "cycle_low_date": "2026-12-06",
+      "gain_off_low_pct": 7.5,
+      "leg_high": null,
+      "leg_high_date": null,
+      "pct_of_leg_high": null,
+      "last_confirmed_top": 86596.74,
+      "last_confirmed_top_date": "2026-09-22",
+      "ath": 124752.53,
+      "pct_of_ath": 37.1,
+      "ma50": 67918.1,
+      "ma140": 72677.74,
+      "last_close_interpolated": false
+    },
+    "context_heat": {
+      "gating_weight": 0,
+      "heat_count": 0,
+      "stretch": false,
+      "sentiment": false,
+      "vertical": false,
+      "exhaustion": false,
+      "z_leg": 0.89,
+      "z_ma20w": -2.8,
+      "z_roc30": -3.41,
+      "fg7": 8.0,
+      "fg7_pct_730d": 0.1,
+      "flow_index7": 42.6,
+      "flow_index7_pct_730d": 24.9,
+      "rsi14": 20.6,
+      "rsi_divergence": false,
+      "fg_divergence": false,
+      "funding_pctile": null,
+      "_note": "context only - zero gating weight. Funding percentile is live-only (btc_funding from 2026-06-22), not backtestable, so it is not scored.",
+      "stablecoin": {
+        "gating_weight": 0,
+        "min_rows": 30,
+        "window_rows": 60,
+        "source": "defillama_6_majors",
+        "rows_same_source": 34,
+        "level": 246317338183.0,
+        "chg_60rows_pct": -6.84,
+        "available": true,
+        "status": "measured"
+      }
+    },
+    "recent_events": [
+      {
+        "type": "CONFIRM",
+        "date": "2024-12-27",
+        "top_date": "2024-12-17",
+        "top_px": 106140.6,
+        "outcome": "true_top",
+        "confirm_in_macro": false
+      },
+      {
+        "type": "CONFIRM",
+        "date": "2025-02-24",
+        "top_date": "2025-01-21",
+        "top_px": 106146.27,
+        "outcome": "true_top",
+        "confirm_in_macro": false
+      },
+      {
+        "type": "ARM",
+        "date": "2025-05-09",
+        "px": 102970.85
+      },
+      {
+        "type": "CONFIRM",
+        "date": "2025-08-25",
+        "top_date": "2025-08-13",
+        "top_px": 123344.06,
+        "outcome": "true_top",
+        "confirm_in_macro": false
+      },
+      {
+        "type": "CONFIRM",
+        "date": "2025-10-11",
+        "top_date": "2025-10-06",
+        "top_px": 124752.53,
+        "outcome": "true_top",
+        "confirm_in_macro": false
+      },
+      {
+        "type": "MACRO_CONFIRMED",
+        "date": "2026-06-03",
+        "top_date": "2025-10-06",
+        "top_px": 124752.53
+      },
+      {
+        "type": "ARM",
+        "date": "2026-08-30",
+        "px": 76819.83
+      },
+      {
+        "type": "CONFIRM",
+        "date": "2026-10-29",
+        "top_date": "2026-09-22",
+        "top_px": 86596.74,
+        "outcome": "true_top",
+        "confirm_in_macro": true
+      }
+    ],
+    "counts_since_start": {
+      "start": "2017-01-01",
+      "arm": 30,
+      "confirm": 20,
+      "confirm_true_top": 14,
+      "confirm_failed": 6,
+      "macro_confirmed": 2
+    },
+    "params": {
+      "zigzag": 0.2,
+      "g_min": 0.3,
+      "near_high": 0.92,
+      "confirm_closes": 2,
+      "cooldown_d": 30,
+      "reset_dd": 0.15,
+      "confirm_dd": 0.1,
+      "confirm_ma_d": 50,
+      "macro_ath_zone": 0.98,
+      "macro_days": 240,
+      "macro_rebound": 0.92,
+      "macro_ma_d": 140
+    },
+    "_note": "separate from the composite and strict gate (both unchanged). Closes are calendar-daily from indicator_history btc_price, chart_history btc fills nulls, gaps up to 20 days interpolated. Backtest: flow-notes/blowoff_patch/BACKTEST.md."
+  },
   "trend": {
     "composite_7_sweeps_ago": 5.8,
-    "delta_7": -2.9,
+    "delta_7": 1.3,
     "direction": "flat",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,
