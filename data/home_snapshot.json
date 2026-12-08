@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-08T13:20:23.014218-05:00",
+  "_updated": "2026-12-08T14:24:53.953277-05:00",
   "current_state": {
     "score": 31,
     "trend": "falling",
@@ -9,12 +9,12 @@
     "next_move": {
       "predicted_phase": "Panic",
       "direction": "HOLD",
-      "conviction": "medium",
-      "confidence_pct": 88.0,
-      "reasoning": "Only 8% of recent 12h windows moved the score \u00b12 (coil) and FOMC 4h/24h direction is a coin flip, so no phase-score breaker is visible despite the -2.67% day.",
-      "brains_agree": "Analyst explicitly forwards HOLD inside Anger; narrative supplies accumulation evidence without a conflicting forward phase \u2014 aligned on bottoming regime, split only on whether to express it as active LONG vs pure HOLD",
-      "confirmed_if": "Fear & Greed holds at or below 10 and composite stays inside 0-7 Anger band through the FOMC window",
-      "invalidated_if": "Fear & Greed lifts above 15 or a post-FOMC trend day pushes the composite out of the Anger band",
+      "conviction": "high",
+      "confidence_pct": 97.0,
+      "reasoning": "Fear already on Anger ceiling inside a proven coil (\u00b12 in 1/12 windows) with 30d momentum pinned and no squeeze breaker, so rung holds through FOMC rather than forcing a directional break.",
+      "brains_agree": "No \u2014 analyst forward HOLD/high in lower rungs; narrative accumulation print implies later recovery without a clear directional phase call",
+      "confirmed_if": "Fear stays \u226410 and 30d momentum pinned near 0 through FOMC/CPI with exchange netflow still elevated",
+      "invalidated_if": "Post-FOMC short-covering lifts fear_greed above 15 and momentum off the floor, or a reclaim/hold above $50,000",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
@@ -144,15 +144,15 @@
       "carried": false,
       "revision_of_window_start": "2026-12-08T06:40:27.603712-05:00",
       "fade_sensor": {
-        "fires": false,
-        "status": "watching",
+        "fires": true,
+        "status": "FADE_SHAPE",
         "_unvalidated": true,
         "peak_pct_so_far": 0.0,
         "favoured_pct": -0.0,
-        "gave_back_pp": 0.0,
+        "gave_back_pp": 2.753,
         "peak_at_hour": 0.95,
-        "elapsed_hours": 2.02,
-        "reading": "nothing decisive yet (-0.00% your way at 2.02h).",
+        "elapsed_hours": 3.09,
+        "reading": "this call peaked 0.95h in (-0.00% your way) and has given back 2.75pp since. In the 19-call backfill that shape preceded a MISS 5 times out of 6.",
         "_caveat": "UNVALIDATED. This rule was fitted to 13 directional calls and has never been tested on data nobody tuned it on. It is a reading, not an instruction - the revision lever is still yours, and spending it on a sensor this young is a bet on the sensor, not on the tape.",
         "_thresholds": {
           "peak_before_h": 3.0,
@@ -166,16 +166,17 @@
         "_unvalidated": true,
         "reason": null,
         "reading": "bullet already spent this window. second-leg is live. no bank ask."
-      }
+      },
+      "fade_sensor_fired_at": "2026-12-08T14:24:40.291018-05:00"
     },
     "countdown": {
       "next_boundary_iso": "2026-12-08T18:40:27.603712-05:00",
       "slot_id": "2026-12-08-AM",
       "stamped_at": "2026-12-08T11:19:04.409577-05:00",
-      "stamped_ago_min": 121,
-      "seconds_left": 19218,
-      "minutes_left": 320,
-      "hours_left": 5.3,
+      "stamped_ago_min": 185,
+      "seconds_left": 15347,
+      "minutes_left": 255,
+      "hours_left": 4.3,
       "as_of": "2026-12-08T11:19:04.409577-05:00",
       "invalidate_if": [
         "reclaim 48000 flips this to up_micro",
@@ -186,7 +187,7 @@
       "live_bullet_last_check_iso": null,
       "live_bullet_drift_vs_call_pct": null,
       "carried": false,
-      "note": "5.3h left in this 12h window (anchored to the call stamp). Re-stamp already used this window; current call stands to the boundary."
+      "note": "4.3h left in this 12h window (anchored to the call stamp). Re-stamp already used this window; current call stands to the boundary."
     }
   },
   "blowoff_tracker": {
@@ -208,10 +209,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": -20.51,
-          "gain_30d": -41.61,
-          "gain_60d": -38.65,
-          "gain_90d": -27.71,
+          "gain_7d": -20.21,
+          "gain_30d": -41.39,
+          "gain_60d": -38.42,
+          "gain_90d": -27.44,
           "acceleration": 0
         }
       },
@@ -224,8 +225,8 @@
           "bottom_source": "zigzag20_cycle_low",
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
-          "current_multiple": 1.1,
-          "pct_of_ath": 38.1,
+          "current_multiple": 1.11,
+          "pct_of_ath": 38.2,
           "all_time_high": 124752.53125
         }
       },
@@ -252,7 +253,7 @@
         }
       },
       "macro": {
-        "score": 11.8,
+        "score": 12.0,
         "status": "risk_off",
         "metrics": {
           "dxy_score": 5.7,
@@ -264,12 +265,12 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 246278257849.0,
+          "stablecoin_level": 246176606673.0,
           "stablecoin_source": "defillama_6_majors",
           "stablecoin_rows_same_source": 34,
           "stablecoin_level_note": "supply $246B, 60d change -6.9% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
           "vix_score": 30,
-          "sp500_score": 27.1,
+          "sp500_score": 28.5,
           "aligned_count": 0
         }
       },
@@ -306,22 +307,22 @@
       "FOMC": {
         "when_et": "Wed Dec 09 02:00 PM ET",
         "iso": "2026-12-09T14:00:00-05:00",
-        "hours_until": 24.7
+        "hours_until": 23.6
       },
       "CPI": {
         "when_et": "Thu Dec 10 08:30 AM ET",
         "iso": "2026-12-10T08:30:00-05:00",
-        "hours_until": 43.2
+        "hours_until": 42.1
       },
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 398.7
+        "hours_until": 397.6
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 739.2
+        "hours_until": 738.1
       }
     }
   },
