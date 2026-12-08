@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-08T00:09:24.811999-05:00",
+  "updated_at": "2026-12-08T03:25:43.044209-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "BTC posts a daily close at least 18% above the reference close on the day this verdict was issued, and holds that level for 3 consecutive daily closes within 14 days.",
-      "what_it_would_mean": "The 84% bottom_2022_may_luna match resolved into a confirmed impulse; UNKNOWN/HOLD was wrong because the bottom was already actionable."
+      "condition": "The reference risk asset (BTC if this book is crypto, otherwise SPX) posts a daily close more than 12% below its close on the signal date within the next 14 days.",
+      "what_it_would_mean": "The 84% bottom_2022_may_luna analog failed. A hold-the-low bottom cannot be the right read if price has already broken well through the signal-day level, so UNKNOWN/HOLD was the wrong call and the pattern match is invalidated."
     },
     {
       "id": 2,
-      "condition": "BTC prints a daily close at least 10% below the swing low that generated the 84% bottom_2022_may_luna match within 14 days.",
-      "what_it_would_mean": "The bottom analog is invalidated; the correct call was breakdown/risk-off, not an unresolved hold."
+      "condition": "Blowoff score prints at or above 70 on any session in the next 14 days while price also makes a new 20-day high.",
+      "what_it_would_mean": "A score of 31 with a bottom template cannot coexist with a confirmed blowoff-high. That print would prove this is top/distribution behavior, not a May-2022-Luna-style bottom, and would falsify both the pattern match and the HOLD."
     },
     {
       "id": 3,
-      "condition": "The engine blowoff score reaches or exceeds 65 within 14 days.",
-      "what_it_would_mean": "The low blowoff reading of 31 was wrong; regime was a blowoff, not an unresolved Luna-style bottom, so HOLD/UNKNOWN fails."
+      "condition": "ICE BofA US High Yield OAS widens by 100 basis points or more from its signal-day level within 14 days, or (crypto book) a top-5 stablecoin trades more than 2% off peg for 48 consecutive hours.",
+      "what_it_would_mean": "Cross-asset stress is still accelerating rather than capitulating and stabilizing. That is an ongoing crisis, not a completed bottom, so the bottom_2022_may_luna match and the UNKNOWN/HOLD verdict are wrong."
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
