@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-07T20:52:38.560509-05:00",
+  "_updated": "2026-12-07T21:56:02.492821-05:00",
   "calls": {
     "BTC": {
       "direction": "LONG",
@@ -60,19 +60,24 @@
       },
       "opened_at": "2026-12-07T20:52:38.560509-05:00",
       "advisory": {
-        "size_hint": 1.5,
+        "size_hint": 1.0,
         "flags": [
+          "chop_caution",
           "same_call_all_3"
         ],
-        "regime_24h": "trend",
+        "regime_24h": "chop",
         "phase": "Denial",
         "committed": true,
         "why": [
-          "committed in Denial / trend tape"
+          "chop tape: committed calls lost over 24h in chop"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": true
-      }
+      },
+      "age_hours": 1.06,
+      "hours_left": 6.57,
+      "locked": true,
+      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
     "ETH": {
       "direction": "LONG",
@@ -133,21 +138,24 @@
       },
       "opened_at": "2026-12-07T20:52:38.560509-05:00",
       "advisory": {
-        "size_hint": 1.0,
+        "size_hint": 1.5,
         "flags": [
-          "chop_caution",
           "same_call_all_3"
         ],
-        "regime_24h": "chop",
+        "regime_24h": "trend",
         "phase": "Denial",
         "committed": true,
         "why": [
-          "chop tape: committed calls lost over 24h in chop",
+          "committed in Denial / trend tape",
           "same LONG on all 3 coins: prefer BTC (strongest mechanical agreement)"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": false
-      }
+      },
+      "age_hours": 1.06,
+      "hours_left": 6.57,
+      "locked": true,
+      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
     "SOL": {
       "direction": "LONG",
@@ -212,20 +220,24 @@
         "flags": [
           "same_call_all_3"
         ],
-        "regime_24h": "trend",
+        "regime_24h": "strong",
         "phase": "Denial",
         "committed": true,
         "why": [
-          "committed in Denial / trend tape",
+          "committed in Denial / strong tape",
           "same LONG on all 3 coins: prefer BTC (strongest mechanical agreement)"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": false
-      }
+      },
+      "age_hours": 1.06,
+      "hours_left": 6.57,
+      "locked": true,
+      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-07T20:52:38.822103-05:00",
+    "_updated": "2026-12-07T21:56:02.568827-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
