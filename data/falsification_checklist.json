@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-08T03:25:43.044209-05:00",
+  "updated_at": "2026-12-08T06:40:26.322394-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The reference risk asset (BTC if this book is crypto, otherwise SPX) posts a daily close more than 12% below its close on the signal date within the next 14 days.",
-      "what_it_would_mean": "The 84% bottom_2022_may_luna analog failed. A hold-the-low bottom cannot be the right read if price has already broken well through the signal-day level, so UNKNOWN/HOLD was the wrong call and the pattern match is invalidated."
+      "condition": "S&P 500 closes at least 6% above its close on day 0 of this window, with VIX closing below 16 on the same day, within 14 days",
+      "what_it_would_mean": "A decisive risk-on resolution would falsify both HOLD and UNKNOWN: the tape would have confirmed an upside break rather than an unresolved May-2022-style bottom"
     },
     {
       "id": 2,
-      "condition": "Blowoff score prints at or above 70 on any session in the next 14 days while price also makes a new 20-day high.",
-      "what_it_would_mean": "A score of 31 with a bottom template cannot coexist with a confirmed blowoff-high. That print would prove this is top/distribution behavior, not a May-2022-Luna-style bottom, and would falsify both the pattern match and the HOLD."
+      "condition": "Bitcoin trades 20% or more below its day-0 close at any point in the next 14 days",
+      "what_it_would_mean": "A fresh crash leg of that size would break the bottom_2022_may_luna analog, which requires post-liquidation stabilization rather than another failed-support decline"
     },
     {
       "id": 3,
-      "condition": "ICE BofA US High Yield OAS widens by 100 basis points or more from its signal-day level within 14 days, or (crypto book) a top-5 stablecoin trades more than 2% off peg for 48 consecutive hours.",
-      "what_it_would_mean": "Cross-asset stress is still accelerating rather than capitulating and stabilizing. That is an ongoing crisis, not a completed bottom, so the bottom_2022_may_luna match and the UNKNOWN/HOLD verdict are wrong."
+      "condition": "Nasdaq-100 gains 10% or more from its day-0 close within 14 days while the equity put/call ratio prints below 0.60",
+      "what_it_would_mean": "That melt-up would invalidate the low blowoff score of 31 and the bottom-pattern read by showing speculative upside acceleration, not a Luna-style base"
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
