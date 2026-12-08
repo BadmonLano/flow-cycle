@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-08T12:16:43.835889-05:00",
+  "updated_at": "2026-12-08T15:33:42.580703-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "S&P 500 closes 8% or more below the signal-date close within 14 days",
-      "what_it_would_mean": "A fresh leg down of that size breaks the May 2022 Luna-bottom analog (post-capitulation stabilization) and shows HOLD/UNKNOWN missed an active decline, not a trough."
+      "condition": "The tracked risk benchmark (BTC, or the engine's primary risk index if BTC is not the anchor) prints a daily close more than 8% below the bottom_2022_may_luna pattern reference low within 14 days.",
+      "what_it_would_mean": "The capitulation-bottom analog has failed. A HOLD/UNKNOWN call is wrong because the tape resolved into continuation lower, which required a risk-off signal rather than standing aside."
     },
     {
       "id": 2,
-      "condition": "Bitcoin closes 25% or more above the signal-date close and VIX closes below 15 on the same day within 14 days",
-      "what_it_would_mean": "A simultaneous crypto squeeze and volatility collapse is a resolved risk-on regime, so UNKNOWN plus HOLD is falsified as the wrong call."
+      "condition": "The same benchmark rallies at least 12% off the pattern low and records a daily close back above its 20-day moving average, with that breakout day's volume at least 1.5x its 20-day average, within 14 days.",
+      "what_it_would_mean": "The May-2022-style bottom has confirmed. UNKNOWN/HOLD is invalidated because the pattern resolved into a tradable upside thrust that required a long signal, not a hold."
     },
     {
       "id": 3,
-      "condition": "ICE BofA US High Yield OAS widens by 100 basis points or more versus the signal-date level within 14 days",
-      "what_it_would_mean": "Credit stress accelerating by that amount contradicts a completed capitulation bottom and invalidates the 83% bottom_2022_may_luna match."
+      "condition": "Blowoff score prints at or above 70, or a stress proxy breaks: a major USD stablecoin depegs by more than 100 bps from $1, or US high-yield OAS widens by more than 75 bps from today's level, within 14 days.",
+      "what_it_would_mean": "The low-blowoff (31) bottom-analog regime is false. Either euphoria or accelerating Luna-like credit/stablecoin stress has taken over, so a neutral UNKNOWN hold cannot be the correct call."
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
