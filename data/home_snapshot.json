@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-08T11:19:45.892672-05:00",
+  "_updated": "2026-12-08T12:16:45.224244-05:00",
   "current_state": {
     "score": 31,
     "trend": "falling",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "No breaker into FOMC and the 9% coil base rate make HOLD the honest call; bottom analog only permits one legal step down from Panic toward Capitulation, not a leap to Anger.",
-      "brains_agree": "No \u2014 analyst explicit HOLD/Anger; narrative silent on forward phase and direction",
-      "confirmed_if": "Fear and phase score remain inside or below the Panic band with no sustained reclaim through Wed FOMC and Thu CPI",
-      "invalidated_if": "Post-event squeeze lifts the phase score into Denial (32+) and 30d momentum turns up off 0",
+      "reasoning": "Composite coiled inside 16-23 with only 1/11 recent \u00b12 moves; FOMC/CPI are size events not yet demonstrated rung-breakers.",
+      "brains_agree": "partial split \u2014 analyst forward is HOLD/Capitulation while narrative implies accumulation-bottom support without a phase call; consensus holds Capitulation/HOLD",
+      "confirmed_if": "Composite stays 16-23 through FOMC/CPI with F&G sub-15 and no sustained fear reset",
+      "invalidated_if": "F&G >20 and momentum lifts composite through 24 into Panic, or funding-negative flush drives score below 16 into Depression",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
@@ -161,10 +161,10 @@
       "next_boundary_iso": "2026-12-08T18:40:27.603712-05:00",
       "slot_id": "2026-12-08-AM",
       "stamped_at": "2026-12-08T11:19:04.409577-05:00",
-      "stamped_ago_min": 0,
-      "seconds_left": 26481,
-      "minutes_left": 441,
-      "hours_left": 7.4,
+      "stamped_ago_min": 57,
+      "seconds_left": 23054,
+      "minutes_left": 384,
+      "hours_left": 6.4,
       "as_of": "2026-12-08T11:19:04.409577-05:00",
       "invalidate_if": [
         "reclaim 48000 flips this to up_micro",
@@ -175,12 +175,12 @@
       "live_bullet_last_check_iso": null,
       "live_bullet_drift_vs_call_pct": null,
       "carried": false,
-      "note": "7.4h left in this 12h window (anchored to the call stamp). Re-stamp already used this window; current call stands to the boundary."
+      "note": "6.4h left in this 12h window (anchored to the call stamp). Re-stamp already used this window; current call stands to the boundary."
     }
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 2.9,
+      "composite": 7.1,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -188,7 +188,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 2.9,
+        "current_composite": 7.1,
         "all_conditions_met": false
       }
     },
@@ -197,10 +197,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": -24.19,
-          "gain_30d": -42.76,
-          "gain_60d": -32.69,
-          "gain_90d": -29.07,
+          "gain_7d": -22.6,
+          "gain_30d": -43.15,
+          "gain_60d": -40.26,
+          "gain_90d": -29.61,
           "acceleration": 0
         }
       },
@@ -208,12 +208,13 @@
         "score": 0,
         "status": "below_cycle",
         "metrics": {
-          "cycle_bottom": 39507.367188,
-          "cycle_bottom_date": "2024-01-22",
-          "bottom_source": "rolling_1095d_fallback",
-          "bottom_source_note": "FALLBACK: lowest close in a rolling 1095d window. History could not reach the prior ATH, so this bottom may be a mid-drawdown bounce, not the cycle low - treat the multiple as a floor, not a measurement.",
-          "current_multiple": 1.17,
-          "pct_of_ath": 37.2,
+          "cycle_bottom": 43042.3858409438,
+          "cycle_bottom_date": "2026-12-06",
+          "bottom_source": "zigzag20_cycle_low",
+          "zigzag_state": "down",
+          "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
+          "current_multiple": 1.07,
+          "pct_of_ath": 37.1,
           "all_time_high": 124752.53125
         }
       },
@@ -228,6 +229,11 @@
           "fg_days_above_85": 0,
           "btc_funding": 0.004,
           "funding_score": 8.0,
+          "legs_used": [
+            "fear_greed",
+            "funding"
+          ],
+          "_funding_missing_note": null,
           "funding_raw": 0.004,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
@@ -235,29 +241,36 @@
         }
       },
       "macro": {
-        "score": 7.4,
+        "score": 7.8,
         "status": "risk_off",
         "metrics": {
-          "dxy_score": 6.9,
+          "dxy_score": 6.7,
           "stablecoin_score": 0,
-          "stablecoin_level": 246153298000.0,
-          "stablecoin_level_note": "supply $246B, 60d change -21.1% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
+          "stablecoin_available": true,
+          "legs_used": [
+            "dxy",
+            "stablecoin",
+            "vix",
+            "sp500"
+          ],
+          "stablecoin_level": 246317338183.0,
+          "stablecoin_source": "defillama_6_majors",
+          "stablecoin_rows_same_source": 34,
+          "stablecoin_level_note": "supply $246B, 60d change -6.8% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
           "vix_score": 10,
-          "sp500_score": 22.6,
+          "sp500_score": 25.2,
           "aligned_count": 0
         }
       },
       "breadth": {
-        "score": 9.0,
-        "status": "btc_dominant",
+        "score": 36.1,
+        "status": "mixed_leadership",
         "metrics": {
-          "eth_btc_score": 0,
-          "sol_btc_score": 0,
+          "eth_btc_score": null,
+          "sol_btc_score": null,
           "btc_dom_score": 36.1,
           "btc_dom_available": true,
           "legs_used": [
-            "eth_btc",
-            "sol_btc",
             "btc_dom"
           ],
           "_dom_note": null,
@@ -267,8 +280,13 @@
       },
       "shape": {
         "score": 0,
-        "status": "insufficient_data",
-        "metrics": {}
+        "status": "no_match",
+        "metrics": {
+          "best_match": "2018_dec_bottom",
+          "best_kind": "bottom",
+          "best_similarity": 0.832,
+          "top_signal_sim": 0.0
+        }
       }
     }
   },
@@ -277,22 +295,22 @@
       "FOMC": {
         "when_et": "Wed Dec 09 02:00 PM ET",
         "iso": "2026-12-09T14:00:00-05:00",
-        "hours_until": 26.7
+        "hours_until": 25.7
       },
       "CPI": {
         "when_et": "Thu Dec 10 08:30 AM ET",
         "iso": "2026-12-10T08:30:00-05:00",
-        "hours_until": 45.2
+        "hours_until": 44.2
       },
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 400.7
+        "hours_until": 399.7
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 741.2
+        "hours_until": 740.2
       }
     }
   },
