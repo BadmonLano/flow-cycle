@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-09T08:39:45.756621-05:00",
+  "_updated": "2026-12-09T09:17:03.152311-05:00",
   "_version": "v2.7",
   "_doctrine": "Empire's daily synthesis packet. Phase + trend + cliff_proximity + analogues + recommendation. Read by perps/kalshi/sniper/Jordan.",
   "sweep_interval_min": 60,
@@ -10,10 +10,17 @@
       "x_intel",
       "jordan_scraper"
     ],
-    "acked": [],
+    "acked": [
+      "jordan_scraper",
+      "news_catalyst",
+      "polymarket",
+      "x_intel"
+    ],
     "silent": [],
-    "checkin_known": false,
-    "note": "no pre-sweep trigger this cycle; feeder silence not claimed"
+    "unexpected": [],
+    "checkin_known": true,
+    "all_expected_checked_in": true,
+    "note": "all expected pre-sweep feeders acked"
   },
   "current_score": 31,
   "current_phase": "Denial",
@@ -62,16 +69,16 @@
   "horse_race": {
     "state": "degraded_week0_pinned",
     "jordan_winning_line": "j6",
-    "jordan_horse_race_read": "The cold forecast is pinned to today score, so a zero miss is the anchor, not a win. The curated line is 2.7 off now, recent average 1.8, and the gap widened. Still the closest live line. The inverse line is 38.0 off. No crown.",
+    "jordan_horse_race_read": "The cold forecast is pinned to today score, so a zero miss is the anchor, not a win. The curated line is 1.6 off now, recent average 1.2, and the gap widened. Still the closest live line. No crown.",
     "forecast_residual": 0.0,
     "da_residual": 38.0,
-    "j6_residual": 1.9,
+    "j6_residual": 2.2,
     "regime_break": false
   },
   "historical_analogues": [
     {
       "name": "bottom_2022_may_luna",
-      "similarity": 0.8263,
+      "similarity": 0.8262,
       "weight": 0.15,
       "fingerprint_date": "2022-05-12",
       "fingerprint_type": "liquidation_bottom"
@@ -79,46 +86,67 @@
     {
       "name": "bottom_2024_aug",
       "similarity": 0.8046,
-      "weight": 0.4254,
+      "weight": 0.4256,
       "fingerprint_date": "2024-08-05",
       "fingerprint_type": "intermediate_bottom"
     },
     {
       "name": "bottom_2018_dec",
-      "similarity": 0.803,
-      "weight": 0.4246,
+      "similarity": 0.8024,
+      "weight": 0.4244,
       "fingerprint_date": "2018-12-15",
       "fingerprint_type": "cycle_bottom"
     }
   ],
   "active_signal_inputs": {
-    "envelope_count": 446,
+    "envelope_count": 441,
     "by_source": {
-      "flow_cycle": 15,
-      "jordan_scraper": 19,
-      "news_catalyst": 177,
-      "polymarket": 226,
+      "flow_cycle": 14,
+      "jordan_scraper": 20,
+      "news_catalyst": 178,
+      "polymarket": 220,
       "x_intel": 2,
       "crucix": 7
     },
     "by_severity": {
-      "critical": 179,
-      "high": 148,
-      "low": 8,
-      "medium": 111
+      "critical": 175,
+      "high": 140,
+      "low": 9,
+      "medium": 117
     },
     "by_direction": {
-      "bearish": 124,
-      "neutral": 23,
-      "ambiguous": 290,
+      "bearish": 120,
+      "neutral": 24,
+      "ambiguous": 288,
       "bullish": 9
     },
-    "weighted_bullish_score": 0.533,
-    "weighted_bearish_score": 23.392,
+    "weighted_bullish_score": 0.522,
+    "weighted_bearish_score": 22.804,
     "net_signal": "bearish",
     "confluence_clusters": [
       {
-        "synthetic_envelope_id": "flow_confluence_1796823585_346c5e",
+        "synthetic_envelope_id": "flow_confluence_1796825823_58a151",
+        "window": "15min",
+        "direction": "bearish",
+        "source_count": 2,
+        "sources": [
+          "crucix",
+          "news_catalyst"
+        ],
+        "strength": 2.971,
+        "severity": "high",
+        "summary": "2-source bearish confluence (15min window): [geo_conflict] Oil little changed as US stock builds offset Hormuz shipping risk",
+        "member_envelope_ids": [
+          "news_catalyst_1796825491_4645b3",
+          "news_catalyst_1796825495_346cd1",
+          "news_catalyst_1796825518_47bbf2",
+          "news_catalyst_1796825518_aec984",
+          "crucix_energy_1796825822_42817b",
+          "crucix_sustained_energy_1796825822_05ac75"
+        ]
+      },
+      {
+        "synthetic_envelope_id": "flow_confluence_1796825823_5a2e02",
         "window": "1h",
         "direction": "bearish",
         "source_count": 3,
@@ -127,28 +155,22 @@
           "flow_cycle",
           "news_catalyst"
         ],
-        "strength": 10.502,
+        "strength": 5.729,
         "severity": "critical",
-        "summary": "3-source bearish confluence (1h window): 2-source bearish confluence (15min window): [geo_conflict] New US sanctions on I",
+        "summary": "3-source bearish confluence (1h window): 3-source bearish confluence (1h window): 2-source bearish confluence (15min wind",
         "member_envelope_ids": [
-          "flow_confluence_1796821896_5175d2",
-          "flow_confluence_1796821896_7b5124",
-          "flow_confluence_1796821896_da12e2",
-          "flow_confluence_1796821962_aa48b0",
-          "flow_confluence_1796821962_d106fa",
-          "flow_confluence_1796821962_f02b28",
-          "news_catalyst_1796821264_31229e",
-          "news_catalyst_1796821264_709158",
-          "news_catalyst_1796821265_971562",
-          "news_catalyst_1796821265_e87436",
-          "news_catalyst_1796821269_44c890",
-          "news_catalyst_1796821278_3d3f60",
-          "crucix_energy_1796823585_13daa4",
-          "crucix_sustained_energy_1796823585_d1028b"
+          "flow_confluence_1796823585_346c5e",
+          "flow_confluence_1796823585_e47b1b",
+          "news_catalyst_1796825491_4645b3",
+          "news_catalyst_1796825495_346cd1",
+          "news_catalyst_1796825518_47bbf2",
+          "news_catalyst_1796825518_aec984",
+          "crucix_energy_1796825822_42817b",
+          "crucix_sustained_energy_1796825822_05ac75"
         ]
       },
       {
-        "synthetic_envelope_id": "flow_confluence_1796823585_e47b1b",
+        "synthetic_envelope_id": "flow_confluence_1796825823_835d84",
         "window": "6h",
         "direction": "bearish",
         "source_count": 3,
@@ -157,13 +179,10 @@
           "flow_cycle",
           "news_catalyst"
         ],
-        "strength": 20.462,
+        "strength": 20.413,
         "severity": "critical",
-        "summary": "3-source bearish confluence (6h window): 3-source bearish confluence (6h window): 3-source bearish confluence (6h window)",
+        "summary": "3-source bearish confluence (6h window): 2-source bearish confluence (15min window): [geo_conflict] An economic \u2018reckonin",
         "member_envelope_ids": [
-          "flow_confluence_1796810107_8345c4",
-          "flow_confluence_1796810107_bba57b",
-          "flow_confluence_1796810107_ee576c",
           "flow_confluence_1796814018_307a28",
           "flow_confluence_1796814018_4e6455",
           "flow_confluence_1796814018_c5be86",
@@ -176,6 +195,8 @@
           "flow_confluence_1796821962_aa48b0",
           "flow_confluence_1796821962_d106fa",
           "flow_confluence_1796821962_f02b28",
+          "flow_confluence_1796823585_346c5e",
+          "flow_confluence_1796823585_e47b1b",
           "news_catalyst_1796805522_0d4525",
           "news_catalyst_1796805522_1d109e",
           "news_catalyst_1796805522_d5ae84",
@@ -209,15 +230,19 @@
           "news_catalyst_1796821265_e87436",
           "news_catalyst_1796821269_44c890",
           "news_catalyst_1796821278_3d3f60",
-          "crucix_energy_1796823585_13daa4",
-          "crucix_sustained_energy_1796823585_d1028b"
+          "news_catalyst_1796825491_4645b3",
+          "news_catalyst_1796825495_346cd1",
+          "news_catalyst_1796825518_47bbf2",
+          "news_catalyst_1796825518_aec984",
+          "crucix_energy_1796825822_42817b",
+          "crucix_sustained_energy_1796825822_05ac75"
         ]
       }
     ],
     "regime_break_envelopes": [],
     "top_envelopes_by_weight": [
       {
-        "id": "crucix_sustained_energy_1796823585_d1028b",
+        "id": "crucix_sustained_energy_1796825822_05ac75",
         "headline": "[crucix:sustained_narrative] energy persistent across 20 sweeps (max strength 10/10, current 10/10)",
         "weight": 1.275,
         "source": "crucix",
@@ -226,7 +251,7 @@
         "severity": "critical"
       },
       {
-        "id": "crucix_sustained_macro_1796823585_d0e8b6",
+        "id": "crucix_sustained_macro_1796825822_08f443",
         "headline": "[crucix:sustained_narrative] macro persistent across 20 sweeps (max strength 10/10, current 10/10)",
         "weight": 1.275,
         "source": "crucix",
@@ -235,7 +260,7 @@
         "severity": "critical"
       },
       {
-        "id": "crucix_sustained_social_1796823585_db53b7",
+        "id": "crucix_sustained_social_1796825822_a4c32e",
         "headline": "[crucix:sustained_narrative] social persistent across 20 sweeps (max strength 8/10, current 6/10)",
         "weight": 1.275,
         "source": "crucix",
@@ -244,25 +269,25 @@
         "severity": "critical"
       },
       {
-        "id": "flow_confluence_1796821962_aa48b0",
-        "headline": "3-source bearish confluence (15min window): 2-source bearish confluence (15min window): [geo_conflict] New US sanctions on I",
-        "weight": 0.855,
-        "source": "flow_cycle",
-        "tier": "S",
+        "id": "crucix_energy_1796825822_42817b",
+        "headline": "[crucix:energy] strength=10/10 keywords=[oil, gas, crude, wti, brent] \u2014 oil spike = war narrative = geo tokens. Also SOL perp watch",
+        "weight": 0.85,
+        "source": "crucix",
+        "tier": "A",
         "direction": "bearish",
         "severity": "critical"
       },
       {
-        "id": "flow_confluence_1796821962_d106fa",
-        "headline": "3-source bearish confluence (1h window): 2-source bearish confluence (15min window): [geo_conflict] New US sanctions on I",
-        "weight": 0.855,
-        "source": "flow_cycle",
-        "tier": "S",
-        "direction": "bearish",
+        "id": "crucix_macro_1796825822_96ca5c",
+        "headline": "[crucix:macro] strength=10/10 keywords=[fed, rate, inflation, cpi, unemployment] \u2014 macro event \u2014 BTC reacts first, memes follow. Check flow cycle",
+        "weight": 0.85,
+        "source": "crucix",
+        "tier": "A",
+        "direction": "ambiguous",
         "severity": "critical"
       }
     ],
-    "_synthesized_at": "2026-12-09T08:39:45.321328-05:00",
+    "_synthesized_at": "2026-12-09T09:17:02.477113-05:00",
     "legacy_invariants": [
       {
         "source": "invariants",
@@ -278,8 +303,8 @@
   },
   "regime": "stable",
   "regime_break_signal": false,
-  "jordan_read": "bitcoin is 49704 after the overnight squeeze from about 47400. fear and greed is still 5. the down lean missed. the next 12 hours are a sideline through the 2pm fed decision. not a chase of the bounce, not another fade, and not a call that price sits still. a break below 48000 flips the lean down. holding above 50500 after the decision flips it up.",
-  "jordan_voice": "fear is still extreme and bitcoin already bounced to 49704. no size into the 2pm decision.",
+  "jordan_read": "48000 reclaimed. bitcoin is 48188. fear is 5. score is still 31, denial. the flip on the down lean already printed. that lean still sits until 8am. no size into the fed. the next call is not another down.",
+  "jordan_voice": "fear is 5. 48000 came back. still no size into the fed.",
   "read_source": "jordan",
   "leverage_bias": "OUT",
   "committed_bias": "OUT",
@@ -327,14 +352,14 @@
   },
   "cycle_signals": {
     "ma_200w": {
-      "btc_ratio": 0.724,
+      "btc_ratio": 0.723,
       "btc_zone": "AT_FLOOR",
-      "note": "BTC 0.724x 200wk MA ($68,614) \u2014 AT_FLOOR"
+      "note": "BTC 0.723x 200wk MA ($68,614) \u2014 AT_FLOOR"
     },
     "pi_cycle": {
       "ratio": 0.511,
       "signal": "far_from_top",
-      "note": "Pi Cycle 0.511x (111DMA $74,788 vs 2x350DMA $146,298) \u2014 far from top \u2014 plenty of upside"
+      "note": "Pi Cycle 0.511x (111DMA $74,787 vs 2x350DMA $146,298) \u2014 far from top \u2014 plenty of upside"
     },
     "funding_reset": {
       "phase": "NEUTRAL",
@@ -343,7 +368,7 @@
     },
     "realized_price": {
       "ratio": 1.12,
-      "note": "BTC $49,697 vs realized $44,480 (1.12x) \u2014 near cost basis (accumulation)"
+      "note": "BTC $49,568 vs realized $44,364 (1.12x) \u2014 near cost basis (accumulation)"
     },
     "retail": {
       "app_presence": 35.0,
