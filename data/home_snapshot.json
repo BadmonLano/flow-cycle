@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-09T00:27:44.930119-05:00",
+  "_updated": "2026-12-09T01:37:16.513882-05:00",
   "current_state": {
     "score": 31,
     "trend": "flat",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "Score sits in Panic band; only legal adjacent down-rung is Capitulation while 7-day coil (1/18 moves) and imminent FOMC make HOLD the graded default until a breaker prints.",
-      "brains_agree": "split \u2014 analyst wants HOLD toward deeper bottom (Anger), narrative offers no forward call",
-      "confirmed_if": "btc_price_stays_flat_or_small_down_move with fear_greed still crushed",
-      "invalidated_if": "btc_price_surges_5_percent_plus or score jumps >1 rung on FOMC",
+      "reasoning": "Coil base rate (1/19 windows \u00b12) plus unfinished funding/netflow washout and FOMC vol keep the honest call HOLD while allowing one-rung drift down toward Capitulation, not a jump to Anger.",
+      "brains_agree": "partial split: both see Panic now; analyst forward HOLD (medium) vs narrative silent/awaiting headline",
+      "confirmed_if": "Fear & Greed stays \u22647 and score remains in Panic/Capitulation band through the FOMC window",
+      "invalidated_if": "Post-FOMC score leaves the Panic band by \u00b12+ with funding flip and exchange netflow reversal",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
@@ -146,8 +146,19 @@
       "revision_of_window_start": "2026-12-08T20:00:09.727014-05:00",
       "fade_sensor": {
         "fires": false,
-        "status": "insufficient_data",
-        "_unvalidated": true
+        "status": "watching",
+        "_unvalidated": true,
+        "peak_pct_so_far": 0.0,
+        "favoured_pct": -0.0,
+        "gave_back_pp": 0.0,
+        "peak_at_hour": 1.12,
+        "elapsed_hours": 2.28,
+        "reading": "nothing decisive yet (-0.00% your way at 2.28h).",
+        "_caveat": "UNVALIDATED. This rule was fitted to 13 directional calls and has never been tested on data nobody tuned it on. It is a reading, not an instruction - the revision lever is still yours, and spending it on a sensor this young is a bet on the sensor, not on the tape.",
+        "_thresholds": {
+          "peak_before_h": 3.0,
+          "giveback_at_least_pp": 0.5
+        }
       },
       "bank_sensor": {
         "fires": false,
@@ -162,10 +173,10 @@
       "next_boundary_iso": "2026-12-09T08:00:09.727014-05:00",
       "slot_id": "2026-12-08-PM",
       "stamped_at": "2026-12-08T23:20:04.625635-05:00",
-      "stamped_ago_min": 67,
-      "seconds_left": 27178,
-      "minutes_left": 452,
-      "hours_left": 7.5,
+      "stamped_ago_min": 136,
+      "seconds_left": 23006,
+      "minutes_left": 383,
+      "hours_left": 6.4,
       "as_of": "2026-12-08T23:20:04.625635-05:00",
       "invalidate_if": [
         "reclaim 47160 flips this to out",
@@ -176,7 +187,7 @@
       "live_bullet_last_check_iso": null,
       "live_bullet_drift_vs_call_pct": null,
       "carried": false,
-      "note": "7.5h left in this 12h window (anchored to the call stamp). Re-stamp already used this window; current call stands to the boundary."
+      "note": "6.4h left in this 12h window (anchored to the call stamp). Re-stamp already used this window; current call stands to the boundary."
     }
   },
   "blowoff_tracker": {
@@ -198,10 +209,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": -21.47,
-          "gain_30d": -41.97,
-          "gain_60d": -38.92,
-          "gain_90d": -26.98,
+          "gain_7d": -21.34,
+          "gain_30d": -41.87,
+          "gain_60d": -38.82,
+          "gain_90d": -26.86,
           "acceleration": 0
         }
       },
@@ -214,7 +225,7 @@
           "bottom_source": "zigzag20_cycle_low",
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
-          "current_multiple": 1.1,
+          "current_multiple": 1.11,
           "pct_of_ath": 38.1,
           "all_time_high": 124752.53125
         }
@@ -242,10 +253,10 @@
         }
       },
       "macro": {
-        "score": 11.9,
+        "score": 11.8,
         "status": "risk_off",
         "metrics": {
-          "dxy_score": 5.5,
+          "dxy_score": 5.3,
           "stablecoin_score": 0,
           "stablecoin_available": true,
           "legs_used": [
@@ -254,7 +265,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 246177559394.0,
+          "stablecoin_level": 246253507669.0,
           "stablecoin_source": "defillama_6_majors",
           "stablecoin_rows_same_source": 35,
           "stablecoin_level_note": "supply $246B, 60d change -6.9% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -296,22 +307,22 @@
       "FOMC": {
         "when_et": "Wed Dec 09 02:00 PM ET",
         "iso": "2026-12-09T14:00:00-05:00",
-        "hours_until": 13.6
+        "hours_until": 12.4
       },
       "CPI": {
         "when_et": "Thu Dec 10 08:30 AM ET",
         "iso": "2026-12-10T08:30:00-05:00",
-        "hours_until": 32.1
+        "hours_until": 30.9
       },
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 387.6
+        "hours_until": 386.4
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 728.1
+        "hours_until": 726.9
       }
     }
   },
