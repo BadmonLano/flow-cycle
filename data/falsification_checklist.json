@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-09T20:43:33.965954-05:00",
+  "updated_at": "2026-12-09T21:24:17.637538-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "BTC daily close finishes at least 15% above the signal-date close and holds that gain for 2 consecutive daily closes within 14 days",
-      "what_it_would_mean": "The May-2022-Luna bottom analog resolved into a tradable rebound, so UNKNOWN/HOLD was the wrong call and should have been a long"
+      "condition": "Within 14 days the primary risk asset closes at least 12% above today's reference close and that daily close is above the bottom_2022_may_luna mapped resistance.",
+      "what_it_would_mean": "HOLD/UNKNOWN is wrong: the Luna-bottom analog resolved into a confirmed upside break, so the correct call was directional long, not sit-out."
     },
     {
       "id": 2,
-      "condition": "BTC daily close finishes at least 12% below the signal-date close, or breaks the pattern-analog swing low by at least 5%, within 14 days",
-      "what_it_would_mean": "The 83% bottom_2022_may_luna match failed into continuation downside, so HOLD was wrong and the phase was risk-off, not unknown"
+      "condition": "Within 14 days the primary risk asset prints a daily close at least 10% below the bottom_2022_may_luna analog support.",
+      "what_it_would_mean": "The 82% bottom-pattern match is invalidated; price is in a fresh breakdown, so HOLD was the wrong call versus risk-off."
     },
     {
       "id": 3,
-      "condition": "Within 14 days, blowoff score prints at or above 65, or USDT, USDC, or DAI trades at least 1.5% away from $1.00 on a tracked venue",
-      "what_it_would_mean": "The low-blowoff, post-bottom hold regime is false: either a blowoff or an active depeg crisis makes the phase knowable, invalidating UNKNOWN"
+      "condition": "BLOWOFF SCORE rises from 31 to 70 or higher within 14 days while price makes a new local high at least 8% above today's reference close.",
+      "what_it_would_mean": "The low-blowoff, base-like read is false; the tape is a late-cycle blowoff, so UNKNOWN/HOLD misclassified the regime."
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
