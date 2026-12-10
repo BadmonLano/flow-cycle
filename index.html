@@ -289,6 +289,36 @@
     .card-label-action::after { content: none; }
     .card-label-action:hover { color: var(--green); }
 
+    /* Upcoming market events (official-source dates; data/event_calendar.json upcoming_events) */
+    .evt-list { display: flex; flex-direction: column; gap: 8px; }
+    .evt-row {
+      display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+      background: var(--surface2); border: 1px solid var(--border); border-left: 3px solid var(--yellow);
+      border-radius: 8px; padding: 10px 12px;
+    }
+    .evt-row.evt-high { border-left-color: var(--red); }
+    .evt-row.evt-soon { border-color: var(--border-hi); }
+    .evt-row.evt-done { opacity: 0.55; }
+    .evt-date { text-align: center; line-height: 1.15; }
+    .evt-date .evt-dow { font-size: 0.6em; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+    .evt-date .evt-day { font-size: 1.15em; font-weight: 700; color: var(--text); }
+    .evt-date .evt-mon { font-size: 0.6em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+    .evt-main { min-width: 0; }
+    .evt-name { font-size: 0.85em; color: var(--text); overflow-wrap: anywhere; }
+    .evt-meta { font-size: 0.65em; color: #8794a7; margin-top: 3px; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+    .evt-right { text-align: right; white-space: nowrap; }
+    .evt-count { font-family: 'Space Mono', monospace; font-size: 0.8em; color: var(--text); }
+    .evt-tier { display: inline-block; margin-top: 4px; font-size: 0.55em; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 2px 6px; border-radius: 999px; border: 1px solid var(--border-hi); color: var(--yellow); }
+    .evt-high .evt-tier { color: var(--red); border-color: rgba(255,77,106,0.4); }
+    .evt-note { font-size: 0.62em; color: #8794a7; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+      letter-spacing: 0.06em; line-height: 1.5; }
+    @media (max-width: 700px) {
+      .evt-row { grid-template-columns: 46px minmax(0, 1fr); row-gap: 6px; }
+      .evt-right { grid-column: 2; text-align: left; display: flex; gap: 10px; align-items: center; white-space: normal; }
+      .evt-tier { margin-top: 0; }
+    }
+
     /* chart */
     .chart-wrap {
       position: relative;
@@ -1179,6 +1209,13 @@
       </div>
     </div>
 
+
+    <!-- Upcoming market events: official Fed/BLS/BEA dates, next 14 days (data/event_calendar.json) -->
+    <div class="card" id="eventsCard" style="display:none;">
+      <div class="card-label">Upcoming market events <span style="margin-left:auto;font-weight:400;letter-spacing:0.08em;text-transform:none;" id="eventsCardSub"></span></div>
+      <div class="evt-list" id="eventsList"></div>
+      <div class="evt-note" id="eventsNote"></div>
+    </div>
 
     <div class="card" id="nextTurnsCard">
       <div class="card-label">
@@ -7198,6 +7235,65 @@ setInterval(fetchForecastCurve, 300000);           // 5 min (curve updates per s
 setInterval(fetchJ6Curve, 300000);
 setInterval(fetchCurrentState, 60000);             // 1 min (fresher highlight as sweeps complete)
 setInterval(fetchDailyRead, 300000);               // 5 min (synthesizes alongside forecast)
+
+// ── Upcoming market events (official-source dates from data/event_calendar.json) ──
+// Times are shown in Eastern as published; the countdown ticks client-side from each event's ISO time.
+var _evtData = null;
+function _evtEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+  return ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]; }); }
+function _evtCountdown(iso) {
+  var ms = new Date(iso).getTime() - Date.now();
+  if (isNaN(ms)) return '';
+  if (ms <= 0) return ms > -3 * 3600e3 ? 'just released' : 'released';
+  var m = Math.floor(ms / 60000), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60);
+  if (d >= 1) return 'in ' + d + 'd ' + h + 'h';
+  if (h >= 1) return 'in ' + h + 'h ' + (m % 60) + 'm';
+  return 'in ' + m + 'm';
+}
+function renderUpcomingEvents() {
+  var card = document.getElementById('eventsCard'), list = document.getElementById('eventsList');
+  if (!card || !list || !_evtData) return;
+  var evs = (_evtData.upcoming_events || []).filter(function (e) {
+    return e && e.iso && (new Date(e.iso).getTime() - Date.now()) > -3 * 3600e3; });
+  var days = _evtData.upcoming_events_days || 14, st = _evtData.calendar_status || {};
+  document.getElementById('eventsCardSub').textContent = 'next ' + days + ' days · ET';
+  if (!evs.length) {
+    list.innerHTML = '<div style="color:var(--muted);font-size:0.75em;padding:8px 2px;">No scheduled market events in the next ' + days + ' days.</div>';
+  } else {
+    list.innerHTML = evs.map(function (e) {
+      var dt = new Date(e.iso), soon = (dt.getTime() - Date.now()) < 48 * 3600e3 && dt.getTime() > Date.now();
+      var done = dt.getTime() <= Date.now();
+      var parts = (e.date_et || '').split('-'), mon = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][(+parts[1] || 1) - 1];
+      var dow = new Date(Date.UTC(+parts[0], (+parts[1] || 1) - 1, +parts[2] || 1)).toUTCString().slice(0, 3).toUpperCase();
+      return '<div class="evt-row evt-' + (e.tier === 'high' ? 'high' : 'med') + (soon ? ' evt-soon' : '') + (done ? ' evt-done' : '') + '">' +
+        '<div class="evt-date"><div class="evt-dow">' + dow + '</div><div class="evt-day">' + (+parts[2] || '') + '</div><div class="evt-mon">' + mon + '</div></div>' +
+        '<div class="evt-main"><div class="evt-name">' + _evtEsc(e.name) + '</div>' +
+        '<div class="evt-meta">' + _evtEsc(e.time_et) + ' · ' + _evtEsc(e.source_name || '') + (e.detail ? ' · ' + _evtEsc(e.detail) : '') + '</div></div>' +
+        '<div class="evt-right"><div class="evt-count" data-evt-iso="' + _evtEsc(e.iso) + '">' + _evtCountdown(e.iso) + '</div>' +
+        '<div class="evt-tier">' + (e.tier === 'high' ? 'high' : 'medium') + '</div></div></div>';
+    }).join('');
+  }
+  var note = 'Sources: federalreserve.gov · bls.gov · bea.gov. Events size the move, not its direction.';
+  if (st.mode && st.mode !== 'official') note += ' Schedule check is not fully fresh right now (' + _evtEsc(st.mode) + ').';
+  document.getElementById('eventsNote').textContent = note;
+  card.style.display = '';
+}
+async function fetchUpcomingEvents() {
+  try {
+    var res = await fetch('data/event_calendar.json?t=' + Date.now());
+    if (!res.ok) return;                                   // no file yet: panel stays hidden, nothing breaks
+    var data = await res.json();
+    if (!data || !Array.isArray(data.upcoming_events)) return;   // older file without the field: stay hidden
+    _evtData = data;
+    renderUpcomingEvents();
+  } catch (e) { console.log('event calendar fetch failed', e); }
+}
+function tickEventCountdowns() {
+  document.querySelectorAll('[data-evt-iso]').forEach(function (el) { el.textContent = _evtCountdown(el.getAttribute('data-evt-iso')); });
+}
+fetchUpcomingEvents();
+setInterval(fetchUpcomingEvents, 600000);              // 10 min (file changes once per sweep)
+setInterval(tickEventCountdowns, 30000);
 </script>
 <footer class="fci-footer" id="fciFooter"><a href="/about/">About</a>·<a href="https://x.com/BadmonLano" rel="noopener">X @BadmonLano</a>·<a href="https://github.com/BadmonLano/flow-cycle" rel="noopener">GitHub</a></footer>
 <script src="assets/i18n.js" defer></script>
