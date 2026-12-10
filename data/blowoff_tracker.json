@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-10T11:35:50.381256",
+  "_updated": "2026-12-10T11:47:06.377766",
   "anchor_date": "2026-12-10",
   "current_btc_price": 47427,
   "signatures": {
@@ -29,7 +29,7 @@
       }
     },
     "retail": {
-      "score": 0.5,
+      "score": 0.8,
       "status": "fear_dominant",
       "metrics": {
         "fg_current": 5,
@@ -37,21 +37,21 @@
         "fg_max_30d": 34,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.0009,
-        "funding_score": 1.8,
+        "btc_funding": 0.0013,
+        "funding_score": 2.6,
         "legs_used": [
           "fear_greed",
           "funding"
         ],
         "_funding_missing_note": null,
-        "funding_raw": 0.0009,
+        "funding_raw": 0.0013,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
       }
     },
     "macro": {
-      "score": 3.8,
+      "score": 3.6,
       "status": "risk_off",
       "metrics": {
         "dxy_score": 0.0,
@@ -68,22 +68,20 @@
         "stablecoin_rows_same_source": 36,
         "stablecoin_level_note": "supply $247B, 60d change -6.7% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
         "vix_score": 10,
-        "sp500_score": 12.3,
+        "sp500_score": 10.9,
         "aligned_count": 0
       }
     },
     "breadth": {
-      "score": 34.7,
-      "status": "mixed_leadership",
+      "score": 0.0,
+      "status": "no_breadth_data",
       "metrics": {
         "eth_btc_score": null,
         "sol_btc_score": null,
-        "btc_dom_score": 34.7,
-        "btc_dom_available": true,
-        "legs_used": [
-          "btc_dom"
-        ],
-        "_dom_note": null,
+        "btc_dom_score": null,
+        "btc_dom_available": false,
+        "legs_used": [],
+        "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
         "eth_btc_chg_30d": null,
         "sol_btc_chg_30d": null
       }
@@ -100,7 +98,7 @@
     }
   },
   "composite": {
-    "composite": 5.9,
+    "composite": 0.7,
     "alert": "quiet",
     "strict_fire": false,
     "signatures_above_70": 0,
@@ -108,7 +106,7 @@
       "required_above_70": 4,
       "current_above_70": 0,
       "required_composite": 80,
-      "current_composite": 5.9,
+      "current_composite": 0.7,
       "all_conditions_met": false
     }
   },
@@ -125,7 +123,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-10T11:35:50.377257",
+    "_checked_at": "2026-12-10T11:47:06.366769",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -146,10 +144,12 @@
     "passed": true,
     "verdict": "shape signature is kind-aware - the 2026-06-26 Pearson fix holds (separation check inconclusive on synthetic data)"
   },
-  "signatures_available": "6/6",
-  "signatures_available_n": 6,
+  "signatures_available": "5/6",
+  "signatures_available_n": 5,
   "signatures_total": 6,
-  "signatures_missing": [],
+  "signatures_missing": [
+    "breadth"
+  ],
   "cycle_tops": {
     "version": "ct1-structure-baseline",
     "as_of": "2026-12-10",
@@ -325,8 +325,8 @@
   },
   "trend": {
     "composite_7_sweeps_ago": 6.3,
-    "delta_7": -0.4,
-    "direction": "flat",
+    "delta_7": -5.6,
+    "direction": "falling",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,
     "rows": 54,
