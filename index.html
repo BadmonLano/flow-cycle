@@ -7278,15 +7278,17 @@ function renderUpcomingEvents() {
   document.getElementById('eventsNote').textContent = note;
   card.style.display = '';
 }
+var _evtTries = 0;
+function _evtRetry() { if (_evtTries++ < 4) setTimeout(fetchUpcomingEvents, 4000 * _evtTries); }   // network blips at page load
 async function fetchUpcomingEvents() {
   try {
     var res = await fetch('data/event_calendar.json?t=' + Date.now());
-    if (!res.ok) return;                                   // no file yet: panel stays hidden, nothing breaks
+    if (!res.ok) { _evtRetry(); return; }                  // no file yet: panel stays hidden, nothing breaks
     var data = await res.json();
     if (!data || !Array.isArray(data.upcoming_events)) return;   // older file without the field: stay hidden
-    _evtData = data;
+    _evtData = data; _evtTries = 0;
     renderUpcomingEvents();
-  } catch (e) { console.log('event calendar fetch failed', e); }
+  } catch (e) { console.log('event calendar fetch failed', e); _evtRetry(); }
 }
 function tickEventCountdowns() {
   document.querySelectorAll('[data-evt-iso]').forEach(function (el) { el.textContent = _evtCountdown(el.getAttribute('data-evt-iso')); });
