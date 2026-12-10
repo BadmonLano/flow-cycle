@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-10T10:12:01.664560-05:00",
+  "updated_at": "2026-12-10T10:43:36.425760-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "Within 14 days, the S&P 500 closes at least 4.5% below its close on the verdict date and the VIX closes above 28 on that same day.",
-      "what_it_would_mean": "The Aug 2024 bottom analog failed. This is a breakdown, not an unknown base, so HOLD was the wrong signal."
+      "condition": "S&P 500 daily close falls more than 8% below the signal-date close within 14 days",
+      "what_it_would_mean": "A fresh waterfall invalidates both HOLD and the May 2022 Luna-bottom analog, which stabilized rather than cascading; UNKNOWN must resolve to risk-off"
     },
     {
       "id": 2,
-      "condition": "Within 14 days, the S&P 500 closes at least 5% above its verdict-date close and at least 70% of S&P 500 members close above their 50-day moving average.",
-      "what_it_would_mean": "The bottom resolved into a confirmed risk-on trend. UNKNOWN/HOLD should have been a long, not a wait."
+      "condition": "Blowoff score prints at or above 60 on any daily close in the next 14 days",
+      "what_it_would_mean": "A score jump from 28 to 60+ invalidates the low-blowoff, unresolved-base read and shows a melt-up/top process instead of HOLD"
     },
     {
       "id": 3,
-      "condition": "Within 14 days, ICE BofA US High Yield OAS widens by 50 basis points or more from its verdict-date level and the Nasdaq-100 either falls at least 6% or rises at least 8% from its verdict-date close.",
-      "what_it_would_mean": "Cross-asset stress or a blowoff move contradicts both the low blowoff score of 33 and the bottom_2024_aug hold, so the current call is false."
+      "condition": "HY OAS tightens by 40 bps or more from the signal-date level AND VIX has a daily close below 15, while BTC is up more than 20% from the signal-date close, all within 14 days",
+      "what_it_would_mean": "Cross-asset risk appetite this expansionary breaks the 83% distressed-bottom match to bottom_2022_may_luna and forces UNKNOWN/HOLD to resolve bullish"
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
