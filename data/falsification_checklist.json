@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-09T18:07:40.047600-05:00",
+  "updated_at": "2026-12-09T20:43:33.965954-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The tracked risk asset (BTC if this is the crypto sleeve, otherwise SPX) closes more than 10% above its close from 14 days prior, and pattern similarity to bottom_2022_may_luna falls below 50%.",
-      "what_it_would_mean": "The range has resolved upward and the Luna-bottom analog has broken. UNKNOWN plus HOLD is wrong because the tape has already chosen a direction and is no longer a May-2022-style base."
+      "condition": "BTC daily close finishes at least 15% above the signal-date close and holds that gain for 2 consecutive daily closes within 14 days",
+      "what_it_would_mean": "The May-2022-Luna bottom analog resolved into a tradable rebound, so UNKNOWN/HOLD was the wrong call and should have been a long"
     },
     {
       "id": 2,
-      "condition": "Price prints a daily close more than 12% below the swing low that anchors the bottom_2022_may_luna match, and that close is not reclaimed within the next 3 sessions.",
-      "what_it_would_mean": "The analog bottom failed. A sustained break of the capitulation low invalidates both the 82% pattern match and the implicit hold-the-base call; this is continuation, not a bottom."
+      "condition": "BTC daily close finishes at least 12% below the signal-date close, or breaks the pattern-analog swing low by at least 5%, within 14 days",
+      "what_it_would_mean": "The 83% bottom_2022_may_luna match failed into continuation downside, so HOLD was wrong and the phase was risk-off, not unknown"
     },
     {
       "id": 3,
-      "condition": "Blowoff score rises from 31 to above 70, or 7-day realized volatility expands to more than 2.0x the prior 14-day realized volatility.",
-      "what_it_would_mean": "The low-blowoff, post-capitulation character of the May 2022 Luna bottom template is gone. Euphoric positioning or a disorderly vol regime means HOLD/UNKNOWN no longer describes the tape."
+      "condition": "Within 14 days, blowoff score prints at or above 65, or USDT, USDC, or DAI trades at least 1.5% away from $1.00 on a tracked venue",
+      "what_it_would_mean": "The low-blowoff, post-bottom hold regime is false: either a blowoff or an active depeg crisis makes the phase knowable, invalidating UNKNOWN"
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
