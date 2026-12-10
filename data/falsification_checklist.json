@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-10T11:36:22.450457-05:00",
+  "updated_at": "2026-12-10T11:47:47.997735-05:00",
   "current_verdict": "UNKNOWN",
   "current_phase": "Unknown",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "S&P 500 total return is -7% or worse over the next 14 calendar days and the index closes below its 200-day moving average on the final session of that window.",
-      "what_it_would_mean": "The 83% bottom_2024_aug analog failed: that template did not cascade into a fresh breakdown through the long-term trend. UNKNOWN/HOLD would be wrong because the tape resolved into a clear risk-off breakdown the engine did not call."
+      "condition": "The engine's primary risk index closes more than 6% below its verdict-day close, and VIX closes above 30 on the same session, within 14 days.",
+      "what_it_would_mean": "The 83% bottom_2024_aug analog failed to hold. A fresh drawdown is confirmed, so UNKNOWN/HOLD is wrong and the phase is risk-off breakdown, not an unresolved bottom."
     },
     {
       "id": 2,
-      "condition": "S&P 500 total return is +6% or better over the next 14 calendar days, VIX closes below 14 on the final session, and that session prints an NYSE advance/decline ratio of at least 2.0.",
-      "what_it_would_mean": "The bottom_2024_aug resemblance was a tradable low, not an indeterminate setup. HOLD/UNKNOWN would be wrong because breadth and volatility confirmed a directional upside resolution the engine refused to call."
+      "condition": "Pattern match to bottom_2024_aug falls below 40% and blowoff score rises above 65 within 14 days.",
+      "what_it_would_mean": "The tape has left the bottom template and entered a blowoff regime. Staying at UNKNOWN with a HOLD and a bottom lean is invalidated."
     },
     {
       "id": 3,
-      "condition": "The engine's blowoff score prints 70 or higher on any session in the next 14 days, or ICE BofA US High Yield OAS widens by 150 basis points or more versus today's close.",
-      "what_it_would_mean": "The blowoff score of 31 and the calm UNKNOWN regime were already stale. A euphoria spike or a credit-stress jump of that size would prove the current non-call missed a regime break that was visible inside the 14-day window."
+      "condition": "The primary risk index prints a new 63-day high while high-yield OAS tightens at least 50 bps versus the verdict-day level and the 2s10s spread steepens by at least 25 bps, all within 14 days.",
+      "what_it_would_mean": "Cross-asset confirmation of a risk-on expansion resolves the phase. UNKNOWN/HOLD is too indecisive and is proven wrong."
     }
   ],
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
