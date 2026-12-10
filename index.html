@@ -1800,14 +1800,15 @@
       </div>
     </div>
 
-    <!-- ETF flows: BTC + ETH + SOL net (Apify / SoSoValue, ~1x/day) -->
+    <!-- ETF flows: BTC + ETH + SOL daily net flow ($M) + derived 0-100 flow score (Farside Investors, ~1x/day). FC-17 A -->
     <div class="card">
-      <div class="card-label">Spot ETF Net Flows (Daily)</div>
+      <div class="card-label">Spot ETF Net Flows (Daily) <span id="etfStaleTag" style="display:none;color:var(--red,#ff4d6a);font-weight:600">&middot; stale</span></div>
       <div id="etfFlows">
-        <div class="etf-row"><span class="etf-name">BTC ETF</span><span class="etf-flow" id="etfBtc">--</span></div>
-        <div class="etf-row"><span class="etf-name">ETH ETF</span><span class="etf-flow" id="etfEth">--</span></div>
-        <div class="etf-row"><span class="etf-name">SOL ETF</span><span class="etf-flow" id="etfSol">--</span></div>
+        <div class="etf-row"><span class="etf-name">BTC ETF</span><span><span class="etf-flow" id="etfBtc">--</span> <span class="etf-score" id="etfBtcScore" style="font-size:0.85em;color:var(--muted)"></span></span></div>
+        <div class="etf-row"><span class="etf-name">ETH ETF</span><span><span class="etf-flow" id="etfEth">--</span> <span class="etf-score" id="etfEthScore" style="font-size:0.85em;color:var(--muted)"></span></span></div>
+        <div class="etf-row"><span class="etf-name">SOL ETF</span><span><span class="etf-flow" id="etfSol">--</span> <span class="etf-score" id="etfSolScore" style="font-size:0.85em;color:var(--muted)"></span></span></div>
         <div class="etf-row"><span class="etf-name" id="etfDateLabel">As of</span><span class="etf-flow" id="etfDate" style="font-weight:400;color:var(--muted)">--</span></div>
+        <div class="etf-row" style="font-size:0.7em;color:var(--muted)"><span>Score 0-100, 50 = flat</span><span><a id="etfCredit" href="https://farside.co.uk/" target="_blank" rel="noopener" style="color:var(--muted)">ETF flows: Farside Investors</a></span></div>
       </div>
     </div>
 
@@ -1870,14 +1871,16 @@ const OVERLAYS = {
   vix:               { label: 'VIX',               color: '#ff4d6a', axis: 'y1', scale: 1,    unit: '' },
   dxy:               { label: 'DXY',               color: '#4f9eff', axis: 'y1', scale: 1,    unit: '' },
   btc_funding:       { label: 'BTC Funding',       color: '#ff8c42', axis: 'y1', scale: 1,    unit: '%' },
-  etf_net_total:     { label: 'ETF Net Flows',     color: '#00e5a0', axis: 'y1', scale: 1,    unit: 'M' },
+  etf_net_total:     { label: 'BTC ETF Net Flows', color: '#00e5a0', axis: 'y1', scale: 1,    unit: 'M',
+                       get: e => (e.etf_net_total_musd != null ? e.etf_net_total_musd : (e.etf_net_total != null ? e.etf_net_total / 1e6 : null)) },  // FC-17 A: $M (Farside Investors)
+  etf_flows_score:   { label: 'ETF Flow Score',    color: '#7cf5c9', axis: 'y1', scale: 1,    unit: '' },
 };
 const activeOverlays = new Set();  // which ones are toggled on
 
 // Wording: raw data tokens (etf_net_total, mvrv_zscore, [crucix:sustained_narrative]) sometimes
 // words so a sentence reads "ETF net flows" instead of "etf_net_total". Safe on any string.
 const HUMANIZE_MAP = {
-  etf_net_total: 'ETF net flows', mvrv_zscore: 'MVRV z-score', fear_greed: 'fear & greed',
+  etf_net_total: 'ETF net flows', etf_flows_score: 'ETF flow score', mvrv_zscore: 'MVRV z-score', fear_greed: 'fear & greed',
   stablecoin_growth: 'stablecoin growth', stablecoin_total: 'stablecoin supply',
   gold_strength: 'gold strength', dxy_weakness: 'dollar weakness', dxy: 'dollar index',
   btc_funding: 'BTC funding', eth_funding: 'ETH funding', btc_oi_total: 'BTC open interest',
@@ -4149,7 +4152,7 @@ function addOverlayDataset(key) {
   if (!cfg || !chart._indicatorHistory) return;
   const series = chart._indicatorHistory.map(e => ({
     x: new Date(e.date),
-    y: e[key] != null ? e[key] : null,
+    y: cfg.get ? cfg.get(e) : (e[key] != null ? e[key] : null),
   })).filter(p => p.y !== null);
   if (series.length === 0) { activeOverlays.delete(key); return; }
 
@@ -4331,22 +4334,34 @@ function loadETFFlows() {
   fetch('data/macro.json?t=' + Date.now())
     .then(r => r.json())
     .then(data => {
-      // All three are net flow in $ MILLIONS (Apify/SoSoValue). BTC's millions
-      // field is etf_net_total_musd (NOT etf_net_total, which is full dollars —
+      // FC-17 A: daily net flow in $ MILLIONS (Farside Investors) + derived 0-100 score. BTC's millions
+      // field is etf_net_total_musd (NOT etf_net_total, which is full dollars).
+      // Stale print (etf_status = excluded_stale): rows say "stale" and the as-of date is shown - old
+      // numbers are never presented as today's flows.
+      const stale = data.etf_status === 'excluded_stale';
       const fmt = (m) => (m == null || isNaN(m))
         ? '--'
         : (m >= 0 ? '+$' : '-$') + Math.abs(m).toFixed(1) + 'M';
-      const setRow = (id, m) => {
+      const setRow = (id, m, sc) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.textContent = fmt(m);
-        el.className = 'etf-flow ' + (m == null || isNaN(m) ? '' : (m >= 0 ? 'up' : 'down'));
+        el.textContent = stale ? 'stale' : fmt(m);
+        el.className = 'etf-flow ' + (stale || m == null || isNaN(m) ? '' : (m >= 0 ? 'up' : 'down'));
+        const se = document.getElementById(id + 'Score');
+        if (se) se.textContent = (!stale && sc != null && !isNaN(sc)) ? '· ' + Math.round(sc) + '/100' : '';
       };
-      setRow('etfBtc', data.etf_net_total_musd);
-      setRow('etfEth', data.eth_etf_net_musd);
-      setRow('etfSol', data.sol_etf_net_musd);
+      setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score);
+      setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score);
+      setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score);
+      const st = document.getElementById('etfStaleTag');
+      if (st) st.style.display = stale ? '' : 'none';
+      const lbl = document.getElementById('etfDateLabel');
+      if (lbl) lbl.textContent = stale ? 'Stale - last print' : 'As of';
+      const cr = document.getElementById('etfCredit');
+      if (cr && data.etf_credit) cr.textContent = data.etf_credit;
+      if (cr && data.etf_credit_url) cr.href = data.etf_credit_url;
       const d = document.getElementById('etfDate');
-      if (d) d.textContent = data.etf_flow_date || data.eth_etf_flow_date || data.sol_etf_flow_date || '--';
+      if (d) d.textContent = data.etf_as_of || data.etf_flow_date || data.eth_etf_flow_date || data.sol_etf_flow_date || '--';
     })
     .catch(() => {
       ['etfBtc','etfEth','etfSol'].forEach(id => {
@@ -7297,7 +7312,7 @@ fetchUpcomingEvents();
 setInterval(fetchUpcomingEvents, 600000);              // 10 min (file changes once per sweep)
 setInterval(tickEventCountdowns, 30000);
 </script>
-<footer class="fci-footer" id="fciFooter"><a href="/about/">About</a>·<a href="https://x.com/BadmonLano" rel="noopener">X @BadmonLano</a>·<a href="https://github.com/BadmonLano/flow-cycle" rel="noopener">GitHub</a>·Data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a></footer>
+<footer class="fci-footer" id="fciFooter"><a href="/about/">About</a>·<a href="https://x.com/BadmonLano" rel="noopener">X @BadmonLano</a>·<a href="https://github.com/BadmonLano/flow-cycle" rel="noopener">GitHub</a>·Data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>·<a href="https://farside.co.uk/" rel="noopener">ETF flows: Farside Investors</a></footer>
 <script src="assets/i18n.js" defer></script>
 <script src="assets/analytics-config.js" defer></script>
 <script src="assets/extras.js" defer></script>
