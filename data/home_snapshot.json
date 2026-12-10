@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-09T19:34:54.027526-05:00",
+  "_updated": "2026-12-09T20:15:13.088292-05:00",
   "current_state": {
     "score": 31,
     "trend": "flat",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "high",
       "confidence_pct": 97.0,
-      "reasoning": "Only 1/36 windows moved \u00b12; last five direction calls were correct HOLDs\u2014rung stays Panic unless score exits 24-31.",
-      "brains_agree": "Yes on phase=Panic and no immediate rung change; narrative silent on trade direction while analyst is SHORT the bounce",
-      "confirmed_if": "Phase score holds 24-31 through CPI while price fails the bounce and funding stays non-negative",
-      "invalidated_if": "Score breaks below 16 or above 38, or funding flips deeply negative as price stabilizes (Capitulation low vs fade)",
+      "reasoning": "Only 1/36 recent 12h windows moved \u00b12 so the score is coiled; HOLD is the statistically honest call until a clear breaker.",
+      "brains_agree": "No \u2014 analyst wanted Anger/HOLD; narrative supplied no forward phase or direction",
+      "confirmed_if": "Fear stays \u22647 and composite score remains inside the Panic band (24-31) through the CPI window",
+      "invalidated_if": "Score leaves Panic into Denial (32+) on sustained fear recovery, or a new low under ~$47,200 forces re-score",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
@@ -150,10 +150,12 @@
       },
       "bank_sensor": {
         "fires": false,
-        "status": "no_direction",
+        "status": "clock_short",
         "suggestion": "held",
         "_unvalidated": true,
-        "reason": null
+        "reason": null,
+        "reading": "only 24m left. bank needs >=30m so the second leg is not a coin flip.",
+        "time_left_min": 24
       },
       "live_bullet_last_check_iso": "2026-12-09T19:34:42.834472-05:00",
       "live_bullet_drift_vs_call_pct": 0.99
@@ -162,10 +164,10 @@
       "next_boundary_iso": "2026-12-09T20:39:45.872966-05:00",
       "slot_id": "2026-12-09-AM",
       "stamped_at": "2026-12-09T08:39:45.844580-05:00",
-      "stamped_ago_min": 654,
-      "seconds_left": 3903,
-      "minutes_left": 65,
-      "hours_left": 1.1,
+      "stamped_ago_min": 695,
+      "seconds_left": 1486,
+      "minutes_left": 24,
+      "hours_left": 0.4,
       "as_of": "2026-12-09T08:39:45.844580-05:00",
       "invalidate_if": [
         "break below 48000 flips this to down micro",
@@ -173,10 +175,10 @@
       ],
       "revision_available": true,
       "bullet": "loaded",
-      "live_bullet_last_check_iso": "2026-12-09T18:30:47.048507-05:00",
-      "live_bullet_drift_vs_call_pct": 1.255,
+      "live_bullet_last_check_iso": "2026-12-09T19:34:42.834472-05:00",
+      "live_bullet_drift_vs_call_pct": 0.99,
       "carried": false,
-      "note": "1.1h left in this 12h window (anchored to the call stamp). Your 1 re-stamp is still available. restamp grades this call NOW and rides the remainder of stamp+12h (never a fresh 12h, never an AM/PM line). unused reset is a miss of the lever."
+      "note": "0.4h left in this 12h window (anchored to the call stamp). Your 1 re-stamp is still available. restamp grades this call NOW and rides the remainder of stamp+12h (never a fresh 12h, never an AM/PM line). unused reset is a miss of the lever."
     },
     "live_bullet": {
       "last_check_iso": "2026-12-09T19:34:42.834472-05:00",
@@ -188,7 +190,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 7.0,
+      "composite": 7.2,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -196,7 +198,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 7.0,
+        "current_composite": 7.2,
         "all_conditions_met": false
       }
     },
@@ -205,10 +207,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": -15.95,
-          "gain_30d": -39.43,
-          "gain_60d": -37.59,
-          "gain_90d": -20.66,
+          "gain_7d": -16.48,
+          "gain_30d": -39.82,
+          "gain_60d": -37.99,
+          "gain_90d": -21.16,
           "acceleration": 0
         }
       },
@@ -222,7 +224,7 @@
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
           "current_multiple": 1.16,
-          "pct_of_ath": 40.2,
+          "pct_of_ath": 39.9,
           "all_time_high": 124752.53125
         }
       },
@@ -249,10 +251,10 @@
         }
       },
       "macro": {
-        "score": 12.9,
+        "score": 12.5,
         "status": "risk_off",
         "metrics": {
-          "dxy_score": 8.8,
+          "dxy_score": 7.4,
           "stablecoin_score": 0,
           "stablecoin_available": true,
           "legs_used": [
@@ -261,22 +263,22 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 246788697413.0,
+          "stablecoin_level": 246817247832.0,
           "stablecoin_source": "defillama_6_majors",
           "stablecoin_rows_same_source": 35,
-          "stablecoin_level_note": "supply $247B, 60d change -6.7% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
+          "stablecoin_level_note": "supply $247B, 60d change -6.6% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
           "vix_score": 30,
           "sp500_score": 28.3,
           "aligned_count": 0
         }
       },
       "breadth": {
-        "score": 27.7,
+        "score": 28.9,
         "status": "btc_leading",
         "metrics": {
           "eth_btc_score": null,
           "sol_btc_score": null,
-          "btc_dom_score": 27.7,
+          "btc_dom_score": 28.9,
           "btc_dom_available": true,
           "legs_used": [
             "btc_dom"
@@ -303,22 +305,22 @@
       "CPI": {
         "when_et": "Thu Dec 10 08:30 AM ET",
         "iso": "2026-12-10T08:30:00-05:00",
-        "hours_until": 13.0
+        "hours_until": 12.3
       },
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 368.5
+        "hours_until": 367.8
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 709.0
+        "hours_until": 708.3
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 1170.5
+        "hours_until": 1169.8
       }
     }
   },
