@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-11T16:10:39.048247-05:00",
+  "_updated": "2026-12-11T16:54:47.893960-05:00",
   "current_state": {
     "score": 32,
     "trend": "flat",
@@ -7,14 +7,14 @@
     "phase_source": "jordan",
     "phase_leg": "flat",
     "next_move": {
-      "predicted_phase": "Panic",
-      "direction": "HOLD",
+      "predicted_phase": "Denial",
+      "direction": "UP",
       "conviction": "medium",
-      "confidence_pct": 88.0,
-      "reasoning": "The current phase is Panic, and the market remains in a low-fear, low-conviction environment with limited directional bias.",
-      "brains_agree": "Partial agreement: both call for HOLD, but the analyst predicts a potential shift to Depression.",
-      "confirmed_if": "btc_exchange_reserves_pct_30d declines further or fear_greed remains below 10",
-      "invalidated_if": "btc_dom_fade surges above 70 or fear_greed rises above 20",
+      "confidence_pct": 38.0,
+      "reasoning": "The current Panic phase is likely to move down to Denial as fear persists and conviction remains low.",
+      "brains_agree": "No",
+      "confirmed_if": "btc_momentum_30d increases by 5+ points and etf_flows rise above 55",
+      "invalidated_if": "vix spikes above 30 and gold_strength drops below 50",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 0.5,
+      "composite": 5.9,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 0.5,
+        "current_composite": 5.9,
         "all_conditions_met": false
       }
     },
@@ -61,10 +61,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": -11.77,
-          "gain_30d": -39.7,
-          "gain_60d": -45.43,
-          "gain_90d": -42.31,
+          "gain_7d": -11.64,
+          "gain_30d": -39.61,
+          "gain_60d": -45.34,
+          "gain_90d": -42.23,
           "acceleration": 0
         }
       },
@@ -77,8 +77,8 @@
           "bottom_source": "zigzag20_cycle_low",
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
-          "current_multiple": 1.08,
-          "pct_of_ath": 37.4,
+          "current_multiple": 1.09,
+          "pct_of_ath": 37.5,
           "all_time_high": 124752.53125
         }
       },
@@ -91,24 +91,24 @@
           "fg_max_30d": 20,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": -0.0042,
+          "btc_funding": -0.0043,
           "funding_score": 0,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": -0.0042,
+          "funding_raw": -0.0043,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
         }
       },
       "macro": {
-        "score": 3.5,
+        "score": 3.6,
         "status": "risk_off",
         "metrics": {
-          "dxy_score": 3.2,
+          "dxy_score": 3.6,
           "stablecoin_score": 0,
           "stablecoin_available": true,
           "legs_used": [
@@ -127,15 +127,17 @@
         }
       },
       "breadth": {
-        "score": 0.0,
-        "status": "no_breadth_data",
+        "score": 35.5,
+        "status": "mixed_leadership",
         "metrics": {
           "eth_btc_score": null,
           "sol_btc_score": null,
-          "btc_dom_score": null,
-          "btc_dom_available": false,
-          "legs_used": [],
-          "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
+          "btc_dom_score": 35.5,
+          "btc_dom_available": true,
+          "legs_used": [
+            "btc_dom"
+          ],
+          "_dom_note": null,
           "eth_btc_chg_30d": null,
           "sol_btc_chg_30d": null
         }
@@ -157,22 +159,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 323.8
+        "hours_until": 323.1
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 664.3
+        "hours_until": 663.6
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 784.3
+        "hours_until": 783.6
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 1125.8
+        "hours_until": 1125.1
       }
     }
   },
