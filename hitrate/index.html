@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hit rate by cycle · Flow Cycle Index</title>
+  <meta name="description" content="Jordan's graded hit rate, reset every market cycle. A cycle ends when the Big-3 (BTC, ETH, SOL) pumps and then round-trips back to where the pump began." />
+  <link rel="canonical" href="https://theflowcycle.com/hitrate/" />
+  <meta name="theme-color" content="#080b10" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Flow Cycle Index" />
+  <meta property="og:title" content="Hit rate by cycle · Flow Cycle Index" />
+  <meta property="og:description" content="Every directional call, graded, with the hit rate reset each time the Big-3 pumps and round-trips." />
+  <meta property="og:url" content="https://theflowcycle.com/hitrate/" />
+  <meta property="og:image" content="https://theflowcycle.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@BadmonLano" />
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation"></script>
+  <style>
+    :root{--bg:#080b10;--surface:#0d1219;--border:rgba(255,255,255,.08);--blue:#4f9eff;--green:#00e5a0;--yellow:#f5c518;--red:#ff4d6a;--purple:#a78bfa;--text:#e2e8f0;--muted:#94a3b8}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;line-height:1.7}
+    a{color:var(--blue)}h1,h2{font-family:'Syne',sans-serif;line-height:1.2}h1 span{color:var(--blue)}
+    .wrap{max-width:980px;margin:0 auto;padding:32px 20px 60px}
+    .top{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);font-family:'Syne',sans-serif;font-weight:800;font-size:20px}
+    .top img{width:40px;height:40px;border-radius:8px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin:18px 0}
+    .muted{color:var(--muted);font-size:.9em}
+    .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:10px}
+    .stat{padding:10px;border-left:2px solid var(--green);background:rgba(0,229,160,.06)}
+    .stat .k{font-size:.62em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+    .stat .v{font-size:1.4em;font-weight:700}
+    @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}}
+    table{width:100%;border-collapse:collapse;font-size:.78em}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--border);vertical-align:top}
+    th{color:var(--muted);font-weight:400;text-transform:uppercase;letter-spacing:.06em;font-size:.85em}
+    .tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:.85em;background:#1a2332}
+    .chartbox{position:relative;height:380px}
+    footer{color:var(--muted);font-size:12px;text-align:center;margin-top:40px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="top" href="/"><img src="/assets/logo.png" alt="Flow Cycle Index logo" width="40" height="40">Flow Cycle Index</a>
+  <h1>Hit rate <span>by cycle</span></h1>
+  <p class="muted">Jordan's directional calls, graded on their 12-hour windows against the market-cap-weighted BTC + ETH + SOL move, with the hit rate starting fresh every market cycle. Partial counts as half credit, the same formula as the Track Record card. <a href="/">Back to the live dashboard</a></p>
+
+  <div class="card" id="curCard">
+    <h2 style="margin:0">Current cycle <span id="curId" class="tag"></span></h2>
+    <div class="muted" id="curWhen">Loading…</div>
+    <div class="stats">
+      <div class="stat"><div class="k">Hit rate</div><div class="v" id="curRate">--</div></div>
+      <div class="stat" style="border-color:var(--green)"><div class="k">Hits</div><div class="v" id="curH">--</div></div>
+      <div class="stat" style="border-color:var(--yellow);background:rgba(245,197,24,.06)"><div class="k">Partials</div><div class="v" id="curP">--</div></div>
+      <div class="stat" style="border-color:var(--red);background:rgba(255,77,106,.06)"><div class="k">Misses</div><div class="v" id="curM">--</div></div>
+      <div class="stat" style="border-color:var(--blue);background:rgba(79,158,255,.06)"><div class="k">Graded (n)</div><div class="v" id="curN">--</div></div>
+    </div>
+    <div class="muted" id="curPump" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Progress over time</h2>
+    <div class="chartbox"><canvas id="hrChart"></canvas></div>
+    <div class="muted" style="margin-top:8px">Green: hit rate inside the current cycle (resets at each dashed line). Blue: all-time live record. Yellow: last 20 calls. Purple, dotted: calls graded under the retired AM/PM and pre-reset models, shown for history only. Grey, right axis: the Big-3 composite, so you can see the pump and the round trip that ended each cycle.</div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Cycles</h2>
+    <div style="overflow-x:auto"><table id="cycTable"><thead><tr>
+      <th>Cycle</th><th>Dates</th><th>Pump (Big-3)</th><th>Round trip</th><th>Live hit rate</th><th>H / P / M</th><th>Older eras</th>
+    </tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">How a cycle resets</h2>
+    <p id="ruleText" class="muted"></p>
+    <p class="muted">The live track record and its July 27 clean slate are unchanged. This page splits the same graded calls by cycle; it never re-grades or removes a call.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Archives</h2>
+    <div style="overflow-x:auto"><table id="impTable"><thead><tr><th>Source</th><th>As of</th><th>Hit rate</th><th>sha256</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <footer><a href="/">Live dashboard</a> · <a href="/about/">About</a> · Prices and market caps: data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a> · <span id="upd"></span></footer>
+</div>
+<script>
+const fmt = v => (v === null || v === undefined) ? '--' : v;
+const pct = v => (v === null || v === undefined) ? '--' : v + '%';
+function rateColor(r){ return r == null ? '#94a3b8' : r >= 55 ? '#00e5a0' : r >= 45 ? '#f5c518' : '#ff4d6a'; }
+async function load(){
+  let d;
+  try { d = await (await fetch('../data/hit_rate_cycles.json?t=' + Date.now())).json(); }
+  catch(e){ document.getElementById('curWhen').textContent = 'Hit-rate data unavailable right now.'; return; }
+  const c = d.current_cycle || {}; const rec = c.record || {};
+  document.getElementById('curId').textContent = c.id || '';
+  document.getElementById('curWhen').textContent = 'Since ' + (c.start || '?') + (rec.n < 5 ? ' · building, few graded calls so far' : '');
+  const re = document.getElementById('curRate'); re.textContent = pct(rec.hit_rate_pct); re.style.color = rateColor(rec.hit_rate_pct);
+  document.getElementById('curH').textContent = fmt(rec.hits);
+  document.getElementById('curP').textContent = fmt(rec.partials);
+  document.getElementById('curM').textContent = fmt(rec.misses);
+  document.getElementById('curN').textContent = fmt(rec.n);
+  const R = d.rule || {};
+  document.getElementById('curPump').textContent = c.base != null ?
+    `Pump launch level (base): ${Math.round(c.base).toLocaleString()} on ${c.base_date} · high since: ${Math.round(c.peak).toLocaleString()} (+${c.gain_pct}%) · ` +
+    (c.pump_qualified ? `pump qualified on ${c.pump_qualified_on}; a close back at or below the base on ${R.confirm_closes} straight days ends this cycle.`
+                      : `no qualifying pump yet (needs +${R.pump_min_pct}%, a close above ${Math.round(c.pump_needed_to_arm).toLocaleString()}).`) : '';
+  document.getElementById('ruleText').textContent =
+    `A cycle ends when the Big-3 composite (BTC, ETH and SOL weighted by market cap, the same number every call is graded against) pumps at least ${R.pump_min_pct}% above the level the pump launched from, then closes back at or below that launch level on ${R.confirm_closes} straight daily closes. ` +
+    `If the market pulls back and a new pump of at least ${R.pump_min_pct}% starts from the pullback low, that low becomes the launch level. The next cycle starts the day after the round trip.`;
+  // table
+  const tb = document.querySelector('#cycTable tbody'); tb.innerHTML = '';
+  (d.cycles || []).slice().reverse().forEach(x => {
+    const r = x.record || {}; const be = x.record_by_era || {};
+    const old = ['pre_epoch_12h','legacy_ampm'].filter(k => be[k] && be[k].n).map(k => `${k === 'legacy_ampm' ? 'AM/PM model' : 'pre-reset 12h'}: ${be[k].hit_rate_pct}% n=${be[k].n}`).join('<br>') || '-';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><b>${x.id}</b> <span class="tag">${x.status}</span></td>` +
+      `<td>${x.start} → ${x.end || 'now'}</td>` +
+      `<td>${x.base_date ? Math.round(x.base).toLocaleString() + ' (' + x.base_date + ') → ' + Math.round(x.peak).toLocaleString() + ' (' + x.peak_date + '), +' + x.gain_pct + '%' : '-'}</td>` +
+      `<td>${x.round_trip_date ? x.round_trip_date + ' at ' + Math.round(x.round_trip_close).toLocaleString() + ' (' + x.drawdown_from_peak_pct + '% from peak)' : 'not yet'}</td>` +
+      `<td style="color:${rateColor(r.hit_rate_pct)};font-weight:700">${pct(r.hit_rate_pct)}</td>` +
+      `<td>${fmt(r.hits)} / ${fmt(r.partials)} / ${fmt(r.misses)} (n=${fmt(r.n)}${r.sidelined ? ', ' + r.sidelined + ' sidelined' : ''})</td>` +
+      `<td>${old}</td>`;
+    tb.appendChild(tr);
+  });
+  const it = document.querySelector('#impTable tbody'); it.innerHTML = '';
+  (d.imports || []).forEach(i => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i.label}<br><span class="muted">${i.path}</span></td><td>${i.as_of ? String(i.as_of).slice(0,16).replace('T',' ') : '-'}</td>` +
+      `<td>${i.hit_rate_pct != null ? i.hit_rate_pct + '% (' + i.hits + '/' + i.partials + '/' + i.misses + ', n=' + i.n + ')' : '-'}</td><td class="muted">${(i.sha256 || '').slice(0,12)}</td>`;
+    it.appendChild(tr);
+  });
+  document.getElementById('upd').textContent = 'Updated ' + String(d._updated || '').slice(0,16).replace('T',' ') + ' ET';
+  // chart
+  const S = d.series || [];
+  const pts = k => S.map(s => ({x: s.date, y: s[k]}));
+  const ann = {};
+  (d.cycles || []).forEach((x, i) => { if (i > 0) ann['b' + i] = {type:'line', xMin:x.start, xMax:x.start, borderColor:'rgba(245,197,24,.7)', borderDash:[5,4], borderWidth:1,
+      label:{display:true, content: x.id + ' starts', position:'start', color:'#f5c518', backgroundColor:'rgba(8,11,16,.8)', font:{size:10}}}; });
+  (d.cycles || []).forEach((x, i) => { if (x.base_date) ann['base' + i] = {type:'line', yScaleID:'y2', yMin:x.base, yMax:x.base, xMin:x.base_date, xMax:(x.round_trip_date || (S.length ? S[S.length-1].date : x.base_date)),
+      borderColor:'rgba(148,163,184,.45)', borderWidth:1, borderDash:[2,3]}; });
+  new Chart(document.getElementById('hrChart'), {
+    type:'line',
+    data:{datasets:[
+      {label:'This cycle', data:pts('cycle_cum_pct'), borderColor:'#00e5a0', borderWidth:2, pointRadius:0, spanGaps:false, yAxisID:'y'},
+      {label:'All-time live', data:pts('cum_live_pct'), borderColor:'#4f9eff', borderWidth:1.5, pointRadius:0, yAxisID:'y'},
+      {label:'Rolling 20 calls', data:pts('rolling20_pct'), borderColor:'#f5c518', borderWidth:1, pointRadius:0, yAxisID:'y'},
+      {label:'Old grading models', data:pts('old_model_cum_pct'), borderColor:'#a78bfa', borderDash:[2,3], borderWidth:1, pointRadius:0, yAxisID:'y'},
+      {label:'Big-3 composite', data:pts('composite'), borderColor:'rgba(148,163,184,.55)', backgroundColor:'rgba(148,163,184,.06)', fill:true, borderWidth:1, pointRadius:0, spanGaps:true, yAxisID:'y2'}
+    ]},
+    options:{responsive:true, maintainAspectRatio:false, interaction:{mode:'index', intersect:false},
+      plugins:{legend:{labels:{color:'#94a3b8', boxWidth:12, font:{size:11}}}, annotation:{annotations:ann}},
+      scales:{x:{type:'time', time:{unit:'month'}, ticks:{color:'#94a3b8'}, grid:{color:'rgba(255,255,255,.04)'}},
+              y:{min:0, max:100, ticks:{color:'#94a3b8', callback:v => v + '%'}, grid:{color:'rgba(255,255,255,.05)'}},
+              y2:{position:'right', ticks:{color:'#64748b'}, grid:{display:false}}}}
+  });
+}
+load();
+</script>
+</body>
+</html>
