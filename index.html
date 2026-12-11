@@ -4338,28 +4338,39 @@ function loadETFFlows() {
       // field is etf_net_total_musd (NOT etf_net_total, which is full dollars).
       // Stale print (etf_status = excluded_stale): rows say "stale" and the as-of date is shown - old
       // numbers are never presented as today's flows.
+      // FC-17 B: the source can be Farside or TFTC (CC BY 4.0, BTC only). Per-coin status: a coin the source
+      // did not supply shows n/a; a stale print says "stale" and names its source; the credit follows the source.
       const stale = data.etf_status === 'excluded_stale';
+      const srcName = data.etf_source_label || '';
       const fmt = (m) => (m == null || isNaN(m))
         ? '--'
         : (m >= 0 ? '+$' : '-$') + Math.abs(m).toFixed(1) + 'M';
-      const setRow = (id, m, sc) => {
+      const setRow = (id, m, sc, status) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.textContent = stale ? 'stale' : fmt(m);
-        el.className = 'etf-flow ' + (stale || m == null || isNaN(m) ? '' : (m >= 0 ? 'up' : 'down'));
+        const st_ = status || (stale ? 'excluded_stale' : 'fresh');
+        const na = st_ === 'unavailable' || (st_ !== 'excluded_stale' && (m == null || isNaN(m)));
+        el.textContent = st_ === 'excluded_stale' ? 'stale' : (na ? 'n/a' : fmt(m));
+        el.className = 'etf-flow ' + (st_ !== 'fresh' || m == null || isNaN(m) ? '' : (m >= 0 ? 'up' : 'down'));
         const se = document.getElementById(id + 'Score');
-        if (se) se.textContent = (!stale && sc != null && !isNaN(sc)) ? '· ' + Math.round(sc) + '/100' : '';
+        if (se) se.textContent = (st_ === 'fresh' && sc != null && !isNaN(sc)) ? '· ' + Math.round(sc) + '/100' : '';
       };
-      setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score);
-      setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score);
-      setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score);
+      setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score, data.etf_status);
+      setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score, data.etf_status_eth || (stale ? 'excluded_stale' : null));
+      setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score, data.etf_status_sol || (stale ? 'excluded_stale' : null));
       const st = document.getElementById('etfStaleTag');
-      if (st) st.style.display = stale ? '' : 'none';
+      if (st) { st.style.display = stale ? '' : 'none'; st.textContent = '\u00b7 stale' + (srcName ? ' (' + srcName + ')' : ''); }
       const lbl = document.getElementById('etfDateLabel');
       if (lbl) lbl.textContent = stale ? 'Stale - last print' : 'As of';
       const cr = document.getElementById('etfCredit');
       if (cr && data.etf_credit) cr.textContent = data.etf_credit;
-      if (cr && data.etf_credit_url) cr.href = data.etf_credit_url;
+      if (cr) { if (data.etf_credit_url) cr.href = data.etf_credit_url; else if (data.etf_credit) cr.removeAttribute('href'); }
+      const fc = document.getElementById('fciEtfCredit');
+      if (fc && data.etf_credit) {
+        fc.textContent = data.etf_credit;
+        if (data.etf_credit_url) fc.href = data.etf_credit_url; else fc.removeAttribute('href');
+        const f2 = document.getElementById('fciEtfCredit2'); if (f2) f2.style.display = 'none';
+      }
       const d = document.getElementById('etfDate');
       if (d) d.textContent = data.etf_as_of || data.etf_flow_date || data.eth_etf_flow_date || data.sol_etf_flow_date || '--';
     })
@@ -7312,7 +7323,7 @@ fetchUpcomingEvents();
 setInterval(fetchUpcomingEvents, 600000);              // 10 min (file changes once per sweep)
 setInterval(tickEventCountdowns, 30000);
 </script>
-<footer class="fci-footer" id="fciFooter"><a href="/about/">About</a>·<a href="https://x.com/BadmonLano" rel="noopener">X @BadmonLano</a>·<a href="https://github.com/BadmonLano/flow-cycle" rel="noopener">GitHub</a>·Data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>·<a href="https://farside.co.uk/" rel="noopener">ETF flows: Farside Investors</a></footer>
+<footer class="fci-footer" id="fciFooter"><a href="/about/">About</a>·<a href="https://x.com/BadmonLano" rel="noopener">X @BadmonLano</a>·<a href="https://github.com/BadmonLano/flow-cycle" rel="noopener">GitHub</a>·Data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>·<a id="fciEtfCredit" href="https://farside.co.uk/" rel="noopener">ETF flows: Farside Investors</a><span id="fciEtfCredit2">·<a href="https://www.tftc.io/bitcoin-etf-flows" rel="noopener">ETF flows: TFTC (CC BY 4.0)</a></span></footer>
 <script src="assets/i18n.js" defer></script>
 <script src="assets/analytics-config.js" defer></script>
 <script src="assets/extras.js" defer></script>
