@@ -35,12 +35,15 @@
   ]}
   </script>
   <meta name="theme-color" content="#080b10" />
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-crosshair@1.2.0/dist/chartjs-plugin-crosshair.min.js"></script>
+  <!-- FC-36: every chart script pinned to an exact version with SRI. Order: Hammer, Chart.js, adapter, annotation, zoom.
+       chartjs-plugin-crosshair 1.2.0 was dropped (it fought zoom 2.0.1); assets/flow_chart_tools.js draws the crosshair. -->
+  <script src="https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js" integrity="sha384-Cs3dgUx6+jDxxuqHvVH8Onpyj2LF1gKZurLDlhqzuJmUqVYMJ0THTWpxK5Z086Zm" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.6.3/dist/chart.umd.min.js" integrity="sha384-15+MaZPOQzB6LgzespevqKOM2SRE6r5627BhWsFOtm0OQQS0adbw35Gsmt3mxPVE" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js" integrity="sha384-cVMg8E3QFwTvGCDuK+ET4PD341jF3W8nO1auiXfuZNQkzbUUiBGLsIQUE+b1mxws" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.1.0/dist/chartjs-plugin-annotation.min.js" integrity="sha384-3N9GHhCtN3CQef6tNfqgZlv7sQLYIkcChN+uaTZ7xVdzKYp/SjBNPxa92+hM7EAY" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js" integrity="sha384-zPzbVRXfR492Sd5D+HydTYCxxgHAfgVO8KERbLlpeH5unsmbAEXrscGUUqLZG9BM" crossorigin="anonymous"></script>
+  <script src="assets/flow_chart_tools.js?v=fc36"></script>
+  <script src="assets/flow_cycle_percentile.js?v=fc36"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
@@ -323,6 +326,39 @@
     .chart-wrap {
       position: relative;
       height: 460px;
+    }
+    /* FC-36 chart tools: view mode lets the page scroll vertically and gives
+       horizontal drags + pinch to the chart; draw mode takes every touch. */
+    #mainChart { touch-action: pan-y !important; }
+    #mainChart.fct-drawing { touch-action: none !important; }
+    .chart-row2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: -6px 0 10px; }
+    .chart-row2 .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
+    .fct-toolbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 0 0 10px; }
+    .fct-toolbar button { background: var(--surface2); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 6px; font-family: var(--font-mono); font-size: 0.65em; padding: 5px 10px; cursor: pointer; min-height: 32px; min-width: 32px; }
+    .fct-toolbar button.on { background: rgba(79,158,255,0.15); border-color: var(--blue); color: var(--blue); }
+    .fct-toolbar button:disabled { opacity: 0.4; cursor: default; }
+    .fct-mode { font-family: var(--font-mono); font-size: 0.6em; color: var(--muted); letter-spacing: 0.06em; margin-left: 4px; }
+    .tf-btn, .chart-action-btn { min-height: 32px; }
+    .fct-card { position: absolute; z-index: 20; min-width: 200px; max-width: 280px; background: rgba(13,18,25,0.97);
+      border: 1px solid rgba(79,158,255,0.5); border-radius: 8px; padding: 10px 12px 10px; font-family: var(--font-mono);
+      font-size: 11px; color: #e2e8f0; box-shadow: 0 6px 24px rgba(0,0,0,0.5); }
+    .fct-card-t { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 13px; margin: 0 22px 6px 0; }
+    .fct-card-r { display: flex; justify-content: space-between; gap: 10px; padding: 2px 0; border-bottom: 1px dashed rgba(255,255,255,0.06); }
+    .fct-card-r span { color: var(--muted); }
+    .fct-card-p { margin-top: 6px; line-height: 1.45; color: #cbd5e1; max-height: 140px; overflow: auto; }
+    .fct-card-x { position: absolute; top: 4px; right: 4px; width: 32px; height: 32px; border: 0; background: transparent; color: var(--muted); font-size: 14px; cursor: pointer; }
+    .fct-chip { position: absolute; z-index: 21; display: flex; gap: 6px; }
+    .fct-chip button { min-height: 32px; padding: 4px 10px; border-radius: 6px; border: 1px solid #ff4d6a; background: rgba(13,18,25,0.95); color: #ff4d6a; font-family: var(--font-mono); font-size: 11px; cursor: pointer; }
+    .fct-chip button[data-a="x"] { border-color: var(--border); color: var(--muted); }
+    .fct-chip button[data-a="ok"] { border-color: #00e5a0; color: #00e5a0; }
+    .fct-chip input { min-height: 32px; width: 150px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: rgba(13,18,25,0.95); color: var(--text); font-family: var(--font-mono); font-size: 16px; }
+    .cycle-index-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 90px; }
+    .cycle-pct { font-family: var(--font-mono); font-size: 0.62em; color: var(--muted); letter-spacing: 0.04em; line-height: 1.3; max-width: 130px; }
+    .cycle-pct b { color: var(--text); }
+    @media (max-width: 700px) {
+      .chart-wrap { height: 480px; }
+      .tf-btn, .chart-action-btn { padding: 6px 10px; }
     }
 
     /* chart controls */
@@ -1168,7 +1204,7 @@
 
     <!-- Main chart -->
     <div class="card">
-      <div class="card-label">Flow Cycle Index · 2017–present · AI Annotations</div>
+      <div class="card-label">Flow Cycle Index · 2017–present · Annotations</div>
       <div class="chart-controls">
         <div class="tf-group">
           <button class="tf-btn" onclick="setTimeframe(30)">1M</button>
@@ -1178,18 +1214,37 @@
           <button class="tf-btn active" onclick="setTimeframe(0)" id="tfAll">ALL</button>
         </div>
         <div class="chart-actions">
-          <button class="chart-action-btn" id="toggleMarkers" onclick="toggleMarkers()">◌ AI Markers</button>
+          <button class="chart-action-btn on" id="toggleKeyMoments" onclick="toggleKeyMoments()" title="Real BTC tops and lows from data/cycle_turns.json. Big pins are major turns. Tap a pin for its card.">◉ Key Moments</button>
+          <button class="chart-action-btn" id="toggleMarkers" onclick="toggleMarkers()" title="Runs of pattern detections from data/chart_markers.json merged into shaded zones (same analog, gaps up to 3 days). Tap a zone for its card.">◌ Pattern Zones</button>
+          <button class="chart-action-btn" id="toggleCycles" onclick="toggleCycles()" title="Hit-rate cycles from data/hit_rate_cycles.json: the Big-3 composite, resets, base, peak and arm levels (composite units, own axis).">◌ Cycles</button>
+          <button class="chart-action-btn" id="toggleJordanCalls" onclick="toggleJordanCalls()" title="Jordan's graded calls from data/call_cycle.json: green hit, amber partial, red miss, grey sidelined.">◌ Jordan Calls</button>
           <button class="chart-action-btn" id="toggleAnnotationsBtn" onclick="toggleAnnotationsBtn()" title="Jordan's shapes: pattern callouts, trendlines and event markers on the chart. Off by default for a clean canvas.">◌ Jordan</button>
           <button class="chart-action-btn on" id="togglePrediction" onclick="togglePrediction()">◉ Forecast</button>
-          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="SAME-DATE inverse of the forecast (100 - fc on each date), per the Sprint 43 doctrine. A falsifiable mirror, not an independent model — when the forecast is pinned at the origin, DA's residual is pure arithmetic off it.">◉ Devil's Advocate</button>
+          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="SAME-DATE inverse of the forecast (100 - fc on each date), per the Sprint 43 doctrine, eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only; the exact 100 - fc values still feed the next-peak markers). A falsifiable mirror, not an independent model — when the forecast is pinned at the origin, DA's residual is pure arithmetic off it.">◉ Devil's Advocate</button>
           <button class="chart-action-btn on" id="toggleJ6" onclick="toggleJ6()" title="Jordan-curated curve (green) — Jordan's editorial overrides layered on the bot envelope tilt.">◉ J6</button>
           <button class="chart-action-btn" onclick="resetZoom()" title="Reset zoom">⊙ Reset</button>
         </div>
       </div>
+      <div class="chart-row2" id="priceControls">
+        <button class="chart-action-btn on" id="toggleBtc" onclick="togglePriceSeries('btc')" title="BTC daily close from data/chart_history.json on the right axis">◉ BTC</button>
+        <button class="chart-action-btn on" id="toggleLog" onclick="togglePriceLog()" title="Log or linear BTC price axis (the score axis stays linear 0-100)">LOG</button>
+        <button class="chart-action-btn" id="toggleEth" onclick="togglePriceSeries('eth')" title="ETH daily close on its own hidden log axis">◌ ETH</button>
+        <button class="chart-action-btn" id="toggleSol" onclick="togglePriceSeries('sol')" title="SOL daily close on its own hidden log axis">◌ SOL</button>
+      </div>
+      <div class="fct-toolbar" id="fctToolbar" aria-label="Drawing tools">
+        <button type="button" data-act="view" class="on" title="View mode: drag to pan, pinch to zoom">✋ View</button>
+        <button type="button" data-tool="trend" title="Trend line (drag)">╱ Trend</button>
+        <button type="button" data-tool="hline" title="Horizontal price level (tap)">― Level</button>
+        <button type="button" data-tool="zone" title="Zone / rectangle (drag)">▭ Zone</button>
+        <button type="button" data-tool="note" title="Text note (tap)">✎ Note</button>
+        <button type="button" data-act="undo" title="Undo last drawing">↶ Undo</button>
+        <button type="button" data-act="clear" title="Clear all drawings">⌫ Clear</button>
+        <span class="fct-mode" id="fctModeLabel"></span>
+      </div>
       <div class="chart-wrap" style="position:relative">
         <canvas id="mainChart"></canvas>
       </div>
-      <div style="margin-top: 14px; display: none;">
+      <div style="margin-top: 14px;">
         <div style="font-size: 0.6em; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">Overlay Indicators</div>
         <div class="overlay-toggles" id="overlayToggles">
           <!-- Filled in by JS -->
@@ -1199,7 +1254,10 @@
 
     <!-- Cycle status -->
     <div class="cycle-status">
-      <div class="cycle-index" id="cycleIndex">--</div>
+      <div class="cycle-index-wrap">
+        <div class="cycle-index" id="cycleIndex">--</div>
+        <div class="cycle-pct" id="cyclePctTag" title="Where today's score sits among this cycle's daily scores (cycle = latest major low in data/cycle_turns.json to today). The 0-100 score itself is unchanged."></div>
+      </div>
       <div class="cycle-info">
         <div class="cycle-phase" id="cyclePhase">Loading...</div>
         <div class="cycle-advice" id="cycleAdvice">Live crypto market cycle read for BTC, ETH, and SOL: emotional phase, blow-off top risk, and graded directional calls. Fetching market data...</div>
@@ -1767,7 +1825,7 @@
         <button class="card-label-action" onclick="refreshMarkers()" title="Refresh">↻</button>
       </div>
       <div style="font-size:0.7em; color:var(--muted); margin:4px 0 8px; line-height:1.45;">
-        The engine stamps a detection every sweep — the live read is at the top, Jordan's words on it below. <b>Chart pins are off by default</b>; toggle <b>◌ AI Markers</b> to see them. A detection is only called HIGH when the analog cluster actually separates — a strong similarity against an unresolved cluster is a regime rhyme, not an identified turn.
+        The engine stamps a detection every sweep — the live read is at the top, Jordan's words on it below. <b>Chart pins are off by default</b>; toggle <b>◌ Pattern Zones</b> to see them as shaded runs. A detection is only called HIGH when the analog cluster actually separates — a strong similarity against an unresolved cluster is a regime rhyme, not an identified turn.
       </div>
       <div class="markers-list" id="markersList">
         <div style="color: var(--muted); font-size: 0.75em; text-align: center; padding: 20px;">Loading...</div>
@@ -1875,6 +1933,7 @@ const OVERLAYS = {
   etf_net_total:     { label: 'BTC ETF Net Flows', color: '#00e5a0', axis: 'y1', scale: 1,    unit: 'M',
                        get: e => (e.etf_net_total_musd != null ? e.etf_net_total_musd : (e.etf_net_total != null ? e.etf_net_total / 1e6 : null)) },  // FC-17 A: $M (Farside Investors)
   etf_flows_score:   { label: 'ETF Flow Score',    color: '#7cf5c9', axis: 'y1', scale: 1,    unit: '' },
+  bnb_price:         { label: 'BNB',               color: '#f3ba2f', axis: 'y1', scale: 1,    unit: '$' },  // FC-36: indicator_history bnb_price (2017-08-13 on). XRP is not stored.
 };
 const activeOverlays = new Set();  // which ones are toggled on
 
@@ -1986,7 +2045,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
         yAxisID: 'y', order: 2,
       },
       {
-        label: "Devil's Advocate", key: 'da', data: daPoints,
+        label: "Devil's Advocate (eased from today over 4 weeks)", key: 'da', data: daPoints,
         borderColor: '#a855f7',
         borderDash: [8, 4],
         fill: false, tension: 0.3,
@@ -2004,7 +2063,21 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
         pointHoverBackgroundColor: '#00e5a0',
         borderWidth: 2,
         yAxisID: 'y', hidden: false, order: 2,
-      }
+      },
+      // FC-36 price series (data/chart_history.json). Numeric x (epoch ms), sorted,
+      // parsing:false. Zero/null prices are dropped so the log axis never sees them.
+      { label: 'BTC price', key: 'btc', data: [], parsing: false, normalized: true,
+        borderColor: 'rgba(247,147,26,0.9)', borderWidth: 1.3, pointRadius: 0, pointHoverRadius: 3,
+        tension: 0, fill: false, yAxisID: 'yBtc', order: 5, spanGaps: true },
+      { label: 'ETH price', key: 'eth', data: [], parsing: false, normalized: true, hidden: true,
+        borderColor: 'rgba(140,140,255,0.85)', borderWidth: 1.1, pointRadius: 0, pointHoverRadius: 3,
+        tension: 0, fill: false, yAxisID: 'yEth', order: 6, spanGaps: true },
+      { label: 'SOL price', key: 'sol', data: [], parsing: false, normalized: true, hidden: true,
+        borderColor: 'rgba(20,241,149,0.75)', borderWidth: 1.1, pointRadius: 0, pointHoverRadius: 3,
+        tension: 0, fill: false, yAxisID: 'ySol', order: 6, spanGaps: true },
+      { label: 'Big-3 composite', key: 'cyc', data: [], parsing: false, normalized: true, hidden: true,
+        borderColor: 'rgba(45,212,191,0.9)', borderWidth: 1.4, pointRadius: 0, pointHoverRadius: 3,
+        tension: 0, fill: false, yAxisID: 'yComp', order: 6, spanGaps: true }
       // Overlay datasets added dynamically
     ]
   },
@@ -2059,7 +2132,21 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
         ticks: { color: '#4a5568', font: { family: 'Space Mono', size: 10 } },
         border: { color: 'transparent' },
         display: false,  // shown when an overlay toggled
-      }
+      },
+      // FC-36: BTC price axis (log by default, Log/Linear toggle). Index axis 'y' stays linear 0-100.
+      yBtc: {
+        type: 'logarithmic', position: 'right',
+        grid: { display: false },
+        ticks: { color: 'rgba(247,147,26,0.75)', font: { family: 'Space Mono', size: 10 }, maxTicksLimit: 8,
+                 callback: function(v) { return _fmtBtcTick(this, v); } },
+        border: { color: 'transparent' },
+      },
+      yEth:  { type: 'logarithmic', display: false },
+      ySol:  { type: 'logarithmic', display: false },
+      yComp: { type: 'linear', display: false, position: 'right', grid: { display: false },
+               ticks: { color: 'rgba(45,212,191,0.8)', font: { family: 'Space Mono', size: 10 }, maxTicksLimit: 6,
+                        callback: function(v) { return _fmtAxisPrice(v); } },
+               border: { color: 'transparent' } }
     },
     plugins: {
       legend: { display: false },
@@ -2096,7 +2183,14 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
             if (ds.key === 'fcBandLower' || ds.key === 'fcBandUpper') return null;
             if (ds.key === 'hist')  return `  Flow Score: ${Math.round(val)}`;
             if (ds.key === 'fc')    return `  Forecast: ${Math.round(val)}`;
-            if (ds.key === 'da')    return `  Devil's Advocate: ${Math.round(val)}`;
+            if (ds.key === 'da')    return `  Devil's Advocate (eased from today over 4 weeks): ${Math.round(val)}`;
+            if (ds.key === 'btc' || ds.key === 'eth' || ds.key === 'sol') {
+              // hist point already prints BTC/ETH/SOL in afterBody; only label when no hist row is under the cursor
+              const hasHist = ctx.chart.tooltip && (ctx.chart.tooltip.dataPoints || []).some(dp => dp.dataset && dp.dataset.key === 'hist');
+              if (ds.__lineHidden) return null;   // FC-36: BTC line toggled off (the axis stays so pins keep their place)
+              return hasHist ? null : `  ${ds.label}: ${_fmtAxisPrice(val)}`;
+            }
+            if (ds.key === 'cyc')   return `  Big-3 composite: ${Math.round(val).toLocaleString()}`;
             if (ds.key === 'j6')    return `  J6 (Jordan): ${Math.round(val)}`;
             // Overlay datasets
             const key = ds.__overlayKey;
@@ -2122,6 +2216,9 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
               if (p.btc) lines.push(`  BTC: $${Math.round(p.btc).toLocaleString()}`);
               if (p.eth) lines.push(`  ETH: $${Math.round(p.eth).toLocaleString()}`);
               if (p.sol) lines.push(`  SOL: $${Number(p.sol).toLocaleString(undefined,{maximumFractionDigits:2})}`);
+              // FC-36: own-cycle percentile for this day (assets/flow_cycle_percentile.js)
+              const cp = (window._cyclePctModel && p.x) ? window._cyclePctModel.byDate[p.x] : null;
+              if (cp && window.FlowCyclePct) lines.push(`  Cycle: ${window.FlowCyclePct.label(cp)}${cp.window ? ' (since ' + cp.window + ')' : ''}`);
             }
             const fwd = items.find(it => it.dataset && ['fc','j6','da'].includes(it.dataset.key));
             if (fwd && (PRICE_PROJ || J6_PRICE_PROJ)) {
@@ -2166,27 +2263,23 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
         zoom: {
           wheel: { enabled: true, speed: 0.1 },
           pinch: { enabled: true },
-          mode: 'xy',  // zoom in BOTH axes
+          mode: 'x',   // FC-36: x only now that there are several y axes (score, BTC log, overlays)
           drag: {
             enabled: false,  // click+drag is for PAN, not box-zoom (use wheel/pinch for zoom)
           },
         },
         pan: {
           enabled: true,
-          mode: 'xy',     // pan in BOTH axes
+          mode: 'x',      // FC-36: x only (see zoom.mode)
           threshold: 0,    // start panning on first pixel of mouse drag (no dead zone)
           modifierKey: null,  // no modifier needed, plain click+drag works
         },
         limits: {
-          x: { min: 'original', max: 'original' },
+          x: { min: 'original', max: 'original' },  // FC-36: replaced with real data bounds by _setZoomLimits() once history loads
           y: { min: -3, max: 104 },  // match scale headroom so peaks/markers at 0 and 100 don't clip
         },
       },
-      crosshair: {
-        line: { color: 'rgba(255,255,255,0.15)', width: 1, dashPattern: [4, 4] },
-        sync: { enabled: false },
-        zoom: { enabled: false },
-      },
+      // FC-36: crosshair now drawn by assets/flow_chart_tools.js (plugin dropped).
     }
   },
   plugins: [{
@@ -2211,10 +2304,149 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
       ctx.fillText('TODAY', x, c.chartArea.top - 3);
       ctx.restore();
     }
-  }]
+  }, (window.FlowChartTools ? window.FlowChartTools.plugin : { id: 'fctMissing' })]
 });
 
 chart._markerCache = [];   // stored markers for reapplication after zoom
+
+// ═══════════════════════════════════════════════════════════════════════════
+// FC-36 HELPERS (front end only): local-date parsing, price axis format,
+// refresh guard, BTC/ETH/SOL series, log toggle, own-cycle percentile tag.
+// ═══════════════════════════════════════════════════════════════════════════
+// 'YYYY-MM-DD' -> local midnight (new Date('YYYY-MM-DD') is UTC midnight, a few
+// hours off the score points, which are parsed as local T00:00:00).
+function _localDay(s) {
+  if (s instanceof Date) return s;
+  if (typeof s === 'number') return new Date(s);
+  if (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(s + 'T00:00:00');
+  return new Date(s);
+}
+function _fmtAxisPrice(v) {
+  if (v == null || !isFinite(v)) return '';
+  const a = Math.abs(v);
+  if (a >= 1e6) return '$' + (v / 1e6).toFixed(1).replace(/\.0$/, '') + 'M';
+  if (a >= 1e4) return '$' + Math.round(v / 1e3) + 'k';
+  if (a >= 1e3) return '$' + (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'k';
+  if (a >= 1)   return '$' + Math.round(v);
+  return '$' + Number(v).toFixed(2);
+}
+// log axis: only label 1/2/5 x 10^n so the axis stays readable
+function _fmtBtcTick(scale, v) {
+  if (scale && scale.type === 'logarithmic' && v > 0) {
+    const m = v / Math.pow(10, Math.floor(Math.log10(v)));
+    if (![1, 2, 5].some(k => Math.abs(m - k) < 1e-6)) return '';
+  }
+  return _fmtAxisPrice(v);
+}
+// Wrap a chart-refreshing function: skip (and retry in 6s) while the user is
+// drawing or touched the chart in the last 5s; keep the x window (zoom/pan).
+function _chartGuard(fn) {
+  let pending = false;
+  const run = () => {
+    if (window.FlowChartTools && window.FlowChartTools.busy()) {
+      if (!pending) { pending = true; setTimeout(() => { pending = false; run(); }, 6000); }
+      return;
+    }
+    const xs = chart.options.scales.x;
+    const keep = { min: xs.min, max: xs.max };
+    let r;
+    try { r = fn(); } catch (e) { console.log('refresh err', e); }
+    Promise.resolve(r).catch(() => {}).finally(() => {
+      if ((keep.min != null || keep.max != null) && (xs.min !== keep.min || xs.max !== keep.max)) {
+        xs.min = keep.min; xs.max = keep.max; chart.update('none');
+      }
+    });
+  };
+  return run;
+}
+let _lastLiveScore = null;
+// Pan/zoom limits from the real data span (history start to the end of the 2-year
+// forward lines), with a 7-day minimum window so a pinch can't collapse the axis.
+function _setZoomLimits(rows) {
+  const z = chart.options.plugins.zoom;
+  if (!z || !rows || !rows.length) return;
+  const D = 86400000;
+  const first = _localDay(rows[0].date).getTime(), last = _localDay(rows[rows.length - 1].date).getTime();
+  // Write into the raw config object (assigning an object through Chart.js's
+  // options proxy recurses), then let the next update re-resolve it.
+  const raw = chart.config.options.plugins.zoom.limits;
+  raw.x = { min: first - 30 * D, max: last + (2 * 365 + 45) * D, minRange: 7 * D };
+}
+function _buildPriceSeries(rows) {
+  window._chartHistoryRows = rows;
+  _setZoomLimits(rows);
+  ['btc', 'eth', 'sol'].forEach(k => {
+    const ds = chart.data.datasets.find(d => d.key === k);
+    if (!ds) return;
+    ds.data = rows.filter(r => r[k] != null && isFinite(r[k]) && Number(r[k]) > 0)   // log needs > 0
+                  .map(r => ({ x: _localDay(r.date).getTime(), y: Number(r[k]) }));
+  });
+}
+function togglePriceSeries(k) {
+  const ds = chart.data.datasets.find(d => d.key === k);
+  if (!ds) return;
+  const bid = { btc: 'toggleBtc', eth: 'toggleEth', sol: 'toggleSol' }[k];
+  let off;
+  if (k === 'btc') {
+    // BTC: hide ONLY the line. The dataset stays "visible" to Chart.js and the yBtc axis stays on,
+    // so the axis range stays pinned to the BTC data and every pin / call / drawing (all on yBtc)
+    // keeps its pixel position. Hover points and the tooltip row are turned off too.
+    if (ds.__lineColor == null) ds.__lineColor = ds.borderColor;
+    ds.__lineHidden = !ds.__lineHidden;
+    ds.borderColor = ds.__lineHidden ? 'rgba(0,0,0,0)' : ds.__lineColor;
+    ds.pointHoverRadius = ds.__lineHidden ? 0 : 3;
+    off = ds.__lineHidden;
+  } else {
+    ds.hidden = !ds.hidden; off = ds.hidden;
+  }
+  const b = document.getElementById(bid);
+  if (b) { b.classList.toggle('on', !off); b.textContent = (off ? '◌ ' : '◉ ') + k.toUpperCase(); }
+  chart.update('none');
+}
+function _applyBtcScaleType(type) {
+  const sc = chart.options.scales.yBtc;
+  sc.type = (type === 'linear') ? 'linear' : 'logarithmic';
+  const b = document.getElementById('toggleLog');
+  if (b) { b.textContent = sc.type === 'logarithmic' ? 'LOG' : 'LIN'; b.classList.toggle('on', sc.type === 'logarithmic'); }
+}
+function togglePriceLog() {
+  const next = chart.options.scales.yBtc.type === 'logarithmic' ? 'linear' : 'logarithmic';
+  _applyBtcScaleType(next);
+  try { localStorage.setItem('flowcycle.btcScale.v1', next); } catch (e) {}
+  chart.update('none');
+}
+try { const _pref = localStorage.getItem('flowcycle.btcScale.v1'); if (_pref) { _applyBtcScaleType(_pref); chart.update('none'); } } catch (e) {}
+
+// Own-cycle percentile (assets/flow_cycle_percentile.js). Ranks the stored score;
+// never changes it.
+let _cycleTurns = null;
+async function _buildCyclePct(rows) {
+  if (!window.FlowCyclePct) return;
+  try {
+    if (!_cycleTurns) {
+      const r = await fetch('data/cycle_turns.json?t=' + Date.now());
+      if (r.ok) _cycleTurns = await r.json();
+    }
+    if (!_cycleTurns) return;
+    window._cyclePctModel = window.FlowCyclePct.build(_cycleTurns, rows);
+    renderCyclePctTag();
+  } catch (e) { console.log('cycle pct failed', e); }
+}
+function renderCyclePctTag() {
+  const el = document.getElementById('cyclePctTag');
+  const P = window.FlowCyclePct, M = window._cyclePctModel, rows = window._chartHistoryRows;
+  if (!el || !P || !M || !rows || !rows.length) return;
+  const last = rows[rows.length - 1];
+  const score = (_lastLiveScore != null && isFinite(_lastLiveScore)) ? _lastLiveScore : (last ? last.index : null);
+  const rec = P.current(M, rows, score);
+  if (!rec) { el.textContent = ''; return; }
+  const low = (M.lows || []).find(l => l.date === rec.window);
+  el.innerHTML = rec.early ? _escapeHtml(P.label(rec))
+               : '<b>' + _escapeHtml(P.ordinal(rec.pct)) + '</b> percentile of this cycle';
+  el.title = `Cycle = latest major low in cycle_turns.json (${rec.window}${low && low.price ? ', BTC $' + Math.round(low.price).toLocaleString() : ''}) to today. ` +
+             `Share of the ${rec.n} daily scores in chart_history.json since then that are at or below today's score ${Math.round(score)}` +
+             `${rec.missing ? ' (' + rec.missing + ' calendar days missing from chart_history, not counted)' : ''}. The 0-100 score is unchanged.`;
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // PHASE LOGIC (preserved)
@@ -2462,6 +2694,8 @@ function renderPhaseBar(phaseCall, score, nextMove) {
 
   if (score !== null && score !== undefined && !isNaN(score)) {
     idxEl.textContent = Math.round(score);
+    _lastLiveScore = Number(score);
+    if (typeof renderCyclePctTag === 'function') renderCyclePctTag();
   }
 
   const phase = phaseCall && phaseCall.value;
@@ -3943,40 +4177,310 @@ async function fetchMarkers() {
   } catch(e) { console.log('markers fetch failed', e); }
 }
 
+// ═══════════════════════════════════════════════════════════════════════════
+// FC-36 REAL MARKUP (front end only). Replaces the old AI-marker vertical lines.
+//   Pattern Zones  <- data/chart_markers.json   (keys pz_*)
+//   Key Moments    <- data/cycle_turns.json     (keys km_*)
+//   Cycles         <- data/hit_rate_cycles.json (keys cy_*, dataset 'cyc', axis yComp)
+//   Jordan Calls   <- data/call_cycle.json      (keys jc_*)
+// Every pin/zone is a chartjs-plugin-annotation object with a click handler that
+// opens a tap card (FlowChartTools.showCard), hit tolerance 12px for touch.
+// ═══════════════════════════════════════════════════════════════════════════
+const _TIER_RANK  = { CRITICAL: 4, HIGH: 3, MED: 2, LOW: 1 };
+const _ZONE_ALPHA = { 4: 0.14, 3: 0.10, 2: 0.08, 1: 0.045 };
+const _ZONE_RGB   = { BLOWOFF_TOP: '255,77,106', ACCUMULATION_BOTTOM: '0,229,160', TRANSITION: '79,158,255' };
+const _DAY_MS = 86400000;
+function _humanName(s) { return String(s || '').replace(/_/g, ' '); }
+function _fmtDay(ms) { return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
+function _fmtUsd(v) { return (v == null || !isFinite(v)) ? '' : '$' + Number(v).toLocaleString('en-US', { maximumFractionDigits: v >= 100 ? 0 : 2 }); }
+function _card(card, ev) {
+  if (!window.FlowChartTools || !ev) return;
+  window.FlowChartTools.showCard(card, ev.x, ev.y);
+}
+function _clearAnn(prefix) {
+  const ann = chart.options.plugins.annotation.annotations;
+  Object.keys(ann).forEach(k => { if (k.startsWith(prefix)) delete ann[k]; });
+  return ann;
+}
+function _setToggleBtn(id, on, label) {
+  const b = document.getElementById(id);
+  if (b) { b.classList.toggle('on', on); b.textContent = (on ? '◉ ' : '◌ ') + label; }
+}
+
+// ---- Pattern Zones --------------------------------------------------------
+// Runs of the same best_match with gaps of up to 3 missing days collapse into one box.
+function buildPatternZones(markers) {
+  const by = {};
+  (markers || []).forEach(m => {
+    if (!m || !m.date || !m.best_match) return;
+    (by[m.best_match] = by[m.best_match] || []).push(m);
+  });
+  const runs = [];
+  Object.keys(by).forEach(name => {
+    const arr = by[name].slice().sort((a, b) => ((a.date + (a.timestamp || '')) < (b.date + (b.timestamp || '')) ? -1 : 1));
+    let run = null;
+    arr.forEach(m => {
+      const d = _localDay(m.date).getTime();
+      if (run && (d - run.lastMs) <= 4 * _DAY_MS) { run.items.push(m); run.lastMs = d; }
+      else { run = { name, items: [m], firstMs: d, lastMs: d }; runs.push(run); }
+    });
+  });
+  return runs.map(z => {
+    let rank = 0, tier = null, maxSim = null;
+    z.items.forEach(m => {
+      const r = _TIER_RANK[m.tier] || 0;
+      if (r > rank) { rank = r; tier = m.tier; }
+      if (m.similarity != null && (maxSim == null || m.similarity > maxSim)) maxSim = m.similarity;
+    });
+    return Object.assign(z, { rank, tier, maxSim, latest: z.items[z.items.length - 1],
+                              days: new Set(z.items.map(m => m.date)).size });
+  }).sort((a, b) => a.firstMs - b.firstMs);
+}
+function _showZoneCard(z, ev) {
+  const L = z.latest || {};
+  const rgb = _ZONE_RGB[L.pattern_type] || '148,163,184';
+  _card({
+    title: 'Pattern zone · ' + _humanName(z.name), color: `rgb(${rgb})`,
+    rows: [
+      ['Dates', z.firstMs === z.lastMs ? _fmtDay(z.firstMs) : _fmtDay(z.firstMs) + ' – ' + _fmtDay(z.lastMs)],
+      ['Detection days', `${z.days} (${z.items.length} sweeps)`],
+      ['Max similarity', z.maxSim != null ? (z.maxSim * 100).toFixed(1) + '%' : ''],
+      ['Highest tier', z.tier || ''],
+      ['Pattern', _humanName(L.pattern_type)],
+      ['Read', _humanName(L.detection_kind)],
+    ],
+    text: [L.headline, L.narrative].filter(Boolean).join(' — '),
+  }, ev);
+}
 function renderMarkersOnChart() {
   if (!chart._markerCache) return;
-  // Clear old marker annotations (keep dynamic peak markers — they're managed separately)
-  const ann = chart.options.plugins.annotation.annotations;
-  Object.keys(ann).forEach(k => {
-    if (k.startsWith('aimarker_')) delete ann[k];
-  });
-
+  const ann = _clearAnn('pz_');
+  Object.keys(ann).forEach(k => { if (k.startsWith('aimarker_')) delete ann[k]; });
   if (!showMarkers) { chart.update('none'); return; }
-
-  chart._markerCache.forEach((m, i) => {
-    if (!m.date || !m.tier) return;
-    const d = new Date(m.date);
-    const color = m.tier === 'CRITICAL' ? '#ff4d6a'
-                : m.tier === 'HIGH'     ? '#4f9eff'
-                : m.tier === 'MED'      ? '#f5c518' : '#4a5568';
-    ann['aimarker_' + i] = {
-      type: 'line',
-      xMin: d, xMax: d,
-      borderColor: color,
-      borderWidth: 1.5,
-      borderDash: m.tier === 'MED' ? [3, 3] : undefined,
-      label: {
-        content: m.tier === 'CRITICAL' || m.tier === 'HIGH' ? '◆' : '·',
-        display: m.tier !== 'MED',
-        position: 'start',
-        backgroundColor: 'transparent',
-        color: color,
-        font: { size: 14, family: 'Space Mono' }
-      }
+  const zones = buildPatternZones(chart._markerCache);
+  window._patternZones = zones;
+  zones.forEach((z, i) => {
+    const rgb = _ZONE_RGB[z.latest.pattern_type] || '148,163,184';
+    const a = _ZONE_ALPHA[z.rank] || 0.06;
+    ann['pz_' + i] = {
+      type: 'box', xScaleID: 'x', yScaleID: 'y',
+      xMin: z.firstMs, xMax: z.lastMs + _DAY_MS, yMin: -3, yMax: 104,
+      backgroundColor: `rgba(${rgb},${a})`, borderWidth: 0,
+      drawTime: 'beforeDatasetsDraw', adjustScaleRange: false, hitTolerance: 12,
+      click: (ctx, ev) => { setTimeout(() => { if (Date.now() - (window._pinHitAt || 0) > 80) _showZoneCard(z, ev); }, 0); },
     };
   });
   chart.update('none');
 }
+
+// ---- Key Moments (cycle_turns.json) ---------------------------------------
+let showKeyMoments = true;
+let _keyTurns = null;
+async function fetchKeyMoments() {
+  try {
+    const r = await fetch('data/cycle_turns.json?t=' + Date.now());
+    if (!r.ok) { console.log('cycle_turns.json not served'); return; }
+    _keyTurns = await r.json();
+    if (!_cycleTurns) _cycleTurns = _keyTurns;
+    renderKeyMoments();
+  } catch (e) { console.log('key moments fetch failed', e); }
+}
+function _showTurnCard(t, ev) {
+  const top = t.type === 'top', major = t.kind === 'major';
+  _card({
+    title: (major ? 'Major ' : 'Minor ') + (top ? 'top' : 'low'), color: top ? '#ff4d6a' : '#00e5a0',
+    rows: [
+      ['Date', _fmtDay(_localDay(t.date).getTime())],
+      ['BTC price', _fmtUsd(t.price)],
+      ['Type', top ? 'Top' : 'Low'],
+      ['Kind', major ? 'Major' : 'Minor'],
+      ['Move into turn', t.move_pct != null ? (top ? '+' : '−') + Math.abs(t.move_pct) + '%' : ''],
+    ],
+    text: major ? 'Major = the ' + (top ? 'highest' : 'lowest') + ' BTC price within ±365 days (cycle_turns.json method).'
+                : 'Minor turn: a ' + (top ? '≥10% rise and ≥10% fall' : '≥15% fall and ≥15% rebound') + ' inside 60 days (cycle_turns.json method).',
+  }, ev);
+}
+function renderKeyMoments() {
+  const ann = _clearAnn('km_');
+  if (!showKeyMoments || !_keyTurns) { chart.update('none'); return; }
+  const rows = window._chartHistoryRows;
+  const first = (rows && rows.length) ? rows[0].date : '2017-01-01';
+  (_keyTurns.turns || []).forEach((t, i) => {
+    if (!t || !t.date || t.date < first || !(t.price > 0)) return;   // chart starts 2017; earlier turns have no line to sit on
+    const top = t.type === 'top', major = t.kind === 'major';
+    const col = top ? '#ff4d6a' : '#00e5a0';
+    const x = _localDay(t.date).getTime();
+    ann['km_' + i] = {
+      type: 'point', xScaleID: 'x', yScaleID: 'yBtc', xValue: x, yValue: t.price,
+      radius: major ? 7 : 4, backgroundColor: major ? col : 'rgba(13,18,25,0.9)', borderColor: col,
+      borderWidth: major ? 2 : 1.5, drawTime: 'afterDatasetsDraw', adjustScaleRange: false, hitTolerance: 12,
+      click: (ctx, ev) => { window._pinHitAt = Date.now(); _showTurnCard(t, ev); },
+    };
+    if (major) {
+      ann['km_' + i + '_l'] = {
+        type: 'label', xScaleID: 'x', yScaleID: 'yBtc', xValue: x, yValue: t.price, yAdjust: top ? -17 : 17,
+        content: (top ? '▲ ' : '▼ ') + _fmtAxisPrice(t.price), color: col,
+        font: { size: 10, family: 'Space Mono', weight: '700' }, backgroundColor: 'rgba(13,18,25,0.8)', padding: 2,
+        drawTime: 'afterDatasetsDraw', adjustScaleRange: false,
+      };
+    }
+  });
+  chart.update('none');
+}
+function toggleKeyMoments() {
+  showKeyMoments = !showKeyMoments;
+  _setToggleBtn('toggleKeyMoments', showKeyMoments, 'Key Moments');
+  if (showKeyMoments && !_keyTurns) fetchKeyMoments(); else renderKeyMoments();
+}
+
+// ---- Cycles (hit_rate_cycles.json) ----------------------------------------
+let showCycles = false;
+let _hitCycles = null;
+async function fetchCycles() {
+  try {
+    const r = await fetch('data/hit_rate_cycles.json?t=' + Date.now());
+    if (!r.ok) { console.log('hit_rate_cycles.json not served'); return; }
+    _hitCycles = await r.json();
+    renderCycles();
+  } catch (e) { console.log('cycles fetch failed', e); }
+}
+function _showCycleCard(c, what, date, level, ev) {
+  const rec = c.record || {};
+  _card({
+    title: `${c.id || 'Cycle'} ${what}`, color: what === 'reset' ? '#ff4d6a' : '#2dd4bf',
+    rows: [
+      ['Date', date ? _fmtDay(_localDay(date).getTime()) : ''],
+      ['Composite level', level != null ? Math.round(level).toLocaleString() : ''],
+      ['Status', c.status || ''],
+      ['Gain base→peak', c.gain_pct != null ? c.gain_pct + '%' : ''],
+      ['Drawdown from peak', c.drawdown_from_peak_pct != null ? c.drawdown_from_peak_pct + '%' : ''],
+      ['Arms at', c.pump_needed_to_arm != null ? Math.round(c.pump_needed_to_arm).toLocaleString() : ''],
+      ['Calls in cycle', rec.n != null ? `${rec.hits}H / ${rec.partials}P / ${rec.misses}M · ${rec.hit_rate_pct_1dp}%` : ''],
+    ],
+    text: 'Levels are the cap-weighted BTC+ETH+SOL composite from hit_rate_cycles.json, on their own axis (not BTC price).',
+  }, ev);
+}
+function renderCycles() {
+  const ann = _clearAnn('cy_');
+  const ds = chart.data.datasets.find(d => d.key === 'cyc');
+  if (!showCycles || !_hitCycles) {
+    if (ds) ds.hidden = true;
+    chart.options.scales.yComp.display = false;
+    chart.update('none'); return;
+  }
+  if (ds) {
+    ds.data = (_hitCycles.series || []).filter(r => r && r.date && r.composite > 0)
+      .map(r => ({ x: _localDay(r.date).getTime(), y: Number(r.composite) })).sort((a, b) => a.x - b.x);
+    ds.hidden = false;
+  }
+  chart.options.scales.yComp.display = true;
+  const list = (_hitCycles.cycles || []).slice();
+  const cur = _hitCycles.current_cycle;
+  if (cur && !list.some(c => c.id === cur.id)) list.push(cur);
+  const pin = (key, c, what, date, level, col, r) => {
+    if (!date || !(level > 0)) return;
+    ann[key] = { type: 'point', xScaleID: 'x', yScaleID: 'yComp', xValue: _localDay(date).getTime(), yValue: level,
+      radius: r, backgroundColor: col, borderColor: '#fff', borderWidth: 1, drawTime: 'afterDatasetsDraw',
+      adjustScaleRange: false, hitTolerance: 12,
+      click: (ctx, ev) => { window._pinHitAt = Date.now(); _showCycleCard(c, what, date, level, ev); } };
+  };
+  list.forEach((c, i) => {
+    pin(`cy_${i}_base`, c, 'base', c.base_date, c.base, '#2dd4bf', 5);
+    pin(`cy_${i}_peak`, c, 'peak', c.peak_date, c.peak, '#f5c518', 5);
+    if (c.round_trip_date) pin(`cy_${i}_reset`, c, 'reset', c.round_trip_date, c.round_trip_close, '#ff4d6a', 7);
+  });
+  if (cur) {
+    const level = (key, y, label, col) => {
+      if (!(y > 0)) return;
+      ann[key] = { type: 'line', xScaleID: 'x', yScaleID: 'yComp', yMin: y, yMax: y,
+        xMin: cur.base_date ? _localDay(cur.base_date).getTime() : undefined,
+        borderColor: col, borderWidth: 1, borderDash: [5, 4], drawTime: 'afterDatasetsDraw', adjustScaleRange: false,
+        label: { display: true, content: `${label} ${Math.round(y).toLocaleString()}`, position: 'start',
+                 backgroundColor: 'rgba(13,18,25,0.85)', color: col, font: { size: 9, family: 'Space Mono' }, padding: 2 } };
+    };
+    level('cy_lvl_base', cur.base, (cur.id || '') + ' base', '#2dd4bf');
+    level('cy_lvl_peak', cur.peak, (cur.id || '') + ' peak', '#f5c518');
+    level('cy_lvl_arm', cur.pump_needed_to_arm, 'arm', '#a855f7');
+  }
+  chart.update('none');
+}
+function toggleCycles() {
+  showCycles = !showCycles;
+  _setToggleBtn('toggleCycles', showCycles, 'Cycles');
+  if (showCycles && !_hitCycles) fetchCycles(); else renderCycles();
+}
+
+// ---- Jordan Calls (call_cycle.json graded) --------------------------------
+let showJordanCalls = false;
+let _jordanCalls = null;
+const _GRADE_COL = { hit: '#00e5a0', partial: '#f5c518', miss: '#ff4d6a', n_a_sidelined: '#8794a7' };
+async function fetchJordanCalls() {
+  try {
+    const r = await fetch('data/call_cycle.json?t=' + Date.now());
+    if (!r.ok) return;
+    const cc = await r.json();
+    _jordanCalls = Array.isArray(cc && cc.graded) ? cc.graded : [];
+    renderJordanCalls();
+  } catch (e) { console.log('jordan calls fetch failed', e); }
+}
+function _etStamp(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+}
+function _showCallCard(c, btc, ev) {
+  const g = c.grade || '';
+  _card({
+    title: 'Jordan call · ' + _humanName(c.direction || ''), color: _GRADE_COL[g] || '#8794a7',
+    rows: [
+      ['Made', _etStamp(c.made_at)],
+      ['Window ends', c.window && c.window.to ? _etStamp(c.window.to) : ''],
+      ['BTC at call', _fmtUsd(btc)],
+      ['Result', g === 'n_a_sidelined' ? 'sidelined' : g],
+      ['Net', c.net_pct != null ? (c.net_pct > 0 ? '+' : '') + Number(c.net_pct).toFixed(2) + '%' : ''],
+      ['Path', _humanName(c.path_verdict || '')],
+    ],
+    text: c.thesis_text ? String(c.thesis_text).slice(0, 320) : (c.net_note || ''),
+  }, ev);
+}
+function renderJordanCalls() {
+  const ann = _clearAnn('jc_');
+  if (!showJordanCalls || !_jordanCalls) { chart.update('none'); return; }
+  const btcBy = {};
+  (window._chartHistoryRows || []).forEach(r => { if (r && r.date) btcBy[r.date] = r.btc; });
+  _jordanCalls.forEach((c, i) => {
+    if (!c || !c.made_at) return;
+    const x = Date.parse(c.made_at);
+    if (!isFinite(x)) return;
+    const dkey = new Date(x).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    let y = c.context_at_call && c.context_at_call.macro && c.context_at_call.macro.btc_price;
+    if (!(y > 0)) y = btcBy[dkey];
+    if (!(y > 0)) return;
+    const dir = String(c.direction || '');
+    ann['jc_' + i] = {
+      type: 'point', xScaleID: 'x', yScaleID: 'yBtc', xValue: x, yValue: y,
+      pointStyle: dir.startsWith('up') || dir.startsWith('down') ? 'triangle' : (dir === 'flat' ? 'rect' : 'circle'),
+      rotation: dir.startsWith('down') ? 180 : 0,
+      radius: 4, backgroundColor: _GRADE_COL[c.grade] || '#8794a7', borderColor: 'rgba(0,0,0,0.6)', borderWidth: 1,
+      drawTime: 'afterDatasetsDraw', adjustScaleRange: false, hitTolerance: 12,
+      click: (ctx, ev) => { window._pinHitAt = Date.now(); _showCallCard(c, y, ev); },
+    };
+  });
+  chart.update('none');
+}
+function toggleJordanCalls() {
+  showJordanCalls = !showJordanCalls;
+  _setToggleBtn('toggleJordanCalls', showJordanCalls, 'Jordan Calls');
+  if (showJordanCalls && !_jordanCalls) fetchJordanCalls(); else renderJordanCalls();
+}
+
+fetchKeyMoments();
+setInterval(_chartGuard(() => {
+  const jobs = [];
+  if (showKeyMoments) jobs.push(fetchKeyMoments());
+  if (showCycles) jobs.push(fetchCycles());
+  if (showJordanCalls) jobs.push(fetchJordanCalls());
+  return Promise.allSettled(jobs);
+}), 300000);
 
 async function renderMarkersFeed() {
   // chart stay data (renderMarkersOnChart, untouched) — this feed is his read on them.
@@ -4069,7 +4573,7 @@ function toggleMarkers() {
   if (!btn) return;
   showMarkers = !showMarkers;
   btn.classList.toggle('on', showMarkers);
-  btn.textContent = (showMarkers ? '◉' : '◌') + ' AI Markers';
+  btn.textContent = (showMarkers ? '◉' : '◌') + ' Pattern Zones';
   renderMarkersOnChart();
 }
 
@@ -4078,7 +4582,10 @@ function togglePrediction() {
   document.getElementById('togglePrediction').classList.toggle('on', showPrediction);
   document.getElementById('togglePrediction').textContent = (showPrediction ? '◉' : '◌') + ' Forecast';
   const predDs = chart.data.datasets.find(d => d.key === 'fc');
-  if (predDs) { predDs.hidden = !showPrediction; chart.update('none'); }
+  if (predDs) predDs.hidden = !showPrediction;
+  // FC-36: the confidence band and the FC TOP/BTM dots follow the line (same approach as DA/J6)
+  chart.data.datasets.forEach(d => { if (d.key === 'fcBandLower' || d.key === 'fcBandUpper') d.hidden = !showPrediction; });
+  _setMarkerPairVisible('forecast_next_top', 'forecast_next_bottom', showPrediction);
 }
 
 // Show/hide a pair of peak-dot annotations in lockstep with their line toggle,
@@ -4127,6 +4634,7 @@ function refreshMarkers() { fetchMarkers(); }
 // ═══════════════════════════════════════════════════════════════════════════
 function renderOverlayToggles() {
   const host = document.getElementById('overlayToggles');
+  if (!host || host.children.length) return;   // FC-36: render once (init re-runs every 60s and wiped the 'on' state)
   host.innerHTML = Object.entries(OVERLAYS).map(([key, cfg]) => `
     <div class="toggle-chip" data-key="${key}" style="color: ${cfg.color};" onclick="toggleOverlay('${key}')">
       <span class="swatch"></span>
@@ -4151,11 +4659,14 @@ function toggleOverlay(key) {
 function addOverlayDataset(key) {
   const cfg = OVERLAYS[key];
   if (!cfg || !chart._indicatorHistory) return;
-  const series = chart._indicatorHistory.map(e => ({
-    x: new Date(e.date),
+  const series = chart._indicatorHistory.filter(e => e && e.date).map(e => ({
+    x: _localDay(e.date).getTime(),
     y: cfg.get ? cfg.get(e) : (e[key] != null ? e[key] : null),
-  })).filter(p => p.y !== null);
-  if (series.length === 0) { activeOverlays.delete(key); return; }
+  })).filter(p => p.y !== null && p.y !== undefined && isFinite(p.y) && isFinite(p.x))
+    .sort((a, b) => a.x - b.x);
+  if (series.length === 0) { activeOverlays.delete(key); const c0 = document.querySelector(`.toggle-chip[data-key="${key}"]`); if (c0) c0.classList.remove('on'); return; }
+  // FC-36: each overlay on its own hidden axis so mixed units stay readable
+  chart.options.scales['ov_' + key] = { type: 'linear', display: false, grid: { display: false } };
 
   chart.data.datasets.push({
     label: cfg.label,
@@ -4166,19 +4677,17 @@ function addOverlayDataset(key) {
     pointRadius: 0,
     pointHoverRadius: 4,
     fill: false,
-    tension: 0.3,
-    yAxisID: 'y1',
+    tension: 0,
+    parsing: false, normalized: true, spanGaps: true,
+    yAxisID: 'ov_' + key,
     __overlayKey: key,
   });
-  chart.options.scales.y1.display = true;
   chart.update('none');
 }
 
 function removeOverlayDataset(key) {
   chart.data.datasets = chart.data.datasets.filter(d => d.__overlayKey !== key);
-  if (chart.data.datasets.filter(d => d.__overlayKey).length === 0) {
-    chart.options.scales.y1.display = false;
-  }
+  delete chart.options.scales['ov_' + key];
   chart.update('none');
 }
 
@@ -4516,6 +5025,8 @@ async function loadChartHistory() {
     CHART_TODAY_MS = new Date(last.date + 'T00:00:00').getTime();
 
     chart.data.datasets.find(d => d.key === 'hist').data = histPoints;
+    _buildPriceSeries(clean);          // FC-36: BTC/ETH/SOL lines (data swap only)
+    _buildCyclePct(clean);             // FC-36: own-cycle percentile model (async, cached turns)
     chart.update('none');
 
     // Predictions depend on CHART_TODAY for their seam — refresh them now that it's set.
@@ -4532,6 +5043,7 @@ async function loadChartHistory() {
 // ═══════════════════════════════════════════════════════════════════════════
 let showAnnotations = false;
 let _lastAnnotationHash = null;
+const _jordanAnnKeys = new Set();   // FC-36: keys renderAnnotations() owns
 
 async function fetchAnnotations() {
   if (!showAnnotations) return;
@@ -4555,22 +5067,21 @@ function renderAnnotations(shapes) {
   // with dynamic forecast_next_top/forecast_next_bottom/da_next_top/da_next_bottom
   // — those need preservation on annotation refresh just like AI markers.
   // annotations button did not exist; the moment H1 wires it, a refresh would
-  const PROTECTED = new Set(['forecast_next_top', 'forecast_next_bottom', 'da_next_top', 'da_next_bottom', 'today_dot', 'today_dot_label', 'j6_next_top', 'j6_next_bottom']);
-  Object.keys(ann).forEach(k => {
-    if (PROTECTED.has(k)) return;
-    if (k.startsWith('aimarker_')) return;
-    delete ann[k];
-  });
+  // FC-36: delete only the shapes this renderer created last time, so pins, zones,
+  // cycles, calls, drawings and the peak dots are never wiped by a Jordan refresh.
+  _jordanAnnKeys.forEach(k => { delete ann[k]; });
+  _jordanAnnKeys.clear();
 
   shapes.forEach((shape, idx) => {
     const id = shape.id || `shape_${idx}`;
+    _jordanAnnKeys.add(id);
     try {
       switch (shape.type) {
         case 'zone':
           ann[id] = {
             type: 'box',
-            xMin: new Date(shape.x_range[0]),
-            xMax: new Date(shape.x_range[1]),
+            xMin: _localDay(shape.x_range[0]),
+            xMax: _localDay(shape.x_range[1]),
             yMin: shape.y_range[0],
             yMax: shape.y_range[1],
             backgroundColor: shape.color || 'rgba(79,158,255,0.08)',
@@ -4591,8 +5102,8 @@ function renderAnnotations(shapes) {
         case 'arrow':
           ann[id] = {
             type: 'line',
-            xMin: new Date(shape.from.x),
-            xMax: new Date(shape.to.x),
+            xMin: _localDay(shape.from.x),
+            xMax: _localDay(shape.to.x),
             yMin: shape.from.y,
             yMax: shape.to.y,
             borderColor: shape.color || '#4f9eff',
@@ -4614,7 +5125,7 @@ function renderAnnotations(shapes) {
         case 'callout':
           ann[id] = {
             type: 'point',
-            xValue: new Date(shape.anchor.x),
+            xValue: _localDay(shape.anchor.x),
             yValue: shape.anchor.y,
             radius: 6,
             backgroundColor: shape.color || '#4f9eff',
@@ -4639,7 +5150,7 @@ function renderAnnotations(shapes) {
         case 'note':
           ann[id] = {
             type: 'label',
-            xValue: new Date(shape.anchor.x),
+            xValue: _localDay(shape.anchor.x),
             yValue: shape.anchor.y,
             content: [shape.label, shape.sublabel].filter(Boolean),
             color: shape.color || '#e2e8f0',
@@ -4680,8 +5191,8 @@ function renderAnnotations(shapes) {
         case 'circle':
           ann[id] = {
             type: 'ellipse',
-            xMin: new Date(shape.x_range[0]),
-            xMax: new Date(shape.x_range[1]),
+            xMin: _localDay(shape.x_range[0]),
+            xMax: _localDay(shape.x_range[1]),
             yMin: shape.y_range[0],
             yMax: shape.y_range[1],
             backgroundColor: shape.color || 'transparent',
@@ -4694,7 +5205,7 @@ function renderAnnotations(shapes) {
           // Small dot with hover-only label (prevents chart clutter)
           ann[id] = {
             type: 'point',
-            xValue: new Date(shape.anchor.x),
+            xValue: _localDay(shape.anchor.x),
             yValue: shape.anchor.y,
             radius: shape.size || 4,
             backgroundColor: shape.color || '#4f9eff',
@@ -4757,12 +5268,9 @@ function toggleAnnotationsBtn() {
   } else {
     const ann = chart.options.plugins.annotation.annotations;
     // replaced with the 4 dynamic peak markers.
-    const KEEP = new Set(['forecast_next_top', 'forecast_next_bottom', 'da_next_top', 'da_next_bottom', 'today_dot', 'today_dot_label', 'j6_next_top', 'j6_next_bottom']);
-    Object.keys(ann).forEach(k => {
-      if (KEEP.has(k)) return;
-      if (k.startsWith('aimarker_')) return;
-      delete ann[k];
-    });
+    _jordanAnnKeys.forEach(k => { delete ann[k]; });   // FC-36: only Jordan's shapes
+    _jordanAnnKeys.clear();
+    _lastAnnotationHash = null;   // re-render on next toggle-on
     chart.update('none');
   }
 }
@@ -5865,7 +6373,12 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
   }
 
   // regenerated dots must start hidden too (otherwise a sweep re-reveals them
-  // under a hidden line). FC has no toggle (always on).
+  // under a hidden line). FC-36: FC has a toggle now, so its dots obey it too.
+  if (typeof showPrediction !== 'undefined' && !showPrediction) {
+    ['forecast_next_top', 'forecast_next_bottom'].forEach(k => {
+      if (ann[k]) { ann[k].display = false; if (ann[k].label) ann[k].label.display = false; }
+    });
+  }
   if (typeof showDevilsAdvocate !== 'undefined' && !showDevilsAdvocate) {
     ['da_next_top', 'da_next_bottom'].forEach(k => {
       if (ann[k]) { ann[k].display = false; if (ann[k].label) ann[k].label.display = false; }
@@ -6816,7 +7329,7 @@ async function fetchForecastCurve() {
     const anchorStr = CHART_TODAY || new Date().toISOString().split('T')[0];
     const anchor = new Date(anchorStr + 'T00:00:00');
 
-    const fcData = [], daData = [], bandLo = [], bandHi = [];
+    const fcData = [], daData = [], daShown = [], bandLo = [], bandHi = [];
     for (let week = 0; week < projection.length; week++) {
       const d = new Date(anchor.getTime() + week * 7 * 86400000);
       const ds = d.toISOString().split('T')[0];
@@ -6827,6 +7340,12 @@ async function fetchForecastCurve() {
       if (week === 0 && currentScore != null) { fval = currentScore; daval = currentScore; }
       if (fval  != null) fcData.push({ x: ds, y: Math.round(fval * 10) / 10 });
       if (daval != null) daData.push({ x: ds, y: Math.round(daval * 10) / 10 });
+      // FC-36 (display only): the drawn DA line eases in from today's score over the first
+      // 4 weeks (linear) so it doesn't jump at the TODAY seam. daData above is untouched.
+      if (daval != null) {
+        const dshow = (week > 0 && week < 4 && currentScore != null) ? currentScore + (daval - currentScore) * (week / 4) : daval;
+        daShown.push({ x: ds, y: Math.round(dshow * 10) / 10 });
+      }
       if (lowerBand[week] != null) bandLo.push({ x: ds, y: lowerBand[week] });
       if (upperBand[week] != null) bandHi.push({ x: ds, y: upperBand[week] });
     }
@@ -6835,7 +7354,7 @@ async function fetchForecastCurve() {
     prediction = forecastPoints; devilsAdvocate = daPoints;  // legacy shims
 
     const setDS = (k, arr) => { const dd = chart.data.datasets.find(d => d.key === k); if (dd) dd.data = arr; };
-    setDS('fc', fcData); setDS('da', daData);
+    setDS('fc', fcData); setDS('da', daShown);   // FC-36: chart draws the eased line; markers/globals keep daData
     setDS('fcBandLower', bandLo); setDS('fcBandUpper', bandHi);
     chart.update('none');
 
@@ -7245,21 +7764,21 @@ init();
 loadAll();
 atmoSync();
 setInterval(atmoSync, 60000);          // re-read the climate every minute
-setInterval(init, 60000);              // refresh prices every minute
-setInterval(fetchMarkers, 300000);     // markers every 5 min
+setInterval(_chartGuard(init), 60000);              // refresh prices every minute (FC-36: skipped while drawing/touching, x window kept)
+setInterval(_chartGuard(fetchMarkers), 300000);     // markers every 5 min
 setInterval(fetchMacro, 120000);       // macro every 2 min
-setInterval(fetchAnnotations, 120000); // annotations every 2 min
+setInterval(_chartGuard(fetchAnnotations), 120000); // annotations every 2 min
 // Single forecast source is fetchForecastCurve below.
 setInterval(fetchBlowoffDetector, 120000);  // blow-off detector every 2 min
-setInterval(loadChartHistory, 3600000); // chart history hourly
+setInterval(_chartGuard(loadChartHistory), 3600000); // chart history hourly
 setInterval(fetchJordanThesis, 120000);
 setInterval(fetchTrackRecord, 120000);
 setInterval(fetchRaceStandings, 120000);  // quick-read mirror near the chart
 setInterval(fetchFalsificationChecklist, 240000);  // 4 min
 setInterval(fetchInvariants, 240000);              // 4 min
 setInterval(fetchDataGaps, 600000);                // 10 min (rarely changes)
-setInterval(fetchForecastCurve, 300000);           // 5 min (curve updates per sweep, sweeps are 4h)
-setInterval(fetchJ6Curve, 300000);
+setInterval(_chartGuard(fetchForecastCurve), 300000);           // 5 min (curve updates per sweep, sweeps are 4h)
+setInterval(_chartGuard(fetchJ6Curve), 300000);
 setInterval(fetchCurrentState, 60000);             // 1 min (fresher highlight as sweeps complete)
 setInterval(fetchDailyRead, 300000);               // 5 min (synthesizes alongside forecast)
 

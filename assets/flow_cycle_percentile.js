@@ -1,0 +1,99 @@
+/* Flow Cycle - cycle-relative percentile (FC-36, front end only).
+ * Reads two files the site already serves:
+ *   data/cycle_turns.json   - real BTC turns since 2015 (type top|low, kind major|minor)
+ *   data/chart_history.json - the daily all-time 0-100 Flow score (unchanged)
+ * Cycle window: one major low in cycle_turns.json up to (not including) the next
+ * major low. The current cycle runs from the latest major low to today.
+ * cycle_turns.json's schema/method define what a MAJOR turn is (lowest price within
+ * +-365d) but not a cycle; this module adds the low-to-low cycle on top of that.
+ * Percentile for day D = share of the window's chart_history scores dated from the
+ * window start up to and including D whose score is <= D's score (as-of, no look-ahead).
+ * Days missing from chart_history are simply not counted (n is the count of real rows).
+ * A window with fewer than MIN_DAYS real rows up to D reports "early cycle, n=<days>".
+ * Nothing here changes the score; it only ranks the score that is already stored.
+ */
+(function (root) {
+  'use strict';
+  var MIN_DAYS = 30;
+  var DAY = 86400000;
+
+  function dkey(s) { return (typeof s === 'string') ? s.slice(0, 10) : null; }
+  function ms(s) { return new Date(s + 'T00:00:00').getTime(); }
+
+  function majorLows(turns) {
+    var list = (turns && Array.isArray(turns.turns)) ? turns.turns : (Array.isArray(turns) ? turns : []);
+    return list.filter(function (t) { return t && t.type === 'low' && t.kind === 'major' && dkey(t.date); })
+      .map(function (t) { return { date: dkey(t.date), price: t.price }; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+  }
+
+  function ordinal(n) {
+    var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  // Build per-day percentiles for the whole history.
+  function build(turns, history) {
+    var lows = majorLows(turns);
+    var rows = (Array.isArray(history) ? history : [])
+      .filter(function (r) { return r && dkey(r.date) && typeof r.index === 'number' && isFinite(r.index); })
+      .map(function (r) { return { date: dkey(r.date), score: r.index }; })
+      .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
+    var out = { byDate: {}, windows: [], lows: lows, minDays: MIN_DAYS };
+    if (!rows.length || !lows.length) return out;
+
+    // window boundaries: each major low starts a window; the next one ends it.
+    var bounds = lows.map(function (l, i) {
+      return { start: l.date, end: (i + 1 < lows.length) ? lows[i + 1].date : null, lowPrice: l.price };
+    });
+    var wi = -1, seen = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      // advance to the window this day belongs to
+      var nwi = wi;
+      while (nwi + 1 < bounds.length && r.date >= bounds[nwi + 1].start) nwi++;
+      if (nwi < 0) { out.byDate[r.date] = { pct: null, n: 0, early: false, window: null }; continue; }
+      if (nwi !== wi) {
+        wi = nwi; seen = [];
+        var b = bounds[wi];
+        out.windows.push({ start: b.start, end: b.end, firstRow: r.date, rows: 0, missing: 0, lowPrice: b.lowPrice });
+      }
+      seen.push(r.score);
+      var w = out.windows[out.windows.length - 1];
+      w.rows = seen.length; w.lastRow = r.date;
+      var n = seen.length, le = 0;
+      for (var k = 0; k < n; k++) if (seen[k] <= r.score) le++;
+      var calDays = Math.round((ms(r.date) - ms(w.firstRow)) / DAY) + 1;
+      w.missing = calDays - n;
+      out.byDate[r.date] = {
+        pct: n >= MIN_DAYS ? Math.round(100 * le / n) : null,
+        n: n, early: n < MIN_DAYS, window: w.start, missingInWindow: w.missing
+      };
+    }
+    return out;
+  }
+
+  // Percentile of an arbitrary score (e.g. the live score) inside the current window.
+  function current(model, history, score) {
+    if (!model || !model.windows.length) return null;
+    var w = model.windows[model.windows.length - 1];
+    if (w.end) return null; // latest window closed means history ends before it - should not happen
+    var vals = (history || []).filter(function (r) {
+      var d = dkey(r && r.date); return d && d >= w.start && typeof r.index === 'number';
+    }).map(function (r) { return r.index; });
+    var n = vals.length;
+    if (score == null || !isFinite(score)) return null;
+    var le = vals.filter(function (v) { return v <= score; }).length;
+    return { pct: n >= MIN_DAYS ? Math.round(100 * le / n) : null, n: n, early: n < MIN_DAYS,
+             window: w.start, missing: w.missing };
+  }
+
+  function label(rec) {
+    if (!rec) return '';
+    if (rec.window == null) return 'before first major low';
+    if (rec.early) return 'early cycle, n=' + rec.n;
+    return ordinal(rec.pct) + ' percentile of this cycle';
+  }
+
+  root.FlowCyclePct = { build: build, current: current, label: label, ordinal: ordinal, MIN_DAYS: MIN_DAYS };
+})(typeof window !== 'undefined' ? window : globalThis);
