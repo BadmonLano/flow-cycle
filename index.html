@@ -1226,7 +1226,7 @@
         </div>
       </div>
       <div class="chart-row2" id="priceControls">
-        <button class="chart-action-btn on" id="toggleBtc" onclick="togglePriceSeries('btc')" title="BTC daily close from data/chart_history.json on the right axis">◉ BTC</button>
+        <button class="chart-action-btn on" id="toggleBtc" onclick="togglePriceSeries('btc')" title="BTC daily close from data/chart_history.json (price axis hidden; hover a point for the price)">◉ BTC</button>
         <button class="chart-action-btn on" id="toggleLog" onclick="togglePriceLog()" title="Log or linear BTC price axis (the score axis stays linear 0-100)">LOG</button>
         <button class="chart-action-btn" id="toggleEth" onclick="togglePriceSeries('eth')" title="ETH daily close on its own hidden log axis">◌ ETH</button>
         <button class="chart-action-btn" id="toggleSol" onclick="togglePriceSeries('sol')" title="SOL daily close on its own hidden log axis">◌ SOL</button>
@@ -1244,12 +1244,7 @@
       <div class="chart-wrap" style="position:relative">
         <canvas id="mainChart"></canvas>
       </div>
-      <div style="margin-top: 14px;">
-        <div style="font-size: 0.6em; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px;">Overlay Indicators</div>
-        <div class="overlay-toggles" id="overlayToggles">
-          <!-- Filled in by JS -->
-        </div>
-      </div>
+      <!-- FC-36b: "Overlay Indicators" chip section removed (Lano, Dec 11 2026). -->
     </div>
 
     <!-- Cycle status -->
@@ -2126,16 +2121,25 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
         border: { color: 'transparent' },
         title: { display: false }
       },
+      // FC-36b: right axis mirrors the left score axis (same -3..104 range, same step 10 ticks,
+      // same 0-100 label rule), so the gridlines line up. No dataset is plotted on it.
       y1: {
-        position: 'right',
-        grid: { display: false },
-        ticks: { color: '#4a5568', font: { family: 'Space Mono', size: 10 } },
+        type: 'linear', position: 'right',
+        min: -3, max: 104,
+        grid: { display: false, drawOnChartArea: false },
+        ticks: {
+          color: '#4a5568', font: { family: 'Space Mono', size: 10 },
+          callback: function(v) { return (v >= 0 && v <= 100) ? v : ''; },
+          stepSize: 10,
+        },
         border: { color: 'transparent' },
-        display: false,  // shown when an overlay toggled
+        display: true,
       },
       // FC-36: BTC price axis (log by default, Log/Linear toggle). Index axis 'y' stays linear 0-100.
+      // FC-36b: hidden (display:false). It still scales the BTC line, pins, calls and drawings from the
+      // BTC data, and the LOG/LIN toggle still switches its type; only its price ticks are gone.
       yBtc: {
-        type: 'logarithmic', position: 'right',
+        type: 'logarithmic', position: 'right', display: false,
         grid: { display: false },
         ticks: { color: 'rgba(247,147,26,0.75)', font: { family: 'Space Mono', size: 10 }, maxTicksLimit: 8,
                  callback: function(v) { return _fmtBtcTick(this, v); } },
@@ -2143,6 +2147,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
       },
       yEth:  { type: 'logarithmic', display: false },
       ySol:  { type: 'logarithmic', display: false },
+      // FC-36b: stays hidden; Cycles shows its composite line + level labels only
       yComp: { type: 'linear', display: false, position: 'right', grid: { display: false },
                ticks: { color: 'rgba(45,212,191,0.8)', font: { family: 'Space Mono', size: 10 }, maxTicksLimit: 6,
                         callback: function(v) { return _fmtAxisPrice(v); } },
@@ -4373,7 +4378,7 @@ function renderCycles() {
       .map(r => ({ x: _localDay(r.date).getTime(), y: Number(r.composite) })).sort((a, b) => a.x - b.x);
     ds.hidden = false;
   }
-  chart.options.scales.yComp.display = true;
+  chart.options.scales.yComp.display = false;   // FC-36b: right axis is the 0-100 score mirror
   const list = (_hitCycles.cycles || []).slice();
   const cur = _hitCycles.current_cycle;
   if (cur && !list.some(c => c.id === cur.id)) list.push(cur);
@@ -5277,7 +5282,7 @@ function toggleAnnotationsBtn() {
 
 // ═══════════════════════════════════════════════════════════════════════════
 async function init() {
-  renderOverlayToggles();
+  // FC-36b: overlay chips removed; renderOverlayToggles() no longer called.
   await syncServerTime();   // anchor the clock before any stamp/countdown renders
   await Promise.allSettled([
     fetchCrypto(),
@@ -7547,7 +7552,7 @@ document.querySelectorAll('.phase-pill').forEach(pill => {
 });
 
 async function loadAll() {
-  await fetchIndicatorHistory();
+  // FC-36b: indicator_history.json only fed the removed overlay chips, so it is no longer fetched.
   await loadChartHistory();
 }
 
