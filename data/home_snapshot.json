@@ -1,7 +1,7 @@
 {
-  "_updated": "2026-12-12T01:58:19.798674-05:00",
+  "_updated": "2026-12-12T02:04:01.331340-05:00",
   "current_state": {
-    "score": 33,
+    "score": 32,
     "trend": "rising",
     "phase": "Panic",
     "phase_source": "jordan",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The market is still in a panic phase with no clear breakout signal, and the score is stable within the Panic band.",
-      "brains_agree": "No",
-      "confirmed_if": "btc_exchange_reserves_pct_30d rises above 70 and retail_noise_sentiment improves above 85",
-      "invalidated_if": "btc_momentum_30d improves above 40 and fear_greed rises above 20",
+      "reasoning": "The current phase is likely to remain unchanged without a sharp shift in sentiment or macroeconomic catalysts.",
+      "brains_agree": false,
+      "confirmed_if": "btc_exchange_reserves_pct_30d rises sharply above 75 and retail_noise_sentiment crosses 90",
+      "invalidated_if": "btc_momentum_30d improves by +20 points and fear_greed rises above 20",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 5.6,
+      "composite": 0.5,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 5.6,
+        "current_composite": 0.5,
         "all_conditions_met": false
       }
     },
@@ -61,10 +61,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": 4.91,
-          "gain_30d": -35.66,
-          "gain_60d": -43.24,
-          "gain_90d": -40.21,
+          "gain_7d": 4.83,
+          "gain_30d": -35.71,
+          "gain_60d": -43.29,
+          "gain_90d": -40.26,
           "acceleration": 0
         }
       },
@@ -77,7 +77,7 @@
           "bottom_source": "zigzag20_cycle_low",
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
-          "current_multiple": 1.11,
+          "current_multiple": 1.1,
           "pct_of_ath": 38.1,
           "all_time_high": 124752.53125
         }
@@ -127,17 +127,15 @@
         }
       },
       "breadth": {
-        "score": 34.1,
-        "status": "mixed_leadership",
+        "score": 0.0,
+        "status": "no_breadth_data",
         "metrics": {
           "eth_btc_score": null,
           "sol_btc_score": null,
-          "btc_dom_score": 34.1,
-          "btc_dom_available": true,
-          "legs_used": [
-            "btc_dom"
-          ],
-          "_dom_note": null,
+          "btc_dom_score": null,
+          "btc_dom_available": false,
+          "legs_used": [],
+          "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
           "eth_btc_chg_30d": null,
           "sol_btc_chg_30d": null
         }
@@ -159,22 +157,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 314.1
+        "hours_until": 314.0
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 654.6
+        "hours_until": 654.5
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 774.6
+        "hours_until": 774.5
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 1116.1
+        "hours_until": 1116.0
       }
     }
   },
