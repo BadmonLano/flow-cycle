@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T21:26:38.658115-05:00",
+  "updated_at": "2026-12-11T21:30:06.753348-05:00",
   "doctrine": "Suspected invariants we don't have data sources for yet. Each one is a possible blind spot in the discovery engine. REALITY-CHECKED each sweep against live data \u2014 a factor that IS being fetched/computed will not be listed here, so this list can't go stale and send you chasing data you already have.",
   "unknown_factors": [
     {
@@ -8,7 +8,7 @@
       "state": "null",
       "priority": "MEDIUM",
       "description": "eth_etf_net_musd is null in this sweep's data",
-      "data_source_needed": "ETH spot ETF daily flows (Farside; TFTC does not publish ETH)"
+      "data_source_needed": "ETH spot ETF daily flows (Farside is behind a Cloudflare challenge; TFTC publishes BTC only; needs a free keyed API, e.g. SoSoValue OpenAPI)"
     },
     {
       "name": "input:sol_etf_net_musd",
@@ -16,20 +16,12 @@
       "state": "null",
       "priority": "MEDIUM",
       "description": "sol_etf_net_musd is null in this sweep's data",
-      "data_source_needed": "SOL spot ETF daily flows (Farside; TFTC does not publish SOL)"
-    },
-    {
-      "name": "input:etf_per_fund_lines",
-      "gap_kind": "input_health",
-      "state": "null",
-      "priority": "MEDIUM",
-      "description": "IBIT / FBTC / ARKB / BITB per-fund flow lines are all null (the active ETF source supplies the BTC total only)",
-      "data_source_needed": "per-fund ETF flows (Farside all-data page)"
+      "data_source_needed": "SOL spot ETF daily flows (Farside is behind a Cloudflare challenge; TFTC publishes BTC only; needs a free keyed API, e.g. SoSoValue OpenAPI)"
     }
   ],
-  "count": 3,
+  "count": 2,
   "registry_count": 0,
-  "input_gaps_count": 3,
+  "input_gaps_count": 2,
   "count_note": "FC-39: count = unproven registry factors + null/stale/placeholder live inputs (see gap_kind=input_health rows)",
   "resolved_now_live": [
     "retail_noise",
