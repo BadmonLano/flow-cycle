@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-11T22:57:14.468112-05:00",
+  "_updated": "2026-12-11T23:45:33.834949-05:00",
   "current_state": {
     "score": 32,
     "trend": "flat",
@@ -11,19 +11,19 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The score is in the Panic band and shows no clear directional breakout, aligning with the Pattern Analyst's caution.",
+      "reasoning": "The market is in a state of low conviction and fear, with no clear directional move emerging from the current phase.",
       "brains_agree": "No",
-      "confirmed_if": "BTC price holds near current levels with no significant move above $50,000 or below $45,000 over the next 72 hours.",
-      "invalidated_if": "BTC breaks above $50,000 or below $43,000 with a sharp and sustained move, indicating a shift in sentiment or external catalyst.",
+      "confirmed_if": "btc_exchange_reserves_pct_30d rises above 80 and retail_noise_velocity drops below 90",
+      "invalidated_if": "btc_momentum_30d rises above 50 and fear_greed rises above 20",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
   },
   "jordan_headline": {
-    "headline": "Bitcoin Options Skew Prints 16.42 With Downside Heavily Bid Into The Dec. 25 Expiry",
-    "narrative": "Bitcoin options skew printed 16.42 into the Dec. 25 expiry, with the 43k put bid against the 51k call, and downside heavily bid. The options pipe is the price of downside protection against upside calls, and the heavier bid sits on the downside. Bitcoin changed hands near 47k, while fear and greed read 5, extreme fear.",
-    "written_at": "2026-12-11T18:52:28-05:00",
-    "lead": "options_skew"
+    "headline": "The big bitcoin 'dumps' are mostly wallet shuffles: Binance's 340k BTC move was internal and few long-dormant coins reached exchanges",
+    "narrative": "Bitcoin near 47k reads like whales unloading, but the biggest moves are custody housekeeping. Binance shifted 340,526 BTC (about $15B) between its own cold wallets on Dec. 5-6 and called it internal. An early miner has moved about 19,800 BTC since Dec. 3, and none of the first 19,300 BTC reached an exchange. Of old coins that woke, 2% to 10% landed on exchanges. The real crash selling hit Binance Dec. 3-5 (about 81,500 BTC in), yet its balance is within 0.4% of its Dec. 1 level. Coinbase starts rotating wallets Dec. 16, so expect more false flow alerts.",
+    "written_at": "2026-12-11T23:08:19.944729-05:00",
+    "lead": "quantum_wallet_shuffle"
   },
   "call_cycle": {
     "live_call": null,
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 0.5,
+      "composite": 5.6,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 0.5,
+        "current_composite": 5.6,
         "all_conditions_met": false
       }
     },
@@ -61,10 +61,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": -10.32,
-          "gain_30d": -38.71,
-          "gain_60d": -44.53,
-          "gain_90d": -41.37,
+          "gain_7d": -10.12,
+          "gain_30d": -38.58,
+          "gain_60d": -44.41,
+          "gain_90d": -41.24,
           "acceleration": 0
         }
       },
@@ -78,7 +78,7 @@
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
           "current_multiple": 1.1,
-          "pct_of_ath": 38.0,
+          "pct_of_ath": 38.1,
           "all_time_high": 124752.53125
         }
       },
@@ -91,14 +91,14 @@
           "fg_max_30d": 20,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": -0.004,
+          "btc_funding": -0.0027,
           "funding_score": 0,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": -0.004,
+          "funding_raw": -0.0027,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -117,7 +117,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 246465783747.0,
+          "stablecoin_level": 246450184968.0,
           "stablecoin_source": "defillama_6_majors",
           "stablecoin_rows_same_source": 36,
           "stablecoin_level_note": "supply $246B, 60d change -6.8% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -127,15 +127,17 @@
         }
       },
       "breadth": {
-        "score": 0.0,
-        "status": "no_breadth_data",
+        "score": 34.0,
+        "status": "mixed_leadership",
         "metrics": {
           "eth_btc_score": null,
           "sol_btc_score": null,
-          "btc_dom_score": null,
-          "btc_dom_available": false,
-          "legs_used": [],
-          "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
+          "btc_dom_score": 34.0,
+          "btc_dom_available": true,
+          "legs_used": [
+            "btc_dom"
+          ],
+          "_dom_note": null,
           "eth_btc_chg_30d": null,
           "sol_btc_chg_30d": null
         }
@@ -157,22 +159,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 317.1
+        "hours_until": 316.3
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 657.6
+        "hours_until": 656.8
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 777.6
+        "hours_until": 776.8
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 1119.1
+        "hours_until": 1118.3
       }
     }
   },
