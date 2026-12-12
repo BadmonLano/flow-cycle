@@ -1,16 +1,16 @@
 {
-  "_updated": "2026-12-12T09:18:58.656201",
+  "_updated": "2026-12-12T10:16:08.557516",
   "anchor_date": "2026-12-12",
-  "current_btc_price": 47989,
+  "current_btc_price": 48099,
   "signatures": {
     "parabolic": {
       "score": 0.0,
       "status": "flat_or_down",
       "metrics": {
-        "gain_7d": 5.78,
-        "gain_30d": -35.13,
-        "gain_60d": -42.77,
-        "gain_90d": -39.72,
+        "gain_7d": 6.03,
+        "gain_30d": -34.98,
+        "gain_60d": -42.64,
+        "gain_90d": -39.58,
         "acceleration": 0
       }
     },
@@ -23,13 +23,13 @@
         "bottom_source": "zigzag20_cycle_low",
         "zigzag_state": "down",
         "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
-        "current_multiple": 1.11,
-        "pct_of_ath": 38.5,
+        "current_multiple": 1.12,
+        "pct_of_ath": 38.6,
         "all_time_high": 124752.53125
       }
     },
     "retail": {
-      "score": 1.5,
+      "score": 0.7,
       "status": "fear_dominant",
       "metrics": {
         "fg_current": 7,
@@ -37,14 +37,14 @@
         "fg_max_30d": 19,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.0025,
-        "funding_score": 5.0,
+        "btc_funding": 0.0011,
+        "funding_score": 2.2,
         "legs_used": [
           "fear_greed",
           "funding"
         ],
         "_funding_missing_note": null,
-        "funding_raw": 0.0025,
+        "funding_raw": 0.0011,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
@@ -63,27 +63,25 @@
           "vix",
           "sp500"
         ],
-        "stablecoin_level": 246639724896.0,
+        "stablecoin_level": 246685370356.0,
         "stablecoin_source": "defillama_6_majors",
         "stablecoin_rows_same_source": 36,
-        "stablecoin_level_note": "supply $247B, 60d change -6.6% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
+        "stablecoin_level_note": "supply $247B, 60d change -6.5% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
         "vix_score": 10,
         "sp500_score": 3.7,
         "aligned_count": 0
       }
     },
     "breadth": {
-      "score": 33.2,
-      "status": "mixed_leadership",
+      "score": 0.0,
+      "status": "no_breadth_data",
       "metrics": {
         "eth_btc_score": null,
         "sol_btc_score": null,
-        "btc_dom_score": 33.2,
-        "btc_dom_available": true,
-        "legs_used": [
-          "btc_dom"
-        ],
-        "_dom_note": null,
+        "btc_dom_score": null,
+        "btc_dom_available": false,
+        "legs_used": [],
+        "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
         "eth_btc_chg_30d": null,
         "sol_btc_chg_30d": null
       }
@@ -100,7 +98,7 @@
     }
   },
   "composite": {
-    "composite": 5.8,
+    "composite": 0.7,
     "alert": "quiet",
     "strict_fire": false,
     "signatures_above_70": 0,
@@ -108,7 +106,7 @@
       "required_above_70": 4,
       "current_above_70": 0,
       "required_composite": 80,
-      "current_composite": 5.8,
+      "current_composite": 0.7,
       "all_conditions_met": false
     }
   },
@@ -125,7 +123,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-12T09:18:58.652229",
+    "_checked_at": "2026-12-12T10:16:08.552516",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -146,14 +144,16 @@
     "passed": true,
     "verdict": "shape signature is kind-aware - the 2026-06-26 Pearson fix holds (separation check inconclusive on synthetic data)"
   },
-  "signatures_available": "6/6",
-  "signatures_available_n": 6,
+  "signatures_available": "5/6",
+  "signatures_available_n": 5,
   "signatures_total": 6,
-  "signatures_missing": [],
+  "signatures_missing": [
+    "breadth"
+  ],
   "cycle_tops": {
     "version": "ct1-structure-baseline",
     "as_of": "2026-12-12",
-    "btc": 47989.0,
+    "btc": 48099.0,
     "tier": "MACRO",
     "tier_meaning": {
       "ARM": "warning - big leg near its high; heat, not a timing call",
@@ -198,16 +198,16 @@
       "state": "down",
       "cycle_low": 43042.39,
       "cycle_low_date": "2026-12-06",
-      "gain_off_low_pct": 11.5,
+      "gain_off_low_pct": 11.7,
       "leg_high": null,
       "leg_high_date": null,
       "pct_of_leg_high": null,
       "last_confirmed_top": 86596.74,
       "last_confirmed_top_date": "2026-09-22",
       "ath": 124752.53,
-      "pct_of_ath": 38.5,
-      "ma50": 65516.4,
-      "ma140": 72301.37,
+      "pct_of_ath": 38.6,
+      "ma50": 65518.6,
+      "ma140": 72302.16,
       "last_close_interpolated": false
     },
     "context_heat": {
@@ -217,14 +217,14 @@
       "sentiment": false,
       "vertical": false,
       "exhaustion": false,
-      "z_leg": 1.18,
-      "z_ma20w": -2.5,
-      "z_roc30": -3.06,
+      "z_leg": 1.21,
+      "z_ma20w": -2.48,
+      "z_roc30": -3.05,
       "fg7": 6.0,
       "fg7_pct_730d": 0.0,
       "flow_index7": 33.3,
       "flow_index7_pct_730d": 0.0,
-      "rsi14": 30.2,
+      "rsi14": 30.6,
       "rsi_divergence": false,
       "fg_divergence": false,
       "funding_pctile": null,
@@ -235,8 +235,8 @@
         "window_rows": 60,
         "source": "defillama_6_majors",
         "rows_same_source": 36,
-        "level": 246639724896.0,
-        "chg_60rows_pct": -6.57,
+        "level": 246685370356.0,
+        "chg_60rows_pct": -6.55,
         "available": true,
         "status": "measured"
       }
@@ -325,8 +325,8 @@
   },
   "trend": {
     "composite_7_sweeps_ago": 6.6,
-    "delta_7": -0.8,
-    "direction": "flat",
+    "delta_7": -5.9,
+    "direction": "falling",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,
     "rows": 56,
