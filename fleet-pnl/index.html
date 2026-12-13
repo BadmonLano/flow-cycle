@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fleet PnL by cycle · Flow Cycle Index</title>
+  <meta name="description" content="PnL for the Perps, Meme Sniper and Line Bookie bots, lined up with the Flow Cycle phase each result happened in. Placeholder layout; live data coming soon." />
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://theflowcycle.com/fleet-pnl/" />
+  <meta name="theme-color" content="#080b10" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Flow Cycle Index" />
+  <meta property="og:title" content="Fleet PnL by cycle · Flow Cycle Index" />
+  <meta property="og:description" content="Perps, Meme Sniper and Line Bookie PnL, split by Flow Cycle phase. Live data coming soon." />
+  <meta property="og:url" content="https://theflowcycle.com/fleet-pnl/" />
+  <meta property="og:image" content="https://theflowcycle.com/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@BadmonLano" />
+  <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#080b10;--surface:#0d1219;--border:rgba(255,255,255,.08);--blue:#4f9eff;--green:#00e5a0;--yellow:#f5c518;--red:#ff4d6a;--purple:#a78bfa;--text:#e2e8f0;--muted:#94a3b8}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:'Space Mono',monospace;line-height:1.7}
+    a{color:var(--blue)}h1,h2{font-family:'Syne',sans-serif;line-height:1.2}h1 span{color:var(--blue)}
+    .wrap{max-width:980px;margin:0 auto;padding:32px 20px 60px}
+    .top{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);font-family:'Syne',sans-serif;font-weight:800;font-size:20px}
+    .top img{width:40px;height:40px;border-radius:8px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin:18px 0}
+    .muted{color:var(--muted);font-size:.9em}
+    .tag{display:inline-block;padding:1px 9px;border-radius:9px;font-size:.72em;background:#1a2332;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+    .tag.soon{background:rgba(245,197,24,.12);color:var(--yellow);border:1px solid rgba(245,197,24,.35)}
+    .notice{border-left:3px solid var(--yellow);background:rgba(245,197,24,.06);padding:12px 16px;border-radius:4px;margin:16px 0;font-size:.88em}
+    .bots{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .bot{padding:14px 16px;border:1px solid var(--border);border-top:2px solid var(--blue);border-radius:10px;background:rgba(79,158,255,.04)}
+    .bot:nth-child(2){border-top-color:var(--green);background:rgba(0,229,160,.04)}
+    .bot:nth-child(3){border-top-color:var(--purple);background:rgba(167,139,250,.04)}
+    .bn{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15em;margin-bottom:10px}
+    .bd{font-size:.68em;color:var(--muted);margin-bottom:10px}
+    .kv{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .k{font-size:.6em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+    .v{font-size:1.5em;font-weight:700}
+    .st{font-size:.62em;color:var(--muted);margin-top:8px;letter-spacing:.06em;text-transform:uppercase}
+    .ph{color:#64748b}
+    .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;font-size:.8em;min-width:560px}th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--border)}
+    thead th{color:var(--muted);font-weight:400;text-transform:uppercase;letter-spacing:.06em;font-size:.82em;white-space:nowrap}
+    td.num,thead th:not(:first-child){text-align:right}
+    tbody th{font-weight:400;white-space:nowrap;position:sticky;left:0;background:var(--surface)}
+    .idx{display:inline-block;width:1.9em;color:#475569;font-size:.8em}
+    tr.sum th,tr.sum td{border-top:2px solid var(--border);font-weight:700;background:rgba(255,255,255,.02)}
+    tr.cur th,tr.cur td{background:rgba(79,158,255,.08)}
+    .curnote{font-size:.72em;color:var(--muted);margin-top:10px}
+    footer{color:var(--muted);font-size:12px;text-align:center;margin-top:40px}
+    @media(max-width:700px){.bots{grid-template-columns:1fr}.wrap{padding:24px 14px 48px}.card{padding:16px 14px}table{min-width:0;font-size:.72em}th,td{padding:7px 4px}thead th{white-space:normal;font-size:.7em;letter-spacing:.02em}.idx{display:none}tbody th{position:static}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <a class="top" href="/"><img src="/assets/logo.png" alt="Flow Cycle Index logo" width="40" height="40">Flow Cycle Index</a>
+  <h1>Fleet PnL <span>by cycle</span> <span class="tag soon" id="phSoon">Coming soon</span></h1>
+  <p class="muted">How the Perps, Meme Sniper and Line Bookie bots do in each Flow Cycle phase, so every result lines up with the phase it happened in. <a href="/">Back to the live dashboard</a></p>
+  <div class="notice" id="phNotice"><b>Live data is coming soon.</b> This is the layout only. Every figure below is a placeholder (&mdash;), not a result. Nothing here is connected to the bots yet.</div>
+
+  <div class="card">
+    <h2 style="margin:0">The three bots <span class="tag" id="phTag">Placeholder</span></h2>
+    <div class="bots">
+    <div class="bot" data-bot-card="perps">
+      <div class="bn">Perps</div>
+      <div class="kv"><div><div class="k">Total PnL</div><div class="v ph" data-total="perps">&mdash;</div></div><div><div class="k">This phase</div><div class="v ph" data-cur="perps">&mdash;</div></div></div>
+      <div class="st">Awaiting data</div>
+    </div>
+    <div class="bot" data-bot-card="meme_sniper">
+      <div class="bn">Meme Sniper</div>
+      <div class="kv"><div><div class="k">Total PnL</div><div class="v ph" data-total="meme_sniper">&mdash;</div></div><div><div class="k">This phase</div><div class="v ph" data-cur="meme_sniper">&mdash;</div></div></div>
+      <div class="st">Awaiting data</div>
+    </div>
+    <div class="bot" data-bot-card="line_bookie">
+      <div class="bn">Line Bookie</div>
+      <div class="kv"><div><div class="k">Total PnL</div><div class="v ph" data-total="line_bookie">&mdash;</div></div><div><div class="k">This phase</div><div class="v ph" data-cur="line_bookie">&mdash;</div></div></div>
+      <div class="st">Awaiting data</div>
+    </div>
+    </div>
+    <div class="curnote" id="curNote">Current phase: <b id="curPhase">&mdash;</b> &middot; Fleet total PnL: <b id="fleetTotal" class="ph">&mdash;</b></div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">PnL by cycle phase</h2>
+    <div class="muted" style="margin-bottom:10px">Rows follow the 13-phase Flow Cycle ladder, Anger to Euphoria. Each cell will hold that bot's PnL for the time the market was in that phase.</div>
+    <div class="tablewrap"><table id="pnlGrid">
+      <thead><tr><th>Phase</th><th>Perps</th><th>Meme Sniper</th><th>Line Bookie</th><th>Fleet</th></tr></thead>
+      <tbody>
+      <tr data-phase="Anger"><th scope="row"><span class="idx">1</span>Anger</th><td class="num ph" data-bot="perps" data-phase="Anger" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Anger" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Anger" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Anger" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Depression"><th scope="row"><span class="idx">2</span>Depression</th><td class="num ph" data-bot="perps" data-phase="Depression" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Depression" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Depression" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Depression" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Capitulation"><th scope="row"><span class="idx">3</span>Capitulation</th><td class="num ph" data-bot="perps" data-phase="Capitulation" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Capitulation" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Capitulation" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Capitulation" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Panic"><th scope="row"><span class="idx">4</span>Panic</th><td class="num ph" data-bot="perps" data-phase="Panic" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Panic" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Panic" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Panic" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Denial"><th scope="row"><span class="idx">5</span>Denial</th><td class="num ph" data-bot="perps" data-phase="Denial" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Denial" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Denial" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Denial" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Anxiety"><th scope="row"><span class="idx">6</span>Anxiety</th><td class="num ph" data-bot="perps" data-phase="Anxiety" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Anxiety" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Anxiety" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Anxiety" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Complacency"><th scope="row"><span class="idx">7</span>Complacency</th><td class="num ph" data-bot="perps" data-phase="Complacency" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Complacency" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Complacency" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Complacency" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Disbelief"><th scope="row"><span class="idx">8</span>Disbelief</th><td class="num ph" data-bot="perps" data-phase="Disbelief" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Disbelief" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Disbelief" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Disbelief" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Hope"><th scope="row"><span class="idx">9</span>Hope</th><td class="num ph" data-bot="perps" data-phase="Hope" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Hope" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Hope" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Hope" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Optimism"><th scope="row"><span class="idx">10</span>Optimism</th><td class="num ph" data-bot="perps" data-phase="Optimism" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Optimism" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Optimism" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Optimism" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Belief"><th scope="row"><span class="idx">11</span>Belief</th><td class="num ph" data-bot="perps" data-phase="Belief" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Belief" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Belief" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Belief" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Thrill"><th scope="row"><span class="idx">12</span>Thrill</th><td class="num ph" data-bot="perps" data-phase="Thrill" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Thrill" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Thrill" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Thrill" title="Awaiting data">&mdash;</td></tr>
+      <tr data-phase="Euphoria"><th scope="row"><span class="idx">13</span>Euphoria</th><td class="num ph" data-bot="perps" data-phase="Euphoria" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" data-phase="Euphoria" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" data-phase="Euphoria" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" data-phase="Euphoria" title="Awaiting data">&mdash;</td></tr>
+      <tr class="sum"><th scope="row">Total</th><td class="num ph" data-bot="perps" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="meme_sniper" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="line_bookie" title="Awaiting data">&mdash;</td><td class="num ph" data-bot="fleet" title="Awaiting data">&mdash;</td></tr>
+      </tbody>
+    </table></div>
+    <div class="muted" style="margin-top:10px;font-size:.78em">How it's counted: each trade's PnL counts toward the Flow Cycle phase in effect when the trade closed, because that's when PnL is realized.</div>
+  </div>
+
+  <footer><a href="/">Live dashboard</a> · <a href="/hitrate/">Hit rate by cycle</a> · <a href="/about/">About</a> · <span id="upd">Placeholder layout, no data connected</span></footer>
+</div>
+<script>
+/* Placeholder page. data/bot_pnl.json ships with status "placeholder" and null values, so every cell stays a dash.
+   The cells only fill when that file says status "live" AND a value is a real number. Nothing is invented here. */
+(async function(){
+  var d; try { d = await (await fetch('../data/bot_pnl.json?t=' + Date.now())).json(); } catch(e){ return; }
+  if (!d || d.status !== 'live') return;
+  var unit = d.unit ? ' ' + d.unit : '';
+  function fmt(v){ return (typeof v === 'number' && isFinite(v)) ? (v > 0 ? '+' : '') + v.toLocaleString(undefined,{maximumFractionDigits:2}) + unit : null; }
+  function paint(el, v){ var s = fmt(v); if (s === null) return; el.textContent = s; el.classList.remove('ph'); el.style.color = v > 0 ? '#00e5a0' : v < 0 ? '#ff4d6a' : ''; el.title = ''; }
+  document.querySelectorAll('#pnlGrid td[data-bot]').forEach(function(td){
+    var p = td.getAttribute('data-phase'), b = td.getAttribute('data-bot');
+    paint(td, p ? ((d.by_phase || {})[p] || {})[b] : (d.totals || {})[b]);
+  });
+  Object.keys(d.totals || {}).forEach(function(b){
+    var t = document.querySelector('[data-total="' + b + '"]'); if (t) paint(t, d.totals[b]);
+    var c = document.querySelector('[data-cur="' + b + '"]');
+    if (c && d.current_phase) paint(c, ((d.by_phase || {})[d.current_phase] || {})[b]);
+  });
+  if (d.totals) paint(document.getElementById('fleetTotal'), d.totals.fleet);
+  if (d.current_phase) {
+    document.getElementById('curPhase').textContent = d.current_phase;
+    var row = document.querySelector('#pnlGrid tr[data-phase="' + d.current_phase + '"]'); if (row) row.classList.add('cur');
+  }
+  document.getElementById('phNotice').style.display = 'none';
+  document.getElementById('phTag').textContent = 'Live'; document.getElementById('phSoon').style.display = 'none';
+  document.querySelectorAll('.bot .st').forEach(function(s){ s.textContent = ''; });
+  document.getElementById('upd').textContent = d.updated ? 'Updated ' + String(d.updated).slice(0,16).replace('T',' ') + ' ET' : '';
+})();
+</script>
+</body>
+</html>
