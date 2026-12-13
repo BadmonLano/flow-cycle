@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-13T10:16:58.594875-05:00",
+  "_updated": "2026-12-13T11:18:19.237718-05:00",
   "current_state": {
     "score": 33,
     "trend": "flat",
@@ -10,11 +10,11 @@
       "predicted_phase": "Panic",
       "direction": "HOLD",
       "conviction": "medium",
-      "confidence_pct": 79.0,
-      "reasoning": "The market is in a state of low conviction and fear, with no clear directional move confirmed.",
+      "confidence_pct": 82.0,
+      "reasoning": "The score remains in the Panic band with no strong evidence to move to adjacent phases, and the market shows no clear directional momentum.",
       "brains_agree": "No",
-      "confirmed_if": "btc_momentum_30d increases above 35 and fear_greed rises above 15",
-      "invalidated_if": "btc_momentum_30d drops below 10 and fear_greed remains below 5",
+      "confirmed_if": "btc_exchange_reserves_pct_30d increases significantly and retail_noise_volume decreases",
+      "invalidated_if": "btc_momentum_30d improves sharply and fear_greed rises above 20",
       "breaker_was_token": false,
       "source": "brain_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 5.6,
+      "composite": 0.5,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 5.6,
+        "current_composite": 0.5,
         "all_conditions_met": false
       }
     },
@@ -91,14 +91,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": -0.0024,
+          "btc_funding": -0.0035,
           "funding_score": 0,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": -0.0024,
+          "funding_raw": -0.0035,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -117,7 +117,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 246606462868.0,
+          "stablecoin_level": 246584229681.0,
           "stablecoin_source": "defillama_6_majors",
           "stablecoin_rows_same_source": 36,
           "stablecoin_level_note": "supply $247B, 60d change -6.3% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -127,17 +127,15 @@
         }
       },
       "breadth": {
-        "score": 33.9,
-        "status": "mixed_leadership",
+        "score": 0.0,
+        "status": "no_breadth_data",
         "metrics": {
           "eth_btc_score": null,
           "sol_btc_score": null,
-          "btc_dom_score": 33.9,
-          "btc_dom_available": true,
-          "legs_used": [
-            "btc_dom"
-          ],
-          "_dom_note": null,
+          "btc_dom_score": null,
+          "btc_dom_available": false,
+          "legs_used": [],
+          "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
           "eth_btc_chg_30d": null,
           "sol_btc_chg_30d": null
         }
@@ -159,22 +157,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 281.8
+        "hours_until": 280.7
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 622.3
+        "hours_until": 621.2
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 742.3
+        "hours_until": 741.2
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 1083.8
+        "hours_until": 1082.7
       }
     }
   },
