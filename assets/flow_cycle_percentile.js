@@ -2,10 +2,11 @@
  * Reads two files the site already serves:
  *   data/cycle_turns.json   - real BTC turns since 2015 (type top|low, kind major|minor)
  *   data/chart_history.json - the daily all-time 0-100 Flow score (unchanged)
- * Cycle window: one major low in cycle_turns.json up to (not including) the next
- * major low. The current cycle runs from the latest major low to today.
- * cycle_turns.json's schema/method define what a MAJOR turn is (lowest price within
- * +-365d) but not a cycle; this module adds the low-to-low cycle on top of that.
+ * Cycle window (FC-51, 2026-12-14): a cycle is every run up and back down, low to low,
+ * whether or not it makes an all-time high. Every confirmed low in cycle_turns.json
+ * (type 'low', kind major OR minor) starts a window that runs up to (not including)
+ * the next confirmed low. The current cycle runs from the latest confirmed low to today.
+ * (Before FC-51 only MAJOR lows started a window, so one "cycle" spanned 2022-2026.)
  * Percentile for day D = share of the window's chart_history scores dated from the
  * window start up to and including D whose score is <= D's score (as-of, no look-ahead).
  * Days missing from chart_history are simply not counted (n is the count of real rows).
@@ -20,9 +21,10 @@
   function dkey(s) { return (typeof s === 'string') ? s.slice(0, 10) : null; }
   function ms(s) { return new Date(s + 'T00:00:00').getTime(); }
 
+  // name kept for compatibility; returns EVERY confirmed low (major and minor) since FC-51
   function majorLows(turns) {
     var list = (turns && Array.isArray(turns.turns)) ? turns.turns : (Array.isArray(turns) ? turns : []);
-    return list.filter(function (t) { return t && t.type === 'low' && t.kind === 'major' && dkey(t.date); })
+    return list.filter(function (t) { return t && t.type === 'low' && dkey(t.date); })
       .map(function (t) { return { date: dkey(t.date), price: t.price }; })
       .sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : 0; });
   }
@@ -42,7 +44,7 @@
     var out = { byDate: {}, windows: [], lows: lows, minDays: MIN_DAYS };
     if (!rows.length || !lows.length) return out;
 
-    // window boundaries: each major low starts a window; the next one ends it.
+    // window boundaries: each confirmed low starts a window; the next one ends it.
     var bounds = lows.map(function (l, i) {
       return { start: l.date, end: (i + 1 < lows.length) ? lows[i + 1].date : null, lowPrice: l.price };
     });
@@ -90,7 +92,7 @@
 
   function label(rec) {
     if (!rec) return '';
-    if (rec.window == null) return 'before first major low';
+    if (rec.window == null) return 'before first confirmed low';
     if (rec.early) return 'early cycle, n=' + rec.n;
     return ordinal(rec.pct) + ' percentile of this cycle';
   }

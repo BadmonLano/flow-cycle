@@ -1251,7 +1251,7 @@
     <div class="cycle-status">
       <div class="cycle-index-wrap">
         <div class="cycle-index" id="cycleIndex">--</div>
-        <div class="cycle-pct" id="cyclePctTag" title="Where today's score sits among this cycle's daily scores (cycle = latest major low in data/cycle_turns.json to today). The 0-100 score itself is unchanged."></div>
+        <div class="cycle-pct" id="cyclePctTag" title="Where today's score sits among this cycle's daily scores (cycle = every run up and back down, from the latest confirmed low, major or minor, in data/cycle_turns.json to today). The 0-100 score itself is unchanged."></div>
       </div>
       <div class="cycle-info">
         <div class="cycle-phase" id="cyclePhase">Loading...</div>
@@ -2448,7 +2448,7 @@ function renderCyclePctTag() {
   const low = (M.lows || []).find(l => l.date === rec.window);
   el.innerHTML = rec.early ? _escapeHtml(P.label(rec))
                : '<b>' + _escapeHtml(P.ordinal(rec.pct)) + '</b> percentile of this cycle';
-  el.title = `Cycle = latest major low in cycle_turns.json (${rec.window}${low && low.price ? ', BTC $' + Math.round(low.price).toLocaleString() : ''}) to today. ` +
+  el.title = `Cycle = every run up and back down, low to low, all-time high or not: latest confirmed low (major or minor) in cycle_turns.json (${rec.window}${low && low.price ? ', BTC $' + Math.round(low.price).toLocaleString() : ''}) to today. ` +
              `Share of the ${rec.n} daily scores in chart_history.json since then that are at or below today's score ${Math.round(score)}` +
              `${rec.missing ? ' (' + rec.missing + ' calendar days missing from chart_history, not counted)' : ''}. The 0-100 score is unchanged.`;
 }
