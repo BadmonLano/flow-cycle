@@ -1302,7 +1302,7 @@
         </div>
       </div>
       <div style="font-size: 0.6em; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); letter-spacing: 0.08em;">
-        standings score each line vs reality (lower = better) · turns sorted closest first · updates every 5 min
+        Lower is better. Closest turns listed first. Updates every 5 min.
       </div>
     </div>
 
@@ -6124,6 +6124,19 @@ function _peakDotAnnotation(labelText, peakDate, peakValue, color, labelYAdjust,
   };
 }
 
+// Plain-language labels for the Upcoming turns rows (display only).
+function _turnLabel(l) {
+  const m = /^(Forecast|DA|J6)\s+(TOP|BOTTOM|BTM)$/i.exec(String(l || '').trim());
+  if (!m) return l;
+  const who = m[1].toUpperCase() === 'DA' ? "Devil's Advocate" : (m[1].toUpperCase() === 'J6' ? 'J6' : 'Forecast');
+  return who + ' \u00b7 ' + (m[2].toUpperCase() === 'TOP' ? 'top' : 'bottom');
+}
+function _weeksOutText(w) {
+  w = Math.round(Number(w));
+  if (!isFinite(w) || w <= 0) return 'this week';
+  return 'in ' + w + (w === 1 ? ' week' : ' weeks');
+}
+
 // Update the "Next Turns" side panel below the chart with the 4 events.
 // Each event passed in is {label, score, date, weeksOut, color}.
 function updateNextTurnsPanel(events) {
@@ -6139,7 +6152,7 @@ function updateNextTurnsPanel(events) {
 
   host.innerHTML = sorted.map(e => `
     <div class="next-turn-row" style="
-      display: flex;
+      display: flex; flex-wrap: wrap;
       align-items: center;
       padding: 8px 4px;
       border-bottom: 1px solid var(--border);
@@ -6155,10 +6168,10 @@ function updateNextTurnsPanel(events) {
       <div style="
         font-weight: 700;
         color: ${e.color};
-        min-width: 116px;
+        min-width: 150px;
         margin-right: 12px;
         white-space: nowrap;
-      ">${e.label}</div>
+      ">${_turnLabel(e.label)}</div>
       <div style="
         color: var(--text);
         margin-right: 12px;
@@ -6166,7 +6179,7 @@ function updateNextTurnsPanel(events) {
         white-space: nowrap;
       ">Score <span style="font-weight: 700;">${e.score}</span></div>
       <div style="color: var(--text); margin-right: 12px; flex: 1;">${e.date}</div>
-      <div style="color: var(--muted); font-family: var(--font-mono);">${e.weeksOut}w out</div>
+      <div style="color: var(--muted); font-family: var(--font-mono);">${_weeksOutText(e.weeksOut)}</div>
     </div>
   `).join('');
 }
@@ -7387,9 +7400,9 @@ async function fetchForecastCurve() {
       //
       // which costs more than the missing information.
       if (ab == null) confEl.textContent = '';
-      else if (ab < 0.30) confEl.innerHTML = `<span style="color:var(--muted);">Low confidence (amp ${ab}) — no strong cycle signal is firing, so the forecast stays close to the middle. The swings widen as real signals build.</span>`;
-      else if (ab < 0.55) confEl.innerHTML = `<span style="color:#f5c518;">Building confidence (amp ${ab}) — signals are firing and the forecast is starting to commit to a direction.</span>`;
-      else confEl.innerHTML = `<span style="color:var(--green,#00e5a0);">High confidence (amp ${ab}) — strong signals firing, the forecast is committing to a full cycle move.</span>`;
+      else if (ab < 0.30) confEl.innerHTML = `<span style="color:var(--muted);">Low confidence: no strong signal is firing yet, so the forecast stays near the middle. It will swing wider as real signals build.</span>`;
+      else if (ab < 0.55) confEl.innerHTML = `<span style="color:#f5c518;">Building confidence: signals are firing and the forecast is starting to lean one way.</span>`;
+      else confEl.innerHTML = `<span style="color:var(--green,#00e5a0);">High confidence: strong signals are firing and the forecast is leaning hard one way.</span>`;
     }
 
     console.log(`forecast_curve loaded: ${fcData.length} fc, ${daData.length} DA, band ${bandLo.length}/${bandHi.length}, fingerprints=${contribs.length}, anchored ${anchorStr}, current_score=${currentScore}`);
@@ -7426,16 +7439,17 @@ async function fetchRaceStandings() {
     });
     const medals = ['🥇', '🥈', '🥉'];
 
+    const unscored = !!(d.week0_pinned || String(d.state || '').toLowerCase().indexOf('degraded') === 0);
     const host = document.getElementById('raceStandings');
     if (host) {
-      host.innerHTML = ranked.map((l, i) => {
-        const residTxt = (l.resid == null)
+      host.innerHTML = (unscored ? lines : ranked).map((l, i) => {
+        const residTxt = unscored ? '<span style="color:var(--muted);">not scored yet</span>' : (l.resid == null)
           ? '<span style="color:var(--muted);">warming up</span>'
-          : `off by <span style="font-weight:700;">${l.resid}</span> avg`;
+          : `typically off by <span style="font-weight:700;">${l.resid}</span> pts`;
         return `
           <div style="display:flex; align-items:center; padding:6px 4px; font-size:0.74em;
                border-bottom:1px solid var(--border);">
-            <div style="width:22px; flex-shrink:0;">${medals[i] || ''}</div>
+            <div style="width:22px; flex-shrink:0;">${unscored ? '' : (medals[i] || '')}</div>
             <div style="width:9px; height:9px; border-radius:50%; background:${l.color};
                  margin-right:9px; flex-shrink:0;"></div>
             <div style="font-weight:700; color:${l.color}; flex:1;">${l.label}</div>
@@ -7446,7 +7460,7 @@ async function fetchRaceStandings() {
       if (d.state_explanation || d.state) {
         host.innerHTML += `
           <div style="font-size:0.68em; color:var(--muted); margin-top:8px; line-height:1.45;">
-            ${_escapeHtml(d.state_explanation || _prettyState(d.state))}
+            ${_escapeHtml(unscored ? 'Scoring starts once the first forecasts come due. Until then the standings are not ranked.' : (_prettyState(d.state) || d.state_explanation))}
           </div>`;
       }
     }
@@ -7455,7 +7469,7 @@ async function fetchRaceStandings() {
     if (readHost) {
       const called = d.jordan_winning_line || (d.editorial && d.editorial.winning_line);
       const readTxt = d.jordan_horse_race_read || (d.editorial && d.editorial.horse_race_read);
-      if (called || readTxt) {
+      if (!unscored && (called || readTxt)) {
         const calledLine = lines.find(l => l.key === called);
         const calledLabel = calledLine ? calledLine.label : (called || '');
         let html = '';
@@ -7477,15 +7491,15 @@ async function fetchRaceStandings() {
 function _prettyState(state) {
   if (!state) return '';
   const map = {
-    forecast_winning_decisive: 'Forecast is decisively winning — the pure macro read is tracking reality best.',
-    devils_winning_decisive: "Devil's Advocate is decisively winning — the inverse/falsifier path is playing out.",
-    j6_winning_decisive: "J6 is decisively winning — Jordan's curated weights are adding real alpha over the macro average.",
+    forecast_winning_decisive: 'Forecast is clearly ahead — the pure data read is tracking the market best.',
+    devils_winning_decisive: "Devil's Advocate is clearly ahead — the opposite path is playing out.",
+    j6_winning_decisive: "J6 is clearly ahead — Jordan's read is beating the pure data forecast.",
     forecast_leading: 'Forecast holds a mild edge right now.',
     devils_leading: "Devil's Advocate holds a mild edge right now.",
-    j6_leading: "J6 holds a mild edge — Jordan's curation is slightly ahead of the macro read.",
-    convergence: 'The lines agree — rare alignment, highest-conviction signal.',
-    both_wrong: 'Both the 2-way models are off — low conviction, models may be broken.',
-    all_three_wrong: 'All three lines are off reality — stale models, conviction zero.',
+    j6_leading: "J6 holds a small edge right now.",
+    convergence: 'The lines agree — a rare alignment.',
+    both_wrong: "Forecast and Devil's Advocate are both off the mark right now.",
+    all_three_wrong: 'All three lines are off the mark right now.',
     mixed: 'No clear winner right now.',
   };
   return map[state] || state.replace(/_/g, ' ');
