@@ -1302,7 +1302,7 @@
         </div>
       </div>
       <div style="font-size: 0.6em; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); letter-spacing: 0.08em;">
-        Lower is better. Closest turns listed first. Updates every 5 min.
+        Lower is better. Next turn for each line (Devil's Advocate is the forecast flipped). Updates every 5 min.
       </div>
     </div>
 
@@ -6092,7 +6092,7 @@ function _peakDotAnnotation(labelText, peakDate, peakValue, color, labelYAdjust,
   // id (ctx.id) so update() re-renders the new content reliably.
   labelYAdjust = labelYAdjust || -16;
   const detailText = (dateStr !== undefined && dateStr !== null && dateStr !== '')
-    ? `${labelText} · ${dateStr} · ${weeksOut}w out` : labelText;
+    ? `${labelText} · ${dateStr} · ${_weeksOutText(weeksOut)}` : labelText;
   return {
     type: 'point',
     xValue: peakDate,
@@ -6148,7 +6148,15 @@ function updateNextTurnsPanel(events) {
     return;
   }
 
-  const sorted = events.slice().sort((a, b) => a.weeksOut - b.weeksOut);
+  // 5.23.0: Devil's Advocate is the forecast flipped, so its turns are left out;
+  // and only the next turn for each line is shown.
+  const _seenLine = {};
+  const sorted = events.slice().sort((a, b) => a.weeksOut - b.weeksOut).filter(e => {
+    const who = String(e.label || '').trim().split(/\s+/)[0].toUpperCase();
+    if (who === 'DA' || _seenLine[who]) return false;
+    _seenLine[who] = true;
+    return true;
+  });
 
   host.innerHTML = sorted.map(e => `
     <div class="next-turn-row" style="
@@ -6333,7 +6341,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     const peakValue = fcMax.value;
     const w = fcMax.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fcMax.idx);
     const dateStr = _formatPeakDate(peakDate);
-    ann.forecast_next_top = _peakDotAnnotation(`FC TOP ${Math.round(peakValue)}`, peakDate, peakValue, RED, -16, dateStr, w);
+    ann.forecast_next_top = _peakDotAnnotation(`Forecast · top ${Math.round(peakValue)}`, peakDate, peakValue, RED, -16, dateStr, w);
     events.push({ label: 'Forecast TOP', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: RED });
     console.log(`[peaks] forecast absolute top: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
   }
@@ -6342,7 +6350,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     const peakValue = fcMin.value;
     const w = fcMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fcMin.idx);
     const dateStr = _formatPeakDate(peakDate);
-    ann.forecast_next_bottom = _peakDotAnnotation(`FC BTM ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
+    ann.forecast_next_bottom = _peakDotAnnotation(`Forecast · bottom ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
     events.push({ label: 'Forecast BOTTOM', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: GREEN });
     console.log(`[peaks] forecast absolute bottom: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
   }
@@ -6355,7 +6363,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     const peakValue = daMax.value;
     const w = daMax.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(daMax.idx);
     const dateStr = _formatPeakDate(peakDate);
-    ann.da_next_top = _peakDotAnnotation(`DA TOP ${Math.round(peakValue)}`, peakDate, peakValue, RED, -16, dateStr, w);
+    ann.da_next_top = _peakDotAnnotation(`Devil's Advocate · top ${Math.round(peakValue)}`, peakDate, peakValue, RED, -16, dateStr, w);
     events.push({ label: 'DA TOP', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: RED });
     console.log(`[peaks] DA absolute top: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
   }
@@ -6364,7 +6372,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     const peakValue = daMin.value;
     const w = daMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(daMin.idx);
     const dateStr = _formatPeakDate(peakDate);
-    ann.da_next_bottom = _peakDotAnnotation(`DA BTM ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
+    ann.da_next_bottom = _peakDotAnnotation(`Devil's Advocate · bottom ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
     events.push({ label: 'DA BOTTOM', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: GREEN });
     console.log(`[peaks] DA absolute bottom: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
   }
@@ -6378,7 +6386,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
       const peakValue = j6Max.value;
       const w = j6Max.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Max.idx);
       const j6MaxDate = _formatPeakDate(peakDate);
-      ann.j6_next_top = _peakDotAnnotation(`J6 TOP ${Math.round(peakValue)}`, peakDate, peakValue, J6C, -28, j6MaxDate, w);
+      ann.j6_next_top = _peakDotAnnotation(`J6 · top ${Math.round(peakValue)}`, peakDate, peakValue, J6C, -28, j6MaxDate, w);
       events.push({ label: 'J6 TOP', score: Math.round(peakValue), date: j6MaxDate, weeksOut: w, color: J6C });
     }
     if (j6Min) {
@@ -6386,7 +6394,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
       const peakValue = j6Min.value;
       const w = j6Min.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Min.idx);
       const j6MinDate = _formatPeakDate(peakDate);
-      ann.j6_next_bottom = _peakDotAnnotation(`J6 BTM ${Math.round(peakValue)}`, peakDate, peakValue, J6C, 28, j6MinDate, w);
+      ann.j6_next_bottom = _peakDotAnnotation(`J6 · bottom ${Math.round(peakValue)}`, peakDate, peakValue, J6C, 28, j6MinDate, w);
       events.push({ label: 'J6 BOTTOM', score: Math.round(peakValue), date: j6MinDate, weeksOut: w, color: J6C });
     }
   }
@@ -7427,10 +7435,13 @@ async function fetchRaceStandings() {
     if (!res.ok) return;
     const d = await res.json();
 
+    // 5.23.0: once the delayed-grade ledger is scored, rank on graded error.
+    const _gr = (d.scored === true && d.scoring && d.scoring.graded) ? d.scoring.graded : null;
+    const _g = (k, fb) => (_gr && _gr[k] && _gr[k].mae != null) ? _gr[k].mae : fb;
     const lines = [
-      { key: 'forecast', label: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: d.avg_forecast_residual_recent },
-      { key: 'j6',       label: 'J6 (Jordan)', color: '#00e5a0',            resid: d.avg_j6_residual_recent },
-      { key: 'devils_advocate', label: "Devil's Advocate", color: '#a855f7', resid: d.avg_devils_residual_recent },
+      { key: 'forecast', label: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _g('forecast', d.avg_forecast_residual_recent) },
+      { key: 'j6',       label: 'J6 (Jordan)', color: '#00e5a0',            resid: _g('j6', d.avg_j6_residual_recent) },
+      { key: 'devils_advocate', label: "Devil's Advocate", color: '#a855f7', resid: _g('devils', d.avg_devils_residual_recent) },
     ];
     const ranked = lines.slice().sort((a, b) => {
       if (a.resid == null) return 1;
@@ -7439,7 +7450,7 @@ async function fetchRaceStandings() {
     });
     const medals = ['🥇', '🥈', '🥉'];
 
-    const unscored = !!(d.week0_pinned || String(d.state || '').toLowerCase().indexOf('degraded') === 0);
+    const unscored = (d.scored === true) ? false : !!(d.scored === false || d.week0_pinned || String(d.state || '').toLowerCase().indexOf('degraded') === 0);
     const host = document.getElementById('raceStandings');
     if (host) {
       host.innerHTML = (unscored ? lines : ranked).map((l, i) => {
