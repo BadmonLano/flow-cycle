@@ -1,24 +1,27 @@
 {
-  "_updated": "2026-12-14T05:56:51.055901-05:00",
+  "_updated": "2026-12-14T06:03:56.348496-05:00",
   "schema": 1,
   "as_of": "2026-12-14",
   "note": "FC-51. Cycle size for magnitude-aware euphoria. Scores are the measured Flow index; fingerprint peaks are rescaled to it (HISTORICAL_FINGERPRINTS unchanged). Informational.",
   "cycle_low": {
-    "date": "2026-12-06",
-    "btc": 43042.39,
-    "index_on_date": 47,
-    "score": 28.0,
-    "score_date": "2026-12-10",
-    "rule": "lowest chart_history BTC in the trailing 365 days; score = lowest index from that date to +7 days (the index lags price)"
+    "date": "2026-06-26",
+    "btc": 58812.0,
+    "index_on_date": 38,
+    "kind": "minor",
+    "turn_price": 58812.0,
+    "source": "cycle_turns.json latest confirmed low (major or minor)",
+    "score": 37.0,
+    "score_date": "2026-06-30",
+    "rule": "cycle = every run up and back down, low to low, ATH or not; the cycle starts at the latest confirmed low in cycle_turns.json (major or minor). score = lowest index from that date to +7 days (the index lags price)"
   },
   "cycle_high": {
-    "date": "2026-12-09",
-    "btc": 48857.0,
-    "score": 31
+    "date": "2026-09-22",
+    "btc": 86596.74,
+    "score": 57
   },
   "btc_now": 46913.0,
   "score_now": 34.0,
-  "btc_gain_from_low_pct": 8.99,
+  "btc_gain_from_low_pct": -20.23,
   "matched_patterns": [
     {
       "name": "bottom_2022_nov",
@@ -44,14 +47,14 @@
   ],
   "expected": {
     "length_weeks": 51.5,
-    "peak_date": "2027-12-02",
-    "window_start": "2027-07-18",
-    "window_end": "2028-06-04",
+    "peak_date": "2027-06-22",
+    "window_start": "2027-02-05",
+    "window_end": "2027-12-24",
     "peak_score_fp": 93.24,
     "peak_score": 47.07,
     "rule": "weighted by the forecast blend weights; weeks from each pattern's own date to its post-date maximum, laid from the cycle low date",
-    "elapsed_days": 8,
-    "elapsed_frac": 0.022
+    "elapsed_days": 171,
+    "elapsed_frac": 0.474
   },
   "agreed_top": {
     "persisted_days": 4,
@@ -69,7 +72,7 @@
     "days_out": 411
   },
   "scaled_euphoria": {
-    "value": 0.315,
+    "value": -0.298,
     "arm_level": 0.9,
     "would_arm": false,
     "arm_enabled": false,
@@ -81,9 +84,9 @@
     "kind": "cycle_ending",
     "informational_only": true,
     "reasons": [
-      "scaled euphoria 0.315 < 0.9",
+      "scaled euphoria -0.298 < 0.9",
       "agreed top 2028-01-29 is 411 days out (not <= 14)",
-      "elapsed 0.022 of the expected run to peak (< 0.8)"
+      "elapsed 0.474 of the expected run to peak (< 0.8)"
     ],
     "rule": "scaled >= 0.9 AND (persisted agreed top <= 14 days away OR >= 80% of the expected run from low to peak elapsed). No trade, send or packet."
   },
@@ -121,9 +124,11 @@
       },
       "basis": "chart_history.json index on the anchor dates"
     },
-    "forecast_curve_updated": "2026-12-14T05:56:50.212136-05:00",
+    "forecast_curve_updated": "2026-12-14T06:03:55.520163-05:00",
     "chart_history_last_date": "2026-12-14",
     "agreement_daily_days": 62
   },
-  "reasons": []
+  "reasons": [
+    "BTC is below this cycle's low: the run up has round-tripped. A new cycle starts only when cycle_turns.json confirms the next low (30 days after it prints)."
+  ]
 }
