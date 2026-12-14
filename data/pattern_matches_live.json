@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-13T23:42:37.850020-05:00",
+  "_updated": "2026-12-14T00:43:59.001769-05:00",
   "_doctrine": "Patterns FIRING right now (today's factor bins match a mined pattern). firing[] = PROVEN patterns (>=5 separate historical turns) \u2014 real confirmation signals to weigh. watching[] = THIN patterns (3-4 turns) that also match today but haven't earned a live voice yet. Observational; never auto-gates.",
   "firing": [],
   "watching": [],
@@ -16,7 +16,7 @@
     "us_m2": "all_data",
     "stablecoin_total": "all_data",
     "silver": "all_data",
-    "lumber": "all_data",
+    "lumber": "unresolved",
     "fed_balance": "all_data",
     "net_liquidity_bn": "all_data",
     "fear_greed": "all_data"
@@ -30,23 +30,25 @@
       ],
       "now": [
         1291.6,
-        1781.9,
-        2236.5
+        1782.0,
+        2261.0
       ],
-      "max_shift": 54.0,
-      "shift_pct_of_span": 5.7
+      "max_shift": 78.5,
+      "shift_pct_of_span": 8.1
     }
   },
   "threshold_drift_count": 1,
   "mine_ran_at": "2026-12-08T11:20:11.203090",
-  "threshold_drift_note": "the mine ran on 2026-12-08 against 4197 history rows; the matcher now recomputes bins from 4202. Where a factor appears below, its quartile cutpoints have MOVED under a label that has not - a fire or a miss on that factor may be coordinate drift, not market change.",
+  "threshold_drift_note": "the mine ran on 2026-12-08 against 4197 history rows; the matcher now recomputes bins from 4203. Where a factor appears below, its quartile cutpoints have MOVED under a label that has not - a fire or a miss on that factor may be coordinate drift, not market change.",
   "spurious_rule_note": "resolved 2026-10-28: spurious_risk means distinct_events < 5 (separate turns), in both pattern_miner.py and its _doctrine. THIN (watching) patterns are now passed to the brains and Jordan labelled as weak evidence.",
-  "unresolved_factors": [],
+  "unresolved_factors": [
+    "lumber"
+  ],
   "today_bins": {
     "fear_greed": "low",
     "fed_balance": "mid high",
     "gold": "high",
-    "lumber": "mid high",
+    "lumber": null,
     "nasdaq": "high",
     "natgas": "high",
     "net_liquidity_bn": "mid high",
@@ -67,5 +69,5 @@
     ],
     "distance": 1
   },
-  "why_quiet": "genuinely quiet: every mined factor read cleanly and no pattern's bins match today. This is the engine working."
+  "why_quiet": "NOT necessarily quiet tape. 1 of 12 mined factors could not be read (lumber), so every pattern using one of them is UNMATCHABLE. Fix the inputs before reading this card as silence."
 }
