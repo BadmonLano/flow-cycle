@@ -2447,8 +2447,9 @@ function renderCyclePctTag() {
   if (!rec) { el.textContent = ''; return; }
   const low = (M.lows || []).find(l => l.date === rec.window);
   el.innerHTML = rec.early ? _escapeHtml(P.label(rec))
-               : '<b>' + _escapeHtml(P.ordinal(rec.pct)) + '</b> percentile of this cycle';
-  el.title = `Cycle = every run up and back down, low to low, all-time high or not: latest confirmed low (major or minor) in cycle_turns.json (${rec.window}${low && low.price ? ', BTC $' + Math.round(low.price).toLocaleString() : ''}) to today. ` +
+               : '<b>' + _escapeHtml(P.ordinal(rec.pct)) + '</b> ' + _escapeHtml(P.cyclePhrase ? P.cyclePhrase(rec) : 'percentile of this cycle');
+  el.title = (rec.downLeg ? `Last cycle: its top (${rec.topDate}) is confirmed, so it is in its down leg; the next cycle starts at the next confirmed low. ` : '') +
+             `Cycle = every run up and back down, low to low, all-time high or not: latest confirmed low (major or minor) in cycle_turns.json (${rec.window}${low && low.price ? ', BTC $' + Math.round(low.price).toLocaleString() : ''}) to today. ` +
              `Share of the ${rec.n} daily scores in chart_history.json since then that are at or below today's score ${Math.round(score)}` +
              `${rec.missing ? ' (' + rec.missing + ' calendar days missing from chart_history, not counted)' : ''}. The 0-100 score is unchanged.`;
 }
