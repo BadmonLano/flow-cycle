@@ -1,0 +1,129 @@
+{
+  "_updated": "2026-12-14T05:50:00-05:00",
+  "schema": 1,
+  "as_of": "2026-12-14",
+  "note": "FC-51. Cycle size for magnitude-aware euphoria. Scores are the measured Flow index; fingerprint peaks are rescaled to it (HISTORICAL_FINGERPRINTS unchanged). Informational.",
+  "cycle_low": {
+    "date": "2026-12-06",
+    "btc": 43042.39,
+    "index_on_date": 47,
+    "score": 28.0,
+    "score_date": "2026-12-10",
+    "rule": "lowest chart_history BTC in the trailing 365 days; score = lowest index from that date to +7 days (the index lags price)"
+  },
+  "cycle_high": {
+    "date": "2026-12-09",
+    "btc": 48857.0,
+    "score": 31
+  },
+  "btc_now": 46913.0,
+  "score_now": 33.0,
+  "btc_gain_from_low_pct": 8.99,
+  "matched_patterns": [
+    {
+      "name": "bottom_2022_nov",
+      "weight": 0.437,
+      "peak_week": 61,
+      "peak_fp": 92,
+      "peak_measured": 46.85
+    },
+    {
+      "name": "bottom_2022_may_luna",
+      "weight": 0.15,
+      "peak_week": 78,
+      "peak_fp": 92,
+      "peak_measured": 46.85
+    },
+    {
+      "name": "bottom_2020_mar",
+      "weight": 0.413,
+      "peak_week": 32,
+      "peak_fp": 95,
+      "peak_measured": 47.38
+    }
+  ],
+  "expected": {
+    "length_weeks": 51.6,
+    "peak_date": "2027-12-02",
+    "window_start": "2027-07-18",
+    "window_end": "2028-06-04",
+    "peak_score_fp": 93.24,
+    "peak_score": 47.07,
+    "rule": "weighted by the forecast blend weights; weeks from each pattern's own date to its post-date maximum, laid from the cycle low date",
+    "elapsed_days": 8,
+    "elapsed_frac": 0.022
+  },
+  "agreed_top": {
+    "persisted_days": 4,
+    "run_from": "2026-12-11",
+    "run_to": "2026-12-14",
+    "agreed_dates": [
+      "2028-01-28",
+      "2028-01-26",
+      "2028-01-30",
+      "2028-01-31"
+    ],
+    "median_date": "2028-01-29",
+    "status": "persisted",
+    "agreed_top_date": "2028-01-29",
+    "days_out": 411
+  },
+  "scaled_euphoria": {
+    "value": 0.262,
+    "arm_level": 0.9,
+    "would_arm": false,
+    "arm_enabled": false,
+    "backstop_score": 88.0,
+    "formula": "(score - cycle_low.score) / (expected.peak_score - cycle_low.score)"
+  },
+  "advisory": {
+    "active": false,
+    "kind": "cycle_ending",
+    "informational_only": true,
+    "reasons": [
+      "scaled euphoria 0.262 < 0.9",
+      "agreed top 2028-01-29 is 411 days out (not <= 14)",
+      "elapsed 0.022 of the expected run to peak (< 0.8)"
+    ],
+    "rule": "scaled >= 0.9 AND (persisted agreed top <= 14 days away OR >= 80% of the expected run from low to peak elapsed). No trade, send or packet."
+  },
+  "flags": {
+    "FC51_RESCALE_PUBLISHED_FORECAST": false,
+    "FC51_SCALED_EUPHORIA_ARM": false
+  },
+  "inputs": {
+    "fp_scale": {
+      "slope": 0.175325,
+      "intercept": 30.720779,
+      "measured_top_mean": 46.5,
+      "measured_bottom_mean": 33.0,
+      "fp_top_mean": 90.0,
+      "fp_bottom_mean": 13.0,
+      "measured_top_anchors": {
+        "2017-12-17": 38.0,
+        "2021-11-08": 41.0,
+        "2025-10-06": 50.0,
+        "2026-09-22": 57.0
+      },
+      "measured_bottom_anchors": {
+        "2018-12-15": 35.0,
+        "2020-03-12": 35.0,
+        "2022-11-21": 29.0
+      },
+      "fp_top_seeds": {
+        "top_2017_dec": 95.0,
+        "top_2021_nov": 85.0
+      },
+      "fp_bottom_seeds": {
+        "bottom_2018_dec": 12.0,
+        "bottom_2020_mar": 12.0,
+        "bottom_2022_nov": 15.0
+      },
+      "basis": "chart_history.json index on the anchor dates"
+    },
+    "forecast_curve_updated": "2026-12-14T04:53:54.009208-05:00",
+    "chart_history_last_date": "2026-12-14",
+    "agreement_daily_days": 62
+  },
+  "reasons": []
+}
