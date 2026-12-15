@@ -7970,7 +7970,8 @@ function renderUpcomingEvents() {
       return '<div class="evt-row evt-' + (e.tier === 'high' ? 'high' : 'med') + (soon ? ' evt-soon' : '') + (done ? ' evt-done' : '') + '">' +
         '<div class="evt-date"><div class="evt-dow">' + dow + '</div><div class="evt-day">' + (+parts[2] || '') + '</div><div class="evt-mon">' + mon + '</div></div>' +
         '<div class="evt-main"><div class="evt-name">' + _evtEsc(e.name) + '</div>' +
-        '<div class="evt-meta">' + _evtEsc(e.time_et) + ' · ' + _evtEsc(e.source_name || '') + (e.detail ? ' · ' + _evtEsc(sentenceCase(String(e.detail).replace(/[\s,;:–-]+$/, ''))) : '') + '</div></div>' +
+        '<div class="evt-meta">' + _evtEsc(e.time_et) + ' · ' + _evtEsc(e.source_name || '') + (e.detail ? ' · ' + _evtEsc(sentenceCase(String(e.detail).replace(/[\s,;:–-]+$/, ''))) : '') + '</div>' +
+        (e.actual_text ? '<div class="evt-meta" style="color:var(--text);font-weight:600;">' + _evtEsc(e.actual_text) + '</div>' : '') + '</div>' +
         '<div class="evt-right"><div class="evt-count" data-evt-iso="' + _evtEsc(e.iso) + '">' + _evtCountdown(e.iso) + '</div>' +
         '<div class="evt-tier">' + (e.tier === 'high' ? 'High' : 'Medium') + '</div></div></div>';
     }).join('');
