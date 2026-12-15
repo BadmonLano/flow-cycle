@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-15T14:37:46.583944-05:00",
+  "_updated": "2026-12-15T15:03:28.021890-05:00",
   "_version": "v2.7",
   "_doctrine": "Empire's daily synthesis packet. Phase + trend + cliff_proximity + analogues + recommendation. Read by perps/kalshi/sniper/editorial.",
   "sweep_interval_min": 60,
@@ -22,7 +22,7 @@
     "all_expected_checked_in": true,
     "note": "all expected pre-sweep feeders acked"
   },
-  "current_score": 34,
+  "current_score": 33,
   "current_phase": "Panic",
   "phase_source": "editorial",
   "phase_suggestion": "Denial",
@@ -30,10 +30,10 @@
   "phase_leg": "flat",
   "cliff_proximity": "medium",
   "next_move": {
-    "predicted_phase": "Capitulation",
-    "direction": "DOWN",
+    "predicted_phase": "Panic",
+    "direction": "HOLD",
     "conviction": "low",
-    "reasoning": "One more flush under 43k is the likely final step.",
+    "reasoning": "Phase held at Panic. The score has edged into the Denial band, but sentiment has not let go: Fear & Greed is at 5, funding is negative, and a cool PPI print was still sold to about 45.2k.",
     "source": "editorial"
   },
   "market_drivers": [
@@ -55,13 +55,14 @@
   ],
   "market_drivers_draft": [],
   "forecast": {
-    "next_top_score": 69.4,
-    "next_top_weeks_out": 36,
-    "next_bottom_score": 48.1,
-    "next_bottom_weeks_out": 48,
-    "score_7d_target": 34.8,
-    "da_score_7d_target": 65.2,
-    "score_now": 34.0,
+    "next_top_score": 85.8,
+    "next_top_weeks_out": 37,
+    "next_bottom_score": 54.4,
+    "next_bottom_weeks_out": 49,
+    "score_7d_target": 34.4,
+    "da_score_7d_target": 65.6,
+    "j6_score_7d_target": 35.6,
+    "score_now": 33.0,
     "_7d_target_note": "projection[1] = +7 calendar days on a weekly series. projection[0] is the ANCHOR (today) and is rebased to the current score, so reading it as an outlook printed the present and called it a forecast.",
     "amplitude_blend": 0.35,
     "method": "weighted_mean_plus_primary_blend"
@@ -79,52 +80,75 @@
   "historical_analogues": [
     {
       "name": "bottom_2022_nov",
-      "similarity": 0.7826,
-      "weight": 0.4358,
+      "similarity": 0.7888,
+      "weight": 0.4366,
       "fingerprint_date": "2022-11-21",
       "fingerprint_type": "cycle_bottom"
     },
     {
       "name": "bottom_2022_may_luna",
-      "similarity": 0.7501,
+      "similarity": 0.7539,
       "weight": 0.15,
       "fingerprint_date": "2022-05-12",
       "fingerprint_type": "liquidation_bottom"
     },
     {
-      "name": "grind_2022_jun_post_luna",
-      "similarity": 0.7437,
-      "weight": 0.4142,
-      "fingerprint_date": "2022-06-18",
-      "fingerprint_type": "bear_grind"
+      "name": "bottom_2020_mar",
+      "similarity": 0.7469,
+      "weight": 0.4134,
+      "fingerprint_date": "2020-03-12",
+      "fingerprint_type": "liquidity_bottom"
     }
   ],
   "active_signal_inputs": {
-    "envelope_count": 426,
+    "envelope_count": 427,
     "by_source": {
-      "flow_cycle": 10,
-      "scraper": 9,
+      "flow_cycle": 8,
+      "scraper": 10,
       "news_catalyst": 169,
-      "polymarket": 238
+      "polymarket": 240
     },
     "by_severity": {
-      "critical": 186,
-      "high": 117,
-      "medium": 114,
-      "low": 9
+      "critical": 182,
+      "high": 123,
+      "medium": 112,
+      "low": 10
     },
     "by_direction": {
-      "bearish": 132,
-      "bullish": 12,
-      "neutral": 9,
-      "ambiguous": 273
+      "bullish": 11,
+      "bearish": 131,
+      "neutral": 10,
+      "ambiguous": 275
     },
-    "weighted_bullish_score": 1.713,
-    "weighted_bearish_score": 17.821,
+    "weighted_bullish_score": 1.307,
+    "weighted_bearish_score": 17.583,
     "net_signal": "bearish",
     "confluence_clusters": [
       {
-        "synthetic_envelope_id": "flow_confluence_1797363466_6f7b15",
+        "synthetic_envelope_id": "flow_confluence_1797365008_4b6c17",
+        "window": "1h",
+        "direction": "bearish",
+        "source_count": 2,
+        "sources": [
+          "flow_cycle",
+          "news_catalyst"
+        ],
+        "strength": 2.273,
+        "severity": "high",
+        "summary": "2-source bearish confluence (1h window): 2-source bearish confluence (6h window): 2-source bearish confluence (1h window)",
+        "member_envelope_ids": [
+          "flow_confluence_1797363466_6f7b15",
+          "news_catalyst_1797363221_3f2150",
+          "news_catalyst_1797363223_67c00c",
+          "news_catalyst_1797363223_a1ba3c",
+          "news_catalyst_1797363224_a04a52",
+          "news_catalyst_1797363224_c9398e",
+          "news_catalyst_1797363226_3cb66e",
+          "news_catalyst_1797363251_b391bf"
+        ]
+      },
+      {
+        "synthetic_envelope_id": "flow_confluence_1797365008_5a271b",
         "window": "6h",
         "direction": "bearish",
         "source_count": 2,
@@ -132,16 +156,15 @@
           "flow_cycle",
           "news_catalyst"
         ],
-        "strength": 8.34,
+        "strength": 8.282,
         "severity": "critical",
-        "summary": "2-source bearish confluence (6h window): 2-source bearish confluence (1h window): [geo_conflict] Iran\u2019s Security Chief Pl",
+        "summary": "2-source bearish confluence (6h window): 3-source bearish confluence (6h window): 3-source bearish confluence (1h window)",
         "member_envelope_ids": [
-          "flow_confluence_1797349401_1922ed",
-          "flow_confluence_1797349401_1cb242",
           "flow_confluence_1797353095_e549b1",
           "flow_confluence_1797356891_817d1e",
           "flow_confluence_1797359755_53b63f",
           "flow_confluence_1797359755_789399",
+          "flow_confluence_1797363466_6f7b15",
           "news_catalyst_1797345462_93602a",
           "news_catalyst_1797345464_918507",
           "news_catalyst_1797345465_c03f02",
@@ -183,16 +206,34 @@
       {
         "id": "polymarket_drift_1797354434_6b1208",
         "headline": "[polymarket:sustained_drift] Will Elon Musk post 280-299 tweets from December 8 to Decemb \u2014 UP +31.4pts over 4 scans (consistency 100%, long)",
-        "weight": 1.103,
+        "weight": 1.076,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
         "severity": "critical"
       },
       {
+        "id": "flow_confluence_1797363466_6f7b15",
+        "headline": "2-source bearish confluence (6h window): 2-source bearish confluence (1h window): [geo_conflict] Iran\u2019s Security Chief Pl",
+        "weight": 0.862,
+        "source": "flow_cycle",
+        "tier": "S",
+        "direction": "bearish",
+        "severity": "critical"
+      },
+      {
+        "id": "polymarket_drift_1797355335_3f1610",
+        "headline": "[polymarket:sustained_drift] Will Elon Musk post 280-299 tweets from December 8 to Decemb \u2014 UP +17.9pts over 4 scans (consistency 75%, long)",
+        "weight": 0.764,
+        "source": "polymarket",
+        "tier": "A",
+        "direction": "ambiguous",
+        "severity": "high"
+      },
+      {
         "id": "polymarket_1797361642_7bde07",
         "headline": "[polymarket:mover] Will Anthropic announce a Millennium Prize solution by December 31, 2026? \u2014 No: 35%\u21920% (DOWN 35pts)",
-        "weight": 0.802,
+        "weight": 0.763,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -201,32 +242,14 @@
       {
         "id": "polymarket_1797361642_b2e3af",
         "headline": "[polymarket:mover] Will Anthropic announce a Millennium Prize solution by December 31, 2026? \u2014 Yes: 65%\u2192100% (UP 35pts)",
-        "weight": 0.802,
+        "weight": 0.763,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
         "severity": "critical"
-      },
-      {
-        "id": "polymarket_drift_1797355335_3f1610",
-        "headline": "[polymarket:sustained_drift] Will Elon Musk post 280-299 tweets from December 8 to Decemb \u2014 UP +17.9pts over 4 scans (consistency 75%, long)",
-        "weight": 0.783,
-        "source": "polymarket",
-        "tier": "A",
-        "direction": "ambiguous",
-        "severity": "high"
-      },
-      {
-        "id": "polymarket_drift_1797353533_e3f9c1",
-        "headline": "[polymarket:sustained_drift] Will Al Qadisiyah Saudi Club win on 2026-12-15? \u2014 UP +17.4pts over 4 scans (consistency 75%, long)",
-        "weight": 0.761,
-        "source": "polymarket",
-        "tier": "A",
-        "direction": "ambiguous",
-        "severity": "high"
       }
     ],
-    "_synthesized_at": "2026-12-15T14:37:46.221304-05:00",
+    "_synthesized_at": "2026-12-15T15:03:27.870719-05:00",
     "legacy_invariants": [
       {
         "source": "invariants",
@@ -252,10 +275,11 @@
     "kalshi_btc_weekly_up": "neutral",
     "sniper_aggression": "conservative",
     "exit_priority_signals": [
-      "BTC closes under 43,042"
+      "BTC closes under 43,042",
+      "Critical Flow Cycle signal: 2-source bearish confluence (6h window): 2-source bearish confluence (1h window): [geo_conflict] Iran\u2019s Security Chief Pl"
     ],
     "abort_conditions": [],
-    "reasoning": "Flat trend, no coin's regime signals aligned enough to lean. No edge \u2014 stay flat, wait for direction.",
+    "reasoning": "Awaiting direction.",
     "abort_policy": {
       "active": false,
       "class": "none",
@@ -285,7 +309,15 @@
     },
     "perps_advisory": true,
     "perps_is_order": false,
-    "perps_advisory_note": "advisory reading, not an order. perps string values are unchanged so existing readers keep parsing them. editorial publishes the trade."
+    "perps_advisory_note": "advisory reading, not an order. perps string values are unchanged so existing readers keep parsing them. editorial publishes the trade.",
+    "direction_watch": {
+      "down": {
+        "level": "43,042",
+        "text": "A BTC close under 43,042 confirms the down leg (Capitulation)"
+      },
+      "up": null,
+      "source": "editorial_calls"
+    }
   },
   "cycle_signals": {
     "ma_200w": {
@@ -296,20 +328,20 @@
     "pi_cycle": {
       "ratio": 0.504,
       "signal": "far_from_top",
-      "note": "Pi Cycle 0.504x (111DMA $73,089 vs 2x350DMA $144,898) \u2014 far from top \u2014 plenty of upside"
+      "note": "Pi Cycle 0.504x (111DMA $73,088 vs 2x350DMA $144,898) \u2014 far from top \u2014 plenty of upside"
     },
     "funding_reset": {
       "phase": "NEUTRAL",
       "signal": "calm",
-      "note": "BTC funding calm (0.009%) \u2014 no leverage extreme."
+      "note": "BTC funding calm (0.010%) \u2014 no leverage extreme."
     },
     "realized_price": {
       "ratio": 0.92,
-      "note": "BTC $45,569 vs realized $49,376 (0.92x) \u2014 BELOW cost basis (capitulation bottom)"
+      "note": "BTC $45,390 vs realized $49,182 (0.92x) \u2014 BELOW cost basis (capitulation bottom)"
     },
     "retail": {
       "app_presence": 27.0,
-      "search_interest": 28.0
+      "search_interest": 27.5
     }
   }
 }
