@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T05:38:33.333328-05:00",
+  "updated_at": "2026-12-15T06:40:40.071359-05:00",
   "doctrine": "Suspected invariants we don't have data sources for yet. Each one is a possible blind spot in the discovery engine. REALITY-CHECKED each sweep against live data \u2014 a factor that IS being fetched/computed will not be listed here, so this list can't go stale and send you chasing data you already have.",
   "unknown_factors": [
     {
@@ -17,11 +17,19 @@
       "priority": "MEDIUM",
       "description": "sol_etf_net_musd is null in this sweep's data",
       "data_source_needed": "SOL spot ETF daily flows (Farside is behind a Cloudflare challenge; TFTC publishes BTC only; needs a free keyed API, e.g. SoSoValue OpenAPI)"
+    },
+    {
+      "name": "input:google_trends",
+      "gap_kind": "input_health",
+      "state": "dry",
+      "priority": "MEDIUM",
+      "description": "Google Trends returned nothing (trends err: HTTPSConnectionPool(host='www.google.com', port=443): Max retries exceeded with url: /sorry/index?continue=https://trends.google.com/trends/api/explore%3Fhl%3Den-US%26tz%3D300%26req%3D%257B%2522comparisonItem%2522%253A%2B%255B%257B%2522keyword%2522%253A%2B%2522bitcoin%2522%252C%2B%2522time%2522%253A%2B%2522now%2B7-d%2522%252C%2B%2522geo%2522%253A%2B%2522%2522%257D%252C%2B%257B%2522keyword%2522%253A%2B%2522buy%2Bcrypto%2522%252C%2B%2522time%2522%253A%2B%2522now%2B7-d%2522%252C%2B%2522geo%2522%253A%2B%2522%2522%257D%255D%252C%2B%2522category%2522%253A%2B0%252C%2B%2522property%2522%253A%2B%2522%2522%257D&hl=en-US&q=EgRjSoUFGOnNhNkGIi8mSm0d8iNgHEU-8IJ3PRgbAOCBosAXH_N9ZTAfRxIi0_moSsTfrM4xLPieQblCEjICclJaAUNgwrmC_Jbh7ZkN (Caused by ResponseError('too many 429 error responses')))",
+      "data_source_needed": "pytrends installed and Google answering"
     }
   ],
-  "count": 2,
+  "count": 3,
   "registry_count": 0,
-  "input_gaps_count": 2,
+  "input_gaps_count": 3,
   "count_note": "FC-39: count = unproven registry factors + null/stale/placeholder live inputs (see gap_kind=input_health rows)",
   "resolved_now_live": [
     "retail_noise",
