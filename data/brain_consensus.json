@@ -1,181 +1,179 @@
 {
   "oracle": {
     "top_matching_factors": [
-      "ma_200w_factor",
-      "pi_cycle_factor",
-      "mvrv_zscore"
+      "stablecoin_growth",
+      "gold_strength",
+      "fed_liquidity"
     ],
     "diverging_factors": [
-      "stablecoin_growth",
-      "fed_liquidity",
-      "btc_dom_fade"
+      "fear_greed",
+      "btc_momentum_30d",
+      "dxy_weakness"
     ],
-    "oracle_verdict": "APPROACHING",
-    "phase": "Denial",
+    "oracle_verdict": "DIVERGING",
+    "phase": "Panic",
     "regime_direction": "RISK_OFF",
     "classifier_signal": "HOLD",
-    "confidence": 0.5,
+    "confidence": 0.65,
     "next_move": {
-      "predicted_phase": "Denial",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band and the next phase holds; BTC is still sliding (-32% over 30d, about -6% to -8% in 24h) yet funding is calm and the factor vector is flat, which gives no named breaker to call a step.",
-      "confirmed_if": "score stays 32 to 38 through the next two sweeps while fear_greed holds at or below 10 and funding stays under 0.02%",
-      "invalidated_if": "score prints 31 or lower (Panic band) on two consecutive sweeps, or BTC reclaims its realized price near $47,400 with btc_momentum_30d rising above 40",
-      "direction_geometry_would_be": "UP",
+      "conviction": "medium",
+      "reasoning": "The market remains in a state of low conviction and fear, with stablecoin growth and fed liquidity supporting a floor, but fear and greed at multi-year lows suggest a continuation of the current phase.",
+      "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+      "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+      "predicted_phase_clamped_from": "Depression",
+      "direction_geometry_would_be": "DOWN",
       "direction_kept_as_hold": true,
-      "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"ma_200w_factor\", \"pi_cycle_factor\", \"mvrv_zscore\"], \"diverging_factors\": [\"stablecoin_growth\", \"fed_liquidity\", \"btc_dom_fade\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Denial\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"HOLD\", \"confidence\": 0.5, \"next_move\": {\"predicted_phase\": \"Denial\", \"direction\": \"HOLD\", \"conviction\": \"low\", \"reasoning\": \"Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band",
+    "raw_response": "{\n  \"top_matching_factors\": [\"stablecoin_growth\", \"gold_strength\", \"fed_liquidity\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"DIVERGING\",\n  \"phase\": \"Depression\",\n  \"regime_direction\": \"RISK_OFF\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.65,\n  \"next_move\": {\n    \"predicted_phase\": \"Depression\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a state of low conviction and fear, with stablec",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261215T053824",
-    "gc_answered_at": "2026-12-15T02:41:34.726576-05:00"
+    "phase_clamped_from": "Depression",
+    "gc_sweep_id": "20261215T063931",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "classifier": {
     "top_matching_factors": [
-      "ma_200w_factor",
-      "pi_cycle_factor",
-      "mvrv_zscore"
+      "stablecoin_growth",
+      "gold_strength",
+      "fed_liquidity"
     ],
     "diverging_factors": [
-      "stablecoin_growth",
-      "fed_liquidity",
-      "btc_dom_fade"
+      "fear_greed",
+      "btc_momentum_30d",
+      "dxy_weakness"
     ],
-    "oracle_verdict": "APPROACHING",
-    "phase": "Denial",
+    "oracle_verdict": "DIVERGING",
+    "phase": "Panic",
     "regime_direction": "RISK_OFF",
     "classifier_signal": "HOLD",
-    "confidence": 0.5,
+    "confidence": 0.65,
     "next_move": {
-      "predicted_phase": "Denial",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band and the next phase holds; BTC is still sliding (-32% over 30d, about -6% to -8% in 24h) yet funding is calm and the factor vector is flat, which gives no named breaker to call a step.",
-      "confirmed_if": "score stays 32 to 38 through the next two sweeps while fear_greed holds at or below 10 and funding stays under 0.02%",
-      "invalidated_if": "score prints 31 or lower (Panic band) on two consecutive sweeps, or BTC reclaims its realized price near $47,400 with btc_momentum_30d rising above 40",
-      "direction_geometry_would_be": "UP",
+      "conviction": "medium",
+      "reasoning": "The market remains in a state of low conviction and fear, with stablecoin growth and fed liquidity supporting a floor, but fear and greed at multi-year lows suggest a continuation of the current phase.",
+      "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+      "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+      "predicted_phase_clamped_from": "Depression",
+      "direction_geometry_would_be": "DOWN",
       "direction_kept_as_hold": true,
-      "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"ma_200w_factor\", \"pi_cycle_factor\", \"mvrv_zscore\"], \"diverging_factors\": [\"stablecoin_growth\", \"fed_liquidity\", \"btc_dom_fade\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Denial\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"HOLD\", \"confidence\": 0.5, \"next_move\": {\"predicted_phase\": \"Denial\", \"direction\": \"HOLD\", \"conviction\": \"low\", \"reasoning\": \"Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band",
+    "raw_response": "{\n  \"top_matching_factors\": [\"stablecoin_growth\", \"gold_strength\", \"fed_liquidity\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"DIVERGING\",\n  \"phase\": \"Depression\",\n  \"regime_direction\": \"RISK_OFF\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.65,\n  \"next_move\": {\n    \"predicted_phase\": \"Depression\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a state of low conviction and fear, with stablec",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261215T053824",
-    "gc_answered_at": "2026-12-15T02:41:34.726576-05:00"
+    "phase_clamped_from": "Depression",
+    "gc_sweep_id": "20261215T063931",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "analyst": {
     "top_matching_factors": [
-      "ma_200w_factor",
-      "pi_cycle_factor",
-      "mvrv_zscore"
+      "stablecoin_growth",
+      "gold_strength",
+      "fed_liquidity"
     ],
     "diverging_factors": [
-      "stablecoin_growth",
-      "fed_liquidity",
-      "btc_dom_fade"
+      "fear_greed",
+      "btc_momentum_30d",
+      "dxy_weakness"
     ],
-    "oracle_verdict": "APPROACHING",
-    "phase": "Denial",
+    "oracle_verdict": "DIVERGING",
+    "phase": "Panic",
     "regime_direction": "RISK_OFF",
     "classifier_signal": "HOLD",
-    "confidence": 0.5,
+    "confidence": 0.65,
     "next_move": {
-      "predicted_phase": "Denial",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band and the next phase holds; BTC is still sliding (-32% over 30d, about -6% to -8% in 24h) yet funding is calm and the factor vector is flat, which gives no named breaker to call a step.",
-      "confirmed_if": "score stays 32 to 38 through the next two sweeps while fear_greed holds at or below 10 and funding stays under 0.02%",
-      "invalidated_if": "score prints 31 or lower (Panic band) on two consecutive sweeps, or BTC reclaims its realized price near $47,400 with btc_momentum_30d rising above 40",
-      "direction_geometry_would_be": "UP",
+      "conviction": "medium",
+      "reasoning": "The market remains in a state of low conviction and fear, with stablecoin growth and fed liquidity supporting a floor, but fear and greed at multi-year lows suggest a continuation of the current phase.",
+      "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+      "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+      "predicted_phase_clamped_from": "Depression",
+      "direction_geometry_would_be": "DOWN",
       "direction_kept_as_hold": true,
-      "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"ma_200w_factor\", \"pi_cycle_factor\", \"mvrv_zscore\"], \"diverging_factors\": [\"stablecoin_growth\", \"fed_liquidity\", \"btc_dom_fade\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Denial\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"HOLD\", \"confidence\": 0.5, \"next_move\": {\"predicted_phase\": \"Denial\", \"direction\": \"HOLD\", \"conviction\": \"low\", \"reasoning\": \"Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band",
+    "raw_response": "{\n  \"top_matching_factors\": [\"stablecoin_growth\", \"gold_strength\", \"fed_liquidity\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"DIVERGING\",\n  \"phase\": \"Depression\",\n  \"regime_direction\": \"RISK_OFF\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.65,\n  \"next_move\": {\n    \"predicted_phase\": \"Depression\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a state of low conviction and fear, with stablec",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261215T053824",
-    "gc_answered_at": "2026-12-15T02:41:34.726576-05:00"
+    "phase_clamped_from": "Depression",
+    "gc_sweep_id": "20261215T063931",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "narrative": {
     "headline": "Awaiting headline",
-    "narrative": "Measured only. Phase Denial. BTC $44,694. Fear and greed 5. bottom_2022_nov at 79% is an analog name, not a current event. No fresh headline in the last 3h.",
+    "narrative": "Measured only. Phase Panic. BTC $45,379. Fear and greed 5. bottom_2022_nov at 79% is an analog name, not a current event. No fresh headline in the last 3h.",
     "author": "measured_stub",
     "reader": "measured_stub",
     "confidence": 0.3
   },
   "consensus": {
     "final_signal": "HOLD",
-    "final_phase": "Denial",
+    "final_phase": "Panic",
     "alert_tier": "MED",
-    "consensus_confidence": 0.45,
-    "key_reasoning": "Score 33 anchors Denial; the 78.7% match to bottom_2022_nov says where this may lead, not where we are, and BTC at 0.645x its 200-week average and 0.92x realized price is a floor zone while 30-day momentum is still falling. With the move already -6% to -8% on the day and no tightening range, neither a long nor a short has support, so hold the stance and the phase.",
+    "consensus_confidence": 0.72,
+    "key_reasoning": "The market remains in Panic with mixed signals, leaning toward HOLD due to trust in the consensus final call and the pattern analyst's caution.",
     "disagreements_noted": [
-      "An earlier read labeled the phase Panic and its forward call named Depression, two rungs below the band; the band says Denial and the forward call is held.",
-      "The narrative read has no fresh headline and sits at fallback confidence, so the tier is capped at MED."
+      "Narrative writer does not provide a forward call",
+      "Pattern analyst predicts Depression, narrative writer stays in Panic"
     ],
     "next_move": {
-      "predicted_phase": "Denial",
+      "predicted_phase": "Panic",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Holding the band phase is the graded-better default (holds scored 15 of 39 against 2 of 39 for stepping ahead of the score), and the score is one point from the Panic edge, not past it.",
-      "reads_agree": "Partly: both reads are risk-off and low conviction, but they differ on the current rung and on the forward step; the band settles the rung and the hold settles the step.",
-      "confirmed_if": "score holds 32 to 38 and no new 24h range break either way",
-      "invalidated_if": "score drops to 31 or lower for two sweeps (step to Panic), or rises to 39 or higher (step to Anxiety)",
-      "direction_geometry_would_be": "UP",
-      "direction_kept_as_hold": true,
-      "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim.",
-      "confidence_pct": 76.0,
-      "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.3/1.0"
+      "conviction": "medium",
+      "reasoning": "The score is in Panic, and the market is in a coil with no clear directional bias, so HOLD is the statistically honest default.",
+      "reads_agree": false,
+      "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+      "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+      "confidence_pct": 85.0,
+      "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
     },
-    "raw_response": "{\"final_signal\": \"HOLD\", \"final_phase\": \"Denial\", \"alert_tier\": \"MED\", \"consensus_confidence\": 0.45, \"key_reasoning\": \"Score 33 anchors Denial; the 78.7% match to bottom_2022_nov says where this may lead, not where we are, and BTC at 0.645x its 200-week average and 0.92x realized price is a floor zone while 30-day momentum is still falling. With the move already -6% to -8% on the day and no tightening range, neither a long nor a short has support, so hold the stance and the phase.\", \"disagreemen",
+    "raw_response": "{\n  \"final_signal\": \"HOLD\",\n  \"final_phase\": \"Panic\",\n  \"alert_tier\": \"MED\",\n  \"consensus_confidence\": 0.72,\n  \"key_reasoning\": \"The market remains in Panic with mixed signals, leaning toward HOLD due to trust in the consensus final call and the pattern analyst's caution.\",\n  \"disagreements_noted\": [\"Narrative writer does not provide a forward call\", \"Pattern analyst predicts Depression, narrative writer stays in Panic\"],\n  \"next_move\": {\n    \"predicted_phase\": \"Panic\",\n    \"direction\": \"HOLD\",\n    \"",
     "reader": "consensus_review",
-    "reads_avg_confidence": 0.4,
+    "reads_avg_confidence": 0.475,
     "reader_reads": {
       "analyst": {
         "signal": "HOLD",
-        "phase": "Denial",
-        "verdict": "APPROACHING",
-        "confidence": 0.5,
+        "phase": "Panic",
+        "verdict": "DIVERGING",
+        "confidence": 0.65,
         "next_move": {
-          "predicted_phase": "Denial",
+          "predicted_phase": "Capitulation",
           "direction": "HOLD",
-          "conviction": "low",
-          "reasoning": "Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band and the next phase holds; BTC is still sliding (-32% over 30d, about -6% to -8% in 24h) yet funding is calm and the factor vector is flat, which gives no named breaker to call a step.",
-          "confirmed_if": "score stays 32 to 38 through the next two sweeps while fear_greed holds at or below 10 and funding stays under 0.02%",
-          "invalidated_if": "score prints 31 or lower (Panic band) on two consecutive sweeps, or BTC reclaims its realized price near $47,400 with btc_momentum_30d rising above 40",
-          "direction_geometry_would_be": "UP",
+          "conviction": "medium",
+          "reasoning": "The market remains in a state of low conviction and fear, with stablecoin growth and fed liquidity supporting a floor, but fear and greed at multi-year lows suggest a continuation of the current phase.",
+          "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+          "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+          "predicted_phase_clamped_from": "Depression",
+          "direction_geometry_would_be": "DOWN",
           "direction_kept_as_hold": true,
-          "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
+          "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
         }
       },
       "narrative": {
         "headline": "Awaiting headline",
-        "phase": "Denial",
+        "phase": "Panic",
         "confidence": 0.3,
         "next_move": null
       },
       "review": {
         "signal": "HOLD",
-        "phase": "Denial",
-        "confidence": 0.45,
+        "phase": "Panic",
+        "confidence": 0.72,
         "next_move": {
-          "predicted_phase": "Denial",
+          "predicted_phase": "Panic",
           "direction": "HOLD",
-          "conviction": "low",
-          "reasoning": "Holding the band phase is the graded-better default (holds scored 15 of 39 against 2 of 39 for stepping ahead of the score), and the score is one point from the Panic edge, not past it.",
-          "reads_agree": "Partly: both reads are risk-off and low conviction, but they differ on the current rung and on the forward step; the band settles the rung and the hold settles the step.",
-          "confirmed_if": "score holds 32 to 38 and no new 24h range break either way",
-          "invalidated_if": "score drops to 31 or lower for two sweeps (step to Panic), or rises to 39 or higher (step to Anxiety)",
-          "direction_geometry_would_be": "UP",
-          "direction_kept_as_hold": true,
-          "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim.",
-          "confidence_pct": 76.0,
-          "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.3/1.0"
+          "conviction": "medium",
+          "reasoning": "The score is in Panic, and the market is in a coil with no clear directional bias, so HOLD is the statistically honest default.",
+          "reads_agree": false,
+          "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+          "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+          "confidence_pct": 85.0,
+          "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
         }
       },
       "legacy": {
@@ -187,25 +185,25 @@
       }
     },
     "advisory": true,
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261215T053824",
-    "gc_answered_at": "2026-12-15T02:41:34.801797-05:00"
+    "gc_sweep_id": "20261215T063931",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "reader_reads": {
     "analyst": {
-      "phase": "Denial",
-      "confidence": 0.5,
+      "phase": "Panic",
+      "confidence": 0.65,
       "next_move": {
-        "predicted_phase": "Denial",
+        "predicted_phase": "Capitulation",
         "direction": "HOLD",
-        "conviction": "low",
-        "reasoning": "Score 33 sits inside the Denial band (32-38) but only 1 point above the Panic edge, so the label follows the band and the next phase holds; BTC is still sliding (-32% over 30d, about -6% to -8% in 24h) yet funding is calm and the factor vector is flat, which gives no named breaker to call a step.",
-        "confirmed_if": "score stays 32 to 38 through the next two sweeps while fear_greed holds at or below 10 and funding stays under 0.02%",
-        "invalidated_if": "score prints 31 or lower (Panic band) on two consecutive sweeps, or BTC reclaims its realized price near $47,400 with btc_momentum_30d rising above 40",
-        "direction_geometry_would_be": "UP",
+        "conviction": "medium",
+        "reasoning": "The market remains in a state of low conviction and fear, with stablecoin growth and fed liquidity supporting a floor, but fear and greed at multi-year lows suggest a continuation of the current phase.",
+        "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+        "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+        "predicted_phase_clamped_from": "Depression",
+        "direction_geometry_would_be": "DOWN",
         "direction_kept_as_hold": true,
-        "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
+        "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
       }
     },
     "narrative": {
@@ -215,44 +213,37 @@
     },
     "review": {
       "signal": "HOLD",
-      "confidence": 0.45,
+      "confidence": 0.72,
       "next_move": {
-        "predicted_phase": "Denial",
+        "predicted_phase": "Panic",
         "direction": "HOLD",
-        "conviction": "low",
-        "reasoning": "Holding the band phase is the graded-better default (holds scored 15 of 39 against 2 of 39 for stepping ahead of the score), and the score is one point from the Panic edge, not past it.",
-        "reads_agree": "Partly: both reads are risk-off and low conviction, but they differ on the current rung and on the forward step; the band settles the rung and the hold settles the step.",
-        "confirmed_if": "score holds 32 to 38 and no new 24h range break either way",
-        "invalidated_if": "score drops to 31 or lower for two sweeps (step to Panic), or rises to 39 or higher (step to Anxiety)",
-        "direction_geometry_would_be": "UP",
-        "direction_kept_as_hold": true,
-        "clamp_note": "the clamp moved the rung to Denial, whose midpoint implies UP - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim.",
-        "confidence_pct": 76.0,
-        "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.3/1.0"
+        "conviction": "medium",
+        "reasoning": "The score is in Panic, and the market is in a coil with no clear directional bias, so HOLD is the statistically honest default.",
+        "reads_agree": false,
+        "confirmed_if": "BTC price holds above $44,000 with no sharp downside break and fear/greed remains below 10",
+        "invalidated_if": "BTC breaks below $43,000 with a sharp increase in fear/greed above 20",
+        "confidence_pct": 85.0,
+        "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
       }
     }
   },
   "_alias_note": "oracle and classifier are ALIASES of analyst, kept for back-compat since the oracle+classifier roles merged into one read. There are THREE voices: analyst, narrative, final call. Counting the top-level keys counts one read three times.",
   "voices": 3,
-  "timestamp": "2026-12-15T05:38:24.884538-05:00",
+  "timestamp": "2026-12-15T06:40:08.356529-05:00",
   "architecture": "3-read-sequential-v2.4",
   "relay_status": {
-    "sweep_id": "20261215T053824",
+    "sweep_id": "20261215T063931",
     "version": "fc45-1",
     "mode": "relay_non_blocking",
     "relay_version": "v5.29.0-relay",
     "roles": {
       "analyst": {
-        "status": "answered",
-        "answered_by": "flow_team",
-        "answered_at": "2026-12-15T02:41:34.726576-05:00",
-        "answer_age_min": 176.8
+        "status": "fallback",
+        "reason": "no answer younger than 3h"
       },
       "review": {
-        "status": "answered",
-        "answered_by": "flow_team",
-        "answered_at": "2026-12-15T02:41:34.801797-05:00",
-        "answer_age_min": 176.8
+        "status": "fallback",
+        "reason": "no answer younger than 3h"
       }
     }
   }
