@@ -1,337 +1,154 @@
 {
   "ok": true,
-  "_updated": "2026-12-13T02:00:28.248469-05:00",
-  "version": 2,
+  "_updated": "2026-12-14T23:09:44.545876-05:00",
+  "version": 3,
+  "objective": "weeks_ahead_graded_mae",
   "recommendation": "no_change",
   "suggested_weights": {},
   "diffs": [],
-  "directional": {
+  "ledger_fit": {
     "ok": true,
-    "samples": 129,
-    "sample_source": "intraday_2h_store_12h_nonoverlap",
-    "graded_oos_samples": 84,
-    "effective_n_oos": 84.0,
-    "walk_forward_folds": 6,
-    "free_parameters": 16,
-    "samples_per_parameter": 5.2,
-    "overfit_risk": "HIGH",
-    "dropped_factors": [
-      {
-        "factor": "lth_supply",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "pvp_ratio",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "avg_hold_mins",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "btc_chg",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "uranium",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "fertilizer",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "baltic_dry",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "gold_chg",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "silver_chg",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "copper_chg",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "oil_chg",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "pi_cycle_factor",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "realized_price_factor",
-        "reason": "muted or too little history (0% coverage)"
-      },
-      {
-        "factor": "funding_reset_factor",
-        "reason": "muted or too little history (0% coverage)"
-      }
-    ],
-    "oos_hit_rate_fitted_pct": 52.38,
-    "oos_hit_rate_current_pct": 51.19,
-    "oos_hit_rate_baseline_pct": 50.0,
-    "oos_edge_vs_baseline_pts": 2.38,
-    "oos_edge_ci90_pts": [
-      -5.95,
-      10.71
-    ],
-    "permutation_p": 0.413,
-    "oos_logloss_fitted": 0.6972,
-    "oos_logloss_current": 0.6957,
-    "oos_logloss_baseline": 0.695,
-    "hit_rate_before_pct": 51.19,
-    "hit_rate_after_pct": 52.38,
-    "best_null_pct": 50.0,
-    "beats_null": false,
+    "objective": "weeks_ahead_graded_mae",
+    "grading": "delayed-grade ledger, nearest day within 3 days (same as the race)",
+    "samples": 296,
+    "train_n": 219,
+    "holdout_n": 77,
+    "holdout_from_target": "2026-11-15",
+    "holdout_frac": 0.25,
+    "vintages": 17,
+    "knob": "j6_analog_trust",
+    "current_trust": 0.0,
+    "best_trust": 0.0,
+    "train_mae_current": 11.52,
+    "train_mae_best": 11.52,
+    "holdout_mae_current": 8.4,
+    "holdout_mae_best": 8.4,
+    "holdout_mae_forecast": 8.39,
     "passes_gate": false,
     "recommendation": "no_change",
-    "suggested_weights": {
-      "lth_supply": 7.7,
-      "btc_oi_total": 1.0,
-      "btc_funding": 2.5,
-      "eth_funding": 2.5,
-      "us10y": 1.0,
-      "us02y": 1.5,
-      "fed_balance": 1.0,
-      "pvp_ratio": 8.3,
-      "avg_hold_mins": 7.5,
-      "btc_chg": 3.0,
-      "sp500": 1.5,
-      "nasdaq": 0.0,
-      "russell": 1.5,
-      "silver": 0.0,
-      "copper": 0.3,
-      "oil": 0.5,
-      "natgas": 2.5,
-      "uranium": 0.0,
-      "lumber": 0.0,
-      "fertilizer": 1.7,
-      "baltic_dry": 3.3,
-      "gold_chg": 2.8,
-      "silver_chg": 2.2,
-      "copper_chg": 3.0,
-      "oil_chg": 0.0,
-      "copper_gold_ratio": 2.0,
-      "ma_200w_factor": 2.5,
-      "pi_cycle_factor": 4.0,
-      "realized_price_factor": 2.0,
-      "funding_reset_factor": 3.5
-    },
-    "diff_vs_current": {},
-    "verdict": "NO CHANGE. Out of sample the fitted weights hit 52.38% vs a 50.0% baseline (edge 2.38 pts, 90% CI -5.95..10.71, perm p=0.413; log-loss 0.6972 vs baseline 0.695). That does not clear the 3.0-pt bar, so the current weights stay."
-  },
-  "score_fit": {
-    "ok": true,
-    "_updated": "2026-12-13T02:00:25.456384-05:00",
-    "samples": 2559,
-    "effective_n": 91.9,
-    "free_parameters": 13,
-    "samples_per_parameter": 7.07,
-    "overfit_risk": "HIGH",
-    "dropped_factors": [
+    "table": [
       {
-        "factor": "lth_supply",
-        "reason": "muted or too little history (0% coverage)"
+        "trust": 0.0,
+        "train_mae": 11.52,
+        "holdout_mae": 8.4,
+        "all_mae": 10.71,
+        "all_bias": 4.58
       },
       {
-        "factor": "btc_oi_total",
-        "reason": "muted or too little history (4% coverage)"
+        "trust": 1.0,
+        "train_mae": 11.6,
+        "holdout_mae": 8.49,
+        "all_mae": 10.8,
+        "all_bias": 5.18
       },
       {
-        "factor": "btc_funding",
-        "reason": "muted or too little history (4% coverage)"
+        "trust": 2.0,
+        "train_mae": 11.79,
+        "holdout_mae": 8.61,
+        "all_mae": 10.96,
+        "all_bias": 5.77
       },
       {
-        "factor": "eth_funding",
-        "reason": "muted or too little history (4% coverage)"
+        "trust": 3.0,
+        "train_mae": 12.06,
+        "holdout_mae": 8.84,
+        "all_mae": 11.22,
+        "all_bias": 6.37
       },
       {
-        "factor": "fed_balance",
-        "reason": "muted or too little history (25% coverage)"
+        "trust": 4.0,
+        "train_mae": 12.4,
+        "holdout_mae": 9.3,
+        "all_mae": 11.59,
+        "all_bias": 6.96
       },
       {
-        "factor": "pvp_ratio",
-        "reason": "muted or too little history (0% coverage)"
+        "trust": 5.0,
+        "train_mae": 12.79,
+        "holdout_mae": 9.78,
+        "all_mae": 12.01,
+        "all_bias": 7.56
       },
       {
-        "factor": "avg_hold_mins",
-        "reason": "muted or too little history (0% coverage)"
+        "trust": 6.0,
+        "train_mae": 13.25,
+        "holdout_mae": 10.34,
+        "all_mae": 12.49,
+        "all_bias": 8.15
       },
       {
-        "factor": "btc_chg",
-        "reason": "muted or too little history (3% coverage)"
+        "trust": 7.0,
+        "train_mae": 13.73,
+        "holdout_mae": 10.93,
+        "all_mae": 13.0,
+        "all_bias": 8.74
       },
       {
-        "factor": "baltic_dry",
-        "reason": "muted or too little history (0% coverage)"
+        "trust": 8.0,
+        "train_mae": 14.26,
+        "holdout_mae": 11.56,
+        "all_mae": 13.56,
+        "all_bias": 9.34
       },
       {
-        "factor": "gold_chg",
-        "reason": "muted or too little history (5% coverage)"
+        "trust": 9.0,
+        "train_mae": 14.84,
+        "holdout_mae": 12.18,
+        "all_mae": 14.15,
+        "all_bias": 9.93
       },
       {
-        "factor": "silver_chg",
-        "reason": "muted or too little history (5% coverage)"
-      },
-      {
-        "factor": "copper_chg",
-        "reason": "muted or too little history (5% coverage)"
-      },
-      {
-        "factor": "oil_chg",
-        "reason": "muted or too little history (5% coverage)"
-      },
-      {
-        "factor": "ma_200w_factor",
-        "reason": "muted or too little history (4% coverage)"
-      },
-      {
-        "factor": "pi_cycle_factor",
-        "reason": "muted or too little history (4% coverage)"
-      },
-      {
-        "factor": "realized_price_factor",
-        "reason": "muted or too little history (4% coverage)"
-      },
-      {
-        "factor": "funding_reset_factor",
-        "reason": "muted or too little history (4% coverage)"
+        "trust": 10.0,
+        "train_mae": 15.47,
+        "holdout_mae": 12.82,
+        "all_mae": 14.78,
+        "all_bias": 10.53
       }
     ],
-    "in_sample": false,
-    "objective": "score_residual_MAE_walk_forward",
-    "_objective_note": "agreement with the flow score, judged out of sample. Not edge; the directional fitter owns the recommendation.",
-    "error_before": 13.28,
-    "error_after": 13.19,
-    "improvement": 0.09,
-    "suggested_weights": {
-      "lth_supply": 7.7,
-      "btc_oi_total": 1.0,
-      "btc_funding": 2.5,
-      "eth_funding": 2.5,
-      "us10y": 1.0,
-      "us02y": 1.5,
-      "fed_balance": 1.0,
-      "pvp_ratio": 8.3,
-      "avg_hold_mins": 7.5,
-      "btc_chg": 3.0,
-      "sp500": 1.0,
-      "nasdaq": 0.0,
-      "russell": 1.5,
-      "silver": 0.0,
-      "copper": 0.0,
-      "oil": 0.5,
-      "natgas": 2.5,
-      "uranium": 0.0,
-      "lumber": 0.0,
-      "fertilizer": 1.7,
-      "baltic_dry": 3.3,
-      "gold_chg": 2.8,
-      "silver_chg": 2.2,
-      "copper_chg": 3.0,
-      "oil_chg": 0.0,
-      "copper_gold_ratio": 2.0,
-      "ma_200w_factor": 2.5,
-      "pi_cycle_factor": 4.0,
-      "realized_price_factor": 2.0,
-      "funding_reset_factor": 3.5
-    },
-    "diffs": [
+    "by_horizon": [
       {
-        "factor": "sp500",
-        "from": 1.5,
-        "to": 1.0,
-        "delta": -0.5
+        "lead": "1-4w",
+        "n": 68,
+        "forecast_mae": 8.19,
+        "j6_live_mae": 8.03,
+        "j6_live_bias": 0.39,
+        "j6_best_mae": 8.03,
+        "j6_best_bias": 0.39
       },
       {
-        "factor": "copper",
-        "from": 0.3,
-        "to": 0.0,
-        "delta": -0.3
+        "lead": "5-13w",
+        "n": 139,
+        "forecast_mae": 10.6,
+        "j6_live_mae": 11.59,
+        "j6_live_bias": 6.63,
+        "j6_best_mae": 11.59,
+        "j6_best_bias": 6.63
+      },
+      {
+        "lead": "14-52w",
+        "n": 89,
+        "forecast_mae": 9.63,
+        "j6_live_mae": 11.38,
+        "j6_live_bias": 4.6,
+        "j6_best_mae": 11.38,
+        "j6_best_bias": 4.6
       }
-    ]
+    ],
+    "verdict": "NO CHANGE. Best j6_analog_trust on the training weeks is 0; held out it scores 8.40 vs the live 0 at 8.40 (forecast 8.39), not better by 0.1."
   },
-  "samples": 2559,
-  "error_before": 13.28,
-  "error_after": 13.19,
-  "improvement": 0.09,
-  "overfit_risk": "HIGH",
-  "dropped_factors": [
-    {
-      "factor": "lth_supply",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "pvp_ratio",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "avg_hold_mins",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "btc_chg",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "uranium",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "fertilizer",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "baltic_dry",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "gold_chg",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "silver_chg",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "copper_chg",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "oil_chg",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "pi_cycle_factor",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "realized_price_factor",
-      "reason": "muted or too little history (0% coverage)"
-    },
-    {
-      "factor": "funding_reset_factor",
-      "reason": "muted or too little history (0% coverage)"
-    }
-  ],
-  "_WARNING": "NO CHANGE recommended: the directional fit does not beat the baseline out of sample by the required margin.",
-  "disagreement": {
-    "pairs": [],
-    "max_delta": 0,
-    "count": 0
-  },
-  "last_fit_at": "2026-12-13T02:00:28.248469-05:00",
+  "verdict": "NO CHANGE. Best j6_analog_trust on the training weeks is 0; held out it scores 8.40 vs the live 0 at 8.40 (forecast 8.39), not better by 0.1.",
+  "samples": 296,
+  "free_parameters": 1,
+  "error_before": 8.4,
+  "error_after": 8.4,
+  "improvement": 0.0,
+  "_WARNING": "NO CHANGE recommended: no j6_analog_trust setting beats the live one on the held-out graded weeks.",
+  "last_fit_at": "2026-12-14T23:09:44.545876-05:00",
   "fit_interval_days": 3,
-  "next_due_at": "2026-12-16T02:00:28.248469-05:00",
+  "next_due_at": "2026-12-17T23:09:44.545876-05:00",
   "already_live_overlap": 0,
   "would_change": 0,
   "accept_is_noop": true,
   "accept_note": "accepting this changes nothing.",
-  "runtime_s": 8.1
+  "runtime_s": 0.0
 }
