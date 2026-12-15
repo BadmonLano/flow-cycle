@@ -1,17 +1,17 @@
 {
-  "_updated": "2026-12-15T01:33:21.595130-05:00",
+  "_updated": "2026-12-15T01:48:14.118123-05:00",
   "_version": "v2.7",
-  "_doctrine": "Empire's daily synthesis packet. Phase + trend + cliff_proximity + analogues + recommendation. Read by perps/kalshi/sniper/Jordan.",
+  "_doctrine": "Empire's daily synthesis packet. Phase + trend + cliff_proximity + analogues + recommendation. Read by perps/kalshi/sniper/editorial.",
   "sweep_interval_min": 60,
   "pre_sweep_feeders": {
     "expected": [
       "polymarket",
       "news_catalyst",
       "x_intel",
-      "jordan_scraper"
+      "scraper"
     ],
     "acked": [
-      "jordan_scraper",
+      "scraper",
       "news_catalyst",
       "polymarket",
       "x_intel"
@@ -24,7 +24,7 @@
   },
   "current_score": 33,
   "current_phase": "Panic",
-  "phase_source": "jordan",
+  "phase_source": "editorial",
   "phase_suggestion": "Denial",
   "trend": "flat",
   "phase_leg": "flat",
@@ -34,23 +34,23 @@
     "direction": "DOWN",
     "conviction": "low",
     "reasoning": "One more flush under 43k is the likely final step.",
-    "source": "jordan"
+    "source": "editorial"
   },
   "market_drivers": [
     {
       "driver": "Fear-driven selling",
       "effect": "Sharp declines and a lack of confidence in the downtrend",
-      "source": "jordan"
+      "source": "editorial"
     },
     {
       "driver": "Panic",
       "effect": "The market is in a state of panic, with sharp fear-driven selling",
-      "source": "jordan"
+      "source": "editorial"
     },
     {
       "driver": "Capitulation",
       "effect": "The market is in a state of capitulation, with forced selling and a lack of conviction",
-      "source": "jordan"
+      "source": "editorial"
     }
   ],
   "market_drivers_draft": [],
@@ -68,8 +68,8 @@
   },
   "horse_race": {
     "state": "forecast_leading",
-    "jordan_winning_line": "j6",
-    "jordan_horse_race_read": "The market is in a state of panic, with sharp fear-driven selling and a lack of confidence in the downtrend. The bearish line is winning because the market is still in denial and the score suggests a potential move to Denial.",
+    "editorial_winning_line": "j6",
+    "editorial_horse_race_read": "The market is in a state of panic, with sharp fear-driven selling and a lack of confidence in the downtrend. The bearish line is winning because the market is still in denial and the score suggests a potential move to Denial.",
     "forecast_residual": 10.7,
     "da_residual": 13.6,
     "j6_residual": 14.7,
@@ -100,31 +100,50 @@
     }
   ],
   "active_signal_inputs": {
-    "envelope_count": 442,
+    "envelope_count": 437,
     "by_source": {
       "flow_cycle": 10,
-      "jordan_scraper": 18,
-      "news_catalyst": 173,
-      "polymarket": 241
+      "scraper": 19,
+      "news_catalyst": 166,
+      "polymarket": 242
     },
     "by_severity": {
-      "critical": 212,
-      "medium": 115,
-      "high": 105,
-      "low": 10
+      "critical": 208,
+      "medium": 116,
+      "high": 102,
+      "low": 11
     },
     "by_direction": {
-      "bearish": 129,
-      "neutral": 18,
-      "ambiguous": 286,
+      "bearish": 122,
+      "neutral": 19,
+      "ambiguous": 287,
       "bullish": 9
     },
-    "weighted_bullish_score": 0.684,
-    "weighted_bearish_score": 16.627,
+    "weighted_bullish_score": 0.677,
+    "weighted_bearish_score": 16.408,
     "net_signal": "bearish",
     "confluence_clusters": [
       {
-        "synthetic_envelope_id": "flow_confluence_1797316401_6e3920",
+        "synthetic_envelope_id": "flow_confluence_1797317294_ae248d",
+        "window": "1h",
+        "direction": "bearish",
+        "source_count": 2,
+        "sources": [
+          "flow_cycle",
+          "news_catalyst"
+        ],
+        "strength": 1.509,
+        "severity": "medium",
+        "summary": "2-source bearish confluence (1h window): 2-source bearish confluence (6h window): 2-source bearish confluence (6h window)",
+        "member_envelope_ids": [
+          "flow_confluence_1797316401_6e3920",
+          "news_catalyst_1797316185_5c5ee3",
+          "news_catalyst_1797316198_68a6d6",
+          "news_catalyst_1797316211_644ace"
+        ]
+      },
+      {
+        "synthetic_envelope_id": "flow_confluence_1797317294_9d8a77",
         "window": "6h",
         "direction": "bearish",
         "source_count": 2,
@@ -132,11 +151,10 @@
           "flow_cycle",
           "news_catalyst"
         ],
-        "strength": 8.009,
+        "strength": 8.005,
         "severity": "critical",
         "summary": "2-source bearish confluence (6h window): 2-source bearish confluence (6h window): 2-source bearish confluence (6h window)",
         "member_envelope_ids": [
-          "flow_confluence_1797302780_5a16bb",
           "flow_confluence_1797306468_97e8a9",
           "flow_confluence_1797307785_373e38",
           "flow_confluence_1797307785_5ac6fb",
@@ -146,8 +164,7 @@
           "flow_confluence_1797311906_727a68",
           "flow_confluence_1797312698_04c142",
           "flow_confluence_1797312698_cf3fe4",
-          "news_catalyst_1797295000_38b873",
-          "news_catalyst_1797295003_a70821",
+          "flow_confluence_1797316401_6e3920",
           "news_catalyst_1797298685_6d3513",
           "news_catalyst_1797298711_6c860e",
           "news_catalyst_1797302519_941c4c",
@@ -172,9 +189,18 @@
     "regime_break_envelopes": [],
     "top_envelopes_by_weight": [
       {
+        "id": "flow_confluence_1797316401_6e3920",
+        "headline": "2-source bearish confluence (6h window): 2-source bearish confluence (6h window): 2-source bearish confluence (6h window)",
+        "weight": 0.918,
+        "source": "flow_cycle",
+        "tier": "S",
+        "direction": "bearish",
+        "severity": "critical"
+      },
+      {
         "id": "polymarket_drift_1797314792_1fcb19",
         "headline": "[polymarket:sustained_drift] Nonthaburi 4: Yaroslav Demin vs Naoya Honda \u2014 UP +62.9pts over 4 scans (consistency 75%, short)",
-        "weight": 0.935,
+        "weight": 0.788,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -183,7 +209,7 @@
       {
         "id": "polymarket_1797312481_1cf0d8",
         "headline": "[polymarket:mover] Spread: Lakers (-6.5) \u2014 Pelicans: 70%\u219242% (DOWN 28pts)",
-        "weight": 0.798,
+        "weight": 0.787,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -192,7 +218,7 @@
       {
         "id": "polymarket_1797312481_525e68",
         "headline": "[polymarket:mover] Spread: Lakers (-6.5) \u2014 Lakers: 30%\u219258% (UP 28pts)",
-        "weight": 0.798,
+        "weight": 0.787,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -201,23 +227,14 @@
       {
         "id": "polymarket_1797312481_6091c9",
         "headline": "[polymarket:mover] Spread: Lakers (-7.5) \u2014 Lakers: 17%\u219242% (UP 25pts)",
-        "weight": 0.798,
-        "source": "polymarket",
-        "tier": "A",
-        "direction": "ambiguous",
-        "severity": "critical"
-      },
-      {
-        "id": "polymarket_1797312481_662690",
-        "headline": "[polymarket:mover] Spread: Lakers (-7.5) \u2014 Pelicans: 83%\u219258% (DOWN 25pts)",
-        "weight": 0.798,
+        "weight": 0.787,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
         "severity": "critical"
       }
     ],
-    "_synthesized_at": "2026-12-15T01:33:21.348986-05:00",
+    "_synthesized_at": "2026-12-15T01:48:14.005556-05:00",
     "legacy_invariants": [
       {
         "source": "invariants",
@@ -233,9 +250,9 @@
   },
   "regime": "stable",
   "regime_break_signal": false,
-  "jordan_read": "The market is in a state of panic, with sharp fear-driven selling and a lack of confidence in the downtrend. The bearish line is winning, and the cycle is likely to move to Denial next.",
-  "jordan_voice": "The market is in a state of panic, with sharp fear-driven selling and a lack of confidence in the downtrend. The bearish line is winning, and the cycle is likely to move to Denial next.",
-  "read_source": "jordan",
+  "editorial_read": "The market is in a state of panic, with sharp fear-driven selling and a lack of confidence in the downtrend. The bearish line is winning, and the cycle is likely to move to Denial next.",
+  "editorial_voice": "The market is in a state of panic, with sharp fear-driven selling and a lack of confidence in the downtrend. The bearish line is winning, and the cycle is likely to move to Denial next.",
+  "read_source": "editorial",
   "leverage_bias": "BEAR",
   "committed_bias": "BEAR",
   "trade_recommendation": {
@@ -243,9 +260,9 @@
     "kalshi_btc_weekly_up": "neutral",
     "sniper_aggression": "conservative",
     "exit_priority_signals": [
+      "critical flow_cycle signal: 2-source bearish confluence (6h window): 2-source bearish confluence (6h window): 2-source bearish c",
       "critical polymarket signal: [polymarket:sustained_drift] Nonthaburi 4: Yaroslav Demin vs Naoya Honda \u2014 UP +62.9pts over 4 scans ",
-      "critical polymarket signal: [polymarket:mover] Spread: Lakers (-6.5) \u2014 Pelicans: 70%\u219242% (DOWN 28pts)",
-      "critical polymarket signal: [polymarket:mover] Spread: Lakers (-6.5) \u2014 Lakers: 30%\u219258% (UP 28pts)"
+      "critical polymarket signal: [polymarket:mover] Spread: Lakers (-6.5) \u2014 Pelicans: 70%\u219242% (DOWN 28pts)"
     ],
     "abort_conditions": [],
     "reasoning": "Flat trend, no coin's regime signals aligned enough to lean. No edge \u2014 stay flat, wait for direction.",
@@ -261,7 +278,7 @@
       ],
       "confidence": "high",
       "bounce_type": null,
-      "brains": {},
+      "readers": {},
       "reason": null,
       "legacy_conditions": []
     },
@@ -278,28 +295,28 @@
     },
     "perps_advisory": true,
     "perps_is_order": false,
-    "perps_advisory_note": "advisory reading, not an order. perps string values are unchanged so existing readers keep parsing them. Jordan publishes the trade."
+    "perps_advisory_note": "advisory reading, not an order. perps string values are unchanged so existing readers keep parsing them. editorial publishes the trade."
   },
   "cycle_signals": {
     "ma_200w": {
-      "btc_ratio": 0.642,
+      "btc_ratio": 0.638,
       "btc_zone": "AT_FLOOR",
-      "note": "BTC 0.642x 200wk MA ($68,703) \u2014 AT_FLOOR"
+      "note": "BTC 0.638x 200wk MA ($68,701) \u2014 AT_FLOOR"
     },
     "pi_cycle": {
       "ratio": 0.504,
       "signal": "far_from_top",
-      "note": "Pi Cycle 0.504x (111DMA $73,076 vs 2x350DMA $144,890) \u2014 far from top \u2014 plenty of upside"
+      "note": "Pi Cycle 0.504x (111DMA $73,073 vs 2x350DMA $144,888) \u2014 far from top \u2014 plenty of upside"
     },
     "funding_reset": {
       "phase": "NEUTRAL",
       "signal": "calm",
-      "note": "BTC funding calm (0.007%) \u2014 no leverage extreme."
+      "note": "BTC funding calm (0.008%) \u2014 no leverage extreme."
     },
     "realized_price": null,
     "retail": {
       "app_presence": 29.3,
-      "search_interest": 26.5
+      "search_interest": 27.5
     }
   }
 }
