@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-15T02:28:37.743011-05:00",
+  "_updated": "2026-12-15T02:35:57.428761-05:00",
   "current_state": {
     "score": 33,
     "trend": "flat",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 87.0,
-      "reasoning": "The score is in Panic with no clear directional signal, and the market is in a coil with low conviction.",
-      "reads_agree": "No",
-      "confirmed_if": "BTC price stabilizes with no significant move over the next 7 days and fear/greed remains low.",
-      "invalidated_if": "BTC experiences a sharp upward move (>10%) or fear/greed spikes above 20 with a concurrent rise in BTC momentum.",
+      "reasoning": "The market remains in a low-conviction, risk-off environment with no clear catalysts for a directional move.",
+      "reads_agree": false,
+      "confirmed_if": "btc_exchange_reserves_pct_30d rises above 80 and retail_noise_volume drops below 80",
+      "invalidated_if": "fear_greed rises above 20 and vix drops below 20",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 1.3,
+      "composite": 1.2,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 1.3,
+        "current_composite": 1.2,
         "all_conditions_met": false
       }
     },
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 4.8,
+        "score": 4.7,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 5,
@@ -91,14 +91,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.008,
-          "funding_score": 16.0,
+          "btc_funding": 0.0079,
+          "funding_score": 15.8,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.008,
+          "funding_raw": 0.0079,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -157,22 +157,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 241.6
+        "hours_until": 241.5
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 582.1
+        "hours_until": 582.0
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 702.1
+        "hours_until": 702.0
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 1043.6
+        "hours_until": 1043.5
       }
     }
   },
