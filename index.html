@@ -1593,10 +1593,10 @@
     <div class="card">
       <div class="card-label">Weight Fit · back-tester</div>
       <div id="weightFitBody">
-        <div style="color:var(--muted)">Fits every 10 days — suggestion appears when a tighter weight set is found.</div>
+        <div style="color:var(--muted)">Fits every 3 days on graded weeks-ahead error. A suggestion appears only when it beats the live setting on held-out weeks.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Runs <b>every 10 days</b>, fitting the 31 tilt inputs against full history with the last 10 days overweighted. Two objectives are fitted: <b>score-residual agreement</b> (how closely the curated line tracks the flow score) and <b>12h BTC direction</b> (the one that pays). When they disagree, <b>that disagreement is the finding</b>. Suggestions are reviewed manually — this card is display-only, and nothing is ever auto-applied. Fits the past; his edge is the future.
+        Runs <b>every 3 days</b>. It replays each saved weekly J6 curve against the score that actually printed weeks later, and tunes one setting: how much J6 leans on its own analog picks versus the published forecast. The most recent quarter of graded weeks is held out; a change is suggested only if it is better there. Suggestions are reviewed manually and nothing here is auto-applied.
       </div>
     </div>
 
@@ -7244,10 +7244,10 @@ async function fetchWeightFit() {
 function renderWeightFitCard(fit) {
   const card = document.getElementById('weightFitBody');
   if (!card) return;
-  if (!fit || !fit.ok) { card.innerHTML = '<div style="color:var(--muted)">Fits every 10 days — suggestion appears when a tighter weight set is found.</div>'; return; }
+  if (!fit || !fit.ok) { card.innerHTML = '<div style="color:var(--muted)">Fits every 3 days on graded weeks-ahead error. A suggestion appears only when it beats the live setting on held-out weeks.</div>'; return; }
   const impr = fit.improvement || 0;
   if (impr < 0.5) {
-    card.innerHTML = `<div style="color:var(--muted)">Current weights already track history well (error ${fit.error_after}). No change suggested.</div>`;
+    card.innerHTML = `<div style="color:var(--muted)">No change suggested: the live setting already scores best on the held-out graded weeks (avg ${fit.error_after} points off).</div>`;
     return;
   }
   const diffs = fit.diffs || [];
@@ -7271,7 +7271,7 @@ function renderWeightFitCard(fit) {
   // the flow score, not price skill. The card sold it as a "back-tester" for five
   html += `<div style="margin-bottom:8px;font-size:0.85em;">
     <div style="font-size:0.7em;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;">
-      score-residual agreement <span style="text-transform:none;">(not price skill)</span></div>
+      graded weeks-ahead error <span style="text-transform:none;">(held-out weeks)</span></div>
     Error <b style="color:var(--red)">${fit.error_before}</b> → <b style="color:var(--green)">${fit.error_after}</b>
     <span style="color:var(--muted)">(${impr} tighter, ${fit.samples} samples)</span></div>`;
 
@@ -7329,7 +7329,7 @@ function renderWeightFitCard(fit) {
   // ── #5/#9: say HOW a decision is made, not just that one is awaited ────
   const tail = (diffs.length > 6 ? `+${diffs.length - 6} smaller · ` : '');
   html += `<div style="font-size:0.75em;color:var(--muted);margin-top:6px;">
-    ${tail}awaiting Jordan's yes/no — dropped as <code>weight_fit_decision.json</code>
+    ${tail}awaiting a yes/no — dropped as <code>weight_fit_decision.json</code>
     (<code>{"decision":"yes"|"no"}</code>, optional <code>modified_weights</code>).
     <span style="color:#f5c518">"modified" alone is not a valid decision</span> — a partial is
     <code>yes</code> + <code>modified_weights</code>. Nothing here is ever auto-applied.
