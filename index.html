@@ -6667,7 +6667,16 @@ function renderEmpireReadPanel(data) {
         const ccRes = await fetch('data/call_cycle.json?t=' + Date.now());
         if (ccRes.ok) { const cc = await ccRes.json(); jCall = cc.live_call; }
       } catch(e) {}
-      tilesEl.innerHTML = _leverageTile(tr.perps || 'neutral', jCall);
+      tilesEl.innerHTML = _leverageTile(tr.perps || 'neutral', jCall, tr);
+      // v5.35.0: what would make a neutral model read lean, small text under the reason
+      const _oldLt = reasoningEl.querySelector('.lean-triggers'); if (_oldLt) _oldLt.remove();
+      if (!jCall && tr.lean_triggers) {
+        const lt = document.createElement('div');
+        lt.className = 'lean-triggers';
+        lt.style.cssText = 'font-size:0.78em; color:var(--muted); margin-top:6px; line-height:1.4;';
+        lt.textContent = String(tr.lean_triggers);
+        reasoningEl.appendChild(lt);
+      }
       _renderExitBlock(data, jCall);
     })();
     reasoningEl.textContent = humanize(tr.reasoning || 'No reasoning provided.');
@@ -6825,7 +6834,7 @@ function _escapeHtml(s) {
 }
 
 // Recommendation tile color logic — green for longs, red for shorts, neutral for everything else
-function _leverageTile(mechValue, jordanCall) {
+function _leverageTile(mechValue, jordanCall, tr) {
   // per-sweep front-run). The mechanical phase-lookup shows as a labeled secondary line so
   // you can SEE when he diverges from the tape (which is itself a signal). If he hasn't
   // committed a call yet, fall back to showing the mechanical read as the headline.
@@ -6851,7 +6860,10 @@ function _leverageTile(mechValue, jordanCall) {
     [headText, headColor] = jMap[jDir] || [jordanCall.direction, 'var(--muted)'];
   } else {
     // no committed call yet — mechanical read is the headline
-    headText = mechText; headColor = mechColor;
+    // v5.35.0: a mechanical long or short with no live call is a lean, not an instruction
+    const _lean = mv.startsWith('long') ? 'Leaning Long' : mv.startsWith('short') ? 'Leaning Short' : null;
+    headText = _lean || mechText;
+    headColor = _lean ? (mv.startsWith('long') ? '#00e5a0' : '#ff4d6a') : mechColor;
   }
 
   const mechDir = mv.startsWith('long') ? 'long' : mv.startsWith('short') ? 'short' : 'flat';
@@ -6872,6 +6884,11 @@ function _leverageTile(mechValue, jordanCall) {
     }
   }
 
+  // v5.35.0: one-line record of the model read under the tile (no live call only)
+  let recordHtml = '';
+  if (!(jordanCall && jordanCall.direction) && tr && tr.record && tr.record.text) {
+    recordHtml = `<div style="font-size:0.72em; color:var(--muted); margin-top:8px; line-height:1.4;">${_escapeHtml(tr.record.text)}</div>`;
+  }
   const label = (jordanCall && jordanCall.direction) ? "Leverage Direction · Editorial committed call" : 'Leverage Direction \u00b7 Model read';
   return `
     <div style="
@@ -6886,6 +6903,7 @@ function _leverageTile(mechValue, jordanCall) {
       <div style="font-size: 1.45em; color: ${headColor}; font-weight: 800; letter-spacing: 0.02em;">
         ${headText}
       </div>
+      ${recordHtml}
       ${secondary}
     </div>
   `;
