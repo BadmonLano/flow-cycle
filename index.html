@@ -3887,7 +3887,7 @@ async function fetchMacro() {
       const LABELS = {
         phase: 'Phase', the_read: 'The Read', voice: 'Voice', winning_line: 'Winning Line',
         horse_race_read: 'Race Read', j6_line: 'J6 Line', pattern_match: 'Pattern Match',
-        cliff_proximity: 'Turn Proximity', cycle_position: 'Cycle Position',
+        cliff_proximity: 'Next Turn', cycle_position: 'Cycle Position',
         leverage_bias: 'Leverage Bias', falsification: 'What Would Make Us Wrong',
         invariants_firing: 'Invariants Firing', exit_priority_signal: 'Exit Trigger',
         detections: 'Detections', data_gaps: 'Data Gaps', surprise_index: 'Surprise Index',
@@ -6247,7 +6247,7 @@ function updateNextTurnsPanel(events) {
 // "Bottom forming" while the cycle alert stage is bottom_watch, else "No bottom call yet".
 // The forward-walk bottom after the next top (e.g. week 49) stays listed as the line's next bottom.
 var _j6BandLower = [], _j6BandUpper = [];
-var _bottomStateData = { alert: null, turns: null, loaded: false };
+var _bottomStateData = { alert: null, turns: null, loaded: false, lowScore: null };
 async function _loadBottomStateData() {
   try {
     const [a, t] = await Promise.all([
@@ -6257,6 +6257,15 @@ async function _loadBottomStateData() {
     if (a) _bottomStateData.alert = a;
     if (t) _bottomStateData.turns = t;
     _bottomStateData.loaded = true;
+    // v5.34.0: when a low is confirmed, look up the index score on that date once (chart_history.json).
+    try {
+      const _st = _currentBottomState();
+      if (_st.key === 'in' && _st.low && !(_bottomStateData.lowScore && _bottomStateData.lowScore.date === _st.low.date)) {
+        const _ch = await fetch('data/chart_history.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
+        const _row = Array.isArray(_ch) ? _ch.find(x => x && String(x.date).slice(0, 10) === String(_st.low.date).slice(0, 10)) : null;
+        _bottomStateData.lowScore = { date: _st.low.date, index: (_row && _row.index != null) ? _row.index : null };
+      }
+    } catch (e) {}
     const host = document.getElementById('nextTurnsList');
     if (host && _lastTurnEvents && _lastTurnEvents.length) updateNextTurnsPanel(_lastTurnEvents);
   } catch (e) { console.log('bottom state load failed', e); }
@@ -6275,18 +6284,25 @@ function _fmtDay(iso) {
   catch (e) { return String(iso); }
 }
 function _bottomStateRow(who, color) {
+  // v5.34.0: three states from the existing detector (cycle_turns.json + cycle alert stage).
+  //   forming   -> "Bottom forming"
+  //   confirmed -> "Bottom in . <date> at <score>" until the next top is confirmed (then it drops off)
+  //   none/failed (stage left bottom_watch, no confirmed low) -> no row
   const st = _currentBottomState();
-  let text, note = '';
-  if (st.key === 'in') { text = 'Bottom in'; note = 'Low on ' + _fmtDay(st.low.date) + ' confirmed by a 15% bounce and 30 days'; }
-  else if (st.key === 'forming') { text = 'Bottom forming'; note = 'A bottom may be forming. Signals like this have usually come early and often fail.'; }
-  else { text = 'No bottom call yet'; }
-  return `
-    <div class="next-turn-row bottom-state-row" data-bottom-state="${st.key}" style="display:flex;flex-wrap:wrap;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.72em;">
-      <div style="width:6px;height:6px;border-radius:50%;background:${color};margin-right:10px;flex-shrink:0;"></div>
-      <div style="font-weight:700;color:${color};min-width:150px;margin-right:12px;white-space:nowrap;">${who} \u00b7 Current bottom</div>
-      <div style="color:var(--text);margin-right:12px;font-weight:700;">${text}</div>
-      <div style="color:var(--muted);flex:1;">${note}</div>
-    </div>`;
+  let text;
+  if (st.key === 'in') {
+    const ls = _bottomStateData.lowScore;
+    text = 'Bottom in \u00b7 ' + _fmtDay(st.low.date) + ((ls && ls.date === st.low.date && ls.index != null) ? ' at ' + ls.index : '');
+  } else if (st.key === 'forming') {
+    text = 'Bottom forming';
+  } else {
+    return '';
+  }
+  return '<div class="next-turn-row bottom-state-row" data-bottom-state="' + st.key + '" style="display:flex;flex-wrap:wrap;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.72em;">' +
+    '<div style="width:6px;height:6px;border-radius:50%;background:' + color + ';margin-right:10px;flex-shrink:0;"></div>' +
+    '<div style="font-weight:700;color:' + color + ';min-width:150px;margin-right:12px;white-space:nowrap;">' + who + ' \u00b7 Current bottom</div>' +
+    '<div style="color:var(--text);margin-right:12px;font-weight:700;">' + text + '</div>' +
+    '</div>';
 }
 // Range for a next top from that line's own confidence band at the top's week. Point only if missing.
 function _topRangeText(who, weeksOut) {
@@ -6308,9 +6324,7 @@ function _topRangeText(who, weeksOut) {
   return ' (range ' + Math.round(Math.min(lo, hi)) + '\u2013' + Math.round(Math.max(lo, hi)) + ')';
 }
 
-// v5.30.0: one plain sentence under "Upcoming turns": what the Forecast's next turn is and how
-// sure we are. Sureness comes from how strongly the signals are firing, and drops a level when
-// the turn is more than 26 weeks out.
+// v5.34.0: one plain sentence under "Upcoming turns": what the Forecast's next turn is. Facts only, no confidence clause.
 var _fcAmp = null, _lastTurnEvents = [];
 function _renderTurnSummary() {
   const el = document.getElementById('forecastConfidence');
@@ -6318,14 +6332,10 @@ function _renderTurnSummary() {
   const fc = (_lastTurnEvents || []).filter(e => String(e.label || '').indexOf('Forecast') === 0)
     .sort((a, b) => a.weeksOut - b.weeksOut)[0];
   if (!fc) { el.textContent = ''; return; }
-  let lvl = (_fcAmp == null) ? 1 : (_fcAmp < 0.30 ? 0 : (_fcAmp < 0.55 ? 1 : 2));
-  if (fc.weeksOut > 26) lvl = Math.max(0, lvl - 1);
-  const sure = ['not very sure of it yet', 'fairly sure of it', 'quite sure of it'][lvl];
-  const colors = ['var(--muted)', '#f5c518', 'var(--green,#00e5a0)'];
   const kind = /BOTTOM/i.test(fc.label) ? 'bottom' : 'top';
   const when = fc.weeksOut <= 0 ? 'this week' : (fc.weeksOut + (fc.weeksOut === 1 ? ' week' : ' weeks') + ' away');
-  el.innerHTML = '<span style="color:' + colors[lvl] + ';">The Forecast\'s next turn is a ' + kind + ' near ' + fc.score +
-    ' around ' + fc.date + ' (' + when + '), and we are ' + sure + '.</span>';
+  el.innerHTML = '<span style="color:var(--muted);">The Forecast\'s next turn is a ' + kind + ' near ' + fc.score +
+    ' around ' + fc.date + ' (' + when + ').</span>';
 }
 
 // Uses chart.update('normal') so the radius transitions smoothly (Chart.js animates).
@@ -6653,12 +6663,12 @@ function renderEmpireReadPanel(data) {
     // signal, not a contradiction. Reads call_cycle.json for his live call.
     (async () => {
       let jCall = null;
-      let lastCallIso = null;
       try {
         const ccRes = await fetch('data/call_cycle.json?t=' + Date.now());
-        if (ccRes.ok) { const cc = await ccRes.json(); jCall = cc.live_call; lastCallIso = _lastCallIso(cc); }
+        if (ccRes.ok) { const cc = await ccRes.json(); jCall = cc.live_call; }
       } catch(e) {}
-      tilesEl.innerHTML = _leverageTile(tr.perps || 'neutral', jCall, lastCallIso);
+      tilesEl.innerHTML = _leverageTile(tr.perps || 'neutral', jCall);
+      _renderExitBlock(data, jCall);
     })();
     reasoningEl.textContent = humanize(tr.reasoning || 'No reasoning provided.');
     headlineEl.style.display = 'block';
@@ -6719,7 +6729,7 @@ function renderEmpireReadPanel(data) {
     }
     ctxEl.innerHTML = `
       ${_ctxBox('Phase', `${data.current_phase || '?'} (${data.phase_leg || '?'})`)}
-      ${_ctxBox('Turn Proximity', _formatCliff(data.cliff_proximity))}
+      ${_ctxBox('Next turn', _formatCliff(data.cliff_proximity, data))}
       ${_ctxBox('7-Day Outlook', _outlookHtml(fc))}
       ${_ctxBox('The Race', _formatHorseRace(hr))}
     `;
@@ -6733,21 +6743,11 @@ function renderEmpireReadPanel(data) {
     nmContainer.innerHTML = nextMoveRow;
   }
 
-  // 5. Exit trigger (v5.33.0): editorial exit watch first, then filtered mechanical signals.
-  const exitEl = document.getElementById('empireReadExitSignals');
-  const exits = (tr.exit_priority_signals || []).map(_cleanExitText).filter(Boolean);
-  if (exitEl) {
-    const exitHead = '<div style="color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; font-size: 0.9em;">Exit Trigger</div>' +
-      '<div style="color: var(--muted); font-size: 0.82em; margin-bottom: 6px;">What we\'re watching to get out</div>';
-    const exitBody = exits.length
-      ? exits.map(function (s) { return '<div style="color: var(--text); margin: 3px 0;">' + _escapeHtml(s) + '</div>'; }).join('')
-      : '<div style="color: var(--muted); margin: 3px 0;">No clear exit signal yet</div>';
-    exitEl.innerHTML = exitHead + exitBody;
-    exitEl.style.display = 'block';
-  }
+  // 5. Exit trigger / direction block (v5.34.0). Rendered again once the live call is known.
+  _renderExitBlock(data, null);
 }
 
-// v5.33.0 Empire Read helpers
+// v5.33.0 / v5.34.0 Empire Read helpers
 function _cleanExitText(s) {
   if (s === null || s === undefined) return '';
   let t = String(s).replace(/\[[a-z0-9_]+:[a-z0-9_]+\]\s*/gi, '').replace(/\s+/g, ' ').trim();
@@ -6755,33 +6755,53 @@ function _cleanExitText(s) {
   t = humanize(t);
   return t.replace(/\bpolymarket\b/gi, 'Polymarket');
 }
+// v5.34.0: Forecast vs J6 (J6 is the line that has to beat the Forecast). Both are Flow Cycle scores.
 function _outlookHtml(fc) {
   if (fc.score_7d_target === null || fc.score_7d_target === undefined) return '<span style="color:var(--muted);">Awaiting forecast</span>';
+  const j6 = (fc.j6_score_7d_target !== null && fc.j6_score_7d_target !== undefined)
+    ? ' \u00b7 J6 <span style="color:#00e5a0;font-weight:700;">' + Number(fc.j6_score_7d_target).toFixed(1) + '</span>' : '';
   const now = (fc.score_now !== null && fc.score_now !== undefined)
     ? ' <span style="color:var(--muted);">(from ' + _escapeHtml(fc.score_now) + ' now)</span>' : '';
-  const da = (fc.da_score_7d_target !== null && fc.da_score_7d_target !== undefined) ? fc.da_score_7d_target : '?';
-  return 'Forecast score <span style="color:var(--yellow);font-weight:700;">' + _escapeHtml(fc.score_7d_target) + '</span>' + now +
-    ' \u00b7 Devil&#39;s Advocate (forecast flipped) <span style="color:#a855f7;">' + _escapeHtml(da) + '</span>';
+  return 'Forecast <span style="color:var(--yellow);font-weight:700;">' + Number(fc.score_7d_target).toFixed(1) + '</span>' + j6 + now;
 }
-function _lastCallIso(cc) {
-  try {
-    let best = 0, bestIso = null;
-    ['graded', 'graded_archive', 'carried_archive'].forEach(function (k) {
-      (Array.isArray(cc && cc[k]) ? cc[k] : []).forEach(function (g) {
-        const iso = (g && g.window && g.window.to) || (g && g.graded_at) || (g && g.made_at);
-        const t = iso ? Date.parse(iso) : NaN;
-        if (!isNaN(t) && t > best) { best = t; bestIso = iso; }
-      });
-    });
-    if (!bestIso && cc && cc.call_state && cc.call_state.since) bestIso = cc.call_state.since;
-    return bestIso;
-  } catch (e) { return null; }
+function _leverageSide(mechValue, jCall) {
+  if (jCall && jCall.direction) {
+    const d = String(jCall.direction).toLowerCase();
+    if (d === 'up' || d === 'up_micro' || d === 'long') return 'long';
+    if (d === 'down' || d === 'down_micro' || d === 'short') return 'short';
+    return 'flat';
+  }
+  const mv = String(mechValue || '').toLowerCase();
+  return mv.indexOf('long') === 0 ? 'long' : (mv.indexOf('short') === 0 ? 'short' : 'flat');
 }
-function _noCallLabel(iso) {
-  const t = iso ? Date.parse(iso) : NaN;
-  if (isNaN(t)) return 'Model read \u00b7 no live call yet';
-  const d = new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
-  return 'Model read \u00b7 no live call since ' + d;
+function _directionLines(tr, exits) {
+  const dw = tr.direction_watch;
+  if (dw && typeof dw === 'object') return [dw.down && dw.down.text, dw.up && dw.up.text].filter(Boolean);
+  // data written before direction_watch existed: read the editorial exit watch (the first exit line)
+  const m = exits.length ? /(?:under|below)\s+\$?([\d,]+k?)/i.exec(exits[0]) : null;
+  return m ? ['A BTC close under ' + m[1] + ' confirms the down leg'] : [];
+}
+// v5.34.0: with a long or short leverage direction this is the exit trigger; when flat it says what would set a direction.
+function _renderExitBlock(data, jCall) {
+  const el = document.getElementById('empireReadExitSignals');
+  if (!el) return;
+  const tr = data.trade_recommendation || {};
+  const exits = (tr.exit_priority_signals || []).map(_cleanExitText).filter(Boolean);
+  const side = _leverageSide(tr.perps, jCall);
+  const titleStyle = 'color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; font-size: 0.9em;';
+  const row = function (s, muted) { return '<div style="color: ' + (muted ? 'var(--muted)' : 'var(--text)') + '; margin: 3px 0;">' + _escapeHtml(s) + '</div>'; };
+  let html;
+  if (side === 'flat') {
+    const lines = _directionLines(tr, exits);
+    html = '<div style="' + titleStyle + ' margin-bottom: 6px;">What would set a direction</div>' +
+      (lines.length ? lines.map(function (s) { return row(s, false); }).join('') : row('No clear direction trigger yet', true));
+  } else {
+    html = '<div style="' + titleStyle + '">Exit Trigger</div>' +
+      '<div style="color: var(--muted); font-size: 0.82em; margin-bottom: 6px;">What we\'re watching to get out</div>' +
+      (exits.length ? exits.map(function (s) { return row(s, false); }).join('') : row('No clear exit signal yet', true));
+  }
+  el.innerHTML = html;
+  el.style.display = 'block';
 }
 
 // Helpers for the Empire Read panel
@@ -6805,7 +6825,7 @@ function _escapeHtml(s) {
 }
 
 // Recommendation tile color logic — green for longs, red for shorts, neutral for everything else
-function _leverageTile(mechValue, jordanCall, lastCallIso) {
+function _leverageTile(mechValue, jordanCall) {
   // per-sweep front-run). The mechanical phase-lookup shows as a labeled secondary line so
   // you can SEE when he diverges from the tape (which is itself a signal). If he hasn't
   // committed a call yet, fall back to showing the mechanical read as the headline.
@@ -6852,7 +6872,7 @@ function _leverageTile(mechValue, jordanCall, lastCallIso) {
     }
   }
 
-  const label = (jordanCall && jordanCall.direction) ? "Leverage Direction · Editorial committed call" : 'Leverage Direction \u00b7 ' + _noCallLabel(lastCallIso);
+  const label = (jordanCall && jordanCall.direction) ? "Leverage Direction · Editorial committed call" : 'Leverage Direction \u00b7 Model read';
   return `
     <div style="
       background: rgba(255,255,255,0.025);
@@ -6930,22 +6950,38 @@ function _ctxBox(label, valueHtml) {
   `;
 }
 
-function _formatCliff(cliff) {
-  // "Turn Proximity": how close we are to a major turning point (a top or bottom).
-  // v5.33.0: medium reads like moderate; a missing value says No turn signal; an unmapped
-  // value shows as a readable word, never "Unknown".
+var _LADDER_PHASES = ['Anger','Depression','Capitulation','Panic','Denial','Anxiety','Complacency','Disbelief','Hope','Optimism','Belief','Thrill','Euphoria'];
+// Which turn comes next. The ladder has a descending leg (Euphoria down through Complacency to Anger,
+// next turn = bottom) and an ascending leg (Anger up through Disbelief to Euphoria, next turn = top).
+// Rungs 0-6 only occur on the descending leg, rungs 7-12 only on the ascending leg.
+function _nextTurnSide(data) {
+  data = data || {};
+  let i = _LADDER_PHASES.indexOf(String(data.current_phase || ''));
+  if (i < 0) i = _LADDER_PHASES.indexOf(String(data.phase_suggestion || ''));
+  if (i >= 0) return i <= 6 ? 'Bottom' : 'Top';
+  const sc = Number(data.current_score);
+  if (isFinite(sc)) return sc < 47 ? 'Bottom' : 'Top';
+  return null;
+}
+function _formatCliff(cliff, data) {
+  // "Next turn": which turn (bottom or top) and how close, from the cliff_proximity distance value.
   const raw = (cliff === null || cliff === undefined) ? '' : String(cliff).trim();
   const c = raw.toLowerCase();
   if (!c || c === 'unknown' || c === 'none' || c === 'null') return '<span style="color:var(--muted);">No turn signal</span>';
-  if (c === 'extreme_cliff_risk') return '<span style="color:#ff4d6a;font-weight:700;">Near the top — high drop risk</span>';
-  if (c === 'high') return '<span style="color:#ff4d6a;">Closing in on a top</span>';
-  if (c === 'extreme_bottom_proximity') return '<span style="color:#00e5a0;font-weight:700;">Near the bottom</span>';
-  if (c === 'high_bottom_proximity') return '<span style="color:#00e5a0;">Closing in on a bottom</span>';
-  if (c === 'moderate' || c === 'medium') return '<span style="color:var(--yellow);">Mid-cycle</span>';
-  if (c === 'low') return 'Far from a turn';
-  if (c === 'far') return 'Far from a turn';
-  const words = _escapeHtml(c.replace(/[_-]+/g, ' '));
-  return '<span style="color:var(--muted);">' + words.charAt(0).toUpperCase() + words.slice(1) + '</span>';
+  let dist = null;
+  if (c === 'extreme_cliff_risk' || c === 'extreme_bottom_proximity') dist = 'very near';
+  else if (c === 'high' || c === 'high_bottom_proximity') dist = 'near';
+  else if (c === 'moderate' || c === 'medium') dist = 'mid';
+  else if (c === 'low' || c === 'far') dist = 'far';
+  if (!dist) {
+    const words = _escapeHtml(c.replace(/[_-]+/g, ' '));
+    return '<span style="color:var(--muted);">' + words.charAt(0).toUpperCase() + words.slice(1) + '</span>';
+  }
+  let side = /bottom/.test(c) ? 'Bottom' : (/cliff/.test(c) ? 'Top' : _nextTurnSide(data));
+  const sideColor = side === 'Top' ? '#ff4d6a' : '#00e5a0';
+  const color = (dist === 'far') ? 'var(--muted)' : (dist === 'mid' ? 'var(--text)' : sideColor);
+  const weight = (dist === 'very near' || dist === 'near') ? 'font-weight:700;' : '';
+  return '<span style="color:' + color + ';' + weight + '">' + (side ? side + ' \u00b7 ' + dist : dist.charAt(0).toUpperCase() + dist.slice(1)) + '</span>';
 }
 
 function _formatHorseRace(hr) {
@@ -6969,15 +7005,12 @@ function _formatHorseRace(hr) {
     return '<span style="color:#ff4d6a;font-weight:700;">ALL THREE WRONG</span>' + resid;
   if (state === 'both_wrong' || state.includes('regime_break'))
     return '<span style="color:#ff4d6a;font-weight:700;">REGIME BREAK</span>' + resid;
-  if (state.startsWith('j6_winning'))
-    return '<span style="color:#00e5a0;font-weight:700;">J6 LEADING (decisive)</span>' + resid;
   if (state.startsWith('j6_'))
-    return '<span style="color:#00e5a0;">J6 ahead</span>' + resid;
+    return '<span style="color:#00e5a0;">J6</span>';
   if (state.startsWith('forecast'))
-    return '<span style="color:var(--yellow);">Most accurate lately: Forecast</span>' + resid;
+    return '<span style="color:var(--yellow);">Forecast</span>';
   if (state.startsWith('devils') || state.startsWith('da_'))
-    return '<span style="color:#a855f7;">Most accurate lately: Devil&#39;s Advocate</span>' +
-           '<span style="color:var(--muted);font-size:0.85em"> · DA is the inverse mirror, not a third model</span>' + resid;
+    return '<span style="color:#a855f7;">Devil&#39;s Advocate</span>';
   if (state === 'convergence' || state.includes('mixed'))
     return '<span style="color:var(--muted);">Mixed</span>' + resid;
   return `<span style="color:var(--muted);">${_escapeHtml(state)}</span>` + resid;
