@@ -531,7 +531,7 @@
        NEW v2 PANELS
        ═══════════════════════════════════════════════════════════════════════════ */
 
-    /* brain consensus panel */
+    /* read consensus panel */
     .brain-card {
       border: 1px solid rgba(79,158,255,0.18);
       background: linear-gradient(135deg, rgba(79,158,255,0.05), var(--surface));
@@ -1199,7 +1199,7 @@
 
 <div class="grid">
 
-  <!-- LEFT: Chart + cycle + brain consensus + indicators + markers -->
+  <!-- LEFT: Chart + cycle + read consensus + indicators + markers -->
   <div class="chart-col">
 
     <!-- Main chart -->
@@ -1217,11 +1217,11 @@
           <button class="chart-action-btn on" id="toggleKeyMoments" onclick="toggleKeyMoments()" title="Real BTC tops and lows from data/cycle_turns.json. Big pins are major turns. Tap a pin for its card.">◉ Key Moments</button>
           <button class="chart-action-btn" id="toggleMarkers" onclick="toggleMarkers()" title="Runs of pattern detections from data/chart_markers.json merged into shaded zones (same analog, gaps up to 3 days). Tap a zone for its card.">◌ Pattern Zones</button>
           <button class="chart-action-btn" id="toggleCycles" onclick="toggleCycles()" title="Hit-rate cycles from data/hit_rate_cycles.json: the Big-3 composite, resets, base, peak and arm levels (composite units, own axis).">◌ Cycles</button>
-          <button class="chart-action-btn" id="toggleJordanCalls" onclick="toggleJordanCalls()" title="Jordan's graded calls from data/call_cycle.json: green hit, amber partial, red miss, grey sidelined.">◌ Jordan Calls</button>
-          <button class="chart-action-btn" id="toggleAnnotationsBtn" onclick="toggleAnnotationsBtn()" title="Jordan's shapes: pattern callouts, trendlines and event markers on the chart. Off by default for a clean canvas.">◌ Jordan</button>
+          <button class="chart-action-btn" id="toggleJordanCalls" onclick="toggleJordanCalls()" title="Editorial graded calls from data/call_cycle.json: green hit, amber partial, red miss, grey sidelined.">◌ Editorial Calls</button>
+          <button class="chart-action-btn" id="toggleAnnotationsBtn" onclick="toggleAnnotationsBtn()" title="Editorial shapes: pattern callouts, trendlines and event markers on the chart. Off by default for a clean canvas.">◌ Editorial</button>
           <button class="chart-action-btn on" id="togglePrediction" onclick="togglePrediction()">◉ Forecast</button>
           <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="SAME-DATE inverse of the forecast (100 - fc on each date), per the Sprint 43 doctrine, eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only; the exact 100 - fc values still feed the next-peak markers). A falsifiable mirror, not an independent model — when the forecast is pinned at the origin, DA's residual is pure arithmetic off it.">◉ Devil's Advocate</button>
-          <button class="chart-action-btn on" id="toggleJ6" onclick="toggleJ6()" title="Jordan-curated curve (green) — Jordan's editorial overrides layered on the bot envelope tilt.">◉ J6</button>
+          <button class="chart-action-btn on" id="toggleJ6" onclick="toggleJ6()" title="Editorial-curated curve (green) — Editorial editorial overrides layered on the bot envelope tilt.">◉ J6</button>
           <button class="chart-action-btn" onclick="resetZoom()" title="Reset zoom">⊙ Reset</button>
         </div>
       </div>
@@ -1396,7 +1396,7 @@
       </div>
       <a href="/hitrate/" id="hitRateByCycleLink" style="display:block; font-size:11px; color:#00e5a0; text-decoration:none; margin:-4px 0 8px;">Hit rate by cycle &rarr;</a>
       <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-        How Jordan's directional calls have actually graded out. Each call is scored on its 12-hour window against the <b>market-cap-weighted big-3 move</b> (BTC + ETH + SOL, weighted by live cap share) — a top is a market event, not a BTC one, so his read is graded on the whole market, not one coin. When the big-3 decouple, each call is tagged by structure (together / btc-leading / alts-leading / <b>fracturing</b>) — a fracturing tape is the correlation breaking that precedes a blow-off. <b>Up / Up (micro) / Flat / Down (micro) / Down</b> — a micro-lean is graded against a micro threshold (±0.1%), so a small move you called <i>is a hit</i>, not a miss. FLAT now means genuine stillness, not "no opinion." Partial = half credit. The receipts, not just the live call.
+        How the editorial directional calls have actually graded out. Each call is scored on its 12-hour window against the <b>market-cap-weighted big-3 move</b> (BTC + ETH + SOL, weighted by live cap share) — a top is a market event, not a BTC one, so his read is graded on the whole market, not one coin. When the big-3 decouple, each call is tagged by structure (together / btc-leading / alts-leading / <b>fracturing</b>) — a fracturing tape is the correlation breaking that precedes a blow-off. <b>Up / Up (micro) / Flat / Down (micro) / Down</b> — a micro-lean is graded against a micro threshold (±0.1%), so a small move you called <i>is a hit</i>, not a miss. FLAT now means genuine stillness, not "no opinion." Partial = half credit. The receipts, not just the live call.
       </div>
 
       <!-- headline stats -->
@@ -1438,14 +1438,14 @@
         Each call owns ONE window: from the moment it's stamped to 12h later — the clock starts when he answers, not on a fixed grid. One revision per window: pulling that lever grades the live call instantly on however long it actually ran, and the revision then rides the REMAINDER of that same window before grading. The next stamp after that opens a clean 12h. It grades once against the real move, and then it's over — nothing re-grades a stance he didn't re-commit. Partial = half credit. A window that closes with no fresh call is logged as a no-call and counts toward coverage, never toward the rate: not calling is a choice, not a miss. <b>Revision economics:</b> one bullet per window. Spending it LOCKS an interim grade on the live call immediately — that grade is on the record whatever happens next — and the replacement rides only the remainder of that same window. Reaffirming costs the same bullet as flipping. There is no silent edit: every change of mind is a graded event.
       </div>
 
-    <!-- BRAIN FORWARD CALLS (the brains' predictions, graded + autopsied) -->
+    <!-- BRAIN FORWARD CALLS (the reads' predictions, graded + autopsied) -->
     <div class="card">
-      <div class="card-label">Brain Forward Calls · predicted the next move · graded</div>
+      <div class="card-label">Forward Calls · predicted the next move · graded</div>
       <div id="brainForwardBody">
-        <div style="color:var(--muted)">Grading — the brains' forward predictions resolve after 12h.</div>
+        <div style="color:var(--muted)">Grading — the reads' forward predictions resolve after 12h.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        The 3 brains now predict the NEXT move, not just read the current one. Each call is graded 12h forward: direction (up/down/hold vs what the score did) and transition (did the predicted rung actually get reached, graded separately — it's harder). On a miss, the autopsy names which live signal misled them. This is the track record Jordan reasons against.
+        The 3 reads now predict the NEXT move, not just read the current one. Each call is graded 12h forward: direction (up/down/hold vs what the score did) and transition (did the predicted rung actually get reached, graded separately — it's harder). On a miss, the autopsy names which live signal misled them. This is the track record Editorial reasons against.
       </div>
     </div>
     </div>
@@ -1459,18 +1459,18 @@
       <div style="font-size:0.62em; color:var(--muted); letter-spacing:0.06em; text-transform:uppercase; margin:2px 0 10px;">4 Input. 1 Decision.</div>
 
       <div id="jordanReadBox" style="background:rgba(79,158,255,0.07); border-left:3px solid #4f9eff; padding:12px 14px; border-radius:4px; margin-bottom:14px;">
-        <div style="font-size:0.55em; color:#4f9eff; letter-spacing:0.12em; text-transform:uppercase;">Jordan's Read <span id="jordanReadTag" style="opacity:0.7;"></span></div>
-        <div id="jordanReadText" style="font-size:1.0em; line-height:1.5; color:#cbd5e0; margin-top:6px;">Awaiting Jordan's call...</div>
+        <div style="font-size:0.55em; color:#4f9eff; letter-spacing:0.12em; text-transform:uppercase;">Editorial Read <span id="jordanReadTag" style="opacity:0.7;"></span></div>
+        <div id="jordanReadText" style="font-size:1.0em; line-height:1.5; color:#cbd5e0; margin-top:6px;">Awaiting the call...</div>
       </div>
 
-      <div class="brain-headline" id="brainHeadline">Awaiting brain output...</div>
+      <div class="brain-headline" id="brainHeadline">Awaiting read output...</div>
       <div class="brain-narrative" id="brainNarrative">Flow cycle engine connecting...</div>
 
       <!-- the 4 individual advisory reads -->
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
         <div class="brain-sig-tile"><div class="sig-label">Analyst</div><div class="sig-val" id="analystRead">--</div><div class="sig-meta" id="analystMeta">--</div></div>
         <div class="brain-sig-tile"><div class="sig-label">Narrative</div><div class="sig-val" id="narrativeRead" style="font-size:0.8em;">--</div><div class="sig-meta" id="narrativeMeta">--</div></div>
-        <div class="brain-sig-tile"><div class="sig-label">Judge</div><div class="sig-val" id="judgeRead">--</div><div class="sig-meta" id="judgeMeta">--</div></div>
+        <div class="brain-sig-tile"><div class="sig-label">Review</div><div class="sig-val" id="judgeRead">--</div><div class="sig-meta" id="judgeMeta">--</div></div>
         <div class="brain-sig-tile"><div class="sig-label">Legacy Math</div><div class="sig-val" id="legacyRead">--</div><div class="sig-meta" id="legacyMeta">--</div></div>
       </div>
       <div class="pattern-match">
@@ -1488,7 +1488,7 @@
           What's Driving the Market
         </div>
         <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-          Jordan's editorial read — the forces he says are actually driving this regime, cause → effect, backed by the data he can point at. Regimes change; this section names what runs the current one.
+          the editorial editorial read — the forces he says are actually driving this regime, cause → effect, backed by the data he can point at. Regimes change; this section names what runs the current one.
         </div>
         <div id="marketDriversList" style="margin-top:12px;">
           <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Computing drivers from the factor vector...</div>
@@ -1497,7 +1497,7 @@
 
       <div style="margin-top:18px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.06);">
         <div style="font-size:0.6em; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:2px;">
-          Jordan's Current Thesis
+          the editorial Current Thesis
           <span class="tier-badge" id="jordanThesisAge" style="margin-left:8px; background:#1a2332; color:#4f9eff; font-size:0.85em;">--</span>
         </div>
         <div id="jordanThesisText" style="font-size:1.0em; line-height:1.55; color:#cbd5e0; margin-top:10px; min-height:3em;">
@@ -1523,10 +1523,10 @@
           What Would Make Us Wrong
         </div>
         <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-          The conditions that would invalidate the current call — in Jordan's words. If any happen, the call was wrong.
+          The conditions that would invalidate the current call — in the editorial words. If any happen, the call was wrong.
         </div>
         <div id="falsificationList" style="margin-top:12px;">
-          <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting Jordan's call...</div>
+          <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
         </div>
       </div>
 
@@ -1538,7 +1538,7 @@
           The conviction triggers — signals that, if they fire, confirm the call and mean press/hold. His to write.
         </div>
         <div id="confirmationList" style="margin-top:12px;">
-          <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting Jordan's call...</div>
+          <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
         </div>
       </div>
     </div>
@@ -1564,7 +1564,7 @@
         <div style="color:var(--muted)">Calls populate after next sweep.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Always-on direction calls (1h–3d), never silent: <b>Jordan's committed stance</b> sets direction, levels come from the tighter 7d price line, and FLAT stands only when he genuinely reads stillness. A call <b>locks when opened</b> — entry/TP/SL ride to the outcome, and the countdown drains for real. <b>Grades live elsewhere:</b> the 12h stance record is on Track Record, the 24h direction battle is on Mech vs Jordan. This card is the live leverage ticket, not a scoreboard. Perps reads these when live.
+        Always-on direction calls (1h–3d), never silent: <b>Editorial committed stance</b> sets direction, levels come from the tighter 7d price line, and FLAT stands only when he genuinely reads stillness. A call <b>locks when opened</b> — entry/TP/SL ride to the outcome, and the countdown drains for real. <b>Grades live elsewhere:</b> the 12h stance record is on Track Record, the 24h direction battle is on Mech vs Editorial. This card is the live leverage ticket, not a scoreboard. Perps reads these when live.
       </div>
     </div>
 
@@ -1579,12 +1579,12 @@
     </div>
 
     <div class="card">
-      <div class="card-label">Mechanical vs Jordan · who's right · graded</div>
+      <div class="card-label">Mechanical vs Editorial · who's right · graded</div>
       <div id="mechVsJordanBody">
         <div style="color:var(--muted)">Scoreboard builds as calls resolve (24h horizon).</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        THE BATTLE: the coin calls. Every sweep, the mechanical confluence makes its read; Jordan's committed/override direction makes his. Both get graded against what price actually did 24h later (FLAT counts — correct if price stayed range-bound, ±1.5%). Receipts below. When they diverge and one side keeps winning, that's the reweight signal. Observational — changes nothing about execution.
+        THE BATTLE: the coin calls. Every sweep, the mechanical confluence makes its read; the editorial committed/override direction makes his. Both get graded against what price actually did 24h later (FLAT counts — correct if price stayed range-bound, ±1.5%). Receipts below. When they diverge and one side keeps winning, that's the reweight signal. Observational — changes nothing about execution.
       </div>
     </div>
 
@@ -1671,7 +1671,7 @@
 
     <div class="card" id="editorCallsCard" style="display:none;">
       <div class="card-label">Editor's Calls · Live</div>
-      <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Everything Jordan has personally called this cycle, newest first. His call overrides the auto-compute. Amber ⚠ = call is getting old.</div>
+      <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Everything Editorial has personally called this cycle, newest first. His call overrides the auto-compute. Amber ⚠ = call is getting old.</div>
       <div id="editorCallsList"></div>
     </div>
 
@@ -1820,7 +1820,7 @@
         <button class="card-label-action" onclick="refreshMarkers()" title="Refresh">↻</button>
       </div>
       <div style="font-size:0.7em; color:var(--muted); margin:4px 0 8px; line-height:1.45;">
-        The engine stamps a detection every sweep — the live read is at the top, Jordan's words on it below. <b>Chart pins are off by default</b>; toggle <b>◌ Pattern Zones</b> to see them as shaded runs. A detection is only called HIGH when the analog cluster actually separates — a strong similarity against an unresolved cluster is a regime rhyme, not an identified turn.
+        The engine stamps a detection every sweep — the live read is at the top, the editorial words on it below. <b>Chart pins are off by default</b>; toggle <b>◌ Pattern Zones</b> to see them as shaded runs. A detection is only called HIGH when the analog cluster actually separates — a strong similarity against an unresolved cluster is a regime rhyme, not an identified turn.
       </div>
       <div class="markers-list" id="markersList">
         <div style="color: var(--muted); font-size: 0.75em; text-align: center; padding: 20px;">Loading...</div>
@@ -2050,7 +2050,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
         yAxisID: 'y', hidden: false, order: 3,
       },
       {
-        label: 'J6 (Jordan-curated)', key: 'j6', data: j6Points,
+        label: 'J6 (Editorial-curated)', key: 'j6', data: j6Points,
         borderColor: '#00e5a0',
         borderDash: [3, 3],
         fill: false, tension: 0.3,
@@ -2196,7 +2196,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
               return hasHist ? null : `  ${ds.label}: ${_fmtAxisPrice(val)}`;
             }
             if (ds.key === 'cyc')   return `  Big-3 composite: ${Math.round(val).toLocaleString()}`;
-            if (ds.key === 'j6')    return `  J6 (Jordan): ${Math.round(val)}`;
+            if (ds.key === 'j6')    return `  J6 (Editorial): ${Math.round(val)}`;
             // Overlay datasets
             const key = ds.__overlayKey;
             if (key && OVERLAYS[key]) {
@@ -2557,8 +2557,8 @@ function _bankLine(live, cc) {
 }
 
 async function renderForwardCard(nextMove, phaseCall) {
-  // on the hit rate (from call_cycle.json live_call) — NOT the brains' suggestion. The
-  // brains' next_move is advisory and shows in the brain cards. This is the decision.
+  // on the hit rate (from call_cycle.json live_call) — NOT the reads' suggestion. The
+  // reads' next_move is advisory and shows in the read cards. This is the decision.
   const card = document.getElementById('forwardCard');
   if (!card) return;
   const arrowEl = document.getElementById('forwardArrow');
@@ -2587,7 +2587,7 @@ async function renderForwardCard(nextMove, phaseCall) {
     const col = isUp ? 'var(--green)' : isDown ? 'var(--red)' : 'var(--muted)';
     const word = { up:'Go Long', up_micro:'Long (micro)', down:'Go Short', down_micro:'Short (micro)',
                    flat:'Stay Flat', long:'Go Long', short:'Go Short' }[dir.toLowerCase()] || dir;
-    if (labelEl) labelEl.textContent = "JORDAN'S COMMITTED MOVE · ON THE HIT RATE";
+    if (labelEl) labelEl.textContent = "EDITORIAL COMMITTED MOVE · ON THE HIT RATE";
   // COMMITTED — but live_call is the ONLY authority for that judgment. v1 also
   // gated on cd.carried (countdown lags one sweep behind a fresh stamp) and
   // used invented element names (dirEl → ReferenceError → dead card). Real
@@ -2597,7 +2597,7 @@ async function renderForwardCard(nextMove, phaseCall) {
     // "slot" next to a countdown that runs past the slot end read as a contradiction.
     const endTxt = (cd && cd.hours_left != null) ? ` · last window leftover ${cd.hours_left}h` : '';
     if (arrowEl) { arrowEl.textContent = '…'; arrowEl.style.color = 'var(--muted)'; }
-    if (phaseEl) { phaseEl.textContent = 'Awaiting Jordan'; phaseEl.style.color = 'var(--muted)'; }
+    if (phaseEl) { phaseEl.textContent = 'Awaiting the call'; phaseEl.style.color = 'var(--muted)'; }
     if (adviceEl) adviceEl.textContent = (live && live.carried)
       ? `last stance expired and shadow-carries (not a decision)${endTxt} — stamp the next 12h now`
       : `no committed call. window closed, stamp the next 12h now`;
@@ -2661,15 +2661,15 @@ async function renderForwardCard(nextMove, phaseCall) {
     return;
   }
 
-  // No committed call yet — fall back to showing the brains' prediction (advisory) so the
-  // card isn't empty, clearly labeled as the brains' read, not his.
+  // No committed call yet — fall back to showing the reads' prediction (advisory) so the
+  // card isn't empty, clearly labeled as the reads' read, not his.
   const nm = nextMove;
   if (!nm || !nm.predicted_phase || nm.predicted_phase === 'Unknown') {
     card.style.display = 'none';
     return;
   }
   card.style.display = 'flex';
-  if (labelEl) labelEl.textContent = "BRAINS' FORECAST · AWAITING JORDAN'S CALL";
+  if (labelEl) labelEl.textContent = "READS FORECAST · AWAITING THE CALL";
   const dir = (nm.direction || 'HOLD').toUpperCase();
   const arrow = dir === 'UP' ? '↑' : dir === 'DOWN' ? '↓' : '→';
   const col = dir === 'UP' ? 'var(--green)' : dir === 'DOWN' ? 'var(--red)' : 'var(--muted)';
@@ -2695,7 +2695,7 @@ function renderPhaseBar(phaseCall, score, nextMove) {
   const adviceEl= document.getElementById('cycleAdvice');
   const idxEl   = document.getElementById('cycleIndex');
 
-  // (same size), not a tiny suffix. Populate it here from the brain consensus next_move.
+  // (same size), not a tiny suffix. Populate it here from the read consensus next_move.
   renderForwardCard(nextMove, phaseCall);
 
   if (score !== null && score !== undefined && !isNaN(score)) {
@@ -2710,8 +2710,8 @@ function renderPhaseBar(phaseCall, score, nextMove) {
 
   if (pos < 0) {
     fill.style.width = '0%';
-    phaseEl.textContent = 'Awaiting Jordan’s call';
-    adviceEl.textContent = 'Phase is Jordan’s to call — it’s pinned to every packet.';
+    phaseEl.textContent = 'Awaiting the call';
+    adviceEl.textContent = 'Phase is the editorial to call — it’s pinned to every packet.';
     return;
   }
 
@@ -2725,7 +2725,7 @@ function renderPhaseBar(phaseCall, score, nextMove) {
     if (p.dataset.phase === phase) p.classList.add('active'); // current
   });
   phaseEl.textContent = phase;
-  adviceEl.textContent = ((phaseCall.reasoning || '').trim() || ('Jordan’s call: ' + phase));
+  adviceEl.textContent = ((phaseCall.reasoning || '').trim() || ('Editorial call: ' + phase));
 
   // Euphoria red-lock: once we've hit the top, the Euphoria pill stays RED all the
   fetch('data/euphoria_state.json?t=' + Date.now()).then(r => r.json()).then(es => {
@@ -2810,7 +2810,7 @@ async function fetchNews() {
       return `<div style="margin-top:8px;padding:7px;border-radius:4px;
                   background:rgba(107,122,144,0.10);border-left:2px solid #6b7a90;">
         <div style="font-size:0.62em;color:#6b7a90;letter-spacing:0.08em;text-transform:uppercase;">
-          machine draft · not Jordan's read${why ? ' · ' + why : ''}</div>
+          machine draft · not the editorial read${why ? ' · ' + why : ''}</div>
         ${draft.items.map(i => `<div style="font-size:0.8em;margin-top:3px;color:var(--muted);">
           <span style="color:${i.severity === 'critical' ? '#ff4d6a' : i.severity === 'high' ? '#f5c518' : 'var(--muted)'};
                        font-size:0.85em;">[${_escapeHtml(i.severity || '?')}]</span>
@@ -2823,7 +2823,7 @@ async function fetchNews() {
 
     if (!Array.isArray(items) || !items.length) {
       document.getElementById('newsBody').innerHTML =
-        '<span style="color:var(--muted)">Awaiting Jordan\'s read — surfaces when news actually moves the tape.</span>'
+        '<span style="color:var(--muted)">Awaiting the editorial read — surfaces when news actually moves the tape.</span>'
         + drawDraft('curated rail is empty');
       return;
     }
@@ -2872,7 +2872,7 @@ async function fetchNews() {
     // producer wrote 198 envelopes on the day the card sat at 48h. One read-only
     // line separates a stale curation from a dead pipe.
     html += `<div style="font-size:0.68em;color:var(--muted);margin-top:4px;border-top:1px solid var(--grid);padding-top:5px;">
-      Jordan-curated — <b>not</b> the live news_catalyst feed.
+      Editorial-curated — <b>not</b> the live news_catalyst feed.
       ${ageH != null ? ` Last curated ${ageH < 24 ? ageH.toFixed(0) + 'h' : (ageH/24).toFixed(1) + 'd'} ago.` : ''}`;
     if (d.live_scan && d.live_scan.title) {
       html += `<div style="margin-top:3px;color:var(--muted);">
@@ -2886,7 +2886,7 @@ async function fetchNews() {
 
     document.getElementById('newsBody').innerHTML = html;
   } catch (e) {
-    document.getElementById('newsBody').innerHTML = '<span style="color:var(--muted)">News read builds as Jordan curates.</span>';
+    document.getElementById('newsBody').innerHTML = '<span style="color:var(--muted)">News read builds as Editorial curates.</span>';
   }
 }
 
@@ -2922,7 +2922,7 @@ async function fetchPiCycle() {
 // ═══════════════════════════════════════════════════════════════════════════
 async function fetchMechVsJordan() {
   try {
-    const res = await fetch('data/mechanical_vs_jordan.json?t=' + Date.now());
+    const res = await fetch('data/mechanical_vs_editorial.json?t=' + Date.now());
     if (!res.ok) throw new Error('no file');
     const d = await res.json();
     const summary = (d && d.summary) || {};
@@ -2993,7 +2993,7 @@ async function fetchMechVsJordan() {
 
     for (const c of coins) {
       const s = summary[c];
-      const mWr = s.mechanical_wr, jWr = s.jordan_wr;
+      const mWr = s.mechanical_wr, jWr = s.editorial_wr;
       const wd = s.when_diverged || {};
       // color the leader green
       const mColor = (mWr != null && jWr != null && mWr > jWr) ? 'var(--green)' : 'var(--text)';
@@ -3007,22 +3007,22 @@ async function fetchMechVsJordan() {
         // comes from the backend; the flat-chop count is stated outright.
         const dDec = wd.decided, dScr = wd.scratch_rounds, dFlat = wd.flat_chop_wins;
         divTxt = `<div style="font-size:0.78em;color:var(--muted);margin-top:2px;">
-          diverged ${wd.total}× · mech won ${wd.mechanical_won}, jordan won ${wd.jordan_won}
+          diverged ${wd.total}× · mech won ${wd.mechanical_won}, editorial won ${wd.editorial_won}
           ${edge != null ? `<span style="color:${edgeColor}"> (${edge > 0 ? '+' : ''}${edge}% mech edge)</span>` : ''}
         </div>
         ${dDec != null ? `<div style="font-size:0.72em;color:var(--muted);margin-top:1px;">
           of those: <b>${dDec}</b> decided · ${dScr || 0} scratched
-          ${dFlat ? ` · <b style="color:#f5c518">${dFlat}</b> of jordan's wins are FLAT-in-chop against a mech scratch` : ''}
+          ${dFlat ? ` · <b style="color:#f5c518">${dFlat}</b> of editorial wins are FLAT-in-chop against a mech scratch` : ''}
         </div>` : ''}
-        ${dFlat && wd.jordan_won && (dFlat / wd.jordan_won) >= 0.8 ? `<div style="font-size:0.72em;color:#f5c518;margin-top:1px;font-style:italic;">
-          ${Math.round(dFlat / wd.jordan_won * 100)}% of the diverged edge is "he stood still in a quiet tape while the formula stayed long" — not a directional win.
+        ${dFlat && wd.editorial_won && (dFlat / wd.editorial_won) >= 0.8 ? `<div style="font-size:0.72em;color:#f5c518;margin-top:1px;font-style:italic;">
+          ${Math.round(dFlat / wd.editorial_won * 100)}% of the diverged edge is "he stood still in a quiet tape while the formula stayed long" — not a directional win.
         </div>` : ''}`;
       }
       html += `<div style="margin-bottom:10px;">
         <div style="font-weight:600;color:var(--text)">${c}</div>
         <div style="font-size:0.85em;display:flex;justify-content:space-between;">
           <span style="color:${mColor}">mechanical ${s.mechanical_record} · ${mWr != null ? mWr + '%' : '—'}</span>
-          <span style="color:${jColor}">jordan ${s.jordan_record} · ${jWr != null ? jWr + '%' : '—'}</span>
+          <span style="color:${jColor}">editorial ${s.editorial_record} · ${jWr != null ? jWr + '%' : '—'}</span>
         </div>
         ${divTxt}
       </div>`;
@@ -3044,16 +3044,16 @@ async function fetchMechVsJordan() {
         html += `<div style="margin:8px 0;padding:7px;background:rgba(79,158,255,0.05);border-left:2px solid #4f9eff;">
           <div style="font-size:0.6em;color:#4f9eff;letter-spacing:0.08em;text-transform:uppercase;">Live round</div>`;
         for (const o of live) {
-          const agreed = String(o.mechanical_direction) === String(o.jordan_direction);
+          const agreed = String(o.mechanical_direction) === String(o.editorial_direction);
           const ageH = o.opened_at ? (serverNow() - Date.parse(o.opened_at)) / 3600000 : null;
           const left = ageH != null ? Math.max(0, 24 - ageH) : null;
-          const voice = o.jordan_voice === 'explicit_probe' ? 'probe'
-                      : o.jordan_voice === 'committed_echo' ? 'committed'
-                      : o.jordan_voice === 'absent_no_call' ? '<span style="color:#f5c518">no call</span>' : '';
+          const voice = o.editorial_voice === 'explicit_probe' ? 'probe'
+                      : o.editorial_voice === 'committed_echo' ? 'committed'
+                      : o.editorial_voice === 'absent_no_call' ? '<span style="color:#f5c518">no call</span>' : '';
           html += `<div style="font-size:0.8em;margin-top:3px;">
             <b>${_escapeHtml(o.asset)}</b>
             <span style="color:var(--muted)">mech</span> ${_escapeHtml(o.mechanical_direction || '?')}
-            <span style="color:var(--muted)">vs jordan</span> ${_escapeHtml(o.jordan_direction || '?')}
+            <span style="color:var(--muted)">vs editorial</span> ${_escapeHtml(o.editorial_direction || '?')}
             ${voice ? `<span style="color:var(--muted);font-size:0.85em"> (${voice})</span>` : ''}
             ${agreed ? '<span style="color:var(--muted);font-size:0.85em"> · agree</span>'
                      : '<span style="color:#f5c518;font-size:0.85em"> · DIVERGED</span>'}
@@ -3093,19 +3093,19 @@ async function fetchMechVsJordan() {
         // reads as "both were wrong". It is not - nothing was proven, and those
         // rounds are the MAJORITY here (209 of 300 moved under 1.5%). The word
         // matters because the scratch economy is what drives the headline edge.
-        const mOk = g.mechanical_result === 'win', jOk = g.jordan_result === 'win';
-        const bothScratch = g.mechanical_result === 'scratch' && g.jordan_result === 'scratch';
-        const anyScratch = g.mechanical_result === 'scratch' || g.jordan_result === 'scratch';
+        const mOk = g.mechanical_result === 'win', jOk = g.editorial_result === 'win';
+        const bothScratch = g.mechanical_result === 'scratch' && g.editorial_result === 'scratch';
+        const anyScratch = g.mechanical_result === 'scratch' || g.editorial_result === 'scratch';
         const winner = bothScratch ? 'scratch'
-                     : (mOk && !jOk) ? 'mech' : (jOk && !mOk) ? 'jordan'
+                     : (mOk && !jOk) ? 'mech' : (jOk && !mOk) ? 'editorial'
                      : (mOk && jOk) ? 'both' : 'neither';
-        const wc = winner === 'jordan' ? 'var(--green)' : winner === 'mech' ? '#4f9eff'
+        const wc = winner === 'editorial' ? 'var(--green)' : winner === 'mech' ? '#4f9eff'
                  : winner === 'scratch' ? '#6b7a90' : 'var(--muted)';
         html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.76em;">
           <span style="color:var(--muted);min-width:44px;">${dt}</span>
           <span style="color:var(--muted);min-width:30px;">${g.asset || ''}</span>
-          <span style="color:var(--text);flex:1;">mech <b>${g.mechanical_direction || '?'}</b> · jordan <b>${g.jordan_direction || '?'}</b> · price ${mv}
-            ${(anyScratch && !bothScratch) ? `<span style="color:#6b7a90;font-size:0.9em"> · ${g.mechanical_result === 'scratch' ? 'mech' : 'jordan'} scratched</span>` : ''}
+          <span style="color:var(--text);flex:1;">mech <b>${g.mechanical_direction || '?'}</b> · editorial <b>${g.editorial_direction || '?'}</b> · price ${mv}
+            ${(anyScratch && !bothScratch) ? `<span style="color:#6b7a90;font-size:0.9em"> · ${g.mechanical_result === 'scratch' ? 'mech' : 'editorial'} scratched</span>` : ''}
             ${g.regime === 'chop' ? '<span style="color:#6b7a90;font-size:0.9em"> · chop</span>' : ''}</span>
           <span style="color:${wc};font-weight:700;min-width:52px;text-align:right;">${winner}</span>
         </div>`;
@@ -3117,10 +3117,10 @@ async function fetchMechVsJordan() {
   }
 }
 
-// with their autopsies. Reads brain_forward_record.json.
+// with their autopsies. Reads forward_record.json.
 async function fetchBrainForward() {
   try {
-    const res = await fetch('data/brain_forward_record.json?t=' + Date.now());
+    const res = await fetch('data/forward_record.json?t=' + Date.now());
     if (!res.ok) throw new Error('no file');
     const d = await res.json();
     const dr = (d.direction_hit_rate_7d_pct != null) ? d.direction_hit_rate_7d_pct : d.direction_hit_rate_pct;
@@ -3144,7 +3144,7 @@ async function fetchBrainForward() {
                     border-left:2px solid ${multi ? '#ff4d6a' : '#4f9eff'};">
         <div style="font-size:0.62em;letter-spacing:0.08em;text-transform:uppercase;
                     color:${multi ? '#ff4d6a' : '#4f9eff'};">
-          ${multi ? `⚠ ${openCalls.length} open calls — the brains are multi-betting` : 'Open call'}
+          ${multi ? `⚠ ${openCalls.length} open calls — the reads are multi-betting` : 'Open call'}
         </div>`;
       openCalls.slice(0, 4).forEach(c => {
         const made = c.made_at ? new Date(c.made_at) : null;
@@ -3270,7 +3270,7 @@ async function fetchBrainForward() {
     }
     document.getElementById('brainForwardBody').innerHTML = html;
   } catch (e) {
-    document.getElementById('brainForwardBody').innerHTML = '<span style="color:var(--muted)">Building — brain prediction accuracy shows here as forward calls resolve.</span>';
+    document.getElementById('brainForwardBody').innerHTML = '<span style="color:var(--muted)">Building — read prediction accuracy shows here as forward calls resolve.</span>';
   }
 }
 
@@ -3783,14 +3783,14 @@ async function fetchMacro() {
       }
     })();
 
-    if (data.brain_consensus) {
-      const bc = data.brain_consensus;
+    if (data.read_consensus) {
+      const bc = data.read_consensus;
       document.getElementById('brainHeadline').textContent = publicCardText(bc.headline, 'Awaiting a front-page read');
       document.getElementById('brainNarrative').textContent = publicCardText(bc.narrative, '');
       const tEl = document.getElementById('brainTier');
       tEl.textContent = bc.alert_tier || 'LOW';
       tEl.className = 'tier-badge ' + (bc.alert_tier || 'low').toLowerCase();
-      const br = bc.brain_reads || {};
+      const br = bc.reader_reads || {};
       const setRead = (id, metaId, val, conf) => {
         const e = document.getElementById(id);
         if (e) { e.textContent = val || '--'; e.className = 'sig-val ' + String(val||'').toLowerCase(); }
@@ -3798,7 +3798,7 @@ async function fetchMacro() {
         if (m) m.textContent = (conf != null) ? `conf ${(conf*100).toFixed(0)}%` : '--';
       };
       if (br.analyst) setRead('analystRead','analystMeta', (br.analyst.signal||'--') + (br.analyst.phase ? ' · '+br.analyst.phase : ''), br.analyst.confidence);
-      if (br.judge)   setRead('judgeRead','judgeMeta', (br.judge.signal||'--') + (br.judge.phase ? ' · '+br.judge.phase : ''), br.judge.confidence);
+      if (br.review)   setRead('judgeRead','judgeMeta', (br.review.signal||'--') + (br.review.phase ? ' · '+br.review.phase : ''), br.review.confidence);
       if (br.narrative) {
         const e=document.getElementById('narrativeRead'); if(e) e.textContent = publicCardText(br.narrative.headline, '--');
         const m=document.getElementById('narrativeMeta');
@@ -3816,9 +3816,9 @@ async function fetchMacro() {
       if (e) { e.textContent = data.blowoff_signal; e.className = 'sig-val ' + data.blowoff_signal.toLowerCase(); }
       const m = document.getElementById('legacyMeta');
       if (m) {
-        const _lph = (data.brain_consensus && data.brain_consensus.brain_reads
-                      && data.brain_consensus.brain_reads.legacy
-                      && data.brain_consensus.brain_reads.legacy.phase) || '';
+        const _lph = (data.read_consensus && data.read_consensus.reader_reads
+                      && data.read_consensus.reader_reads.legacy
+                      && data.read_consensus.reader_reads.legacy.phase) || '';
         m.textContent = [`score ${data.blowoff_score}`, _lph].filter(Boolean).join(' · ');
       }
     }
@@ -3845,7 +3845,7 @@ async function fetchMacro() {
       const tag = document.getElementById('jordanReadTag');
       if (!box) return;
       const wrap = document.getElementById('jordanReadBox');
-      const rawRead = (dr && dr.read_source === 'jordan' && dr.jordan_read) ? dr.jordan_read : '';
+      const rawRead = (dr && dr.read_source === 'editorial' && dr.editorial_read) ? dr.editorial_read : '';
       if (rawRead && isInternalNotPublic(rawRead)) {
         if (wrap) wrap.style.display = 'none';
         return;
@@ -3925,7 +3925,7 @@ async function fetchMacro() {
     console.log('macro fetch failed', e);
     ['gold','silver','oil','sp500','vix','dxy','copper','uranium','fertilizer','natgas','us10y','mvrv'].forEach(id => {
       const el = document.getElementById(id);
-      if (el && el.textContent === '--') el.textContent = 'Jordan updating...';
+      if (el && el.textContent === '--') el.textContent = 'Editorial updating...';
     });
   }
 }
@@ -4188,7 +4188,7 @@ async function fetchMarkers() {
 //   Pattern Zones  <- data/chart_markers.json   (keys pz_*)
 //   Key Moments    <- data/cycle_turns.json     (keys km_*)
 //   Cycles         <- data/hit_rate_cycles.json (keys cy_*, dataset 'cyc', axis yComp)
-//   Jordan Calls   <- data/call_cycle.json      (keys jc_*)
+//   Editorial Calls   <- data/call_cycle.json      (keys jc_*)
 // Every pin/zone is a chartjs-plugin-annotation object with a click handler that
 // opens a tap card (FlowChartTools.showCard), hit tolerance 12px for touch.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -4416,7 +4416,7 @@ function toggleCycles() {
   if (showCycles && !_hitCycles) fetchCycles(); else renderCycles();
 }
 
-// ---- Jordan Calls (call_cycle.json graded) --------------------------------
+// ---- Editorial Calls (call_cycle.json graded) --------------------------------
 let showJordanCalls = false;
 let _jordanCalls = null;
 const _GRADE_COL = { hit: '#00e5a0', partial: '#f5c518', miss: '#ff4d6a', n_a_sidelined: '#8794a7' };
@@ -4436,7 +4436,7 @@ function _etStamp(iso) {
 function _showCallCard(c, btc, ev) {
   const g = c.grade || '';
   _card({
-    title: 'Jordan call · ' + _humanName(c.direction || ''), color: _GRADE_COL[g] || '#8794a7',
+    title: 'Editorial call · ' + _humanName(c.direction || ''), color: _GRADE_COL[g] || '#8794a7',
     rows: [
       ['Made', _etStamp(c.made_at)],
       ['Window ends', c.window && c.window.to ? _etStamp(c.window.to) : ''],
@@ -4475,7 +4475,7 @@ function renderJordanCalls() {
 }
 function toggleJordanCalls() {
   showJordanCalls = !showJordanCalls;
-  _setToggleBtn('toggleJordanCalls', showJordanCalls, 'Jordan Calls');
+  _setToggleBtn('toggleJordanCalls', showJordanCalls, 'Editorial Calls');
   if (showJordanCalls && !_jordanCalls) fetchJordanCalls(); else renderJordanCalls();
 }
 
@@ -4547,12 +4547,12 @@ async function renderMarkersFeed() {
     const jAmber = (jAge != null && jAge >= 18 && !jStale);
 
     if (!call || !call.value || !String(call.value).trim()) {
-      list.innerHTML = strip + '<div style="color: var(--muted); font-size: 0.72em; text-align: center; padding: 10px;">Awaiting Jordan’s read on the detection above.</div>';
+      list.innerHTML = strip + '<div style="color: var(--muted); font-size: 0.72em; text-align: center; padding: 10px;">Awaiting the editorial read on the detection above.</div>';
       return;
     }
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
     const jHdr = `<div style="font-size:0.6em;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">
-        Jordan's read${jAge != null ? ` · ${jAge < 24 ? jAge.toFixed(0) + 'h' : (jAge / 24).toFixed(1) + 'd'} ago` : ''}</div>`
+        the editorial read${jAge != null ? ` · ${jAge < 24 ? jAge.toFixed(0) + 'h' : (jAge / 24).toFixed(1) + 'd'} ago` : ''}</div>`
       + (jStale ? `<div style="border:1px solid rgba(255,77,106,0.6);background:rgba(255,77,106,0.12);
              border-radius:4px;padding:6px;margin-bottom:6px;font-size:0.74em;color:var(--red);">
            ⚠ <b>READ IS STALE</b> — ${(jAge / 24).toFixed(1)}d old. The engine above has kept stamping the whole time.</div>`
@@ -4893,7 +4893,7 @@ function loadETFFlows() {
     .catch(() => {
       ['etfBtc','etfEth','etfSol'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.textContent = 'Jordan updating...';
+        if (el) el.textContent = 'Editorial updating...';
       });
     });
 }
@@ -4917,7 +4917,7 @@ async function loadSummary() {
   summaryIdx = 0;
 
   if (summaryKeys.length === 0) {
-    document.getElementById('summaryBody').textContent = 'No summaries yet — Jordan will commit daily.';
+    document.getElementById('summaryBody').textContent = 'No summaries yet — Editorial will commit daily.';
     document.getElementById('summaryDate').textContent = 'Pending';
     return;
   }
@@ -5074,7 +5074,7 @@ function renderAnnotations(shapes) {
   // — those need preservation on annotation refresh just like AI markers.
   // annotations button did not exist; the moment H1 wires it, a refresh would
   // FC-36: delete only the shapes this renderer created last time, so pins, zones,
-  // cycles, calls, drawings and the peak dots are never wiped by a Jordan refresh.
+  // cycles, calls, drawings and the peak dots are never wiped by a Editorial refresh.
   _jordanAnnKeys.forEach(k => { delete ann[k]; });
   _jordanAnnKeys.clear();
 
@@ -5267,14 +5267,14 @@ function toggleAnnotationsBtn() {
   const btn = document.getElementById('toggleAnnotationsBtn');
   if (btn) {
     btn.classList.toggle('on', showAnnotations);
-    btn.textContent = (showAnnotations ? '◉' : '◌') + ' Jordan';
+    btn.textContent = (showAnnotations ? '◉' : '◌') + ' Editorial';
   }
   if (showAnnotations) {
     fetchAnnotations();
   } else {
     const ann = chart.options.plugins.annotation.annotations;
     // replaced with the 4 dynamic peak markers.
-    _jordanAnnKeys.forEach(k => { delete ann[k]; });   // FC-36: only Jordan's shapes
+    _jordanAnnKeys.forEach(k => { delete ann[k]; });   // FC-36: only the editorial shapes
     _jordanAnnKeys.clear();
     _lastAnnotationHash = null;   // re-render on next toggle-on
     chart.update('none');
@@ -5353,7 +5353,7 @@ function colorForAge(iso, freshThresholdMin = 1440, staleThresholdMin = 4320) {
 
 async function fetchJordanThesis() {
   try {
-    const res = await fetch('data/jordan_thesis.json?t=' + Date.now());
+    const res = await fetch('data/editorial_thesis.json?t=' + Date.now());
     if (!res.ok) return;
     const data = await res.json();
     if (!data.thesis_text) return;
@@ -5377,8 +5377,8 @@ async function fetchJordanThesis() {
         const ecRes = await fetch('data/editorial_calls.json?t=' + Date.now());
         const ec = await ecRes.json();
         const flip = ec && ec.calls && ec.calls.falsification && ec.calls.falsification.value;
-        flipEl.textContent = flip || (data.thesis_invalidation || 'awaiting Jordan');
-      } catch(e) { flipEl.textContent = data.thesis_invalidation || 'awaiting Jordan'; }
+        flipEl.textContent = flip || (data.thesis_invalidation || 'awaiting the call');
+      } catch(e) { flipEl.textContent = data.thesis_invalidation || 'awaiting the call'; }
     }
 
     // Age badge with color
@@ -5578,7 +5578,7 @@ async function fetchTrackRecord() {
                 <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="legacy carried row — the carry was abolished 2026-07-27. A closed window grades once and stops; it is never re-graded.">◌</span>
               </div>
               <div style="font-size:0.68em; color:var(--muted); padding:0 8px 6px; ">
-                Awaiting Jordan — his last stance expired and shadow-carries${slotTxt}${slotEndTxt}. A fresh stamp replaces this row and fills the committed-move card the moment it lands.
+                Awaiting the call — his last stance expired and shadow-carries${slotTxt}${slotEndTxt}. A fresh stamp replaces this row and fills the committed-move card the moment it lands.
               </div>`;
           } else {
             // AWAITING — no stance at all for this slot. Silence about the
@@ -5586,7 +5586,7 @@ async function fetchTrackRecord() {
             pendingHtml = `
               <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(160,174,192,0.2); font-size:0.8em; background:rgba(160,174,192,0.05); border-radius:6px; padding-left:8px; margin-bottom:4px;">
                 <span style="color:var(--muted); min-width:48px; font-weight:700;">AWAITING</span>
-                <span style="color:#cbd5e0; flex:1;">No committed call yet <span style="color:var(--muted);font-size:0.85em;">· awaiting Jordan's stamp</span></span>
+                <span style="color:#cbd5e0; flex:1;">No committed call yet <span style="color:var(--muted);font-size:0.85em;">· awaiting the editorial stamp</span></span>
                 <span style="color:var(--muted); min-width:90px; text-align:right; font-size:0.9em;">${(ccCd && ccCd.hours_left != null) ? ccCd.hours_left + 'h left' : '—'}</span>
                 <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="no call stamped for this slot">…</span>
               </div>
@@ -5688,7 +5688,7 @@ async function fetchTrackRecord() {
 }
 
 async function fetchFalsificationChecklist() {
-  // brain's auto checklist is advisory (feeds his packet); the site shows his words.
+  // read's auto checklist is advisory (feeds his packet); the site shows his words.
   const listEl = document.getElementById('falsificationList');
   if (!listEl) return;
   try {
@@ -5699,7 +5699,7 @@ async function fetchFalsificationChecklist() {
       call = (ec && ec.calls && ec.calls.falsification) || null;
     }
     if (!call || !call.value || !String(call.value).trim()) {
-      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting Jordan’s call — this panel is his to write.</div>';
+      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call — this panel is his to write.</div>';
       return;
     }
     // His note — split on blank lines / newlines into distinct conditions.
@@ -5723,7 +5723,7 @@ async function fetchConfirmation() {
       call = (ec && ec.calls && ec.calls.confirmation) || null;
     }
     if (!call || !call.value || !String(call.value).trim()) {
-      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting Jordan’s call — this panel is his to write.</div>';
+      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call — this panel is his to write.</div>';
       return;
     }
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
@@ -5746,11 +5746,11 @@ async function fetchMarketDrivers() {
     const d = await res.json();
     const drivers = d.market_drivers || [];
     if (!drivers.length) {
-      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px; font-style:italic;">Awaiting Jordan\'s read on this regime — the drivers here are his editorial call, not a formula.</div>';
+      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px; font-style:italic;">Awaiting the editorial read on this regime — the drivers here are his editorial call, not a formula.</div>';
       return;
     }
     listEl.innerHTML = drivers.map((dr, i) => {
-      const isJordan = dr.source === 'jordan';
+      const isJordan = dr.source === 'editorial';
       if (isJordan) {
         return `
           <div style="display:flex; gap:12px; padding:9px 12px; margin-bottom:8px;
@@ -5779,8 +5779,8 @@ async function fetchMarketDrivers() {
         </div>`;
     }).join('');
     // note whether this is his call or the computed draft
-    const anyJordan = drivers.some(d => d.source === 'jordan');
-    const _drvNote = anyJordan ? "Jordan's call" : "Computed from factor data — awaiting Jordan's call";
+    const anyJordan = drivers.some(d => d.source === 'editorial');
+    const _drvNote = anyJordan ? "Editorial call" : "Computed from factor data — awaiting the editorial call";
     listEl.insertAdjacentHTML('beforeend',
       `<div style="font-size:0.62em; color:var(--muted); margin-top:6px; opacity:0.7;">${_drvNote}</div>`);
   } catch(e) { console.log('market drivers fetch failed', e); }
@@ -5851,12 +5851,12 @@ async function fetchInvariants() {
 
     try {
       const jEl = document.getElementById('invariantsJordan');
-      if (jEl && data.jordan_read) {
-        jEl.innerHTML = `<div style="font-size:0.6em;color:#4f9eff;letter-spacing:0.08em;text-transform:uppercase;">Jordan's read</div>
-          <div style="margin-top:2px;">${_escapeHtml(data.jordan_read)}</div>
+      if (jEl && data.editorial_read) {
+        jEl.innerHTML = `<div style="font-size:0.6em;color:#4f9eff;letter-spacing:0.08em;text-transform:uppercase;">Editorial read</div>
+          <div style="margin-top:2px;">${_escapeHtml(data.editorial_read)}</div>
           <div style="font-size:0.9em;opacity:.7;margin-top:2px;">
-            ${data.jordan_read_age_hours != null ? `${data.jordan_read_age_hours}h ago` : ''}
-            ${data.jordan_read_stale ? ' <span style="color:#f5c518">— stale</span>' : ''}
+            ${data.editorial_read_age_hours != null ? `${data.editorial_read_age_hours}h ago` : ''}
+            ${data.editorial_read_stale ? ' <span style="color:#f5c518">— stale</span>' : ''}
             · he answers a different question from the mechanical list below</div>`;
         jEl.style.display = 'block';
       }
@@ -6547,7 +6547,7 @@ function renderEmpireReadPanel(data) {
   // 4. Context grid: phase + cliff + forecast targets + horse race
   const ctxEl = document.getElementById('empireReadContext');
   if (ctxEl) {
-    // read) when he's made one, brains as fallback. Pulled OUT of the cramped context grid
+    // read) when he's made one, reads as fallback. Pulled OUT of the cramped context grid
     // into its own full-width row below so it fills the space and reads clearly. Shows whose
     let nextMoveRow = '';
     const nm = data.next_move;
@@ -6556,8 +6556,8 @@ function renderEmpireReadPanel(data) {
       const dirColor = dir === 'UP' ? 'var(--green)' : dir === 'DOWN' ? 'var(--red)' : 'var(--muted)';
       const dirArrow = dir === 'UP' ? '↑' : dir === 'DOWN' ? '↓' : '→';
       const conv = nm.conviction ? ` · ${nm.conviction} conviction` : '';
-      const isJordan = nm.source === 'jordan';
-      const srcLabel = isJordan ? "JORDAN'S NEXT-PHASE CALL" : "NEXT MOVE · brains' forecast (awaiting Jordan)";
+      const isJordan = nm.source === 'editorial';
+      const srcLabel = isJordan ? "EDITORIAL NEXT-PHASE CALL" : "NEXT MOVE · reads' forecast (awaiting the call)";
       let confLine = '';
       if (nm.confidence_pct != null) {
         const cf = nm.confidence_pct;
@@ -6687,7 +6687,7 @@ function _leverageTile(mechValue, jordanCall) {
     }
   }
 
-  const label = (jordanCall && jordanCall.direction) ? "Leverage Direction · Jordan's committed call" : 'Leverage Direction · mechanical (awaiting Jordan)';
+  const label = (jordanCall && jordanCall.direction) ? "Leverage Direction · Editorial committed call" : 'Leverage Direction · mechanical (awaiting the call)';
   return `
     <div style="
       background: rgba(255,255,255,0.025);
@@ -6815,15 +6815,15 @@ function _formatHorseRace(hr) {
 }
 
 async function fetchBrains() {
-  // but the 3-brain consensus actually writes its own file (brain_consensus.json). The
-  // two never met, so the panel showed "--" even though the brains were running fine.
+  // but the 3-read consensus actually writes its own file (consensus.json). The
+  // two never met, so the panel showed "--" even though the reads were running fine.
   // This reads the real file and reshapes it into what the panel render expects.
   try {
-    const res = await fetch('data/brain_consensus.json?t=' + Date.now());
-    if (!res.ok) { console.log('brain_consensus.json not yet available'); return; }
+    const res = await fetch('data/consensus.json?t=' + Date.now());
+    if (!res.ok) { console.log('consensus.json not yet available'); return; }
     const raw = await res.json();
     const c  = raw.consensus || {};
-    const br = c.brain_reads || {};
+    const br = c.reader_reads || {};
 
     const headlineEl = document.getElementById('brainHeadline');
     if (headlineEl) headlineEl.textContent = humanize(publicCardText(
@@ -6844,14 +6844,14 @@ async function fetchBrains() {
       const m = document.getElementById(metaId);
       if (m) m.textContent = (conf != null) ? `conf ${(conf * 100).toFixed(0)}%` : '--';
     };
-    // shows current read + where that brain thinks it goes next. Quiet when no call.
+    // shows current read + where that read thinks it goes next. Quiet when no call.
     const addForward = (metaId, nm) => {
       const m = document.getElementById(metaId);
       if (!m || !nm || !nm.direction) return;
       const dir = (nm.direction || 'HOLD').toUpperCase();
       const col = dir === 'UP' ? 'var(--green)' : dir === 'DOWN' ? 'var(--red)' : 'var(--muted)';
       const arrow = dir === 'UP' ? '↑' : dir === 'DOWN' ? '↓' : '→';
-      // (outlook, no phase). Handle both so all three brains show a forward line, not just
+      // (outlook, no phase). Handle both so all three reads show a forward line, not just
       // the phase-predictors. Wider/fuller line that fills the card.
       const tail = (nm.confidence_pct != null) ? ` · ${nm.confidence_pct}%`
                  : (nm.conviction ? ` · ${nm.conviction}` : '');
@@ -6869,7 +6869,7 @@ async function fetchBrains() {
     };
     if (br.analyst) setRead('analystRead', 'analystMeta',
       (br.analyst.signal || '--') + (br.analyst.phase ? ' · ' + br.analyst.phase : ''), br.analyst.confidence);
-    if (br.judge)   setRead('judgeRead', 'judgeMeta', br.judge.signal, br.judge.confidence);
+    if (br.review)   setRead('judgeRead', 'judgeMeta', br.review.signal, br.review.confidence);
     if (br.narrative) {
       const e = document.getElementById('narrativeRead');
       if (e) e.textContent = publicCardText(br.narrative.headline, '--');
@@ -6877,9 +6877,9 @@ async function fetchBrains() {
       if (m) m.textContent = (br.narrative.confidence != null) ? `conf ${(br.narrative.confidence * 100).toFixed(0)}%` : '--';
     }
     if (br.analyst)   addForward('analystMeta', br.analyst.next_move);
-    if (br.judge)     addForward('judgeMeta', br.judge.next_move);
+    if (br.review)     addForward('judgeMeta', br.review.next_move);
     if (br.narrative) addForward('narrativeMeta', br.narrative.next_move);
-    // counterpoint to the reasoning brains). Set its read + meta here if not already, then
+    // counterpoint to the reasoning reads). Set its read + meta here if not already, then
     // append the forward line.
     if (br.legacy) {
       const le = document.getElementById('legacyRead');
@@ -6892,7 +6892,7 @@ async function fetchBrains() {
       }
       addForward('legacyMeta', br.legacy.next_move);
     }
-    console.log('brains loaded:', br.analyst && br.analyst.signal, '/', br.judge && br.judge.signal, '/ narrative', br.narrative && br.narrative.headline ? 'ok' : 'none');
+    console.log('reads loaded:', br.analyst && br.analyst.signal, '/', br.review && br.review.signal, '/ narrative', br.narrative && br.narrative.headline ? 'ok' : 'none');
   } catch (e) { console.log('brain_consensus fetch failed', e); }
 }
 
@@ -7025,11 +7025,11 @@ function renderCoinCallsCard(calls, hist) {
     const dirColor = dir === 'LONG' ? 'var(--green)' : dir === 'SHORT' ? 'var(--red)' : 'var(--muted)';
     // Two different meanings, one label, on the same page.
     const SRC_MAP = {
-      'jordan':                  { chip: 'jordan',    color: 'var(--green)',  title: 'explicit editorial override - his own levels, frozen until he changes them' },
-      'jordan_committed':        { chip: 'committed', color: '#a78bfa',       title: "echoes Jordan's committed 12h stance - his direction, projection levels" },
-      'jordan_committed_mirror': { chip: 'committed', color: '#a78bfa',       title: "mirrors Jordan's committed stance" },
-      'mechanical':              { chip: 'mech',      color: 'var(--muted)',  title: 'confluence formula - no Jordan voice on this one' },
-      'awaiting_jordan':         { chip: 'awaiting',  color: '#f5c518',       title: 'no committed stance live - awaiting his call' },
+      'editorial':                  { chip: 'editorial',    color: 'var(--green)',  title: 'explicit editorial override - his own levels, frozen until he changes them' },
+      'editorial_committed':        { chip: 'committed', color: '#a78bfa',       title: "echoes the editorial committed 12h stance - his direction, projection levels" },
+      'editorial_committed_mirror': { chip: 'committed', color: '#a78bfa',       title: "mirrors the editorial committed stance" },
+      'mechanical':              { chip: 'mech',      color: 'var(--muted)',  title: 'confluence formula - no Editorial voice on this one' },
+      'awaiting_editorial':       { chip: 'awaiting',  color: '#f5c518',       title: 'no committed stance live - awaiting his call' },
     };
     const _sm = SRC_MAP[c.source] || { chip: c.source || '?', color: 'var(--muted)', title: '' };
     const src = _sm.chip, srcColor = _sm.color, srcTitle = _sm.title;
@@ -7057,7 +7057,7 @@ function renderCoinCallsCard(calls, hist) {
   // stays intact if you want it back.
   const SHOW_COIN_CALL_RECORD = false;
   const graded = (hist && hist.graded) || [];
-  const jcalls = graded.filter(g => g.source === 'jordan');
+  const jcalls = graded.filter(g => g.source === 'editorial');
   if (SHOW_COIN_CALL_RECORD && jcalls.length) {
     const recent = jcalls.slice(-8);
     const w = recent.filter(g => g.result === 'win').length;
@@ -7440,7 +7440,7 @@ async function fetchRaceStandings() {
     const _g = (k, fb) => (_gr && _gr[k] && _gr[k].mae != null) ? _gr[k].mae : fb;
     const lines = [
       { key: 'forecast', label: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _g('forecast', d.avg_forecast_residual_recent) },
-      { key: 'j6',       label: 'J6 (Jordan)', color: '#00e5a0',            resid: _g('j6', d.avg_j6_residual_recent) },
+      { key: 'j6',       label: 'J6 (Editorial)', color: '#00e5a0',            resid: _g('j6', d.avg_j6_residual_recent) },
       { key: 'devils_advocate', label: "Devil's Advocate", color: '#a855f7', resid: _g('devils', d.avg_devils_residual_recent) },
     ];
     const ranked = lines.slice().sort((a, b) => {
@@ -7478,15 +7478,15 @@ async function fetchRaceStandings() {
 
     const readHost = document.getElementById('raceRead');
     if (readHost) {
-      const called = d.jordan_winning_line || (d.editorial && d.editorial.winning_line);
-      const readTxt = d.jordan_horse_race_read || (d.editorial && d.editorial.horse_race_read);
+      const called = d.editorial_winning_line || (d.editorial && d.editorial.winning_line);
+      const readTxt = d.editorial_horse_race_read || (d.editorial && d.editorial.horse_race_read);
       if (!unscored && (called || readTxt)) {
         const calledLine = lines.find(l => l.key === called);
         const calledLabel = calledLine ? calledLine.label : (called || '');
         let html = '';
         if (calledLabel) {
           html += `<div style="margin-bottom:${readTxt ? '5px' : '0'};">
-            <span style="color:var(--muted);">Jordan's call:</span>
+            <span style="color:var(--muted);">Editorial call:</span>
             <span style="font-weight:700; color:${calledLine ? calledLine.color : 'var(--text)'};"> ${_escapeHtml(calledLabel)}</span> leading</div>`;
         }
         if (readTxt) html += `<div>${_escapeHtml(readTxt)}</div>`;
@@ -7504,7 +7504,7 @@ function _prettyState(state) {
   const map = {
     forecast_winning_decisive: 'Forecast is clearly ahead — the pure data read is tracking the market best.',
     devils_winning_decisive: "Devil's Advocate is clearly ahead — the opposite path is playing out.",
-    j6_winning_decisive: "J6 is clearly ahead — Jordan's read is beating the pure data forecast.",
+    j6_winning_decisive: "J6 is clearly ahead — Editorial read is beating the pure data forecast.",
     forecast_leading: 'Forecast holds a mild edge right now.',
     devils_leading: "Devil's Advocate holds a mild edge right now.",
     j6_leading: "J6 holds a small edge right now.",

@@ -33,7 +33,7 @@
     if (rate && rate !== '--') parts.push('Track record: ' + rate);
     return 'Flow Cycle Index' + (parts.length ? ': ' + parts.join(' · ') : ' — live crypto cycle read');
   }
-  // ---- tweet built from the newest Jordan headline (data/jordan_headline.json, read fresh) ----
+  // ---- tweet built from the newest Editorial headline (data/headline.json, read fresh) ----
   var URL_LEN = 23, LIMIT = 280;
   function xlen(str) { // X weighting: URLs = 23, CJK/emoji count double
     var n = 0, a = Array.from(str.replace(/https?:\/\/\S+/g, function () { n += URL_LEN; return ''; }));
@@ -64,7 +64,7 @@
   }
   function buildTweet() {
     var fallback = function () { return shareText() + '\n\n' + SITE; };
-    return fetch('/data/jordan_headline.json?t=' + Date.now(), { cache: 'no-store' })
+    return fetch('/data/headline.json?t=' + Date.now(), { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
         if (!j || !j.headline) return fallback();

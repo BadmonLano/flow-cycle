@@ -2,7 +2,7 @@
   "version": 2,
   "schema_version": "unified_v2_2026-05-26",
   "updated_at": "2026-10-11T02:25:24.552386-04:00",
-  "updated_by": "jordan_via_j6_action",
+  "updated_by": "editorial_via_j6_action",
   "calibration_source": "Claude + Doc1 + Grok + Doc3 + Doc4 + Doc5 \u2014 6-model arithmetic mean",
   "reasoning": "Unified weight file governing all 4 chart lines. base_weights = 6-model averaged calibration (Claude + 5 others, arithmetic mean). Forecast uses these weights with envelopes off. J6 uses these weights + j6_overrides + envelopes weighted 1.5x. DA inverts forecast. History is realized data. All four lines, one file.",
   "base_weights": {
@@ -64,7 +64,12 @@
       "2022-11-21": 6.33,
       "2024-03-14": 8.83,
       "2024-08-05": 8.17,
-      "2025-01-20": 9.0
+      "2025-01-20": 9.0,
+      "2018-02-06": 6.0,
+      "2019-07-01": 6.0,
+      "2022-01-10": 6.0,
+      "2022-06-18": 6.0,
+      "2024-04-15": 6.0
     },
     "amplitude_blend": 6.5,
     "envelope_type_weights": {
@@ -84,7 +89,7 @@
       "polymarket": 8.17,
       "crucix_reader": 7.17,
       "news_catalyst": 6.33,
-      "jordan_scraper": 7.67,
+      "scraper": 7.67,
       "x_intel": 6.0
     },
     "tier_multipliers": {
@@ -92,10 +97,10 @@
       "A": 7.33,
       "B": 4.67
     },
-    "brain_consensus_weights": {
+    "consensus_weights": {
       "analyst": 7.67,
       "narrative_writer": 6.0,
-      "consensus_judge": 7.5
+      "consensus_review": 7.5
     },
     "invariants_firing": {
       "top_signal_strength": 8.83,
@@ -128,7 +133,7 @@
     "oil_chg": 0.8
   },
   "j6_overrides": {
-    "_doc": "Layered on top of base_weights when computing J6 line. Use same nested structure as base_weights, only include keys Jordan wants to override. Empty {} = J6 uses pure base. Every override requires reasoning + timestamp per Sprint 43 doctrine.",
+    "_doc": "Layered on top of base_weights when computing J6 line. Use same nested structure as base_weights, only include keys editorial wants to override. Empty {} = J6 uses pure base. Every override requires reasoning + timestamp per Sprint 43 doctrine.",
     "factor_weights": {
       "fear_greed": 7.5,
       "vix": 7.0,
@@ -166,7 +171,7 @@
     "envelope_type_weights": {},
     "source_bot_trust": {},
     "tier_multipliers": {},
-    "brain_consensus_weights": {},
+    "consensus_weights": {},
     "invariants_firing": {},
     "_change_log": [
       {
@@ -415,7 +420,7 @@
       "bot_envelope_contribution": 1.5,
       "horizon_weeks": 104,
       "color": "green",
-      "description": "Jordan-curated line. Same projection engine as forecast but with j6_overrides layered on, AND bot envelopes weighted 1.5x. The empire's intel network expressed as a third opinion."
+      "description": "editorial-curated line. Same projection engine as forecast but with j6_overrides layered on, AND bot envelopes weighted 1.5x. The empire's intel network expressed as a third opinion."
     }
   },
   "_meta": {
