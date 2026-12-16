@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-16T06:51:47.651069",
+  "_updated": "2026-12-16T07:53:27.928048",
   "anchor_date": "2026-12-16",
   "current_btc_price": 43889,
   "signatures": {
@@ -29,7 +29,7 @@
       }
     },
     "retail": {
-      "score": 2.8,
+      "score": 2.6,
       "status": "fear_dominant",
       "metrics": {
         "fg_current": 6,
@@ -37,14 +37,14 @@
         "fg_max_30d": 19,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.0046,
-        "funding_score": 9.2,
+        "btc_funding": 0.0044,
+        "funding_score": 8.8,
         "legs_used": [
           "fear_greed",
           "funding"
         ],
         "_funding_missing_note": null,
-        "funding_raw": 0.0046,
+        "funding_raw": 0.0044,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
@@ -62,7 +62,7 @@
           "stablecoin",
           "vix"
         ],
-        "stablecoin_level": 280523624628.0,
+        "stablecoin_level": 280522368637.0,
         "stablecoin_source": "defillama_all_pegged",
         "stablecoin_rows_same_source": 31,
         "stablecoin_level_note": "supply $281B, 60d change -2.5% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -72,17 +72,15 @@
       }
     },
     "breadth": {
-      "score": 41.8,
-      "status": "mixed_leadership",
+      "score": 0.0,
+      "status": "no_breadth_data",
       "metrics": {
         "eth_btc_score": null,
         "sol_btc_score": null,
-        "btc_dom_score": 41.8,
-        "btc_dom_available": true,
-        "legs_used": [
-          "btc_dom"
-        ],
-        "_dom_note": null,
+        "btc_dom_score": null,
+        "btc_dom_available": false,
+        "legs_used": [],
+        "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
         "eth_btc_chg_30d": null,
         "sol_btc_chg_30d": null
       }
@@ -99,7 +97,7 @@
     }
   },
   "composite": {
-    "composite": 7.1,
+    "composite": 0.8,
     "alert": "quiet",
     "strict_fire": false,
     "signatures_above_70": 0,
@@ -107,7 +105,7 @@
       "required_above_70": 4,
       "current_above_70": 0,
       "required_composite": 80,
-      "current_composite": 7.1,
+      "current_composite": 0.8,
       "all_conditions_met": false
     }
   },
@@ -124,7 +122,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-16T06:51:47.648068",
+    "_checked_at": "2026-12-16T07:53:27.918046",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -145,10 +143,12 @@
     "passed": true,
     "verdict": "shape signature is kind-aware - the 2026-06-26 Pearson fix holds (separation check inconclusive on synthetic data)"
   },
-  "signatures_available": "6/6",
-  "signatures_available_n": 6,
+  "signatures_available": "5/6",
+  "signatures_available_n": 5,
   "signatures_total": 6,
-  "signatures_missing": [],
+  "signatures_missing": [
+    "breadth"
+  ],
   "cycle_tops": {
     "version": "ct1-structure-baseline",
     "as_of": "2026-12-16",
@@ -221,7 +221,7 @@
       "z_roc30": -2.73,
       "fg7": 6.0,
       "fg7_pct_730d": 0.3,
-      "flow_index7": 32.3,
+      "flow_index7": 32.1,
       "flow_index7_pct_730d": 0.4,
       "rsi14": 24.9,
       "rsi_divergence": false,
@@ -234,7 +234,7 @@
         "window_rows": 60,
         "source": "defillama_all_pegged",
         "rows_same_source": 31,
-        "level": 280523624628.0,
+        "level": 280522368637.0,
         "chg_60rows_pct": -2.52,
         "available": true,
         "status": "measured"
@@ -324,8 +324,8 @@
   },
   "trend": {
     "composite_7_sweeps_ago": 7.4,
-    "delta_7": -0.3,
-    "direction": "flat",
+    "delta_7": -6.6,
+    "direction": "falling",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,
     "rows": 60,
