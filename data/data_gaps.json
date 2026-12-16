@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T20:29:17.325905-05:00",
+  "updated_at": "2026-12-15T21:32:55.353865-05:00",
   "doctrine": "Suspected invariants we don't have data sources for yet. Each one is a possible blind spot in the discovery engine. REALITY-CHECKED each sweep against live data \u2014 a factor that IS being fetched/computed will not be listed here, so this list can't go stale and send you chasing data you already have.",
   "unknown_factors": [
     {
@@ -19,33 +19,17 @@
       "data_source_needed": "SOL spot ETF daily flows (Farside is behind a Cloudflare challenge; TFTC publishes BTC only; needs a free keyed API, e.g. SoSoValue OpenAPI)"
     },
     {
-      "name": "input:etf_status",
-      "gap_kind": "input_health",
-      "state": "excluded_stale",
-      "priority": "MEDIUM",
-      "description": "BTC ETF flow print is excluded_stale (as of 2026-12-11)",
-      "data_source_needed": "a fresh ETF flow print"
-    },
-    {
       "name": "input:google_trends",
       "gap_kind": "input_health",
       "state": "dry",
       "priority": "MEDIUM",
-      "description": "Google Trends returned nothing (trends err: HTTPSConnectionPool(host='www.google.com', port=443): Max retries exceeded with url: /sorry/index?continue=https://trends.google.com/trends/api/explore%3Fhl%3Den-US%26tz%3D300%26req%3D%257B%2522comparisonItem%2522%253A%2B%255B%257B%2522keyword%2522%253A%2B%2522bitcoin%2522%252C%2B%2522time%2522%253A%2B%2522now%2B7-d%2522%252C%2B%2522geo%2522%253A%2B%2522%2522%257D%252C%2B%257B%2522keyword%2522%253A%2B%2522buy%2Bcrypto%2522%252C%2B%2522time%2522%253A%2B%2522now%2B7-d%2522%252C%2B%2522geo%2522%253A%2B%2522%2522%257D%255D%252C%2B%2522category%2522%253A%2B0%252C%2B%2522property%2522%253A%2B%2522%2522%257D&hl=en-US&q=EgRjSoUFGLjSh9kGIi8OQ3ROIyKPbf8gDODKbCju6_ZoyPMSn-pHX76ljQi33qIBnTX690WpaHP-rdbYSDICclJaAUNgr8ONhYGBgLM9 (Caused by ResponseError('too many 429 error responses')))",
+      "description": "Google Trends returned nothing (trends err: HTTPSConnectionPool(host='www.google.com', port=443): Max retries exceeded with url: /sorry/index?continue=https://trends.google.com/trends/api/explore%3Fhl%3Den-US%26tz%3D300%26req%3D%257B%2522comparisonItem%2522%253A%2B%255B%257B%2522keyword%2522%253A%2B%2522bitcoin%2522%252C%2B%2522time%2522%253A%2B%2522now%2B7-d%2522%252C%2B%2522geo%2522%253A%2B%2522%2522%257D%252C%2B%257B%2522keyword%2522%253A%2B%2522buy%2Bcrypto%2522%252C%2B%2522time%2522%253A%2B%2522now%2B7-d%2522%252C%2B%2522geo%2522%253A%2B%2522%2522%257D%255D%252C%2B%2522category%2522%253A%2B0%252C%2B%2522property%2522%253A%2B%2522%2522%257D&hl=en-US&q=EgRjSoUFGLrvh9kGIi9w69noDLCC8in91NHi1h4QtaZnPt9E723kc901Qp-9UmaVUs_bsUGyEJA5Rt8MBzICclJaAUNgneL8__eMhemoAQ (Caused by ResponseError('too many 429 error responses')))",
       "data_source_needed": "pytrends installed and Google answering"
-    },
-    {
-      "name": "fingerprint_factor:etf_flows",
-      "gap_kind": "input_health",
-      "state": "no_live_value",
-      "priority": "MEDIUM",
-      "description": "etf_flows is on the historical fingerprints but has no live value in invariants.json (current=null)",
-      "data_source_needed": "a live etf_flows reading mapped onto the fingerprint scale"
     }
   ],
-  "count": 5,
+  "count": 3,
   "registry_count": 0,
-  "input_gaps_count": 5,
+  "input_gaps_count": 3,
   "count_note": "FC-39: count = unproven registry factors + null/stale/placeholder live inputs (see gap_kind=input_health rows)",
   "resolved_now_live": [
     "retail_noise",
