@@ -6783,14 +6783,8 @@ function _leverageSide(mechValue, jCall) {
   const mv = String(mechValue || '').toLowerCase();
   return mv.indexOf('long') === 0 ? 'long' : (mv.indexOf('short') === 0 ? 'short' : 'flat');
 }
-function _directionLines(tr, exits) {
-  const dw = tr.direction_watch;
-  if (dw && typeof dw === 'object') return [dw.down && dw.down.text, dw.up && dw.up.text].filter(Boolean);
-  // data written before direction_watch existed: read the editorial exit watch (the first exit line)
-  const m = exits.length ? /(?:under|below)\s+\$?([\d,]+k?)/i.exec(exits[0]) : null;
-  return m ? ['A BTC close under ' + m[1] + ' confirms the down leg'] : [];
-}
-// v5.34.0: with a long or short leverage direction this is the exit trigger; when flat it says what would set a direction.
+// v5.34.0: with a long or short leverage direction this is the exit trigger.
+// v5.36.0: when the leverage direction is flat nothing renders here (Lano, Dec 17 2026).
 function _renderExitBlock(data, jCall) {
   const el = document.getElementById('empireReadExitSignals');
   if (!el) return;
@@ -6801,9 +6795,9 @@ function _renderExitBlock(data, jCall) {
   const row = function (s, muted) { return '<div style="color: ' + (muted ? 'var(--muted)' : 'var(--text)') + '; margin: 3px 0;">' + _escapeHtml(s) + '</div>'; };
   let html;
   if (side === 'flat') {
-    const lines = _directionLines(tr, exits);
-    html = '<div style="' + titleStyle + ' margin-bottom: 6px;">What would set a direction</div>' +
-      (lines.length ? lines.map(function (s) { return row(s, false); }).join('') : row('No clear direction trigger yet', true));
+    el.innerHTML = '';
+    el.style.display = 'none';
+    return;
   } else {
     html = '<div style="' + titleStyle + '">Exit Trigger</div>' +
       '<div style="color: var(--muted); font-size: 0.82em; margin-bottom: 6px;">What we\'re watching to get out</div>' +
@@ -6884,11 +6878,6 @@ function _leverageTile(mechValue, jordanCall, tr) {
     }
   }
 
-  // v5.35.0: one-line record of the model read under the tile (no live call only)
-  let recordHtml = '';
-  if (!(jordanCall && jordanCall.direction) && tr && tr.record && tr.record.text) {
-    recordHtml = `<div style="font-size:0.72em; color:var(--muted); margin-top:8px; line-height:1.4;">${_escapeHtml(tr.record.text)}</div>`;
-  }
   const label = (jordanCall && jordanCall.direction) ? "Leverage Direction · Editorial committed call" : 'Leverage Direction \u00b7 Model read';
   return `
     <div style="
@@ -6903,7 +6892,6 @@ function _leverageTile(mechValue, jordanCall, tr) {
       <div style="font-size: 1.45em; color: ${headColor}; font-weight: 800; letter-spacing: 0.02em;">
         ${headText}
       </div>
-      ${recordHtml}
       ${secondary}
     </div>
   `;
