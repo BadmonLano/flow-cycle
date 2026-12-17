@@ -116,8 +116,11 @@
 
   <div class="card" id="past">
     <h2 style="margin-top:0">Past records</h2>
-    <p class="muted">Archived editorial track records. Open a record to browse every call.</p>
+    <p class="muted">Archived records. Open one to browse every call.</p>
+    <h3 style="font-family:'Syne',sans-serif;margin:16px 0 4px">Editorial calls</h3>
     <div id="pastList" class="muted">Loading…</div>
+    <h3 style="font-family:'Syne',sans-serif;margin:22px 0 4px">Forward calls</h3>
+    <div id="pastFwdList" class="muted">Loading…</div>
   </div>
 
   <footer><a href="/">Live dashboard</a> · <a href="/about/">About</a> · Prices and market caps: data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a> · <span id="upd"></span></footer>
@@ -260,6 +263,62 @@ async function loadPast(){
 window.addEventListener('hashchange', navActive);
 navActive();
 loadPast();
+// v5.38.0: Past forward calls (the reads next-move predictions), archived per epoch.
+const FRL = {hit:'Hit', miss:'Miss', void:'Void'};
+const FRC = {hit:'g-hit', miss:'g-miss', void:'g-side'};
+function renderFwd(box, calls, g){
+  const rows = calls.filter(c => g === 'all' || c.result === g);
+  box.querySelector('tbody').innerHTML = rows.map(c => {
+    const dl = (c.score_delta == null) ? '-' : (c.score_delta > 0 ? '+' : '') + c.score_delta;
+    return `<tr class="row"><td>${esc(c.date)}</td><td>${esc(c.direction || '-')}</td><td>${esc(c.predicted_phase || '-')}</td><td>${esc(c.realized_dir || '-')}</td><td>${dl}</td>` +
+      `<td class="${FRC[c.result] || ''}"><b>${esc(FRL[c.result] || c.result || '-')}</b></td></tr>` +
+      (c.autopsy ? `<tr class="note" hidden><td colspan="6">${esc(c.autopsy)}</td></tr>` : '');
+  }).join('') || '<tr><td colspan="6" class="muted">No calls match.</td></tr>';
+  box.querySelectorAll('tr.row').forEach(tr => tr.addEventListener('click', () => {
+    const nx = tr.nextElementSibling; if (nx && nx.classList.contains('note')) nx.hidden = !nx.hidden;
+  }));
+  const cnt = box.querySelector('.cnt'); if (cnt) cnt.textContent = rows.length + ' of ' + calls.length + ' calls';
+}
+async function loadPastFwd(){
+  const el = document.getElementById('pastFwdList'); if (!el) return;
+  let p;
+  try { p = await (await fetch('../data/forward_record_past.json?t=' + Date.now())).json(); }
+  catch(e){ el.textContent = 'Past forward calls are unavailable right now.'; return; }
+  const eps = (p.epochs || []).slice().reverse();
+  if (!eps.length) { el.textContent = 'No archived forward records yet.'; return; }
+  el.classList.remove('muted');
+  el.innerHTML = eps.map(e => {
+    const s = e.summary || {};
+    return `<details class="ep" id="past-${esc(e.id)}">
+      <summary><b>${esc(e.label)}</b><span class="tag">${esc(s.graded)} graded</span><span style="color:${rateColor(s.direction_hit_rate_pct)};font-weight:700">${pct(s.direction_hit_rate_pct)} direction</span></summary>
+      <div class="stats">
+        <div class="stat"><div class="k">Direction</div><div class="v" style="color:${rateColor(s.direction_hit_rate_pct)}">${pct(s.direction_hit_rate_pct)}</div><div class="muted" style="font-size:.7em">${esc(s.direction_record)}</div></div>
+        <div class="stat" style="border-color:var(--purple);background:rgba(167,139,250,.06)"><div class="k">Transition</div><div class="v">${pct(s.transition_hit_rate_pct)}</div><div class="muted" style="font-size:.7em">${esc(s.transition_record)}</div></div>
+        <div class="stat" style="border-color:var(--green)"><div class="k">HOLD calls</div><div class="v">${esc(s.hold_record)}</div></div>
+        <div class="stat" style="border-color:var(--red);background:rgba(255,77,106,.06)"><div class="k">MOVE calls</div><div class="v">${esc(s.move_record)}</div></div>
+        <div class="stat" style="border-color:var(--blue);background:rgba(79,158,255,.06)"><div class="k">Void</div><div class="v">${fmt(s.void)}</div></div>
+      </div>
+      ${e.note ? `<p class="muted" style="margin:10px 0 0">${esc(e.note)}</p>` : ''}
+      <div class="flt">${['all','hit','miss','void'].map(g => `<button type="button" data-g="${g}" class="${g === 'all' ? 'on' : ''}">${g === 'all' ? 'All' : FRL[g]}</button>`).join('')}<span class="muted cnt" style="font-size:.72em;align-self:center"></span></div>
+      <div class="calls"><table><thead><tr><th>Date</th><th>Called</th><th>Predicted</th><th>Got</th><th>Score move</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted" style="font-size:.75em;margin:6px 0 0">Tap a row to see what misled the call.</p>
+    </details>`;
+  }).join('');
+  eps.forEach(e => {
+    const box = document.getElementById('past-' + e.id); if (!box) return;
+    const calls = e.calls || [];
+    renderFwd(box, calls, 'all');
+    box.querySelectorAll('.flt button').forEach(b => b.addEventListener('click', () => {
+      box.querySelectorAll('.flt button').forEach(x => x.classList.toggle('on', x === b));
+      renderFwd(box, calls, b.dataset.g);
+    }));
+  });
+  if (location.hash.indexOf('#past-fwd') === 0) {
+    const t = document.getElementById(location.hash.slice(1));
+    if (t) { t.open = true; t.scrollIntoView(); }
+  }
+}
+loadPastFwd();
 </script>
 </body>
 </html>

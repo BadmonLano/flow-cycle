@@ -1452,6 +1452,7 @@
     <!-- BRAIN FORWARD CALLS (the reads' predictions, graded + autopsied) -->
     <div class="card">
       <div class="card-label">Forward Calls · next move, graded</div>
+      <div style="font-size:11px; margin:-4px 0 8px;"><a href="/hitrate/#past" id="pastForwardLink" style="color:#4f9eff; text-decoration:none;">Past records &rarr;</a></div>
       <div id="brainForwardBody">
         <div style="color:var(--muted)">Forward calls resolve after 12 hours.</div>
       </div>
@@ -3155,7 +3156,7 @@ async function fetchBrainForward() {
     const drRec = is7d ? d.direction_record_7d : d.direction_record;
     const tr = (d.transition_hit_rate_7d_pct != null) ? d.transition_hit_rate_7d_pct : d.transition_hit_rate_pct;
     const trRec = (d.transition_hit_rate_7d_pct != null) ? d.transition_record_7d : d.transition_record;
-    if (dr == null && tr == null) throw new Error('empty');
+    const fresh = (dr == null && tr == null);   // v5.38.0: a reset record renders a zero state, not the error text
     const pctOf = r => { const p = String(r || '').split('/'); return (p[1] && +p[1] > 0) ? Math.round(+p[0] / +p[1] * 100) : null; };
     const day = iso => iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
     const dl = v => (v == null) ? '-' : ((v > 0 ? '+' : '') + v);
@@ -3170,7 +3171,7 @@ async function fetchBrainForward() {
           <div style="height:100%;width:${p != null ? Math.max(0, Math.min(100, p)) : 0}%;background:${col};"></div>
         </div>
       </div>`;
-    let html = `<div style="${lab}margin-bottom:8px;">${is7d ? 'Last 7 days' : 'All time'}</div>`;
+    let html = `<div style="${lab}margin-bottom:8px;">${fresh ? 'New record' : (is7d ? 'Last 7 days' : 'All time')}</div>`;
 
     const openCalls = d.open || [];
     if (openCalls.length) {
@@ -3198,7 +3199,7 @@ async function fetchBrainForward() {
     html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
       <div style="padding:8px;background:rgba(79,158,255,0.06);border-left:2px solid #4f9eff;">
         <div style="${lab}">Direction</div>
-        <div style="font-weight:700;color:${dCol};font-size:1.15em;">${dr != null ? dr + '%' : '--'} <span style="font-weight:400;font-size:0.7em;color:var(--muted)">${drRec ? '(' + _escapeHtml(drRec) + ')' : ''}</span></div>
+        <div style="font-weight:700;color:${dCol};font-size:1.15em;">${dr != null ? dr + '%' : '-'} <span style="font-weight:400;font-size:0.7em;color:var(--muted)">${fresh ? '0 graded calls yet' : (drRec ? '(' + _escapeHtml(drRec) + ')' : '')}</span></div>
       </div>
       <div style="padding:8px;background:rgba(167,139,250,0.06);border-left:2px solid #a78bfa;">
         <div style="${lab}">Transition</div>
@@ -3207,7 +3208,7 @@ async function fetchBrainForward() {
     </div>`;
 
     const sp = d.splits_7d || null;
-    if (sp && (sp.hold_record || sp.move_record)) {
+    if (!fresh && sp && (sp.hold_record || sp.move_record)) {
       html += bar('HOLD skill', pctOf(sp.hold_record), sp.hold_record, '#00e5a0');
       html += bar('MOVE skill', pctOf(sp.move_record), sp.move_record, '#ff4d6a');
       if (sp.mover_windows_7d != null && sp.windows_7d)
@@ -3272,6 +3273,7 @@ async function fetchBrainForward() {
       });
       html += '</details>';
     }
+    if (fresh) html += '<div style="font-size:0.75em;color:var(--muted);margin-top:8px;">Forward calls grade 12 hours after they are made. <a href="/hitrate/#past" style="color:#4f9eff;">Past records</a></div>';
     body.innerHTML = html;
   } catch (e) {
     body.innerHTML = '<span style="color:var(--muted)">Forward call accuracy shows here as calls resolve.</span>';
