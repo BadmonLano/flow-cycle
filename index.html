@@ -659,8 +659,15 @@
       transition: width 1s ease;
     }
 
-    .pm-bar.top-type    { background: var(--red); }
-    .pm-bar.bottom-type { background: var(--green); }
+    .pm-bar.top-type    { background: #ff4d6a; }
+    .pm-bar.bottom-type { background: #00e5a0; }
+    .pm-bar.mid-type    { background: #d9a441; }
+    /* v5.42.0: role badge on every Pattern Match row (driven by role / fingerprint_type, never the name) */
+    .pm-role { display:inline-block; min-width:30px; text-align:center; font-size:0.72em; font-weight:700;
+               letter-spacing:0.06em; padding:1px 5px; margin-right:6px; border-radius:3px; vertical-align:1px; }
+    .pm-role.top-type    { color:#ff4d6a; background:rgba(255,77,106,0.12); border:1px solid rgba(255,77,106,0.35); }
+    .pm-role.bottom-type { color:#00e5a0; background:rgba(0,229,160,0.10); border:1px solid rgba(0,229,160,0.35); }
+    .pm-role.mid-type    { color:#d9a441; background:rgba(217,164,65,0.12); border:1px solid rgba(217,164,65,0.35); }
 
     /* tier badge */
     .tier-badge {
@@ -3931,6 +3938,27 @@ async function fetchMacro() {
   }
 }
 
+// v5.42.0: Pattern Match role styles. GREEN bottom, RED top, GOLD middle (transitions, false bottoms).
+const _PM_ROLE_STYLE = {
+  bottom: { cls: 'bottom-type', tag: 'BTM', color: '#00e5a0', bg: 'rgba(0,229,160,0.06)' },
+  top:    { cls: 'top-type',    tag: 'TOP', color: '#ff4d6a', bg: 'rgba(255,77,106,0.06)' },
+  middle: { cls: 'mid-type',    tag: 'MID', color: '#d9a441', bg: 'rgba(217,164,65,0.07)' },
+};
+const _PM_BOTTOM_TYPES = ['cycle_bottom', 'liquidity_bottom', 'intermediate_bottom', 'capitulation_bottom'];
+const _PM_MIDDLE_TYPES = ['false_bottom', 'liquidation_bottom', 'transition', 'ath_breakout', 'breakout', 'rollover',
+  'bear_grind', 'post_rally_fade', 'post_peak_grind', 'range_chop', 'grind', 'fade', 'chop', 'mini_bull'];
+// role from the engine's role field, else from fingerprint_type (same map as _fp_role in flow_cycle.py). Never the name.
+function _pmRole(m, ftFallback) {
+  const r = String((m && m.role) || '').toLowerCase();
+  if (r === 'bottom' || r === 'top' || r === 'middle') return r;
+  const ft = String((m && m.fingerprint_type) || ftFallback || '').toLowerCase();
+  if (_PM_BOTTOM_TYPES.includes(ft)) return 'bottom';
+  if (_PM_MIDDLE_TYPES.includes(ft)) return 'middle';
+  if (ft.split('_').includes('top')) return 'top';
+  if (ft.endsWith('_bottom')) return 'bottom';
+  return 'middle';
+}
+
 function renderPatternMatch(data) {
   const pm = data.pattern_match;
   if (!pm) return;
@@ -3940,21 +3968,28 @@ function renderPatternMatch(data) {
     .then(r => r.json())
     .then(sim => {
       const matches = sim.all_matches || {};
-      const keys = Object.keys(matches).sort((a,b) => matches[b].similarity - matches[a].similarity);
-      // k.startsWith('top_') drove the colour, so mini_top_2019_jun rendered
-      // GREEN as a bottom. Read the real fingerprint_type off top3 when present.
+      // v5.42.0: rank on raw_similarity (the engine value), show the above-chance similarity.
+      const rawOf = k => { const m = matches[k] || {}; return (m.raw_similarity != null ? m.raw_similarity : m.similarity) || 0; };
+      const keys = Object.keys(matches).sort((a,b) => rawOf(b) - rawOf(a));
+      // v5.42.0: colour and badge come from role / fingerprint_type only, never from the name.
       const typeByName = {};
       (sim.top3 || []).forEach(t => { if (t.name) typeByName[t.name] = t.fingerprint_type; });
-      const isTopOf = k => {
-        const ft = typeByName[k];
-        if (ft) return ft.includes('top');
-        return k.startsWith('top_') || k.includes('_top_') || k.startsWith('mini_top');
-      };
+      const roleOf = k => _pmRole(matches[k] || {}, typeByName[k]);
       let html = '';
 
       // ── F2/F4/F5: the banner. A max() winner with a 1.4pt gap is a REGIME
       // read, not an identified analog - the card printed it as "the match".
-      const cl = sim.cluster_label, mg = sim.margin_vs_second_pts;
+      const cl = sim.cluster_label;
+      const mg = (sim.margin_vs_second_pts_scaled != null) ? sim.margin_vs_second_pts_scaled : sim.margin_vs_second_pts;
+      // v5.42.0: top-5 regime vote, so one 0.67pt winner does not drive the read
+      const rv = sim.regime_vote;
+      if (rv && rv.label) {
+        const rr = _PM_ROLE_STYLE[rv.role] || _PM_ROLE_STYLE.middle;
+        html += `<div style="margin-bottom:8px;padding:7px 8px;border-radius:4px;background:${rr.bg};border-left:2px solid ${rr.color};">
+          <div style="font-size:0.6em;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Top 5 regime vote</div>
+          <div style="font-size:0.9em;font-weight:700;color:${rr.color};margin-top:2px;">${_escapeHtml(rv.label)}</div>
+        </div>`;
+      }
       if (cl && cl !== 'single') {
         const amb = (cl === 'ambiguous');
         html += `<div style="margin-bottom:9px;padding:8px;border-radius:4px;
@@ -3967,6 +4002,7 @@ function renderPatternMatch(data) {
         const b = (sim.top3 || [])[0];
         if (b) html += `<div style="font-size:0.82em;margin-top:3px;color:var(--text);">
             <b>${_escapeHtml((b.name||'').replace(/_/g,' ').toUpperCase())}</b>
+            <span class="pm-role ${(_PM_ROLE_STYLE[_pmRole(b, b.fingerprint_type)] || _PM_ROLE_STYLE.middle).cls}">${(_PM_ROLE_STYLE[_pmRole(b, b.fingerprint_type)] || _PM_ROLE_STYLE.middle).tag}</span>
             <span style="color:var(--muted);">· ${_escapeHtml(b.fingerprint_type || sim.pattern_type || '')}
             · ${_escapeHtml(b.phase || '')} · ${_escapeHtml(b.date || '')}
             ${b.btc_at_time ? '· BTC $' + Number(b.btc_at_time).toLocaleString() : ''}</span>
@@ -3980,32 +4016,36 @@ function renderPatternMatch(data) {
       }
       // v5.40.0: the 'scored on N/M live factors' coverage line is removed from the Pattern Match card (Lano, Dec 17 2026).
 
+      if (sim.similarity_scale)
+        html += `<div style="font-size:0.68em;color:var(--muted);margin:0 0 6px;">Similarity above chance: 0% is no better than a random match.</div>`;
       html += keys.map(k => {
         const m = matches[k];
-        const isTop = isTopOf(k);
+        const st = _PM_ROLE_STYLE[roleOf(k)] || _PM_ROLE_STYLE.middle;
         const pct = (m.similarity * 100).toFixed(1);
-        const name = k.replace(/_/g, ' ').replace(/^top /, 'TOP · ').replace(/^bottom /, 'BTM · ').toUpperCase();
+        const below = sim.similarity_scale && m.similarity <= 0;
+        const name = _escapeHtml(k.replace(/_/g, ' ').toUpperCase());
         return `
           <div class="pattern-match-row">
-            <span class="pm-name">${name}</span>
-            <span class="pm-score" style="color:${isTop ? 'var(--red)' : 'var(--green)'}">${pct}%</span>
+            <span class="pm-name"><span class="pm-role ${st.cls}">${st.tag}</span>${name}</span>
+            <span class="pm-score" style="color:${below ? 'var(--muted)' : st.color}">${below ? 'below chance' : pct + '%'}</span>
           </div>
-          <div class="pm-bar-wrap"><div class="pm-bar ${isTop ? 'top-type' : 'bottom-type'}" style="width:${pct}%"></div></div>
+          <div class="pm-bar-wrap"><div class="pm-bar ${st.cls}" style="width:${pct}%"></div></div>
         `;
       }).join('');
       document.getElementById('patternMatchList').innerHTML = html;
     })
     .catch(() => {
       // Fallback: just show the best match from macro.json
-      const pct = (pm.similarity * 100).toFixed(1);
-      const name = (pm.best_match || '').replace(/_/g, ' ').toUpperCase();
-      const isTop = pm.pattern_type === 'BLOWOFF_TOP';
+      const pct = (((pm.similarity_scaled != null) ? pm.similarity_scaled : pm.similarity) * 100).toFixed(1);
+      const name = _escapeHtml((pm.best_match || '').replace(/_/g, ' ').toUpperCase());
+      const role = pm.role || ({ BLOWOFF_TOP: 'top', ACCUMULATION_BOTTOM: 'bottom' })[pm.pattern_type] || 'middle';
+      const st = _PM_ROLE_STYLE[role] || _PM_ROLE_STYLE.middle;
       document.getElementById('patternMatchList').innerHTML = `
         <div class="pattern-match-row">
-          <span class="pm-name">${name}</span>
-          <span class="pm-score" style="color:${isTop ? 'var(--red)' : 'var(--green)'}">${pct}%</span>
+          <span class="pm-name"><span class="pm-role ${st.cls}">${st.tag}</span>${name}</span>
+          <span class="pm-score" style="color:${st.color}">${pct}%</span>
         </div>
-        <div class="pm-bar-wrap"><div class="pm-bar ${isTop ? 'top-type' : 'bottom-type'}" style="width:${pct}%"></div></div>
+        <div class="pm-bar-wrap"><div class="pm-bar ${st.cls}" style="width:${pct}%"></div></div>
       `;
     });
 }
@@ -4188,7 +4228,7 @@ async function fetchMarkers() {
 // ═══════════════════════════════════════════════════════════════════════════
 const _TIER_RANK  = { CRITICAL: 4, HIGH: 3, MED: 2, LOW: 1 };
 const _ZONE_ALPHA = { 4: 0.14, 3: 0.10, 2: 0.08, 1: 0.045 };
-const _ZONE_RGB   = { BLOWOFF_TOP: '255,77,106', ACCUMULATION_BOTTOM: '0,229,160', TRANSITION: '79,158,255' };
+const _ZONE_RGB   = { BLOWOFF_TOP: '255,77,106', ACCUMULATION_BOTTOM: '0,229,160', TRANSITION: '217,164,65' };   // v5.42.0: middle is gold #d9a441 everywhere
 const _DAY_MS = 86400000;
 function _humanName(s) { return String(s || '').replace(/_/g, ' '); }
 function _fmtDay(ms) { return new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
