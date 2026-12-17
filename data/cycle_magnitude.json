@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-17T14:50:14.033978-05:00",
+  "_updated": "2026-12-17T14:59:57.483056-05:00",
   "schema": 1,
   "as_of": "2026-12-17",
   "note": "FC-51. Cycle size for magnitude-aware euphoria. Scores are the measured Flow index; fingerprint peaks are rescaled to it (HISTORICAL_FINGERPRINTS unchanged). Informational.",
@@ -15,34 +15,34 @@
     "rule": "cycle = every run up and back down, low to low, ATH or not; the cycle starts at the latest confirmed low in cycle_turns.json (major or minor). score = lowest index from that date to +7 days (the index lags price)"
   },
   "cycle_high": {
-    "date": "2026-09-22",
-    "btc": 86596.74,
-    "score": 57
+    "date": "2026-09-21",
+    "btc": 86620.0,
+    "score": 54
   },
-  "btc_now": 46226.0,
+  "btc_now": 45879.0,
   "score_now": 34.0,
-  "btc_gain_from_low_pct": -21.4,
+  "btc_gain_from_low_pct": -21.99,
   "matched_patterns": [
     {
       "name": "bottom_2022_nov",
-      "weight": 0.4298,
+      "weight": 0.4301,
       "peak_week": 61,
       "peak_fp": 92,
-      "peak_measured": 46.85
+      "peak_measured": 46.08
     },
     {
       "name": "grind_2022_jun_post_luna",
-      "weight": 0.4202,
+      "weight": 0.4199,
       "peak_week": 89,
       "peak_fp": 41,
-      "peak_measured": 37.91
+      "peak_measured": 37.64
     },
     {
       "name": "bottom_2022_may_luna",
       "weight": 0.15,
       "peak_week": 78,
       "peak_fp": 92,
-      "peak_measured": 46.85
+      "peak_measured": 46.08
     }
   ],
   "expected": {
@@ -50,8 +50,8 @@
     "peak_date": "2027-12-05",
     "window_start": "2027-08-27",
     "window_end": "2028-03-10",
-    "peak_score_fp": 70.57,
-    "peak_score": 43.09,
+    "peak_score_fp": 70.59,
+    "peak_score": 42.54,
     "rule": "weighted by the forecast blend weights; weeks from each pattern's own date to its post-date maximum, laid from the cycle low date",
     "elapsed_days": 174,
     "elapsed_frac": 0.33
@@ -71,7 +71,7 @@
     "days_out": 252
   },
   "scaled_euphoria": {
-    "value": -0.493,
+    "value": -0.542,
     "arm_level": 0.9,
     "would_arm": false,
     "arm_enabled": false,
@@ -83,7 +83,7 @@
     "kind": "cycle_ending",
     "informational_only": true,
     "reasons": [
-      "scaled euphoria -0.493 < 0.9",
+      "scaled euphoria -0.542 < 0.9",
       "agreed top 2027-08-26 is 252 days out (not <= 14)",
       "elapsed 0.33 of the expected run to peak (< 0.8)"
     ],
@@ -95,9 +95,9 @@
   },
   "inputs": {
     "fp_scale": {
-      "slope": 0.175325,
-      "intercept": 30.720779,
-      "measured_top_mean": 46.5,
+      "slope": 0.165584,
+      "intercept": 30.847403,
+      "measured_top_mean": 45.75,
       "measured_bottom_mean": 33.0,
       "fp_top_mean": 90.0,
       "fp_bottom_mean": 13.0,
@@ -105,7 +105,7 @@
         "2017-12-17": 38.0,
         "2021-11-08": 41.0,
         "2025-10-06": 50.0,
-        "2026-09-22": 57.0
+        "2026-09-21": 54.0
       },
       "measured_bottom_anchors": {
         "2018-12-15": 35.0,
@@ -123,7 +123,7 @@
       },
       "basis": "chart_history.json index on the anchor dates"
     },
-    "forecast_curve_updated": "2026-12-17T14:50:12.940150-05:00",
+    "forecast_curve_updated": "2026-12-17T14:59:56.339393-05:00",
     "chart_history_last_date": "2026-12-17",
     "agreement_daily_days": 65
   },
@@ -132,11 +132,11 @@
   ],
   "cycle_status": {
     "as_of": "2026-12-17",
-    "cycle_turns_updated": "2026-12-10T11:02:25.949785-05:00",
+    "cycle_turns_updated": "2026-12-17T14:56:39.906560-05:00",
     "triggers": [
-      "cycle top confirmed in cycle_turns.json (2026-09-22, $86,597)",
+      "cycle top confirmed in cycle_turns.json (2026-09-21, $86,620)",
       "BTC 10%+ under the running high with the score 5+ pts under its cycle peak 60.0, held 1 consecutive day(s), first met 2026-10-29",
-      "drawdown 46.6% >= 0.7 x comparable median 28.1% and 86 d since the high >= median 61 d"
+      "drawdown 47.0% >= 0.7 x comparable median 28.1% and 87 d since the high >= median 61 d"
     ],
     "reasons": [],
     "peak_fire_date": "2026-10-29",
@@ -149,7 +149,7 @@
       "min_gain": 0.1
     },
     "status": "between_cycles",
-    "text": "between_cycles: previous cycle (low Jun 26, 2026, top Sep 22, 2026) in down leg; next cycle starts at the next confirmed low",
+    "text": "between_cycles: previous cycle (low Jun 26, 2026, top Sep 21, 2026) in down leg; next cycle starts at the next confirmed low",
     "stage": "bottom_watch",
     "cycle_low": {
       "date": "2026-06-26",
@@ -157,29 +157,29 @@
       "kind": "minor"
     },
     "cycle_top": {
-      "date": "2026-09-22",
-      "btc": 86596.74,
+      "date": "2026-09-21",
+      "btc": 86620.0,
       "source": "cycle_turns.json"
     },
     "running_high": {
-      "date": "2026-09-22",
-      "btc": 86596.74004249526
+      "date": "2026-09-21",
+      "btc": 86620.0
     },
-    "btc_now": 46226.0,
-    "gain_from_low_pct": -21.4,
-    "gain_at_high_pct": 47.24,
+    "btc_now": 45879.0,
+    "gain_from_low_pct": -21.99,
+    "gain_at_high_pct": 47.28,
     "days_in": 174,
     "rank_gain_vs_past_rises": 0.0,
     "rank_days_vs_past_runs": 0.75,
     "past_runs_n": 16,
     "score_now": 34.0,
     "score_cycle_peak": 60.0,
-    "score_percentile_in_cycle": 0.072,
-    "drawdown_from_high_pct": 46.62,
+    "score_percentile_in_cycle": 0.133,
+    "drawdown_from_high_pct": 47.03,
     "comparable_runs_n": 11,
     "comparable_median_drawdown_pct": 28.1,
     "comparable_median_days_top_to_low": 61,
-    "days_since_high": 86,
+    "days_since_high": 87,
     "flags": {
       "watch": false,
       "flashing": false,
