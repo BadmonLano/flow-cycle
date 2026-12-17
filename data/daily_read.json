@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-16T19:18:57.906359-05:00",
+  "_updated": "2026-12-16T20:20:35.798677-05:00",
   "_version": "v2.7",
   "_doctrine": "Empire's daily synthesis packet. Phase + trend + cliff_proximity + analogues + recommendation. Read by perps/kalshi/sniper/editorial.",
   "sweep_interval_min": 60,
@@ -57,11 +57,11 @@
   "forecast": {
     "next_top_score": 68.4,
     "next_top_weeks_out": 36,
-    "next_bottom_score": 47.2,
+    "next_bottom_score": 47.1,
     "next_bottom_weeks_out": 48,
     "score_7d_target": 33.8,
     "da_score_7d_target": 66.2,
-    "j6_score_7d_target": 35.6,
+    "j6_score_7d_target": 34.8,
     "score_now": 33.0,
     "_7d_target_note": "projection[1] = +7 calendar days on a weekly series. projection[0] is the ANCHOR (today) and is rebased to the current score, so reading it as an outlook printed the present and called it a forecast.",
     "amplitude_blend": 0.35,
@@ -80,67 +80,107 @@
   "historical_analogues": [
     {
       "name": "bottom_2022_nov",
-      "similarity": 0.8068,
-      "weight": 0.4371,
+      "similarity": 0.8158,
+      "weight": 0.4355,
       "fingerprint_date": "2022-11-21",
       "fingerprint_type": "cycle_bottom"
     },
     {
+      "name": "grind_2022_jun_post_luna",
+      "similarity": 0.7763,
+      "weight": 0.4145,
+      "fingerprint_date": "2022-06-18",
+      "fingerprint_type": "bear_grind"
+    },
+    {
       "name": "bottom_2022_may_luna",
-      "similarity": 0.7646,
+      "similarity": 0.7704,
       "weight": 0.15,
       "fingerprint_date": "2022-05-12",
       "fingerprint_type": "liquidation_bottom"
-    },
-    {
-      "name": "grind_2022_jun_post_luna",
-      "similarity": 0.7621,
-      "weight": 0.4129,
-      "fingerprint_date": "2022-06-18",
-      "fingerprint_type": "bear_grind"
     }
   ],
   "active_signal_inputs": {
-    "envelope_count": 400,
+    "envelope_count": 402,
     "by_source": {
-      "flow_cycle": 4,
+      "flow_cycle": 3,
       "scraper": 8,
       "news_catalyst": 189,
-      "polymarket": 199
+      "polymarket": 202
     },
     "by_severity": {
-      "critical": 120,
-      "medium": 117,
+      "critical": 128,
       "low": 9,
-      "high": 154
+      "high": 145,
+      "medium": 120
     },
     "by_direction": {
-      "bearish": 131,
-      "bullish": 14,
+      "bearish": 133,
       "neutral": 8,
+      "bullish": 14,
       "ambiguous": 247
     },
-    "weighted_bullish_score": 1.413,
-    "weighted_bearish_score": 14.528,
+    "weighted_bullish_score": 2.065,
+    "weighted_bearish_score": 15.391,
     "net_signal": "bearish",
     "confluence_clusters": [
       {
-        "synthetic_envelope_id": "flow_confluence_1797466737_80a5b8",
-        "window": "6h",
+        "synthetic_envelope_id": "flow_confluence_1797470435_0cbb04",
+        "window": "15min",
         "direction": "bearish",
         "source_count": 2,
         "sources": [
-          "flow_cycle",
-          "news_catalyst"
+          "news_catalyst",
+          "polymarket"
         ],
-        "strength": 5.168,
-        "severity": "critical",
-        "summary": "2-source bearish confluence (6h window): 3-source bearish confluence (6h window): 2-source bearish confluence (6h window)",
+        "strength": 1.538,
+        "severity": "medium",
+        "summary": "2-source bearish confluence (15min window): [geo_conflict] Tankers Struck Off Iraq and Near Hormuz as Iran Accelerates Attac",
         "member_envelope_ids": [
-          "flow_confluence_1797455494_5395df",
+          "news_catalyst_1797470188_0dfe22",
+          "news_catalyst_1797470190_025204",
+          "news_catalyst_1797470190_0dd00a",
+          "news_catalyst_1797470193_2c4578",
+          "polymarket_1797469750_d0526a"
+        ]
+      },
+      {
+        "synthetic_envelope_id": "flow_confluence_1797470435_303fd6",
+        "window": "1h",
+        "direction": "bearish",
+        "source_count": 2,
+        "sources": [
+          "news_catalyst",
+          "polymarket"
+        ],
+        "strength": 1.538,
+        "severity": "medium",
+        "summary": "2-source bearish confluence (1h window): [geo_conflict] Tankers Struck Off Iraq and Near Hormuz as Iran Accelerates Attac",
+        "member_envelope_ids": [
+          "news_catalyst_1797470188_0dfe22",
+          "news_catalyst_1797470190_025204",
+          "news_catalyst_1797470190_0dd00a",
+          "news_catalyst_1797470193_2c4578",
+          "polymarket_1797469750_d0526a"
+        ]
+      },
+      {
+        "synthetic_envelope_id": "flow_confluence_1797470435_e25e3d",
+        "window": "6h",
+        "direction": "bearish",
+        "source_count": 3,
+        "sources": [
+          "flow_cycle",
+          "news_catalyst",
+          "polymarket"
+        ],
+        "strength": 7.937,
+        "severity": "critical",
+        "summary": "3-source bearish confluence (6h window): 2-source bearish confluence (6h window): 2-source bearish confluence (6h window)",
+        "member_envelope_ids": [
           "flow_confluence_1797459254_92b4d3",
           "flow_confluence_1797462941_d1a80b",
-          "news_catalyst_1797447792_4135c5",
+          "flow_confluence_1797466737_80a5b8",
           "news_catalyst_1797451459_56b75f",
           "news_catalyst_1797451463_2222ff",
           "news_catalyst_1797451464_17b54f",
@@ -161,7 +201,12 @@
           "news_catalyst_1797462724_5046ab",
           "news_catalyst_1797466386_d6d4d6",
           "news_catalyst_1797466409_0cbf78",
-          "news_catalyst_1797466409_be2817"
+          "news_catalyst_1797466409_be2817",
+          "news_catalyst_1797470188_0dfe22",
+          "news_catalyst_1797470190_025204",
+          "news_catalyst_1797470190_0dd00a",
+          "news_catalyst_1797470193_2c4578",
+          "polymarket_1797469750_d0526a"
         ]
       }
     ],
@@ -170,7 +215,7 @@
       {
         "id": "polymarket_drift_1797455336_cfea63",
         "headline": "[polymarket:sustained_drift] Will AFC Bournemouth win on 2026-12-16? \u2014 DOWN -25.4pts over 4 scans (consistency 100%, long)",
-        "weight": 1.062,
+        "weight": 1.001,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -179,7 +224,7 @@
       {
         "id": "polymarket_drift_1797454435_a3dd99",
         "headline": "[polymarket:sustained_drift] Will SSC Napoli win on 2026-12-16? \u2014 DOWN -28.0pts over 4 scans (consistency 75%, long)",
-        "weight": 1.047,
+        "weight": 0.986,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -188,7 +233,7 @@
       {
         "id": "polymarket_drift_1797453535_501870",
         "headline": "[polymarket:sustained_drift] Will SSC Napoli win on 2026-12-16? \u2014 DOWN -28.0pts over 4 scans (consistency 75%, long)",
-        "weight": 1.032,
+        "weight": 0.972,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -197,7 +242,7 @@
       {
         "id": "polymarket_drift_1797451441_798daa",
         "headline": "[polymarket:sustained_drift] Will CD Castell\u00f3n win on 2026-12-16? \u2014 UP +77.0pts over 4 scans (consistency 100%, long)",
-        "weight": 0.998,
+        "weight": 0.94,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
@@ -206,14 +251,14 @@
       {
         "id": "polymarket_drift_1797450832_a9b0ef",
         "headline": "[polymarket:sustained_drift] Will CD Castell\u00f3n win on 2026-12-16? \u2014 UP +77.0pts over 4 scans (consistency 100%, long)",
-        "weight": 0.988,
+        "weight": 0.931,
         "source": "polymarket",
         "tier": "A",
         "direction": "ambiguous",
         "severity": "critical"
       }
     ],
-    "_synthesized_at": "2026-12-16T19:18:57.699379-05:00",
+    "_synthesized_at": "2026-12-16T20:20:35.476029-05:00",
     "legacy_invariants": [
       {
         "source": "invariants",
@@ -295,27 +340,27 @@
   },
   "cycle_signals": {
     "ma_200w": {
-      "btc_ratio": 0.641,
+      "btc_ratio": 0.648,
       "btc_zone": "AT_FLOOR",
-      "note": "BTC 0.641x 200wk MA ($68,702) \u2014 AT_FLOOR"
+      "note": "BTC 0.648x 200wk MA ($68,705) \u2014 AT_FLOOR"
     },
     "pi_cycle": {
       "ratio": 0.502,
       "signal": "far_from_top",
-      "note": "Pi Cycle 0.502x (111DMA $72,447 vs 2x350DMA $144,386) \u2014 far from top \u2014 plenty of upside"
+      "note": "Pi Cycle 0.502x (111DMA $72,451 vs 2x350DMA $144,389) \u2014 far from top \u2014 plenty of upside"
     },
     "funding_reset": {
       "phase": "NEUTRAL",
       "signal": "calm",
-      "note": "BTC funding calm (0.007%) \u2014 no leverage extreme."
+      "note": "BTC funding calm (0.004%) \u2014 no leverage extreme."
     },
     "realized_price": {
       "ratio": 0.98,
       "note": "BTC $43,959 vs realized $44,797 (0.98x) \u2014 BELOW cost basis (capitulation bottom)"
     },
     "retail": {
-      "app_presence": 23.0,
-      "search_interest": 31.0
+      "app_presence": 22.0,
+      "search_interest": 30.5
     }
   }
 }
