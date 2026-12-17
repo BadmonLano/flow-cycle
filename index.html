@@ -3215,7 +3215,8 @@ async function fetchBrainForward() {
         html += `<div style="font-size:0.7em;color:var(--muted);margin-top:5px;">Score moved in ${sp.mover_windows_7d} of ${sp.windows_7d} windows.</div>`;
     }
 
-    const voids = (d.resolved || []).filter(g => g.void).length;
+    const wkAgo = serverNow() - 7 * 86400000;   // v5.39.0: the 7-day view counts only last-7-day voids
+    const voids = (d.resolved || []).filter(g => g.void && (!is7d || (g.graded_at && new Date(g.graded_at).getTime() >= wkAgo))).length;
     const contra = (d.contradicted || {}).total || (d.resolved || []).filter(g => g.contradicted_by_prose).length;
     if (voids || contra) {
       const pill = (t, tip) => `<span title="${tip}" style="display:inline-block;margin:6px 6px 0 0;padding:1px 7px;border-radius:9px;font-size:0.68em;color:var(--muted);background:rgba(160,174,192,0.10);">${t}</span>`;
