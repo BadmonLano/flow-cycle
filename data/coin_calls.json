@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-17T13:12:57.025831-05:00",
+  "_updated": "2026-12-17T13:48:32.142489-05:00",
   "calls": {
     "BTC": {
       "direction": "SHORT",
@@ -14,98 +14,111 @@
         "conviction": "high",
         "score": 3.0,
         "votes": [
-          "BTC 200wk 0.675x AT FLOOR \u2192 long",
+          "BTC 200wk 0.671x AT FLOOR \u2192 long",
           "top not in yet (HUNTING_TOP, conf 0.75) \u2192 long",
           "pi cycle far from top \u2192 room to run long",
-          "projection +0.3% \u2192 flat"
+          "projection +0.0% \u2192 flat"
         ]
       },
       "horizon_hours": 72,
       "probe_locked": true,
-      "probe_age_hours": 38.6,
+      "probe_age_hours": 39.2,
       "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 38.6h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
+      "probe_note": "explicit override, frozen 39.2h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
       "advisory": {
         "size_hint": 1.0,
-        "flags": [],
+        "flags": [
+          "same_call_all_3"
+        ],
         "regime_24h": "strong",
         "phase": "Panic",
         "committed": false,
         "why": [],
-        "_rule": "advisory only - never sizes, opens or closes a trade"
+        "_rule": "advisory only - never sizes, opens or closes a trade",
+        "preferred": true
       }
     },
     "ETH": {
-      "direction": "FLAT",
-      "entry": "1800",
-      "tp": "1820",
-      "sl": "1780",
-      "horizon": "1h",
+      "direction": "SHORT",
+      "entry": "1850",
+      "take_profit": "1650",
+      "stop_loss": "1950",
+      "horizon": "24h",
       "source": "editorial",
-      "opened_at": "2026-12-15T10:43:14.948575-05:00",
+      "opened_at": "2026-12-17T13:48:32.142489-05:00",
       "mechanical_confluence": {
         "direction": "FLAT",
         "conviction": "high",
         "score": 3.0,
         "votes": [
-          "ETH 200wk 0.583x AT FLOOR \u2192 long",
+          "ETH 200wk 0.582x AT FLOOR \u2192 long",
           "top not in yet (HUNTING_TOP, conf 0.75) \u2192 long",
           "pi cycle far from top \u2192 room to run long",
-          "projection +0.3% \u2192 flat"
+          "projection +0.1% \u2192 flat"
         ]
       },
       "horizon_hours": 72,
       "probe_locked": true,
-      "probe_age_hours": 50.5,
+      "probe_age_hours": 0.0,
       "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 50.5h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
+      "probe_note": "explicit override, frozen 0.0h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
       "advisory": {
-        "size_hint": null,
-        "flags": [],
+        "size_hint": 1.0,
+        "flags": [
+          "same_call_all_3"
+        ],
         "regime_24h": "strong",
         "phase": "Panic",
         "committed": false,
-        "why": [],
-        "_rule": "advisory only - never sizes, opens or closes a trade"
+        "why": [
+          "same SHORT on all 3 coins: prefer BTC (strongest mechanical agreement)"
+        ],
+        "_rule": "advisory only - never sizes, opens or closes a trade",
+        "preferred": false
       }
     },
     "SOL": {
-      "direction": "FLAT",
-      "entry": "50",
-      "tp": "52",
-      "sl": "48",
-      "horizon": "1h",
+      "direction": "SHORT",
+      "entry": "65",
+      "take_profit": "55",
+      "stop_loss": "75",
+      "horizon": "24h",
       "source": "editorial",
-      "opened_at": "2026-12-15T10:43:14.948575-05:00",
+      "opened_at": "2026-12-17T13:48:32.142489-05:00",
       "mechanical_confluence": {
         "direction": "FLAT",
         "conviction": "high",
         "score": 3.0,
         "votes": [
-          "SOL 200wk 0.508x AT FLOOR \u2192 long",
+          "SOL 200wk 0.505x AT FLOOR \u2192 long",
           "top not in yet (HUNTING_TOP, conf 0.75) \u2192 long",
           "pi cycle far from top \u2192 room to run long",
-          "projection +0.4% \u2192 flat"
+          "projection +0.0% \u2192 flat"
         ]
       },
       "horizon_hours": 72,
       "probe_locked": true,
-      "probe_age_hours": 50.5,
+      "probe_age_hours": 0.0,
       "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 50.5h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
+      "probe_note": "explicit override, frozen 0.0h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
       "advisory": {
-        "size_hint": null,
-        "flags": [],
+        "size_hint": 1.0,
+        "flags": [
+          "same_call_all_3"
+        ],
         "regime_24h": "strong",
         "phase": "Panic",
         "committed": false,
-        "why": [],
-        "_rule": "advisory only - never sizes, opens or closes a trade"
+        "why": [
+          "same SHORT on all 3 coins: prefer BTC (strongest mechanical agreement)"
+        ],
+        "_rule": "advisory only - never sizes, opens or closes a trade",
+        "preferred": false
       }
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-17T13:12:57.299940-05:00",
+    "_updated": "2026-12-17T13:48:32.407738-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
@@ -127,10 +140,10 @@
         "no TP/SL on the row"
       ],
       "ETH": [
-        "FLAT - a stance, not a ticket; there are no levels to ride"
+        "no TP/SL on the row"
       ],
       "SOL": [
-        "FLAT - a stance, not a ticket; there are no levels to ride"
+        "no TP/SL on the row"
       ]
     },
     "safe_to_size": [],
