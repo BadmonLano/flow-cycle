@@ -43,11 +43,37 @@
     .tag{display:inline-block;padding:1px 7px;border-radius:9px;font-size:.85em;background:#1a2332}
     .chartbox{position:relative;height:380px}
     footer{color:var(--muted);font-size:12px;text-align:center;margin-top:40px}
-  </style>
+      /* v5.37.0: shared site nav */
+    .site-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+    .site-nav a{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:5px 12px;border:1px solid var(--border);border-radius:999px;white-space:nowrap}
+    .site-nav a:hover{color:#fff;border-color:rgba(79,158,255,.5)}
+    .site-nav a.active{color:#080b10;background:#4f9eff;border-color:#4f9eff;font-weight:700}
+    @media(max-width:700px){.site-nav{flex-wrap:nowrap;overflow-x:auto}}
+    details.ep{border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin:10px 0;background:rgba(255,255,255,.015)}
+    details.ep>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-family:'Syne',sans-serif}
+    details.ep>summary::-webkit-details-marker{display:none}
+    details.ep>summary:before{content:'+';color:var(--blue);font-weight:700;width:12px}
+    details.ep[open]>summary:before{content:'-'}
+    .flt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
+    .flt button{font:inherit;font-size:.72em;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer}
+    .flt button.on{color:#080b10;background:var(--blue);border-color:var(--blue)}
+    .calls{max-height:440px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+    .calls table{font-size:.74em}.calls thead th{position:sticky;top:0;background:var(--surface)}
+    .calls tr.row{cursor:pointer}.calls tr.row:hover td{background:rgba(79,158,255,.05)}.calls tr.note td{color:var(--muted);background:rgba(79,158,255,.04)}
+    .g-hit{color:var(--green)}.g-miss{color:var(--red)}.g-partial{color:var(--yellow)}.g-side{color:var(--muted)}
+    #past{scroll-margin-top:12px}
+</style>
 </head>
 <body>
 <div class="wrap">
   <a class="top" href="/"><img src="/assets/logo.png" alt="Flow Cycle Index logo" width="40" height="40">Flow Cycle Index</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="/">Live</a>
+    <a href="/#trackRecordCard">Track Record</a>
+    <a href="/hitrate/" id="navHit" class="active" aria-current="page">Hit Rate</a>
+    <a href="/hitrate/#past" id="navPast">Past Records</a>
+    <a href="/about/">About</a>
+  </nav>
   <h1>Hit rate <span>by cycle</span></h1>
   <p class="muted">Editorial directional calls, graded on their 12-hour windows against the market-cap-weighted BTC + ETH + SOL move, with the hit rate starting fresh every market cycle. Partial counts as half credit, the same formula as the Track Record card. <a href="/">Back to the live dashboard</a></p>
 
@@ -80,12 +106,18 @@
   <div class="card">
     <h2 style="margin-top:0">How a cycle resets</h2>
     <p id="ruleText" class="muted"></p>
-    <p class="muted">The live track record and its July 27 clean slate are unchanged. This page splits the same graded calls by cycle; it never re-grades or removes a call.</p>
+    <p class="muted">The live Track Record card restarted on Dec 11, 2026, and the record before that is under Past records below. This page keeps every graded call since Jul 27, split by cycle. It never re-grades or removes a call.</p>
   </div>
 
   <div class="card">
     <h2 style="margin-top:0">Archives</h2>
     <div style="overflow-x:auto"><table id="impTable"><thead><tr><th>Source</th><th>As of</th><th>Hit rate</th><th>sha256</th></tr></thead><tbody></tbody></table></div>
+  </div>
+
+  <div class="card" id="past">
+    <h2 style="margin-top:0">Past records</h2>
+    <p class="muted">Archived editorial track records. Open a record to browse every call.</p>
+    <div id="pastList" class="muted">Loading…</div>
   </div>
 
   <footer><a href="/">Live dashboard</a> · <a href="/about/">About</a> · Prices and market caps: data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a> · <span id="upd"></span></footer>
@@ -162,6 +194,72 @@ async function load(){
   });
 }
 load();
+// v5.37.0: Past records. Archived editorial track records, browsable call by call.
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GL = {hit:'Hit', partial:'Partial', miss:'Miss', sidelined:'Sidelined'};
+const GC = {hit:'g-hit', partial:'g-partial', miss:'g-miss', sidelined:'g-side'};
+const DL = {up:'Up', down:'Down', flat:'Flat', up_micro:'Up (micro)', down_micro:'Down (micro)'};
+function navActive(){
+  const past = location.hash.indexOf('#past') === 0;
+  const a = document.getElementById('navHit'), b = document.getElementById('navPast');
+  if (a && b) { a.classList.toggle('active', !past); b.classList.toggle('active', past); }
+}
+function renderCalls(box, calls, g){
+  const rows = calls.filter(c => g === 'all' || c.grade === g);
+  box.querySelector('tbody').innerHTML = rows.map(c => {
+    const mv = (c.net_pct == null) ? '-' : (c.net_pct > 0 ? '+' : '') + c.net_pct + '%';
+    return `<tr class="row"><td>${esc(c.date)}</td><td>${esc(DL[c.direction] || c.direction || '-')}</td><td>${esc(c.phase || '-')}</td>` +
+      `<td class="${GC[c.grade] || ''}"><b>${esc(GL[c.grade] || c.grade || '-')}</b></td><td>${mv}</td><td>${esc(String(c.structure || '-').replace(/_/g, ' '))}</td></tr>` +
+      (c.note ? `<tr class="note" hidden><td colspan="6">${esc(c.note)}</td></tr>` : '');
+  }).join('') || '<tr><td colspan="6" class="muted">No calls match.</td></tr>';
+  box.querySelectorAll('tr.row').forEach(tr => tr.addEventListener('click', () => {
+    const nx = tr.nextElementSibling; if (nx && nx.classList.contains('note')) nx.hidden = !nx.hidden;
+  }));
+  const cnt = box.querySelector('.cnt'); if (cnt) cnt.textContent = rows.length + ' of ' + calls.length + ' calls';
+}
+async function loadPast(){
+  const el = document.getElementById('pastList');
+  let p;
+  try { p = await (await fetch('../data/track_record_past.json?t=' + Date.now())).json(); }
+  catch(e){ el.textContent = 'Past records are unavailable right now.'; return; }
+  const eps = (p.epochs || []).slice().reverse();
+  if (!eps.length) { el.textContent = 'No archived records yet.'; return; }
+  el.classList.remove('muted');
+  el.innerHTML = eps.map((e, i) => {
+    const s = e.summary || {};
+    const cap = (s.avg_captured_pct == null) ? '--' : (s.avg_captured_pct > 0 ? '+' : '') + s.avg_captured_pct + '%';
+    return `<details class="ep" id="past-${esc(e.id)}"${i === 0 ? ' open' : ''}>
+      <summary><b>${esc(e.label)}</b><span class="tag">${esc(s.graded_calls)} calls</span><span style="color:${rateColor(s.hit_rate_pct)};font-weight:700">${pct(s.hit_rate_pct)} hit</span></summary>
+      <div class="stats">
+        <div class="stat"><div class="k">Hit rate</div><div class="v" style="color:${rateColor(s.hit_rate_pct)}">${pct(s.hit_rate_pct)}</div></div>
+        <div class="stat" style="border-color:var(--green)"><div class="k">Hits</div><div class="v">${fmt(s.hits)}</div></div>
+        <div class="stat" style="border-color:var(--yellow);background:rgba(245,197,24,.06)"><div class="k">Partials</div><div class="v">${fmt(s.partials)}</div></div>
+        <div class="stat" style="border-color:var(--red);background:rgba(255,77,106,.06)"><div class="k">Misses</div><div class="v">${fmt(s.misses)}</div></div>
+        <div class="stat" style="border-color:var(--blue);background:rgba(79,158,255,.06)"><div class="k">Avg captured</div><div class="v">${cap}</div></div>
+      </div>
+      ${e.note ? `<p class="muted" style="margin:10px 0 0">${esc(e.note)}</p>` : ''}
+      <div class="flt">${['all','hit','partial','miss','sidelined'].map(g => `<button type="button" data-g="${g}" class="${g === 'all' ? 'on' : ''}">${g === 'all' ? 'All' : GL[g]}</button>`).join('')}<span class="muted cnt" style="font-size:.72em;align-self:center"></span></div>
+      <div class="calls"><table><thead><tr><th>Date</th><th>Called</th><th>Phase</th><th>Grade</th><th>Move</th><th>Structure</th></tr></thead><tbody></tbody></table></div>
+      <p class="muted" style="font-size:.75em;margin:6px 0 0">Tap a row to see the call note.</p>
+    </details>`;
+  }).join('');
+  eps.forEach(e => {
+    const box = document.getElementById('past-' + e.id); if (!box) return;
+    const calls = e.calls || [];
+    renderCalls(box, calls, 'all');
+    box.querySelectorAll('.flt button').forEach(b => b.addEventListener('click', () => {
+      box.querySelectorAll('.flt button').forEach(x => x.classList.toggle('on', x === b));
+      renderCalls(box, calls, b.dataset.g);
+    }));
+  });
+  if (location.hash.indexOf('#past') === 0) {
+    const t = document.getElementById(location.hash.slice(1)) || document.getElementById('past');
+    if (t) { if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView(); }
+  }
+}
+window.addEventListener('hashchange', navActive);
+navActive();
+loadPast();
 </script>
 </body>
 </html>

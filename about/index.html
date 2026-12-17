@@ -34,11 +34,24 @@
     .card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;margin:18px 0}
     .muted{color:var(--muted);font-size:.9em}ol.phases{columns:2;column-gap:40px;padding-left:34px}ol.phases li{break-inside:avoid;margin-bottom:6px}@media(max-width:620px){ol.phases{columns:1}}
     footer{color:var(--muted);font-size:12px;text-align:center;margin-top:40px}
-  </style>
+      /* v5.37.0: shared site nav */
+    .site-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+    .site-nav a{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:5px 12px;border:1px solid var(--border);border-radius:999px;white-space:nowrap}
+    .site-nav a:hover{color:#fff;border-color:rgba(79,158,255,.5)}
+    .site-nav a.active{color:#080b10;background:#4f9eff;border-color:#4f9eff;font-weight:700}
+    @media(max-width:700px){.site-nav{flex-wrap:nowrap;overflow-x:auto}}
+</style>
 </head>
 <body>
 <div class="wrap">
   <a class="top" href="/"><img src="/assets/logo.png" alt="Flow Cycle Index logo" width="40" height="40">Flow Cycle Index</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="/">Live</a>
+    <a href="/#trackRecordCard">Track Record</a>
+    <a href="/hitrate/">Hit Rate</a>
+    <a href="/hitrate/#past">Past Records</a>
+    <a href="/about/" class="active" aria-current="page">About</a>
+  </nav>
   <h1>About Flow <span>Cycle</span> Index</h1>
   <p>Flow Cycle Index is a live dashboard that reads where the crypto market sits in its emotional cycle, for Bitcoin (BTC), Ethereum (ETH) and Solana (SOL). It combines market, sentiment, positioning and macro data into a single 0–100 cycle score, maps that score to a phase, and publishes directional calls that are graded in public afterwards, hits and misses alike.</p>
 

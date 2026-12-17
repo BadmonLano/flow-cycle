@@ -115,6 +115,15 @@
       #atmoForecastGlow { transition: none; }
     }
 
+    /* v5.37.0: shared site nav (same links on /, /hitrate/, /about/, /fleet-pnl/) */
+    .site-nav { position: relative; z-index: 1; display: flex; gap: 8px; flex-wrap: wrap; padding: 12px 40px; border-bottom: 1px solid var(--border); }
+    .site-nav a { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); text-decoration: none; padding: 5px 12px; border: 1px solid var(--border); border-radius: 999px; white-space: nowrap; }
+    .site-nav a:hover { color: #fff; border-color: rgba(79,158,255,0.5); }
+    .site-nav a.active { color: #080b10; background: #4f9eff; border-color: #4f9eff; font-weight: 700; }
+    #trackRecordCard { scroll-margin-top: 16px; }
+    @media (max-width: 1100px) { .site-nav { padding: 10px 20px; } }
+    @media (max-width: 700px) { .site-nav { flex-wrap: nowrap; overflow-x: auto; padding: 10px 14px; } }
+
     .header {
       position: relative;
       z-index: 1;
@@ -1180,6 +1189,13 @@
     <span class="engine-ts" id="engineTs"></span>
   </div>
 </header>
+<nav class="site-nav" aria-label="Site">
+  <a href="/" class="active" aria-current="page">Live</a>
+  <a href="/#trackRecordCard">Track Record</a>
+  <a href="/hitrate/">Hit Rate</a>
+  <a href="/hitrate/#past">Past Records</a>
+  <a href="/about/">About</a>
+</nav>
 
 <div class="phase-strip" id="phaseStrip">
   <div class="phase-pill"    data-phase="Anger"        data-historical="2018-12-01,2022-06-01"  title="Click to jump to historical example: Dec 2018, Jun 2022">Anger</div>
@@ -1388,15 +1404,15 @@
       </div>
     </div>
 
-    <!-- Track Record — how the daily calls have actually graded out over time -->
+    <!-- Track Record: how the editorial calls have graded out -->
     <div class="card" id="trackRecordCard">
       <div class="card-label">
         Track Record
         <span class="tier-badge" id="trackRecordRate" style="margin-left:auto; background:#1a2332; color:#00e5a0;">--</span>
       </div>
-      <a href="/hitrate/" id="hitRateByCycleLink" style="display:block; font-size:11px; color:#00e5a0; text-decoration:none; margin:-4px 0 8px;">Hit rate by cycle &rarr;</a>
+      <div style="display:flex; gap:16px; flex-wrap:wrap; font-size:11px; margin:-4px 0 8px;"><a href="/hitrate/" id="hitRateByCycleLink" style="color:#00e5a0; text-decoration:none;">Hit rate by cycle &rarr;</a><a href="/hitrate/#past" id="pastRecordsLink" style="color:#4f9eff; text-decoration:none;">Past records &rarr;</a></div>
       <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-        How the editorial directional calls have actually graded out. Each call is scored on its 12-hour window against the <b>market-cap-weighted big-3 move</b> (BTC + ETH + SOL, weighted by live cap share) — a top is a market event, not a BTC one, so his read is graded on the whole market, not one coin. When the big-3 decouple, each call is tagged by structure (together / btc-leading / alts-leading / <b>fracturing</b>) — a fracturing tape is the correlation breaking that precedes a blow-off. <b>Up / Up (micro) / Flat / Down (micro) / Down</b> — a micro-lean is graded against a micro threshold (±0.1%), so a small move you called <i>is a hit</i>, not a miss. FLAT now means genuine stillness, not "no opinion." Partial = half credit. The receipts, not just the live call.
+        Live directional calls, graded 12 hours forward against the market-cap-weighted BTC, ETH and SOL move.
       </div>
 
       <!-- headline stats -->
@@ -1406,24 +1422,19 @@
           <div id="trHitRate" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#00e5a0;">--</div>
         </div>
         <div style="background:rgba(79,158,255,0.06); border-left:2px solid #4f9eff; padding:10px;">
-          <div style="font-size:0.55em; color:#4f9eff; letter-spacing:0.1em; text-transform:uppercase;">Calls Graded</div>
+          <div style="font-size:0.55em; color:#4f9eff; letter-spacing:0.1em; text-transform:uppercase;">Graded Calls</div>
           <div id="trGradedDays" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#4f9eff;">--</div>
         </div>
         <div style="background:rgba(245,197,24,0.06); border-left:2px solid #f5c518; padding:10px;">
-          <div style="font-size:0.55em; color:#f5c518; letter-spacing:0.1em; text-transform:uppercase;">Current Streak</div>
+          <div style="font-size:0.55em; color:#f5c518; letter-spacing:0.1em; text-transform:uppercase;">Streak</div>
           <div id="trStreak" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#f5c518;">--</div>
         </div>
         <div style="background:rgba(167,139,250,0.06); border-left:2px solid #a78bfa; padding:10px;">
-          <div style="font-size:0.55em; color:#a78bfa; letter-spacing:0.1em; text-transform:uppercase;">Coverage</div>
-          <div id="trCoverage" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#a78bfa;">--</div>
+          <div style="font-size:0.55em; color:#a78bfa; letter-spacing:0.1em; text-transform:uppercase;">Avg Captured</div>
+          <div id="trCaptured" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#a78bfa;">--</div>
         </div>
       </div>
 
-      <!-- #10: hit rate never stands alone. -->
-      <div id="trKpi" style="display:none; font-size:0.95em; margin-top:12px; letter-spacing:0.02em;"></div>
-      <div id="trHonest" style="display:none; font-size:0.68em; color:var(--muted); margin-top:8px; line-height:1.5;"></div>
-      <!-- #9: structure surfaced from the rows. -->
-      <div id="trStructure" style="display:none; font-size:0.68em; color:var(--muted); margin-top:6px; line-height:1.5;"></div>
 
       <!-- recent graded calls -->
       <div style="font-size:0.6em; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase; margin:16px 0 6px;">Recent Calls</div>
@@ -1435,17 +1446,17 @@
       <div id="trackRecordHorseRace" style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.05);"></div>
 
       <div style="font-size:0.55em; color:var(--muted); margin-top:12px; opacity:0.7;">
-        Each call owns ONE window: from the moment it's stamped to 12h later — the clock starts when he answers, not on a fixed grid. One revision per window: pulling that lever grades the live call instantly on however long it actually ran, and the revision then rides the REMAINDER of that same window before grading. The next stamp after that opens a clean 12h. It grades once against the real move, and then it's over — nothing re-grades a stance he didn't re-commit. Partial = half credit. A window that closes with no fresh call is logged as a no-call and counts toward coverage, never toward the rate: not calling is a choice, not a miss. <b>Revision economics:</b> one bullet per window. Spending it LOCKS an interim grade on the live call immediately — that grade is on the record whatever happens next — and the replacement rides only the remainder of that same window. Reaffirming costs the same bullet as flipping. There is no silent edit: every change of mind is a graded event.
+        Each call grades once at 12 hours. One revision allowed per window.
       </div>
 
     <!-- BRAIN FORWARD CALLS (the reads' predictions, graded + autopsied) -->
     <div class="card">
-      <div class="card-label">Forward Calls · predicted the next move · graded</div>
+      <div class="card-label">Forward Calls · next move, graded</div>
       <div id="brainForwardBody">
-        <div style="color:var(--muted)">Grading — the reads' forward predictions resolve after 12h.</div>
+        <div style="color:var(--muted)">Forward calls resolve after 12 hours.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        The 3 reads now predict the NEXT move, not just read the current one. Each call is graded 12h forward: direction (up/down/hold vs what the score did) and transition (did the predicted rung actually get reached, graded separately — it's harder). On a miss, the autopsy names which live signal misled them. This is the track record Editorial reasons against.
+        Next-move predictions, graded 12 hours forward on direction and phase shift.
       </div>
     </div>
     </div>
@@ -3132,33 +3143,41 @@ async function fetchMechVsJordan() {
 
 // with their autopsies. Reads forward_record.json.
 async function fetchBrainForward() {
+  // v5.37.0: compact card. Window label, open call, accuracy tiles, HOLD vs MOVE bars,
+  // recent calls, at most 2 misses with one short reason, partial windows folded away.
+  const body = document.getElementById('brainForwardBody');
   try {
     const res = await fetch('data/forward_record.json?t=' + Date.now());
     if (!res.ok) throw new Error('no file');
     const d = await res.json();
-    const dr = (d.direction_hit_rate_7d_pct != null) ? d.direction_hit_rate_7d_pct : d.direction_hit_rate_pct;
-    const drRec = (d.direction_hit_rate_7d_pct != null) ? d.direction_record_7d : d.direction_record;
+    const is7d = d.direction_hit_rate_7d_pct != null;
+    const dr = is7d ? d.direction_hit_rate_7d_pct : d.direction_hit_rate_pct;
+    const drRec = is7d ? d.direction_record_7d : d.direction_record;
     const tr = (d.transition_hit_rate_7d_pct != null) ? d.transition_hit_rate_7d_pct : d.transition_hit_rate_pct;
     const trRec = (d.transition_hit_rate_7d_pct != null) ? d.transition_record_7d : d.transition_record;
-    const is7d = d.direction_hit_rate_7d_pct != null;
     if (dr == null && tr == null) throw new Error('empty');
-    let html = '';
-    html += `<div style="font-size:0.62em;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:8px;">${is7d ? 'Last 7 days · rolling accuracy' : 'All-time (building 7-day window)'}</div>`;
+    const pctOf = r => { const p = String(r || '').split('/'); return (p[1] && +p[1] > 0) ? Math.round(+p[0] / +p[1] * 100) : null; };
+    const day = iso => iso ? new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+    const dl = v => (v == null) ? '-' : ((v > 0 ? '+' : '') + v);
+    const lab = 'font-size:0.62em;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;';
+    const bar = (label, p, rec, col) => `
+      <div style="margin-top:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.78em;">
+          <span style="color:var(--text);">${label}</span>
+          <span style="color:${col};font-weight:700;">${p != null ? p + '%' : '--'} <span style="color:var(--muted);font-weight:400;">(${_escapeHtml(rec || '0/0')})</span></span>
+        </div>
+        <div style="height:6px;background:rgba(255,255,255,0.06);border-radius:3px;margin-top:3px;overflow:hidden;">
+          <div style="height:100%;width:${p != null ? Math.max(0, Math.min(100, p)) : 0}%;background:${col};"></div>
+        </div>
+      </div>`;
+    let html = `<div style="${lab}margin-bottom:8px;">${is7d ? 'Last 7 days' : 'All time'}</div>`;
 
-    // The card showed the rate and the receipts but never what is LIVE RIGHT NOW.
-    // DOWN→Capitulation, HOLD→Panic) and no surface said so. If more than one is
-    // open the system is multi-betting, and that has to be the first thing read,
-    // not something you learn by opening a json file.
     const openCalls = d.open || [];
     if (openCalls.length) {
       const multi = openCalls.length > 1;
-      html += `<div style="margin-bottom:8px;padding:8px;border-radius:4px;
-                    background:${multi ? 'rgba(255,77,106,0.08)' : 'rgba(79,158,255,0.06)'};
-                    border-left:2px solid ${multi ? '#ff4d6a' : '#4f9eff'};">
-        <div style="font-size:0.62em;letter-spacing:0.08em;text-transform:uppercase;
-                    color:${multi ? '#ff4d6a' : '#4f9eff'};">
-          ${multi ? `⚠ ${openCalls.length} open calls — the reads are multi-betting` : 'Open call'}
-        </div>`;
+      const oc = multi ? '#ff4d6a' : '#4f9eff';
+      html += `<div style="margin-bottom:10px;padding:8px;border-radius:4px;background:${multi ? 'rgba(255,77,106,0.08)' : 'rgba(79,158,255,0.06)'};border-left:2px solid ${oc};">
+        <div style="${lab}color:${oc};">${multi ? openCalls.length + ' open calls' : 'Open call'}</div>`;
       openCalls.slice(0, 4).forEach(c => {
         const made = c.made_at ? new Date(c.made_at) : null;
         const ageH = made ? ((serverNow() - made.getTime()) / 3600000) : null;
@@ -3169,121 +3188,93 @@ async function fetchBrainForward() {
           <span style="color:var(--muted)"> → ${_escapeHtml(c.predicted_phase || '?')}</span>
           ${left != null ? `<span style="color:var(--muted);float:right;">${left.toFixed(1)}h to grade</span>` : ''}
         </div>`;
-        if ((c.phase_flicker_count || 0) > 0) {
-          html += `<div style="font-size:0.7em;color:var(--muted);margin-top:2px;">phase flickered ${c.phase_flicker_count} times, clock kept</div>`;
-        }
       });
-      if (multi)
-        html += `<div style="font-size:0.72em;color:var(--muted);margin-top:5px;font-style:italic;">
-          At most one of these can be right. Each grades on its own 12h clock.</div>`;
-      html += `</div>`;
-    }
-    if (dr != null) {
-      const col = dr > 55 ? 'var(--green)' : dr < 45 ? 'var(--red)' : 'var(--muted)';
-      html += `<div style="display:flex;justify-content:space-between;margin-bottom:6px;">
-        <span style="color:var(--text);font-weight:600;">Direction accuracy</span>
-        <span style="color:${col};font-weight:700;">${dr}% <span style="color:var(--muted);font-weight:400;font-size:0.85em;">(${drRec || ''})</span></span>
-      </div>`;
-    }
-    // #11c: transition only when a transition was actually CLAIMED. Showing 5.6%
-    // when almost no call claimed a rung change reads as a failed skill; mostly it
-    // is a stat with no attempts behind it.
-    const _trClaimed = (trRec && String(trRec).split('/')[1] && +String(trRec).split('/')[1] > 0);
-    if (tr != null && _trClaimed) {
-      html += `<div style="display:flex;justify-content:space-between;margin-bottom:8px;">
-        <span style="color:var(--text);font-weight:600;">Transition <span style="color:var(--muted);font-weight:400;font-size:0.8em;">(rung change)</span></span>
-        <span style="color:var(--muted);font-weight:700;">${tr}% <span style="font-weight:400;font-size:0.85em;">(${trRec || ''})</span></span>
-      </div>`;
-    }
-    // actually uses: when they claim a MOVE, does it move?
-    // ── #11b: HOLD vs MOVE as the HEADLINE, not a footnote ─────────────────
-    // The blended rate is a regime artifact: every resolved window realized HOLD,
-    // so "direction accuracy" is mostly "did you say HOLD in a frozen score". HOLD
-    // skill 14/14 and MOVE skill 0/72 are the two real numbers and they were
-    // buried under a blend that describes neither.
-    const sp0 = d.splits_7d || null;
-    if (sp0 && (sp0.hold_record || sp0.move_record)) {
-      const _p = r => { const m = String(r||'').split('/'); return (m[1] && +m[1] > 0) ? Math.round(+m[0]/+m[1]*100) : null; };
-      const hp = _p(sp0.hold_record), mp = _p(sp0.move_record);
-      html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0;">
-        <div style="padding:7px;background:rgba(0,229,160,0.06);border-left:2px solid #00e5a0;">
-          <div style="font-size:0.55em;color:#00e5a0;text-transform:uppercase;letter-spacing:0.08em;">HOLD skill</div>
-          <div style="font-weight:700;color:#00e5a0;">${hp != null ? hp + '%' : '--'} <span style="font-weight:400;font-size:0.8em;color:var(--muted)">(${sp0.hold_record || '-'})</span></div>
-        </div>
-        <div style="padding:7px;background:rgba(255,77,106,0.06);border-left:2px solid #ff4d6a;">
-          <div style="font-size:0.55em;color:#ff4d6a;text-transform:uppercase;letter-spacing:0.08em;">MOVE skill</div>
-          <div style="font-weight:700;color:#ff4d6a;">${mp != null ? mp + '%' : '--'} <span style="font-weight:400;font-size:0.8em;color:var(--muted)">(${sp0.move_record || '-'})</span></div>
-        </div>
-      </div>`;
-    }
-    // void + contradicted counts — both are excluded from the rate, so both have to
-    // be visible or the denominator looks smaller than it is for no stated reason.
-    const _voids = (d.resolved || []).filter(g => g.void).length;
-    const _contra = (d.contradicted || {}).total || (d.resolved || []).filter(g => g.contradicted_by_prose).length;
-    if (_voids || _contra) {
-      const bits = [];
-      if (_voids) bits.push(`<b>${_voids}</b> void (no score coverage)`);
-      if (_contra) bits.push(`<b>${_contra}</b> contradicted (field said MOVE, reasoning said HOLD)`);
-      html += `<div style="font-size:0.72em;color:var(--muted);margin-bottom:6px;">Excluded from the rate: ${bits.join(' · ')}</div>`;
+      html += '</div>';
     }
 
+    const dCol = dr == null ? 'var(--muted)' : dr > 55 ? 'var(--green)' : dr < 45 ? 'var(--red)' : '#f5c518';
+    const trN = trRec ? +String(trRec).split('/')[1] : 0;
+    const trShown = (tr != null && trN > 0);
+    html += `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div style="padding:8px;background:rgba(79,158,255,0.06);border-left:2px solid #4f9eff;">
+        <div style="${lab}">Direction</div>
+        <div style="font-weight:700;color:${dCol};font-size:1.15em;">${dr != null ? dr + '%' : '--'} <span style="font-weight:400;font-size:0.7em;color:var(--muted)">${drRec ? '(' + _escapeHtml(drRec) + ')' : ''}</span></div>
+      </div>
+      <div style="padding:8px;background:rgba(167,139,250,0.06);border-left:2px solid #a78bfa;">
+        <div style="${lab}">Transition</div>
+        <div style="font-weight:700;color:#a78bfa;font-size:1.15em;">${trShown ? tr + '%' : '-'} <span style="font-weight:400;font-size:0.7em;color:var(--muted)">${trShown ? '(' + _escapeHtml(trRec) + ')' : 'none called'}</span></div>
+      </div>
+    </div>`;
+
     const sp = d.splits_7d || null;
-    if (sp && sp.regime_note) {
-      html += `<div style="margin-top:6px;font-size:0.76em;color:var(--muted);font-style:italic;">${_escapeHtml(sp.regime_note)}</div>`;
-      html += `<div style="margin-top:3px;font-size:0.76em;color:var(--text);">HOLD calls: <b>${sp.hold_record}</b> · MOVE calls: <b>${sp.move_record}</b>${sp.when_they_said_move_it_moved_pct != null ? ` · when they said move, it moved <b>${sp.when_they_said_move_it_moved_pct}%</b> of the time` : ''}</div>`;
+    if (sp && (sp.hold_record || sp.move_record)) {
+      html += bar('HOLD skill', pctOf(sp.hold_record), sp.hold_record, '#00e5a0');
+      html += bar('MOVE skill', pctOf(sp.move_record), sp.move_record, '#ff4d6a');
+      if (sp.mover_windows_7d != null && sp.windows_7d)
+        html += `<div style="font-size:0.7em;color:var(--muted);margin-top:5px;">Score moved in ${sp.mover_windows_7d} of ${sp.windows_7d} windows.</div>`;
     }
-    // rows (windows the score never ticked — flow down/stalled) shown dimmed
-    // and excluded from the rate. The receipts, not just the rate.
-    const recentCalls = (d.resolved || []).slice(-8).reverse();
+
+    const voids = (d.resolved || []).filter(g => g.void).length;
+    const contra = (d.contradicted || {}).total || (d.resolved || []).filter(g => g.contradicted_by_prose).length;
+    if (voids || contra) {
+      const pill = (t, tip) => `<span title="${tip}" style="display:inline-block;margin:6px 6px 0 0;padding:1px 7px;border-radius:9px;font-size:0.68em;color:var(--muted);background:rgba(160,174,192,0.10);">${t}</span>`;
+      html += '<div>' + (voids ? pill(voids + ' void', 'No score coverage. Not in the rate.') : '')
+                      + (contra ? pill(contra + ' contradicted', 'Field and reasoning disagreed. Not in the rate.') : '') + '</div>';
+    }
+
+    const recentCalls = (d.resolved || []).slice(-6).reverse();
     if (recentCalls.length) {
-      html += `<div style="margin-top:8px;font-size:0.72em;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Recent forward calls</div>`;
+      html += `<div style="${lab}margin-top:12px;">Recent calls</div>`;
       recentCalls.forEach(g => {
-        const dt = g.made_at ? new Date(g.made_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-        if (g.void) {
-          html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.78em;opacity:0.45;">
-            <span style="color:var(--muted);min-width:44px;">${dt}</span>
-            <span style="color:var(--muted);flex:1;">Called <b>${g.direction || '?'}</b> → ${_escapeHtml(g.predicted_phase || '')} · <i>void — score never ticked (flow down)</i></span>
-            <span style="color:var(--muted);" title="${_escapeHtml(g.void_reason || '')}">⏻</span>
-          </div>`;
-        } else {
-          const hit = !!g.direction_hit;
-          html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.78em;">
-            <span style="color:var(--muted);min-width:44px;">${dt}</span>
-            <span style="color:var(--text);flex:1;">Called <b>${g.direction}</b> → ${_escapeHtml(g.predicted_phase || '')} · got <b>${g.realized_dir}</b> (Δscore ${g.score_delta != null ? (g.score_delta > 0 ? '+' : '') + g.score_delta : '—'})</span>
-            <span style="color:${hit ? 'var(--green)' : 'var(--red)'};font-weight:700;">${hit ? '✓' : '✗'}</span>
-          </div>`;
-        }
+        const hit = !!g.direction_hit;
+        const mark = g.void ? '<span style="color:var(--muted);" title="void, not graded">⏻</span>'
+                            : `<span style="color:${hit ? 'var(--green)' : 'var(--red)'};font-weight:700;">${hit ? '✓' : '✗'}</span>`;
+        const got = g.void ? ' · void' : ` · got <b>${_escapeHtml(g.realized_dir || '?')}</b> (Δ ${dl(g.score_delta)})`;
+        html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.78em;${g.void ? 'opacity:0.45;' : ''}">
+          <span style="color:var(--muted);min-width:44px;">${day(g.made_at)}</span>
+          <span style="color:var(--text);flex:1;">Called <b>${_escapeHtml(g.direction || '?')}</b> → ${_escapeHtml(g.predicted_phase || '')}${got}</span>
+          ${mark}
+        </div>`;
       });
     }
-    const recentPartial = (d.superseded || []).slice(-6).reverse();
-    if (recentPartial.length) {
-      html += `<div style="margin-top:10px;font-size:0.72em;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Partial windows · view changed before 12h · not in the 7d rate</div>`;
-      recentPartial.forEach(g => {
-        const dt = g.made_at ? new Date(g.made_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+
+    const misses = (d.resolved || []).filter(g => !g.void && !g.direction_hit).slice(-2).reverse();
+    if (misses.length) {
+      html += `<div style="${lab}margin-top:12px;">Recent misses</div>`;
+      const EMD = ' ' + String.fromCharCode(8212) + ' ';
+      let lastWhy = '';
+      misses.forEach(g => {
+        const raw = String(g.autopsy || '');
+        const cut = raw.indexOf(EMD) >= 0 ? raw.split(EMD) : raw.split(' - ');
+        let why = (cut.length > 1 ? cut.slice(1).join(', ') : raw).trim();
+        if (why) why = why.charAt(0).toUpperCase() + why.slice(1).replace(/\.?$/, '.');
+        const showWhy = why && why !== lastWhy;
+        lastWhy = why;
+        html += `<div style="margin-top:5px;font-size:0.8em;color:var(--text);line-height:1.4;">
+          <span style="color:var(--red);">✗</span> Called ${_escapeHtml(g.direction || '?')}, got ${_escapeHtml(g.realized_dir || '?')} (Δscore ${dl(g.score_delta)}).
+          ${showWhy ? `<span style="color:var(--muted);">${_escapeHtml(why)}</span>` : ''}
+        </div>`;
+      });
+    }
+
+    const partial = (d.superseded || []).slice(-6).reverse();
+    if (partial.length) {
+      html += `<details style="margin-top:12px;"><summary style="cursor:pointer;${lab}">Partial windows (${(d.superseded || []).length}) · view changed early, not in the rate</summary>`;
+      partial.forEach(g => {
         const hit = !!g.direction_hit;
         const hrs = (g.window_hours_actual != null) ? Number(g.window_hours_actual).toFixed(1) + 'h' : '';
         const got = g.realized_direction || g.realized_dir || '?';
-        html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.78em;opacity:0.7;">
-          <span style="color:var(--muted);min-width:44px;">${dt}</span>
-          <span style="color:var(--text);flex:1;">Called <b>${_escapeHtml(g.direction || '?')}</b> → ${_escapeHtml(g.predicted_phase || '')} · got <b>${_escapeHtml(got)}</b>${hrs ? ` · ${hrs}` : ''}</span>
+        html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.78em;opacity:0.75;">
+          <span style="color:var(--muted);min-width:44px;">${day(g.made_at)}</span>
+          <span style="color:var(--text);flex:1;">Called <b>${_escapeHtml(g.direction || '?')}</b> → ${_escapeHtml(g.predicted_phase || '')} · got <b>${_escapeHtml(got)}</b>${hrs ? ' · ' + hrs : ''}</span>
           <span style="color:${hit ? 'var(--green)' : 'var(--red)'};font-weight:700;">${hit ? '✓' : '✗'}</span>
         </div>`;
       });
+      html += '</details>';
     }
-    // recent misses + autopsies (the teaching part) — voids are not misses
-    const misses = (d.resolved || []).filter(g => !g.void && !g.direction_hit).slice(-3).reverse();
-    if (misses.length) {
-      html += `<div style="margin-top:8px;font-size:0.72em;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Recent misses — what misled them</div>`;
-      misses.forEach(g => {
-        html += `<div style="margin-top:5px;font-size:0.8em;color:var(--text);line-height:1.4;">
-          <span style="color:var(--red);">✗</span> said ${g.direction}, got ${g.realized_dir} (Δscore ${g.score_delta != null ? g.score_delta : '—'}):
-          <span style="color:var(--muted);">${_escapeHtml(g.autopsy || '')}</span>
-        </div>`;
-      });
-    }
-    document.getElementById('brainForwardBody').innerHTML = html;
+    body.innerHTML = html;
   } catch (e) {
-    document.getElementById('brainForwardBody').innerHTML = '<span style="color:var(--muted)">Building — read prediction accuracy shows here as forward calls resolve.</span>';
+    body.innerHTML = '<span style="color:var(--muted)">Forward call accuracy shows here as calls resolve.</span>';
   }
 }
 
@@ -5413,78 +5404,28 @@ async function fetchTrackRecord() {
     const streakEl = document.getElementById('trStreak');
     const badgeEl = document.getElementById('trackRecordRate');
 
-    // Honest about thin data: under ~5 graded days, don't show a hollow %.
-    if (n < 5 || d.hit_rate_pct === null || d.hit_rate_pct === undefined) {
-      if (rateEl) rateEl.textContent = 'Building';
-      if (rateEl) rateEl.style.fontSize = '0.9em';
-      if (badgeEl) { badgeEl.textContent = `${n} days`; badgeEl.style.color = '#4f9eff'; }
+    // v5.37.0: a fresh record reads "New record" and "0 calls", never a blank or NaN tile.
+    if (n === 0) {
+      if (rateEl) { rateEl.textContent = 'New record'; rateEl.style.fontSize = '0.9em'; }
+      if (badgeEl) { badgeEl.textContent = '0 calls'; badgeEl.style.color = '#4f9eff'; }
+    } else if (n < 5 || d.hit_rate_pct === null || d.hit_rate_pct === undefined) {
+      if (rateEl) { rateEl.textContent = 'Building'; rateEl.style.fontSize = '0.9em'; }
+      if (badgeEl) { badgeEl.textContent = n + (n === 1 ? ' call' : ' calls'); badgeEl.style.color = '#4f9eff'; }
     } else {
-      if (rateEl) rateEl.textContent = d.hit_rate_pct + '%';
+      if (rateEl) { rateEl.textContent = d.hit_rate_pct + '%'; rateEl.style.fontSize = ''; }
       if (badgeEl) {
         badgeEl.textContent = d.hit_rate_pct + '% hit';
         badgeEl.style.color = d.hit_rate_pct >= 55 ? '#00e5a0' : d.hit_rate_pct >= 45 ? '#f5c518' : '#ff4d6a';
       }
     }
-    if (daysEl) daysEl.textContent = n + ((d.carried_graded || 0) > 0 ? ` (+${d.carried_graded} legacy carried)` : '');
-    if (streakEl) streakEl.textContent = (d.current_streak || 0) > 0 ? `${d.current_streak} ✓` : '—';
-    const covEl = document.getElementById('trCoverage');
-    if (covEl) covEl.textContent = (d.coverage_pct != null) ? `${d.coverage_pct}%` : '--';
-
-    const honestEl = document.getElementById('trHonest');
-    if (honestEl) {
-      const bits = [];
-      if (d.direction_accuracy_ex_partials_pct != null)
-        bits.push(`<b style="color:#cbd5e0">${d.direction_accuracy_ex_partials_pct}%</b> direction accuracy (resolved calls only — partials excluded)`);
-      if (d.expectancy_net_pct != null)
-        bits.push(`<b style="color:${d.expectancy_net_pct >= 0 ? '#00e5a0' : '#ff4d6a'}">${d.expectancy_net_pct > 0 ? '+' : ''}${d.expectancy_net_pct}%</b> avg captured per directional call`);
-      // coverage moved UP to the tile + the KPI line (#10). Keeping it here too
-      // printed the same number three times in one card - repetition reads as
-      // padding, and the point of promoting it was to make it land, not to say it
-      // more often. What survives here is the part the tile cannot show: how many
-      // windows he chose to sit out.
-      if (d.no_calls != null)
-        bits.push(`<b style="color:#4f9eff">${d.no_calls}</b> no-call window${(d.no_calls||0)===1?'':'s'} — abstaining is a choice, not a miss`);
-      // different lessons and the headline grade calls both a miss. This is a
-      // second reading of the same rows - it never moves the hit rate.
-      if (d.path_split) {
-        const ps = d.path_split;
-        const wf = ps.worked_then_failed || 0, nw = ps.never_worked || 0, wh = ps.worked_and_held || 0;
-        if (wf + nw + wh > 0)
-          bits.push(`path: <b style="color:#f5c518">${wf}</b> worked-then-faded · ` +
-                    `<b style="color:#ff4d6a">${nw}</b> never-worked · ` +
-                    `<b style="color:#00e5a0">${wh}</b> held`);
-      }
-      if (bits.length) { honestEl.innerHTML = bits.join(' &nbsp;·&nbsp; '); honestEl.style.display = 'block'; }
-      else { honestEl.style.display = 'none'; }
-
-      // #10: the one-line KPI. Hit rate never appears alone again.
-      const kpiEl = document.getElementById('trKpi');
-      if (kpiEl && d.hit_rate_pct != null) {
-        const _ex = (d.expectancy_net_pct != null)
-          ? ` &nbsp;·&nbsp; expectancy <b style="color:${d.expectancy_net_pct >= 0 ? '#00e5a0' : '#ff4d6a'}">${d.expectancy_net_pct > 0 ? '+' : ''}${d.expectancy_net_pct}%</b>` : '';
-        kpiEl.innerHTML = `<b style="color:#00e5a0">${d.hit_rate_pct}%</b> hit &nbsp;·&nbsp; ` +
-                          `<b style="color:#a78bfa">${d.coverage_pct != null ? d.coverage_pct : '--'}%</b> coverage${_ex}`;
-        kpiEl.style.display = 'block';
-      }
-
-      // btc-leading was already tagged on every row and only visible if you opened
-      // the json. A fracturing tape is the correlation breaking before a blow-off -
-      // that belongs on the card, not buried in a row.
-      const structEl = document.getElementById('trStructure');
-      if (structEl && d.splits && d.splits.by_structure) {
-        const rows = Object.entries(d.splits.by_structure)
-          .filter(([k, v]) => k && v && (v.n || 0) > 0)
-          .sort((a, b) => (b[1].n || 0) - (a[1].n || 0));
-        if (rows.length) {
-          structEl.innerHTML = '<span style="letter-spacing:0.1em; text-transform:uppercase; font-size:0.85em;">by structure</span> &nbsp; '
-            + rows.map(([k, v]) => {
-                const rate = (v.hit_rate_pct != null) ? v.hit_rate_pct : '--';
-                const col = k === 'fracturing' ? '#ff4d6a' : (k === 'together' ? '#00e5a0' : '#cbd5e0');
-                return `<b style="color:${col}">${k.replace(/_/g,' ')}</b> ${rate}% <span style="opacity:.6">(${v.n})</span>`;
-              }).join(' &nbsp;·&nbsp; ');
-          structEl.style.display = 'block';
-        } else { structEl.style.display = 'none'; }
-      }
+    if (daysEl) daysEl.textContent = String(n);
+    if (streakEl) streakEl.textContent = (d.current_streak || 0) > 0 ? (d.current_streak + ' ✓') : '-';
+    const capEl = document.getElementById('trCaptured');
+    if (capEl) {
+      const ex = d.expectancy_net_pct;
+      const has = (ex !== null && ex !== undefined);
+      capEl.textContent = has ? ((ex > 0 ? '+' : '') + ex + '%') : '-';
+      capEl.style.color = has ? (ex >= 0 ? '#00e5a0' : '#ff4d6a') : '#a78bfa';
     }
 
     // Recent graded calls: date · predicted dir · actual move · grade
@@ -5604,14 +5545,14 @@ async function fetchTrackRecord() {
                 <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="no call stamped for this slot">…</span>
               </div>
               <div style="font-size:0.68em; color:var(--muted); padding:0 8px 6px; ">
-                No committed call. window closed, stamp the next 12h now. Abstaining is a choice; awaiting time is not a coverage hole.
+                No open call right now.
               </div>`;
           }
         }
       } catch(e) { /* no live call is fine */ }
 
-      if (!recent.length && !pendingHtml) {
-        recEl.innerHTML = '<div style="font-size:0.8em; color:#a0aec0; padding:10px;">No graded predictions yet — track record builds as calls resolve.</div>';
+      if (!recent.length) {
+        recEl.innerHTML = pendingHtml + '<div style="font-size:0.8em; color:#a0aec0; padding:10px;">No graded calls yet in this record. <a href="/hitrate/#past" style="color:#4f9eff;">Past records</a></div>'; tickCallCycleCountdowns();
       } else {
         const gradedHtml = recent.map(r => {
           const g = r.grade || '';
@@ -5622,7 +5563,7 @@ async function fetchTrackRecord() {
             return `
             <div style="display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8em; opacity:0.45;">
               <span style="color:var(--muted); min-width:48px;">${odt}</span>
-              <span style="color:var(--muted); flex:1; font-style:italic;">${(r.label || 'flow offline — no call')}</span>
+              <span style="color:var(--muted); flex:1; font-style:italic;">${(r.label || 'flow offline, no call')}</span>
               <span style="color:var(--muted); min-width:56px; text-align:right;">—</span>
               <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="offline day — not graded, not counted">⏻</span>
             </div>`;

@@ -56,11 +56,24 @@
     .curnote{font-size:.72em;color:var(--muted);margin-top:10px}
     footer{color:var(--muted);font-size:12px;text-align:center;margin-top:40px}
     @media(max-width:700px){.bots{grid-template-columns:1fr}.wrap{padding:24px 14px 48px}.card{padding:16px 14px}table{min-width:0;font-size:.72em}th,td{padding:7px 4px}thead th{white-space:normal;font-size:.7em;letter-spacing:.02em}.idx{display:none}tbody th{position:static}}
-  </style>
+      /* v5.37.0: shared site nav */
+    .site-nav{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+    .site-nav a{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-decoration:none;padding:5px 12px;border:1px solid var(--border);border-radius:999px;white-space:nowrap}
+    .site-nav a:hover{color:#fff;border-color:rgba(79,158,255,.5)}
+    .site-nav a.active{color:#080b10;background:#4f9eff;border-color:#4f9eff;font-weight:700}
+    @media(max-width:700px){.site-nav{flex-wrap:nowrap;overflow-x:auto}}
+</style>
 </head>
 <body>
 <div class="wrap">
   <a class="top" href="/"><img src="/assets/logo.png" alt="Flow Cycle Index logo" width="40" height="40">Flow Cycle Index</a>
+  <nav class="site-nav" aria-label="Site">
+    <a href="/">Live</a>
+    <a href="/#trackRecordCard">Track Record</a>
+    <a href="/hitrate/">Hit Rate</a>
+    <a href="/hitrate/#past">Past Records</a>
+    <a href="/about/">About</a>
+  </nav>
   <h1>Fleet PnL <span>by cycle</span> <span class="tag soon" id="phSoon">Coming soon</span></h1>
   <p class="muted">How the Perps, Meme Sniper and Line Bookie bots do in each Flow Cycle phase, so every result lines up with the phase it happened in. <a href="/">Back to the live dashboard</a></p>
   <div class="notice" id="phNotice"><b>Live data is coming soon.</b> This is the layout only. Every figure below is a placeholder (&mdash;), not a result. Nothing here is connected to the bots yet.</div>
