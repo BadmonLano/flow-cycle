@@ -1520,13 +1520,6 @@
             <div style="font-size:0.6em; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase;">Leverage Bias</div>
             <div id="jordanLeverageBias" style="font-size:1.1em; font-weight:600; margin-top:4px; color:#4f9eff;">--</div>
           </div>
-          <div style="flex:1;">
-            <div style="font-size:0.6em; color:var(--muted); letter-spacing:0.1em; text-transform:uppercase;">What Flips This</div>
-            <div id="jordanThesisFlip" style="font-size:0.82em; margin-top:4px; color:#a0aec0; line-height:1.45;">--</div>
-          </div>
-        </div>
-        <div style="font-size:0.55em; color:var(--muted); margin-top:10px; opacity:0.7; text-transform:uppercase; letter-spacing:0.08em;">
-          Daily 6am EST writeback. Voice immutable. Logged for track record.
         </div>
       </div>
 
@@ -1547,7 +1540,7 @@
           What Would Make Us Right
         </div>
         <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-          The conviction triggers — signals that, if they fire, confirm the call and mean press/hold. His to write.
+          The signals that confirm the current call.
         </div>
         <div id="confirmationList" style="margin-top:12px;">
           <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
@@ -5369,18 +5362,6 @@ async function fetchJordanThesis() {
     const [biasText, biasColor] = biasMap[bias] || [bias, '#4f9eff'];
     biasEl.textContent = biasText;
     biasEl.style.color = biasColor;
-
-    // so no new field needed. Replaces the old redundant "Horse Race State" stat
-    // (the race is already shown in The Race card + the Horse Race card below).
-    const flipEl = document.getElementById('jordanThesisFlip');
-    if (flipEl) {
-      try {
-        const ecRes = await fetch('data/editorial_calls.json?t=' + Date.now());
-        const ec = await ecRes.json();
-        const flip = ec && ec.calls && ec.calls.falsification && ec.calls.falsification.value;
-        flipEl.textContent = flip || (data.thesis_invalidation || 'Awaiting the call');
-      } catch(e) { flipEl.textContent = data.thesis_invalidation || 'Awaiting the call'; }
-    }
 
     // Age badge with color
     const ageEl = document.getElementById('jordanThesisAge');
