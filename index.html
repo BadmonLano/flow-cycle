@@ -1560,12 +1560,12 @@
 
 
     <div class="card">
-      <div class="card-label">7-Day Price Projection · daily · J6 line</div>
+      <div class="card-label">7-Day Price Projection</div>
       <div id="priceForecastBody">
         <div style="color:var(--muted)">Projections populate after next sweep.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Day-by-day for the big 3. <b>BTC</b> projects off its own analogs; <b>ETH/SOL</b> = BTC's path × their beta (β, rises toward Euphoria). <b>⚡</b> = active catalyst bias on that coin, when one is set. <span id="catalystState"></span> The % is J6's 7-day move vs spot; d1 is tomorrow, d7 is +7 days. Hover the chart for the full path.
+        Where BTC, ETH and SOL are projected to be each day for the next week, with a likely range around each 7-day target. ETH and SOL follow BTC's projected move, scaled by how much they usually move compared with BTC. <span id="catalystState"></span>
       </div>
     </div>
 
@@ -1581,12 +1581,12 @@
     </div>
 
     <div class="card">
-      <div class="card-label">Price Accuracy · forecast vs J6 · 7d</div>
+      <div class="card-label">Price Accuracy · 7-day track record</div>
       <div id="priceAccuracyBody">
         <div style="color:var(--muted)">Builds as predictions mature (7d).</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Avg % error of each line's 7-day price target vs what actually happened. Lower = better. The price half of the horse race — shows if J6's price read beats the cold forecast.
+        Average miss of the 7-day price projection compared with simply holding today's price, plus how often it called the right direction. Lower miss is better.
       </div>
     </div>
 
@@ -7139,94 +7139,112 @@ async function fetchPriceProjections() {
   } catch (e) { console.log('price projection fetch failed', e); }
 }
 
+// v5.44.0: 7-Day Price Projection in plain English (stacked card per coin).
+function _ppSparkline(days, cur) {
+  const pts = days.map((v, i) => (v == null ? null : [i, v])).filter(p => p);
+  if (pts.length < 2) return '';
+  const w = 110, h = 30, pad = 3;
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+  const xmin = Math.min(...xs), xmax = Math.max(...xs);
+  let ymin = Math.min(...ys), ymax = Math.max(...ys);
+  if (ymax - ymin < Math.abs(cur) * 0.002) { ymin -= Math.abs(cur) * 0.001; ymax += Math.abs(cur) * 0.001; }
+  const X = x => pad + (x - xmin) / Math.max(1, xmax - xmin) * (w - 2 * pad);
+  const Y = y => h - pad - (y - ymin) / (ymax - ymin) * (h - 2 * pad);
+  const d = pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
+  const last = pts[pts.length - 1][1];
+  const col = last >= cur ? 'var(--green)' : 'var(--red)';
+  return '<svg class="pp-spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Daily path for the next 7 days" style="flex:0 0 auto">'
+    + '<polyline points="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>'
+    + '<circle cx="' + X(pts[pts.length - 1][0]).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="2.2" fill="' + col + '"/></svg>';
+}
+
+function _ppTrackText(sym, tr) {
+  const c = tr && tr.coins && tr.coins[sym];
+  if (!c) return '';
+  const since = c.since_v544;
+  const useNew = since && since.n >= 5;
+  const rec = useNew ? since : c.all;
+  if (!rec || rec.mae_pct == null) return '';
+  const tag = useNew ? 'New model so far' : 'Before the Dec 17 model update';
+  const hold = rec.hold_mae_pct != null ? ', holding today\'s price missed ' + rec.hold_mae_pct.toFixed(1) + '%' : '';
+  const dir = rec.dir_hit_pct != null ? '. Direction was right ' + Math.round(rec.dir_hit_pct) + '% of the time' : '';
+  return tag + ': over ' + rec.n + ' past 7-day calls, the projection missed by ' + rec.mae_pct.toFixed(1) + '% on average' + hold + dir + '.';
+}
+
 function renderPriceForecastCard() {
   const card = document.getElementById('priceForecastBody');
   if (!card) return;
   const A = (PRICE_PROJ && PRICE_PROJ.assets) || {};
   const J = (J6_PRICE_PROJ && J6_PRICE_PROJ.assets) || {};
   const fmt = v => v == null ? '--' : (v >= 1000 ? '$' + Math.round(v).toLocaleString() : '$' + v.toFixed(2));
+  const sgn = v => { const r = Math.abs(v) < 0.05 ? 0 : v; return (r > 0 ? '+' : '') + r.toFixed(1) + '%'; };
+  const tr = (J6_PRICE_PROJ && J6_PRICE_PROJ.track_record) || null;
   let html = '';
+  if ((PRICE_PROJ && PRICE_PROJ.stale) || (J6_PRICE_PROJ && J6_PRICE_PROJ.stale)) {
+    const lg = String((PRICE_PROJ && PRICE_PROJ.last_good_at) || (J6_PRICE_PROJ && J6_PRICE_PROJ.last_good_at) || '').slice(0, 16).replace('T', ' ');
+    html += '<div style="font-size:0.72rem;color:#f5c518;margin-bottom:6px;">Showing the last projection' + (lg ? ' from ' + _escapeHtml(lg) + ' ET' : '') + ' because the latest price was unavailable.</div>';
+  }
   ['BTC','ETH','SOL'].forEach(sym => {
     const a = A[sym], j = J[sym];
     const cur = (a && a.current) || (j && j.current);
     if (!cur) return;
     const jDaily = (j && j.daily_price) || [];
     const aDaily = (a && a.daily_price) || [];
-    // both. The header promised a comparison the renderer could not produce, and
-    // line was the mechanical one wearing a different name.
+    // days[0] is today's anchor; the last slot is the 7-day target.
     const days = (jDaily.length ? jDaily : aDaily);
-    const usingJ6 = jDaily.length > 0;
+    const src = jDaily.length ? j : a;
+    const d7 = days.length ? days[days.length - 1] : null;
+    if (d7 == null) return;
+    const pct7 = ((d7 - cur) / cur) * 100;
+    const pctColor = pct7 >= 0 ? 'var(--green)' : 'var(--red)';
     const beta = (j && j.beta) || (a && a.beta);
-    const cat = (j && j.catalyst_bias_pct);
-    // ── F2: d0 IS THE ANCHOR, NOT DAY 1 ───────────────────────────────────
-    // days[0] is the 0% anchor. The old loop printed it as "d1" and read the last
-    // slot as the 7d target, so a 7-slot array made the headline a 6-day number.
-    const d7 = days.length ? days[days.length-1] : null;
-    const pct7 = (d7 && cur) ? (((d7 - cur) / cur) * 100) : null;
-    const pctColor = pct7 == null ? 'var(--muted)' : (pct7 >= 0 ? 'var(--green)' : 'var(--red)');
-    // the mechanical target, so the delta is visible instead of implied
-    const aD7 = aDaily.length ? aDaily[aDaily.length-1] : null;
-    const aPct7 = (aD7 && cur) ? (((aD7 - cur) / cur) * 100) : null;
-    const delta = (pct7 != null && aPct7 != null) ? (pct7 - aPct7) : null;
-    const thin = (delta != null && Math.abs(delta) < 1.0);
-    let betaStr = (sym !== 'BTC' && beta) ? ` <span style="color:var(--muted);font-size:0.75em">β${beta}</span>` : '';
-    let catStr = cat ? ` <span style="color:#fbbf24;font-size:0.75em">⚡${cat>0?'+':''}${cat.toFixed(0)}%</span>` : '';
-    html += `<div style="margin-bottom:10px;">
-      <div class="etf-row" style="font-weight:600">
-        <span class="etf-name">${sym}${betaStr}${catStr}</span>
-        <span style="color:${pctColor}">${fmt(d7)} <span style="font-size:0.8em">(${pct7==null?'':(pct7>=0?'+':'')+pct7.toFixed(1)+'%'})</span></span>
-      </div>`;
-    if (usingJ6 && aPct7 != null) {
-      html += `<div style="font-size:0.72rem;color:var(--muted);margin-top:2px;">
-        <span style="color:#a78bfa">J6</span> ${fmt(d7)} (${pct7>=0?'+':''}${pct7.toFixed(1)}%)
-        &nbsp;·&nbsp; <span style="color:var(--muted)">mech</span> ${fmt(aD7)} (${aPct7>=0?'+':''}${aPct7.toFixed(1)}%)
-        &nbsp;·&nbsp; <b style="color:${thin ? 'var(--muted)' : '#a78bfa'}">Δ${delta>=0?'+':''}${delta.toFixed(2)}pt</b>
-        ${thin ? '<span style="color:#f5c518"> — J6 ≈ mechanical today; the curated line is adding almost nothing</span>' : ''}
-      </div>`;
-    } else if (!usingJ6) {
-      html += `<div style="font-size:0.72rem;color:#f5c518;margin-top:2px;">Mechanical only — no J6 line this sweep</div>`;
+    const cat = j && j.catalyst_bias_pct;
+    const lo = src && src.range_low, hi = src && src.range_high;
+    // Base model = the projection before Flow's market read and any news tilt.
+    const baseP = (j && j.base_d7_price != null) ? j.base_d7_price
+                : (aDaily.length ? aDaily[aDaily.length - 1] : null);
+    let sub = '';
+    if (baseP != null && jDaily.length) {
+      const basePct = ((baseP - cur) / cur) * 100;
+      const catAdj = cat ? cat * 0.3 : 0;
+      const read = pct7 - basePct - catAdj;
+      sub = 'Base model ' + fmt(baseP) + ' (' + sgn(basePct) + '). Flow\'s market read adds ' + (read >= 0 ? '+' : '') + read.toFixed(1) + ' points.'
+          + (cat ? ' News adds ' + sgn(catAdj) + '.' : '');
     }
-    html += `<div style="display:flex;gap:6px;flex-wrap:wrap;font-size:0.72rem;color:var(--muted);margin-top:3px;">`;
-    for (let i = 1; i < days.length; i++) {     // skip index 0: it is the anchor
+    const betaLine = (sym !== 'BTC' && beta) ? 'Moves about ' + Number(beta).toFixed(1) + 'x BTC' : '';
+    const catStr = cat ? ' <span style="color:#fbbf24;font-size:0.75em">News ' + (cat > 0 ? '+' : '') + cat.toFixed(0) + '%</span>' : '';
+    const track = _ppTrackText(sym, tr);
+    let chips = '';
+    for (let i = 1; i < days.length; i++) {
       if (days[i] == null) continue;
-      html += `<span style="white-space:nowrap">d${i} <span style="color:var(--text)">${fmt(days[i])}</span></span>`;
+      chips += '<span style="white-space:nowrap;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,0.04)">Day ' + i + ' <span style="color:var(--text)">' + fmt(days[i]) + '</span></span>';
     }
-    html += `</div></div>`;
+    html += '<div class="pp-coin" style="margin-bottom:12px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'
+      + '<div style="font-weight:600;font-size:0.95rem;">' + sym + ': <span style="color:' + pctColor + '">' + fmt(d7) + '</span> in 7 days <span style="color:' + pctColor + ';font-size:0.85em">(' + sgn(pct7) + ')</span>' + catStr + '</div>'
+      + _ppSparkline(days, cur)
+      + '</div>'
+      + ((lo != null && hi != null) ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">Likely range: ' + fmt(lo) + ' to ' + fmt(hi) + '</div>' : '')
+      + (sub ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">' + sub + '</div>' : '')
+      + (betaLine ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">' + betaLine + '</div>' : '')
+      + '<div style="display:flex;gap:5px;overflow-x:auto;font-size:0.7rem;color:var(--muted);margin-top:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;">' + chips + '</div>'
+      + (track ? '<div style="font-size:0.68rem;color:var(--muted);margin-top:5px;">' + track + '</div>' : '')
+      + '</div>';
   });
 
-  // ── F4/F5: seam + analog cluster, stated once under the assets ──────────
-  const pp = PRICE_PROJ || {};
-  const seam = pp.seam, ac = pp.analog_cluster;
-
-  // catalyst_bias.json has never existed, active_catalyst_biases is {}, and the
-  // footer taught the ⚡ overlay as if it were live. "No catalyst set" is a real
-  // state and worth saying; a feature teach over zero data is not.
+  // News note only when a catalyst bias is actually set.
   try {
     const cs = document.getElementById('catalystState');
     if (cs) {
-      const anyCat = ['BTC','ETH','SOL'].some(k => {
-        const j = (J6_PRICE_PROJ && J6_PRICE_PROJ.assets && J6_PRICE_PROJ.assets[k]) || null;
-        return j && j.catalyst_bias_pct;
+      const active = ['BTC','ETH','SOL'].filter(k => {
+        const jj = (J6_PRICE_PROJ && J6_PRICE_PROJ.assets && J6_PRICE_PROJ.assets[k]) || null;
+        return jj && jj.catalyst_bias_pct;
       });
-      cs.innerHTML = anyCat
-        ? ''
-        : '<span style="color:#f5c518">None active right now — no catalyst bias has been set, so J6 is running on directional tilt alone.</span>';
+      cs.textContent = active.length
+        ? 'A news catalyst is currently adjusting the projection for ' + active.join(', ') + '.'
+        : '';
     }
   } catch (e) {}
-  if (seam && seam.coherent === false) {
-    html += `<div style="margin-top:8px;padding:7px;border-radius:4px;background:rgba(245,197,24,0.08);
-                  border-left:2px solid #f5c518;font-size:0.72rem;">
-      <b style="color:#f5c518">⚠ daily and weekly disagree</b>
-      <span style="color:var(--muted)"> — daily ends ${seam.daily_last_pct>=0?'+':''}${seam.daily_last_pct}%,
-      weekly opens ${seam.weekly_first_pct>=0?'+':''}${seam.weekly_first_pct}% (${seam.gap_pts>=0?'+':''}${seam.gap_pts}pt${seam.sign_flip?', SIGN FLIP':''}).
-      Two samplers, one brand — trust the regime read over either shape until they agree.</span></div>`;
-  }
-  if (ac && ac.cluster_label === 'ambiguous') {
-    html += `<div style="margin-top:6px;font-size:0.72rem;color:var(--muted);">
-      built on an <b style="color:#f5c518">ambiguous</b> analog cluster (${ac.margin_vs_second_pts}pt margin)
-      ${(ac.false_bottom_in_blend||[]).length ? `· <span style="color:#ff4d6a">${ac.false_bottom_in_blend.map(x=>x.replace(/_/g,' ')).join(', ')} is a flagged false bottom carrying real weight</span>` : ''}
-      · the zigzag is a blend artifact, not a predicted path</div>`;
-  }
   card.innerHTML = html || '<div style="color:var(--muted)">Projections populate after next sweep.</div>';
 }
 
@@ -7383,82 +7401,30 @@ async function fetchPriceAccuracy() {
 function renderPriceAccuracyCard(acc) {
   const card = document.getElementById('priceAccuracyBody');
   if (!card) return;
-  const coins = (acc && acc.coins) || {};
-  const has = ['BTC','ETH','SOL'].some(s => coins[s] && coins[s].j6_avg_err_pct != null);
+  // v5.44.0: raw, unsmoothed 7-day record from j6_price_projection.json track_record.
+  const tr = (typeof J6_PRICE_PROJ !== 'undefined' && J6_PRICE_PROJ && J6_PRICE_PROJ.track_record) || null;
+  const coins = (tr && tr.coins) || {};
+  const has = ['BTC','ETH','SOL'].some(s => coins[s] && coins[s].all && coins[s].all.mae_pct != null);
   if (!has) { card.innerHTML = '<div style="color:var(--muted)">Builds as predictions mature (7d).</div>'; return; }
   let html = '';
   ['BTC','ETH','SOL'].forEach(sym => {
     const c = coins[sym];
-    if (!c || c.j6_avg_err_pct == null) return;
-    const fc = c.fc_avg_err_pct, j6 = c.j6_avg_err_pct, da = c.da_avg_err_pct;
-    const jWins = (fc != null && j6 != null && j6 < fc);
-    // number is a 0.7-prior/0.3-new exponential blend, and n was never shown -
-    // so 1.5% on five samples looked identical to 1.5% on two hundred. A "win"
-    // inside the noise of an unknown sample is not a win.
-    const n = c.n_total != null ? c.n_total : (c.samples != null ? c.samples : null);
-    const gap = (fc != null && j6 != null) ? Math.abs(j6 - fc) : null;
-    // consumer actually uses is 0.35pt, so the card should speak in the same
-    // about what counts as a win.
-    const EPS = 0.35;
-    const thin = (gap != null && gap < EPS);
-    // #9: direction skill sits beside the distance number. A line can be tighter
-    // on MAE and on the wrong side of every bounce.
-    const fcD = c.fc_dir_hit_pct, j6D = c.j6_dir_hit_pct;
-    const dirDisagrees = (fcD != null && j6D != null && ((j6 < fc) !== (j6D > fcD)));
-    // #15: did anything beat doing nothing?
-    const hold = c.hold_baseline_err_pct, beatsHold = c.beats_hold_baseline;
-    const edge = (thin || n == null || n < 10)
-      ? '<span style="color:var(--muted);font-size:0.8em"> Too close / thin sample to call</span>'
-      : (jWins ? '<span style="color:var(--green);font-size:0.8em"> ✓ J6 tighter</span>'
-               : '<span style="color:var(--muted);font-size:0.8em"> Forecast tighter</span>');
-    html += `<div class="etf-row" style="margin-bottom:2px;">
-      <span class="etf-name">${sym}${edge}</span>
-      <span style="font-size:0.85em;"><span style="color:var(--muted)">fc ${fc==null?'--':fc+'%'}</span> · <span style="color:${(jWins&&!thin)?'var(--green)':'var(--text)'}">J6 ${j6}%</span>${da!=null?` · <span style="color:var(--muted)">DA ${da}%</span>`:''}</span>
-    </div>
-    <div style="font-size:0.68rem;color:var(--muted);margin-bottom:2px;">
-      ${n != null ? `n=<b>${n}</b> graded` : '<span style="color:#f5c518">n not published</span>'}
-      ${gap != null ? ` · edge <b style="color:${thin ? '#f5c518' : 'var(--text)'}">${gap.toFixed(2)}pt</b>` : ''}
-      ${thin ? ` · <span style="color:#f5c518">inside the ${EPS}pt band the levels consumer uses — not a win</span>`
-             : ' · <span style="color:var(--green)">clear of the noise band</span>'}
-    </div>
-    ${(fcD != null || j6D != null) ? `<div style="font-size:0.68rem;color:var(--muted);margin-bottom:2px;">
-      direction: fc <b>${fcD==null?'--':fcD+'%'}</b> · J6 <b>${j6D==null?'--':j6D+'%'}</b>
-      ${dirDisagrees ? ' · <span style="color:#ff4d6a">⚠ distance and direction disagree — do not crown a levels line on MAE alone</span>' : ''}
-    </div>` : ''}
-    ${hold != null ? `<div style="font-size:0.68rem;color:${beatsHold === false ? '#ff4d6a' : 'var(--muted)'};margin-bottom:7px;">
-      vs doing nothing (spot-hold): <b>${hold}%</b>
-      ${beatsHold === false ? ' — <b>neither line beat it.</b> This board is measuring a quiet tape, not skill.'
-                            : (c.vs_hold_baseline_pts != null ? ` · best line beats it by ${c.vs_hold_baseline_pts}pt` : '')}
-    </div>` : '<div style="margin-bottom:7px;"></div>'}`;
+    if (!c || !c.all || c.all.mae_pct == null) return;
+    const since = c.since_v544;
+    const useNew = since && since.n >= 5;
+    const rec = useNew ? since : c.all;
+    const tag = useNew ? 'new model so far' : 'before the Dec 17 model update';
+    html += '<div class="etf-row" style="margin-bottom:2px;">'
+      + '<span class="etf-name">' + sym + '</span>'
+      + '<span style="font-size:0.85em;">Average miss <b>' + rec.mae_pct.toFixed(1) + '%</b>' + (rec.hold_mae_pct != null ? ' <span style="color:var(--muted)">vs ' + rec.hold_mae_pct.toFixed(1) + '% holding today\'s price</span>' : '') + '</span>'
+      + '</div>'
+      + '<div style="font-size:0.68rem;color:var(--muted);margin-bottom:7px;">'
+      + (rec.dir_hit_pct != null ? 'Direction right <b>' + Math.round(rec.dir_hit_pct) + '%</b> of the time. ' : '') + rec.n + ' calls, ' + tag + (rec.last_graded ? '. Last graded ' + _escapeHtml(String(rec.last_graded).slice(0, 10)) + '.' : '')
+      + '</div>';
   });
-  // window + method, stated once. The number is smoothed, not a raw mean.
-  const lastG = acc && (acc.last_graded_at || acc.last_sig);
-  // This card can crown a line that the 7d projection card has already shown is
-  // cluster. Both flags are published now - read them here so the crown cannot
-  // outrun the honesty already on the page next door.
-  let upstream = [];
-  try {
-    const pj = (typeof PRICE_PROJ !== 'undefined' && PRICE_PROJ) || {};
-    const ac = pj.analog_cluster || {};
-    if (ac.cluster_label === 'ambiguous')
-      upstream.push(`the analog cluster feeding these paths is <b style="color:#f5c518">ambiguous</b> (${ac.margin_vs_second_pts}pt margin)`);
-    if ((ac.false_bottom_in_blend || []).length)
-      upstream.push(`a flagged <b style="color:#ff4d6a">false bottom</b> carries weight in the blend`);
-    const j6a = ((typeof J6_PRICE_PROJ !== 'undefined' && J6_PRICE_PROJ) || {}).assets || {};
-    const anyCat = ['BTC','ETH','SOL'].some(k => (j6a[k] || {}).catalyst_bias_pct);
-    if (!anyCat) upstream.push('J6 is running on tilt alone — <b>no catalyst bias is set</b>');
-  } catch (e) {}
-  if (upstream.length)
-    html += `<div style="font-size:0.68rem;color:var(--muted);margin-top:6px;padding:6px;
-                  background:rgba(245,197,24,0.05);border-left:2px solid #f5c518;">
-      before crowning a line: ${upstream.join(' · ')}</div>`;
-
-  html += `<div style="font-size:0.68rem;color:var(--muted);margin-top:4px;border-top:1px solid var(--grid);padding-top:5px;">
-    avg % error on the 7d price TARGET, <b>exponentially smoothed</b> (0.7 prior + 0.3 each new grade) — not a raw mean over n.
-    This is the price-target race; the score-residual race is a separate board.
-    ${lastG ? ` Last graded ${_escapeHtml(String(lastG).slice(0,16))}.` : ''}
-    ${acc && acc.samples_this_sweep != null ? ` ${acc.samples_this_sweep} new this sweep.` : ''}
-  </div>`;
+  html += '<div style="font-size:0.68rem;color:var(--muted);margin-top:4px;border-top:1px solid var(--grid);padding-top:5px;">'
+    + 'Average miss is the average gap between the 7-day price target and the price 7 days later, measured on every graded call with no smoothing. Lower is better.'
+    + '</div>';
   card.innerHTML = html;
 }
 
