@@ -634,7 +634,7 @@
 
     .pattern-match-row .pm-name {
       color: var(--muted);
-      text-transform: uppercase;
+      text-transform: none; /* v5.43.0: Title Case display names */
       letter-spacing: 0.05em;
     }
 
@@ -1495,7 +1495,7 @@
       <div class="pattern-match">
         <div style="font-size: 0.6em; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin: 14px 0 4px;">Pattern Match: Similarity Compared to History</div>
         <div style="font-size: 0.72em; color: var(--muted); margin-bottom: 8px; line-height:1.45;">
-          How closely today's market resembles past cycle tops and bottoms. Higher % = stronger echo of that moment in history.
+          How closely today's market resembles past cycle tops, bottoms and mid-cycle setups. A higher % means a stronger similarity to that moment in history.
         </div>
         <div id="patternMatchList">
           <!-- Filled in by JS -->
@@ -3959,6 +3959,80 @@ function _pmRole(m, ftFallback) {
   return 'middle';
 }
 
+// v5.43.0: clean Title Case display names (same map as _PM_DISPLAY_NAMES in flow_cycle.py)
+const _PM_DISPLAY_NAMES = {
+  bottom_2022_nov: 'Nov 2022 Cycle Bottom',
+  grind_2022_jun_post_luna: 'Jun 2022 Post-Luna Bottom',
+  bottom_2022_may_luna: 'May 2022 Luna Crash',
+  bottom_2024_aug: 'Aug 2024 Yen Carry Bottom',
+  bottom_2020_mar: 'Mar 2020 COVID Bottom',
+  bottom_2018_dec: 'Dec 2018 Cycle Bottom',
+  midterm_pump_2026: 'Sep 2026 Bear Rally Top',
+  auto_top_2025_oct: 'Oct 2025 Cycle Top',
+  top_2025_jan_trump: 'Jan 2025 Rally Top',
+  top_2024_mar_etf: 'Mar 2024 ETF Rally Top',
+  top_2021_nov: 'Nov 2021 Cycle Top',
+  top_2021_apr_first: 'Apr 2021 Coinbase IPO Top',
+  mini_top_2019_jun: 'Jun 2019 Mini Top',
+  top_2017_dec: 'Dec 2017 Cycle Top',
+  grind_2018_feb_post_peak: 'Feb 2018 Post-Peak Bounce',
+  transition_2020_dec_breakout: 'Dec 2020 ATH Breakout',
+  grind_2019_jul_fade: 'Jul 2019 Post-Rally Fade',
+  grind_2022_jan_bear: 'Jan 2022 Bear Grind',
+  chop_2024_apr: 'Apr 2024 Range Chop',
+  rollover_2021_may: 'May 2021 Rollover',
+};
+const _PM_MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const _PM_NAME_TAGS = { etf: 'ETF', luna: 'Luna', trump: 'Trump', covid: 'COVID', ath: 'ATH', btc: 'BTC' };
+function _pmDisplayName(key, m) {
+  const k = String(key || '');
+  if (!k) return '';
+  if (_PM_DISPLAY_NAMES[k]) return _PM_DISPLAY_NAMES[k];
+  const dn = (m && m.display_name) ? String(m.display_name) : '';
+  if (dn && dn.indexOf('_') < 0) return dn;
+  const role = _pmRole(m || {}, null);
+  const parts = k.toLowerCase().split('_').filter(q => q && q !== 'auto');
+  const mons = _PM_MONTHS_SHORT.map(x => x.toLowerCase());
+  const cap = q => _PM_NAME_TAGS[q] || (q.charAt(0).toUpperCase() + q.slice(1));
+  const yi = parts.findIndex(q => /^\d{4}$/.test(q));
+  let words;
+  if (yi > 0 && yi + 1 < parts.length && mons.includes(parts[yi + 1])) {
+    words = [_PM_MONTHS_SHORT[mons.indexOf(parts[yi + 1])], parts[yi]]
+      .concat(parts.slice(yi + 2).map(cap), parts.slice(0, yi).map(cap));
+  } else {
+    words = parts.map(cap);
+  }
+  let out = words.join(' ');
+  const t = ' ' + out.toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ';
+  if (role === 'middle' && / (bottom|bottoms|top|tops) /.test(t)) out = out.replace(/\b(Bottom|Top)s?\b/g, 'Setup');
+  if (role === 'bottom' && / grind /.test(t)) out = out.replace(/\bGrind\b/g, 'Bottom');
+  if (role === 'top' && / pump /.test(t)) out = out.replace(/\bPump\b/g, 'Rally Top');
+  return out;
+}
+function _pmFmtDate(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+  if (!m) return String(d || '');
+  return _PM_MONTHS_SHORT[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1];
+}
+// v5.43.0: plain-English top-5 read, built from the counts so old label text never shows.
+function _pmTopFiveText(rv) {
+  if (!rv) return '';
+  const c = rv.counts;
+  const n = Number(rv.of) || 0;
+  if (!c || !n) {
+    const lab = String(rv.label || '');
+    return /regime/i.test(lab) ? '' : lab;
+  }
+  const roles = ['bottom', 'top', 'middle'];
+  const mx = Math.max(...roles.map(r => Number(c[r]) || 0));
+  const tied = roles.filter(r => (Number(c[r]) || 0) === mx);
+  if (tied.length > 1 || mx * 2 <= n) return 'Closest ' + n + ' matches are mixed across cycle phases';
+  const noun = { bottom: 'past bottoms', top: 'past tops', middle: 'mid-cycle setups' }[tied[0]];
+  if (n === 1) return 'The closest match is ' + { bottom: 'a past bottom', top: 'a past top', middle: 'a mid-cycle setup' }[tied[0]];
+  if (mx === n) return 'All ' + n + ' closest matches are ' + noun;
+  return mx + ' of ' + n + ' closest matches are ' + noun;
+}
+
 function renderPatternMatch(data) {
   const pm = data.pattern_match;
   if (!pm) return;
@@ -3977,42 +4051,32 @@ function renderPatternMatch(data) {
       const roleOf = k => _pmRole(matches[k] || {}, typeByName[k]);
       let html = '';
 
-      // ── F2/F4/F5: the banner. A max() winner with a 1.4pt gap is a REGIME
-      // read, not an identified analog - the card printed it as "the match".
-      const cl = sim.cluster_label;
-      const mg = (sim.margin_vs_second_pts_scaled != null) ? sim.margin_vs_second_pts_scaled : sim.margin_vs_second_pts;
-      // v5.42.0: top-5 regime vote, so one 0.67pt winner does not drive the read
+      // v5.43.0: plain-English Pattern Match header (Lano, Dec 17 2026). No cluster jargon, no disclaimer prose,
+      // no false-bottom warning. cluster_label, cluster_note and margins stay in the data for the engine.
       const rv = sim.regime_vote;
-      if (rv && rv.label) {
+      if (rv && (rv.label || rv.counts)) {
         const rr = _PM_ROLE_STYLE[rv.role] || _PM_ROLE_STYLE.middle;
         html += `<div style="margin-bottom:8px;padding:7px 8px;border-radius:4px;background:${rr.bg};border-left:2px solid ${rr.color};">
-          <div style="font-size:0.6em;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Top 5 regime vote</div>
-          <div style="font-size:0.9em;font-weight:700;color:${rr.color};margin-top:2px;">${_escapeHtml(rv.label)}</div>
+          <div style="font-size:0.6em;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);">Top ${Number(rv.of) || 5} matches</div>
+          <div style="font-size:0.9em;font-weight:700;color:${rr.color};margin-top:2px;">${_escapeHtml(_pmTopFiveText(rv))}</div>
         </div>`;
       }
-      if (cl && cl !== 'single') {
-        const amb = (cl === 'ambiguous');
-        html += `<div style="margin-bottom:9px;padding:8px;border-radius:4px;
-          background:${amb ? 'rgba(245,197,24,0.08)' : 'rgba(0,229,160,0.06)'};
-          border-left:2px solid ${amb ? '#f5c518' : '#00e5a0'};">
-          <div style="font-size:0.6em;letter-spacing:0.08em;text-transform:uppercase;
-                      color:${amb ? '#f5c518' : '#00e5a0'};">
-            ${amb ? '⚠ ambiguous cluster' : cl + ' match'}${mg != null ? ` · ${mg}pt margin over #2` : ''}
-          </div>`;
-        const b = (sim.top3 || [])[0];
-        if (b) html += `<div style="font-size:0.82em;margin-top:3px;color:var(--text);">
-            <b>${_escapeHtml((b.name||'').replace(/_/g,' ').toUpperCase())}</b>
-            <span class="pm-role ${(_PM_ROLE_STYLE[_pmRole(b, b.fingerprint_type)] || _PM_ROLE_STYLE.middle).cls}">${(_PM_ROLE_STYLE[_pmRole(b, b.fingerprint_type)] || _PM_ROLE_STYLE.middle).tag}</span>
-            <span style="color:var(--muted);">· ${_escapeHtml(b.fingerprint_type || sim.pattern_type || '')}
-            · ${_escapeHtml(b.phase || '')} · ${_escapeHtml(b.date || '')}
-            ${b.btc_at_time ? '· BTC $' + Number(b.btc_at_time).toLocaleString() : ''}</span>
-          </div>`;
-        if (sim.cluster_note)
-          html += `<div style="font-size:0.72em;color:var(--muted);margin-top:4px;font-style:italic;">${_escapeHtml(sim.cluster_note)}</div>`;
-        if ((sim.false_bottom_in_top3 || []).length)
-          html += `<div style="font-size:0.72em;color:#ff4d6a;margin-top:4px;">
-            ⚠ ${sim.false_bottom_in_top3.map(x => _escapeHtml(x.replace(/_/g,' '))).join(', ')} is flagged in its own note as NOT a real bottom, and it is ranking in the top 3.</div>`;
-        html += `</div>`;
+      const b = (sim.top3 || [])[0] || (sim.best_match ? Object.assign({ name: sim.best_match }, matches[sim.best_match] || {}) : null);
+      if (b) {
+        const bst = _PM_ROLE_STYLE[_pmRole(b, b.fingerprint_type)] || _PM_ROLE_STYLE.middle;
+        const bsim = (b.similarity != null) ? b.similarity : sim.best_similarity_scaled;
+        const bpct = (sim.similarity_scale && bsim != null && bsim <= 0) ? 'Below chance'
+                   : (bsim != null ? (bsim * 100).toFixed(1) + '% similarity' : '');
+        const meta = [b.phase, _pmFmtDate(b.date), b.btc_at_time ? 'BTC $' + Number(b.btc_at_time).toLocaleString('en-US', { maximumFractionDigits: 0 }) : '']
+          .filter(Boolean).map(x => _escapeHtml(String(x))).join(' · ');
+        html += `<div style="margin-bottom:9px;padding:8px;border-radius:4px;background:${bst.bg};border-left:2px solid ${bst.color};">
+          <div style="font-size:0.6em;letter-spacing:0.08em;text-transform:uppercase;color:${bst.color};">Closest match${bpct ? ' · ' + bpct : ''}</div>
+          <div style="font-size:0.82em;margin-top:3px;color:var(--text);">
+            <b>${_escapeHtml(_pmDisplayName(b.name, b))}</b>
+            <span class="pm-role ${bst.cls}">${bst.tag}</span>
+            <span style="color:var(--muted);">${meta ? '· ' + meta : ''}</span>
+          </div>
+        </div>`;
       }
       // v5.40.0: the 'scored on N/M live factors' coverage line is removed from the Pattern Match card (Lano, Dec 17 2026).
 
@@ -4023,11 +4087,11 @@ function renderPatternMatch(data) {
         const st = _PM_ROLE_STYLE[roleOf(k)] || _PM_ROLE_STYLE.middle;
         const pct = (m.similarity * 100).toFixed(1);
         const below = sim.similarity_scale && m.similarity <= 0;
-        const name = _escapeHtml(k.replace(/_/g, ' ').toUpperCase());
+        const name = _escapeHtml(_pmDisplayName(k, m));
         return `
           <div class="pattern-match-row">
             <span class="pm-name"><span class="pm-role ${st.cls}">${st.tag}</span>${name}</span>
-            <span class="pm-score" style="color:${below ? 'var(--muted)' : st.color}">${below ? 'below chance' : pct + '%'}</span>
+            <span class="pm-score" style="color:${below ? 'var(--muted)' : st.color}">${below ? 'Below chance' : pct + '%'}</span>
           </div>
           <div class="pm-bar-wrap"><div class="pm-bar ${st.cls}" style="width:${pct}%"></div></div>
         `;
@@ -4037,7 +4101,7 @@ function renderPatternMatch(data) {
     .catch(() => {
       // Fallback: just show the best match from macro.json
       const pct = (((pm.similarity_scaled != null) ? pm.similarity_scaled : pm.similarity) * 100).toFixed(1);
-      const name = _escapeHtml((pm.best_match || '').replace(/_/g, ' ').toUpperCase());
+      const name = _escapeHtml(_pmDisplayName(pm.best_match, { role: pm.role, display_name: pm.best_match_display_name }));
       const role = pm.role || ({ BLOWOFF_TOP: 'top', ACCUMULATION_BOTTOM: 'bottom' })[pm.pattern_type] || 'middle';
       const st = _PM_ROLE_STYLE[role] || _PM_ROLE_STYLE.middle;
       document.getElementById('patternMatchList').innerHTML = `
@@ -4280,7 +4344,7 @@ function _showZoneCard(z, ev) {
   const L = z.latest || {};
   const rgb = _ZONE_RGB[L.pattern_type] || '148,163,184';
   _card({
-    title: 'Pattern zone · ' + _humanName(z.name), color: `rgb(${rgb})`,
+    title: 'Pattern zone · ' + _pmDisplayName(z.name, {}), color: `rgb(${rgb})`,
     rows: [
       ['Dates', z.firstMs === z.lastMs ? _fmtDay(z.firstMs) : _fmtDay(z.firstMs) + ' – ' + _fmtDay(z.lastMs)],
       ['Detection days', `${z.days} (${z.items.length} sweeps)`],
@@ -4553,21 +4617,16 @@ async function renderMarkersFeed() {
         strip = `<div style="padding:8px;margin-bottom:8px;background:rgba(255,255,255,0.02);
                       border-left:2px solid ${tierCol};">
           <div style="font-size:0.6em;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;">
-            live engine · stamped every sweep</div>
+            Live engine, stamped every sweep</div>
           <div style="font-size:0.85em;margin-top:2px;">
             <b style="color:${tierCol}">${_escapeHtml(mk.tier || '?')}</b>
             ${mk.tier_capped ? `<span style="color:var(--muted);font-size:0.85em"> (raw ${_escapeHtml(mk.tier_raw)}, capped)</span>` : ''}
-            · ${_escapeHtml((mk.best_match || '').replace(/_/g, ' '))} <b>${simPct}</b>
-            ${mk.fingerprint_type ? `<span style="color:var(--muted)"> · ${_escapeHtml(mk.fingerprint_type)}</span>` : ''}
+            · ${_escapeHtml(_pmDisplayName(mk.best_match, {}))} <b>${simPct}</b>
           </div>
           <div style="font-size:0.72em;color:var(--muted);margin-top:2px;">
-            ${mk.cluster_label ? `cluster <b style="color:${mk.cluster_label === 'ambiguous' ? '#f5c518' : 'var(--green)'}">${_escapeHtml(mk.cluster_label)}</b>` : ''}
-            ${mk.margin_vs_second_pts != null ? ` · ${mk.margin_vs_second_pts}pt over #2` : ''}
-            ${mk.factor_coverage_pct != null ? ` · ${mk.factor_coverage_pct}% factor coverage` : ''}
+            ${mk.factor_coverage_pct != null ? `${mk.factor_coverage_pct}% factor coverage` : ''}
             ${ageH != null ? ` · ${ageH < 1 ? Math.round(ageH * 60) + 'm' : ageH.toFixed(1) + 'h'} ago` : ''}
           </div>
-          ${(mk.false_bottom_in_top3 || []).length ? `<div style="font-size:0.72em;color:#ff4d6a;margin-top:2px;">
-            ⚠ ${mk.false_bottom_in_top3.map(x => _escapeHtml(x.replace(/_/g, ' '))).join(', ')} is a flagged false bottom inside this cluster</div>` : ''}
           ${mk.tier_cap_reason ? `<div style="font-size:0.7em;color:var(--muted);margin-top:2px;font-style:italic;">${_escapeHtml(mk.tier_cap_reason)}</div>` : ''}
           ${mk.detection_kind === 'regime_rhyme' ? `<div style="font-size:0.7em;color:#f5c518;margin-top:2px;">
             regime rhyme — which FAMILY of turns today resembles, not an identified one</div>` : ''}
