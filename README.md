@@ -29,7 +29,7 @@ Flow Cycle Index reads where the crypto market sits in its emotional cycle and t
 ## How it's built
 
 ```
- feeders ──► data ──► 3 SI brains ──► consensus ──► Jordan ──► data/*.json ──► theflowcycle.com
+ feeders ──► data ──► 3 agent brains ──► consensus ──► Jordan ──► data/*.json ──► theflowcycle.com
  (market, derivs,      (analyst,       (agree /       (headline,
   on-chain/ETF,         narrative,      disagree)      thesis, calls)
   macro/sentiment)      judge)
@@ -38,7 +38,7 @@ Flow Cycle Index reads where the crypto market sits in its emotional cycle and t
 ### Feeders
 Feeder bots collect market, derivatives, on-chain and ETF flow, and macro and sentiment data on a schedule. If a source fails, the gap is logged in `data/data_gaps.json` and nothing is filled with made-up numbers.
 
-### The three SI brains
+### The three agent brains
 Every sweep runs three brains, each with its own job:
 
 | Brain | Job |
