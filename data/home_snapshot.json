@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-18T12:57:45.978253-05:00",
+  "_updated": "2026-12-18T14:01:29.520043-05:00",
   "current_state": {
     "score": 34,
     "trend": "flat",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The score remains within the Panic band, and no strong evidence of a breakout exists.",
+      "reasoning": "The market is in a state of fear-driven selling, and without clear confirmation of a shift in sentiment, holding is the statistically honest default.",
       "reads_agree": "No",
-      "confirmed_if": "btc_exchange_reserves_pct_30d > 90 AND retail_noise_volume > 95",
-      "invalidated_if": "btc_momentum_30d > 40 AND vix < 25",
+      "confirmed_if": "btc_momentum_30d improves and fear_greed rises above 20",
+      "invalidated_if": "btc_momentum_30d continues to fall and fear_greed remains below 15",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 3.2,
+        "score": 2.8,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 10,
@@ -91,21 +91,21 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0054,
-          "funding_score": 10.8,
+          "btc_funding": 0.0046,
+          "funding_score": 9.2,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0054,
+          "funding_raw": 0.0046,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
         }
       },
       "macro": {
-        "score": 11.8,
+        "score": 12.0,
         "status": "risk_off",
         "metrics": {
           "dxy_score": 3.6,
@@ -117,12 +117,12 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 280050313807.0,
+          "stablecoin_level": 280061517228.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 33,
           "stablecoin_level_note": "supply $280B, 60d change -2.7% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
           "vix_score": 30,
-          "sp500_score": 31.5,
+          "sp500_score": 33.1,
           "aligned_count": 0
         }
       },
@@ -160,22 +160,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 159.1
+        "hours_until": 158.0
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 499.6
+        "hours_until": 498.5
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 619.6
+        "hours_until": 618.5
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 961.1
+        "hours_until": 960.0
       }
     }
   },
