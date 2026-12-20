@@ -1,19 +1,7 @@
 {
-  "_updated": "2026-12-20T03:01:23.279497-05:00",
+  "_updated": "2026-12-20T04:03:41.144467-05:00",
   "_doctrine": "Mechanical confluence vs the editorial calls, graded direction-only over a 24h horizon (1.5% move threshold; FLAT = correct if it stayed range-bound). Observational scoreboard - changes nothing about execution. If mechanical consistently beats editorial when they diverge, that's signal to reweight or recalibrate.",
   "open": [
-    {
-      "asset": "BTC",
-      "opened_at": "2026-12-19T03:43:40.914229-05:00",
-      "entry_price": 47154,
-      "mechanical_direction": "FLAT",
-      "editorial_direction": "SHORT",
-      "editorial_source": "editorial",
-      "editorial_voice": "explicit_probe",
-      "editorial_is_real_call": true,
-      "mechanical_conviction": "high",
-      "mechanical_score": 3.06
-    },
     {
       "asset": "ETH",
       "opened_at": "2026-12-19T14:11:19.621865-05:00",
@@ -37,15 +25,27 @@
       "editorial_is_real_call": true,
       "mechanical_conviction": "high",
       "mechanical_score": 3.06
+    },
+    {
+      "asset": "BTC",
+      "opened_at": "2026-12-20T04:03:41.144467-05:00",
+      "entry_price": 46518,
+      "mechanical_direction": "FLAT",
+      "editorial_direction": "SHORT",
+      "editorial_source": "editorial",
+      "editorial_voice": "explicit_probe",
+      "editorial_is_real_call": true,
+      "mechanical_conviction": "high",
+      "mechanical_score": 3.08
     }
   ],
   "_queue_health": {
     "ok": true,
     "open_count": 3,
     "cap": 400,
-    "oldest_open_h": 23.3,
+    "oldest_open_h": 13.9,
     "horizon_h": 24.0,
-    "queue_hours": 23.3
+    "queue_hours": 13.9
   },
   "resolved": [
     {
@@ -6079,34 +6079,61 @@
       "mechanical_tradeable": null,
       "regime": "strong",
       "decided": true
+    },
+    {
+      "asset": "BTC",
+      "opened_at": "2026-12-19T03:43:40.914229-05:00",
+      "entry_price": 47154,
+      "mechanical_direction": "FLAT",
+      "editorial_direction": "SHORT",
+      "editorial_source": "editorial",
+      "editorial_voice": "explicit_probe",
+      "editorial_is_real_call": true,
+      "mechanical_conviction": "high",
+      "mechanical_score": 3.06,
+      "close_price": 46560.04,
+      "moved_pct": -1.26,
+      "mechanical_result": "win",
+      "editorial_result": "scratch",
+      "diverged": true,
+      "graded_at": "2026-12-20T04:03:41.144467-05:00",
+      "grader": "v3_true_horizon",
+      "close_source": "binance_5m_nearest_open_plus_24h",
+      "close_gap_h": 0.022,
+      "best_intraday_favorable_move": 2.13,
+      "tradeable": true,
+      "mechanical_best_intraday_favorable_move": null,
+      "mechanical_tradeable": null,
+      "regime": "chop",
+      "decided": true
     }
   ],
   "tally": {
     "BTC": {
       "mech": {
-        "win": 94,
-        "total": 173,
+        "win": 95,
+        "total": 174,
         "scratch": 271
       },
       "editorial": {
         "win": 147,
         "total": 235,
-        "scratch": 209
+        "scratch": 210
       },
       "diverged": {
-        "mech_win": 45,
+        "mech_win": 46,
         "editorial_win": 98,
-        "total": 169,
-        "decided": 65,
+        "total": 170,
+        "decided": 66,
         "scratch_rounds": 5,
         "flat_chop_wins": 16,
-        "decided_mech_win": 34,
+        "decided_mech_win": 35,
         "decided_editorial_win": 23
       },
       "dir_pairs": {
         "FLAT-vs-LONG": 19,
         "LONG-vs-FLAT": 23,
-        "FLAT-vs-SHORT": 19,
+        "FLAT-vs-SHORT": 20,
         "LONG-vs-SHORT": 8,
         "SHORT-vs-FLAT": 1
       }
@@ -6187,18 +6214,18 @@
     "7d": {
       "BTC": {
         "mech": {
-          "win": 4,
-          "decided": 7,
+          "win": 5,
+          "decided": 8,
           "scratch": 0,
-          "wr_pct": 57.1
+          "wr_pct": 62.5
         },
         "editorial": {
           "win": 1,
           "decided": 6,
-          "scratch": 1,
+          "scratch": 2,
           "wr_pct": 16.7
         },
-        "rounds": 7
+        "rounds": 8
       },
       "ETH": {
         "mech": {
@@ -6234,18 +6261,18 @@
     "30d": {
       "BTC": {
         "mech": {
-          "win": 9,
-          "decided": 18,
+          "win": 10,
+          "decided": 19,
           "scratch": 0,
-          "wr_pct": 50.0
+          "wr_pct": 52.6
         },
         "editorial": {
           "win": 3,
           "decided": 14,
-          "scratch": 4,
+          "scratch": 5,
           "wr_pct": 21.4
         },
-        "rounds": 18
+        "rounds": 19
       },
       "ETH": {
         "mech": {
@@ -6343,13 +6370,13 @@
         "wr_pct": 53.8
       },
       "FLAT": {
-        "win": 82,
-        "decided": 163,
-        "wr_pct": 50.3
+        "win": 83,
+        "decided": 164,
+        "wr_pct": 50.6
       },
       "FLAT|chop": {
-        "win": 82,
-        "decided": 82,
+        "win": 83,
+        "decided": 83,
         "wr_pct": 100.0
       },
       "FLAT|strong": {
@@ -6368,15 +6395,15 @@
   "summary_window_note": "windowed from the RETAINED resolved rows - the number the receipts below can actually justify. `tally` is lifetime and outlives the 300 cap, so the two will disagree; that is the point, not a bug.",
   "summary": {
     "BTC": {
-      "mechanical_wr": 54.3,
+      "mechanical_wr": 54.6,
       "editorial_wr": 62.6,
-      "mechanical_record": "94/173",
+      "mechanical_record": "95/174",
       "editorial_record": "147/235",
       "when_diverged": {
-        "mechanical_won": 45,
+        "mechanical_won": 46,
         "editorial_won": 98,
-        "total": 169,
-        "mechanical_edge_pct": -31.4
+        "total": 170,
+        "mechanical_edge_pct": -30.6
       }
     },
     "ETH": {
@@ -6405,9 +6432,9 @@
     }
   },
   "_health": {
-    "last_sweep": "2026-12-20T03:01:23.279497-05:00",
+    "last_sweep": "2026-12-20T04:03:41.145470-05:00",
     "open_snapshots": 3,
-    "resolved_total": 254,
+    "resolved_total": 255,
     "quarantined_this_sweep": 0
   },
   "_quarantined": []
