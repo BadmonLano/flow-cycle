@@ -6799,6 +6799,7 @@ function renderEmpireReadPanel(data) {
         if (ccRes.ok) { const cc = await ccRes.json(); jCall = cc.live_call; }
       } catch(e) {}
       tilesEl.innerHTML = _leverageTile(tr.perps || 'neutral', jCall, tr);
+      reasoningEl.textContent = humanize(_empireReadText(data, jCall));  // v5.48.1
       // v5.35.0: what would make a neutral model read lean, small text under the reason
       const _oldLt = reasoningEl.querySelector('.lean-triggers'); if (_oldLt) _oldLt.remove();
       if (!jCall && tr.lean_triggers) {
@@ -6810,7 +6811,8 @@ function renderEmpireReadPanel(data) {
       }
       _renderExitBlock(data, jCall);
     })();
-    reasoningEl.textContent = humanize(tr.reasoning || 'No reasoning provided.');
+    // v5.48.1: Empire Read shows the live editorial read, never a stale 'Awaiting direction.'.
+    reasoningEl.textContent = humanize(_empireReadText(data, null));
     headlineEl.style.display = 'block';
   }
 
@@ -6888,6 +6890,27 @@ function renderEmpireReadPanel(data) {
 }
 
 // v5.33.0 / v5.34.0 Empire Read helpers
+// v5.48.1: the Empire Read reasoning line. While a committed editorial call is live,
+// show that call's own market reasoning (the live call thesis, else daily_read
+// trade_recommendation.empire_read, else the editorial read). With no live call, show the
+// mechanical reasoning unless it is blank or 'Awaiting direction.', then fall back to
+// empire_read / the editorial read so the card never sits on 'Awaiting direction.'.
+function _empireReadText(data, jCall) {
+  data = data || {};
+  const tr = data.trade_recommendation || {};
+  const clean = function (t) { return String(t || '').replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim(); };
+  const mech = clean(tr.reasoning);
+  const awaiting = !mech || /awaiting direction/i.test(mech);
+  const liveDir = jCall && jCall.direction;
+  const callTxt = liveDir ? clean(jCall.thesis_text) : '';
+  const engineTxt = clean(tr.empire_read);
+  const edTxt = clean(data.editorial_read);
+  if (liveDir || awaiting) {
+    const pick = callTxt || engineTxt || edTxt;
+    if (pick && !/awaiting direction/i.test(pick)) return pick;
+  }
+  return mech || 'No reasoning provided.';
+}
 function _cleanExitText(s) {
   if (s === null || s === undefined) return '';
   let t = String(s).replace(/\[[a-z0-9_]+:[a-z0-9_]+\]\s*/gi, '').replace(/\s+/g, ' ').trim();
@@ -6996,18 +7019,8 @@ function _leverageTile(mechValue, jordanCall, tr) {
                        : ['down','down_micro','short'].includes(jDir) ? 'short' : 'flat') : null;
   const diverges = jSide && mechDir !== 'flat' && jSide !== 'flat' && jSide !== mechDir;
 
-  let secondary = '';
-  if (jordanCall && jordanCall.direction) {
-    if (diverges) {
-      secondary = `<div style="font-size:0.72em; color:var(--yellow); margin-top:8px; line-height:1.4;">
-        his committed call - one voice: leverage direction = committed move = coin calls.
-      </div>`;
-    } else {
-      secondary = `<div style="font-size:0.72em; color:var(--muted); margin-top:8px;">
-        his committed call - one voice: leverage direction = committed move = coin calls
-      </div>`;
-    }
-  }
+  // v5.48.1 (Lano): no subtitle under the leverage tile; just the call (e.g. Stay Flat).
+  const secondary = '';
 
   const label = (jordanCall && jordanCall.direction) ? "Leverage Direction · Editorial committed call" : 'Leverage Direction \u00b7 Model read';
   return `
