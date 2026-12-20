@@ -6223,31 +6223,39 @@ function updateNextTurnsPanel(events) {
   _lastTurnEvents = sorted;
   try { _renderTurnSummary(); } catch (e) {}
 
-  // v5.31.0: a current-bottom state row for the Forecast and J6 goes in front of each
-  // line's future bottom, and top rows show the band range at the top's week.
+  // v5.47.1: ONE bottom per line. While the current bottom is active (bottom forming, or a
+  // confirmed low the cycle has not moved away from yet), the Forecast and J6 show that single
+  // bottom with the recent low's score and past date, and their future bottom row is hidden.
+  // Otherwise each line shows only its future forecasted bottom, as before.
   const _rows = [];
   const _stateDone = {};
+  const _cbActive = _currentBottomActive();
   for (const e of sorted) {
     const who = _whoOf(e);
     const isBottom = /BOTTOM|BTM/i.test(String(e.label || ''));
-    if (isBottom && (who === 'FORECAST' || who === 'J6') && !_stateDone[who]) {
-      _stateDone[who] = true;
-      _rows.push(_bottomStateRow(who === 'J6' ? 'J6' : 'Forecast', e.color));
+    if (isBottom && (who === 'FORECAST' || who === 'J6') && _cbActive) {
+      if (!_stateDone[who]) {
+        _stateDone[who] = true;
+        const _rb = _recentBottomRow(who === 'J6' ? 'J6' : 'Forecast', e.color);
+        if (_rb) _rows.push(_rb);
+        else _rows.push({ e });
+      }
+      continue;  // the future bottom stays hidden while the current bottom is active
     }
     _rows.push({ e });
   }
   for (const who of ['FORECAST', 'J6']) {
-    if (!_stateDone[who] && sorted.some(e => _whoOf(e) === who)) {
-      _rows.push(_bottomStateRow(who === 'J6' ? 'J6' : 'Forecast', '#00e5a0'));
+    if (_cbActive && !_stateDone[who] && sorted.some(e => _whoOf(e) === who)) {
+      const _rb = _recentBottomRow(who === 'J6' ? 'J6' : 'Forecast', '#00e5a0');
+      if (_rb) _rows.push(_rb);
     }
   }
   host.innerHTML = _rows.map(r => {
     if (typeof r === 'string') return r;
     const e = r.e;
     const isTop = /TOP/i.test(String(e.label || ''));
-    const scoreTxt = isTop
-      ? `Near <span style="font-weight: 700;">${e.score}</span>${_topRangeText(_whoOf(e), e.weeksOut)}`
-      : `Score <span style="font-weight: 700;">${e.score}</span>`;
+    // v5.47.1: exact predicted score on every row (no 'Near' and no band range).
+    const scoreTxt = `Score <span style="font-weight: 700;">${e.score}</span>`;
     return `
     <div class="next-turn-row" style="
       display: flex; flex-wrap: wrap;
@@ -6290,15 +6298,17 @@ function updateNextTurnsPanel(events) {
 // "Bottom forming" while the cycle alert stage is bottom_watch, else "No bottom call yet".
 // The forward-walk bottom after the next top (e.g. week 49) stays listed as the line's next bottom.
 var _j6BandLower = [], _j6BandUpper = [];
-var _bottomStateData = { alert: null, turns: null, loaded: false, lowScore: null };
+var _bottomStateData = { alert: null, turns: null, loaded: false, lowScore: null, chart: null };
 async function _loadBottomStateData() {
   try {
-    const [a, t] = await Promise.all([
+    const [a, t, c] = await Promise.all([
       fetch('data/cycle_alert_history.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
       fetch('data/cycle_turns.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('data/chart_history.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
     ]);
     if (a) _bottomStateData.alert = a;
     if (t) _bottomStateData.turns = t;
+    if (Array.isArray(c)) _bottomStateData.chart = c;  // v5.47.1: recent low source
     _bottomStateData.loaded = true;
     // v5.34.0: when a low is confirmed, look up the index score on that date once (chart_history.json).
     try {
@@ -6347,6 +6357,84 @@ function _bottomStateRow(who, color) {
     '<div style="color:var(--text);margin-right:12px;font-weight:700;">' + text + '</div>' +
     '</div>';
 }
+
+// v5.47.1 RECENT LOW + ONE BOTTOM PER LINE (display only).
+// Recent low = the lowest chart_history.json index on or after the latest confirmed top in
+// cycle_turns.json (ties: first date). Falls back to cycle_turns.json current_bottom_* written by
+// flow_cycle.py when chart_history is not loaded. Nothing is hardcoded.
+function _recentLow() {
+  const chart = _bottomStateData.chart;
+  if (Array.isArray(chart) && chart.length) {
+    const turns = ((_bottomStateData.turns || {}).turns || []).filter(x => x && x.date);
+    const lastTop = turns.filter(x => x.type === 'top').map(x => String(x.date).slice(0, 10)).sort().pop() || null;
+    let best = null;
+    for (const x of chart) {
+      if (!x || x.index == null || !x.date) continue;
+      const d = String(x.date).slice(0, 10);
+      if (lastTop && d < lastTop) continue;
+      const v = Number(x.index);
+      if (!isFinite(v)) continue;
+      if (!best || v < best.score) best = { date: d, score: v, source: 'chart_history.json' };
+    }
+    if (best) return best;
+  }
+  const td = _bottomStateData.turns || {};
+  if (td.current_bottom_date && td.current_bottom_score != null && isFinite(Number(td.current_bottom_score))) {
+    return { date: String(td.current_bottom_date).slice(0, 10), score: Number(td.current_bottom_score), source: 'cycle_turns.json' };
+  }
+  return null;
+}
+function _latestChartRow() {
+  const chart = _bottomStateData.chart;
+  if (!Array.isArray(chart)) return null;
+  let last = null;
+  for (const x of chart) {
+    if (!x || !x.date) continue;
+    if (!last || String(x.date).slice(0, 10) > String(last.date).slice(0, 10)) last = x;
+  }
+  return last;
+}
+// Active = "Bottom forming" (cycle alert stage bottom_watch, no confirmed low after the latest top),
+// or a confirmed low after the latest top that the cycle has not moved away from yet
+// (moved away = 42+ days since the low AND the score 8+ points above the recent low).
+function _currentBottomActive() {
+  const st = _currentBottomState();
+  let active = false;
+  if (st.key === 'forming') active = true;
+  else if (st.key === 'in' && st.low) {
+    const last = _latestChartRow();
+    const today = last ? String(last.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const days = Math.round((new Date(today + 'T00:00:00') - new Date(String(st.low.date).slice(0, 10) + 'T00:00:00')) / 86400000);
+    const low = _recentLow();
+    const rise = (last && last.index != null && low) ? Number(last.index) - Number(low.score) : 0;
+    active = !(days >= 42 && rise >= 8);
+  }
+  return active && !!_recentLow();
+}
+function _agoText(iso) {
+  const last = _latestChartRow();
+  const today = last ? String(last.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
+  const days = Math.round((new Date(today + 'T00:00:00') - new Date(String(iso).slice(0, 10) + 'T00:00:00')) / 86400000);
+  if (!isFinite(days)) return '';
+  if (days <= 0) return 'Today';
+  if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
+  const w = Math.round(days / 7);
+  return w + (w === 1 ? ' week ago' : ' weeks ago');
+}
+function _recentBottomRow(who, color) {
+  const low = _recentLow();
+  if (!low) return '';
+  const st = _currentBottomState();
+  const tag = (st.key === 'in') ? 'Bottom in' : 'Recent low';
+  const ago = _agoText(low.date);
+  return '<div class="next-turn-row bottom-state-row" data-bottom-state="recent" data-low-source="' + low.source + '" style="display:flex;flex-wrap:wrap;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.72em;">' +
+    '<div style="width:6px;height:6px;border-radius:50%;background:' + color + ';margin-right:10px;flex-shrink:0;"></div>' +
+    '<div style="font-weight:700;color:' + color + ';min-width:150px;margin-right:12px;white-space:nowrap;">' + who + ' \u00b7 Bottom</div>' +
+    '<div style="color:var(--text);margin-right:12px;min-width:70px;white-space:nowrap;">Score <span style="font-weight:700;">' + Math.round(low.score) + '</span></div>' +
+    '<div style="color:var(--text);margin-right:12px;flex:1;">' + _fmtDay(low.date) + '</div>' +
+    '<div style="color:var(--muted);font-family:var(--font-mono);">' + (ago ? ago + ' \u00b7 ' : '') + tag + '</div>' +
+    '</div>';
+}
 // Range for a next top from that line's own confidence band at the top's week. Point only if missing.
 function _topRangeText(who, weeksOut) {
   const w = Math.round(Number(weeksOut));
@@ -6377,7 +6465,7 @@ function _renderTurnSummary() {
   if (!fc) { el.textContent = ''; return; }
   const kind = /BOTTOM/i.test(fc.label) ? 'bottom' : 'top';
   const when = fc.weeksOut <= 0 ? 'this week' : (fc.weeksOut + (fc.weeksOut === 1 ? ' week' : ' weeks') + ' away');
-  el.innerHTML = '<span style="color:var(--muted);">The Forecast\'s next turn is a ' + kind + ' near ' + fc.score +
+  el.innerHTML = '<span style="color:var(--muted);">The Forecast\'s next turn is a ' + kind + ' at Score ' + fc.score +
     ' around ' + fc.date + ' (' + when + ').</span>';
 }
 

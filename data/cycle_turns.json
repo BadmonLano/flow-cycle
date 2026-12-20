@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-17T14:56:39.906560-05:00",
+  "_updated": "2026-12-20T14:58:25.777258-05:00",
   "schema": 1,
   "source": "indicator_history.json btc_price (daily), 2015-06-04 onward",
   "method": "top = max of +-30d with >=10% rise from the prior 60d low and >=10% fall within 60d; low = min of +-30d with >=15% fall from the prior 60d high and >=15% rise within 60d; a same-type turn within 90d is dropped only if a neighbour is >2% more extreme. kind = major if the price is the highest (top) / lowest (low) within +-365d, else minor. move_pct = size of the move that qualified it (rise into a top, fall into a low). A turn needs 30 days after it to confirm, so the newest 30 days never carry one.",
@@ -339,5 +339,10 @@
       "price": 86620.0,
       "move_pct": 37.5
     }
-  ]
+  ],
+  "current_bottom_score": 28,
+  "current_bottom_date": "2026-12-10",
+  "current_bottom_state": "forming",
+  "current_bottom_active": true,
+  "current_bottom_rule": "recent low = lowest chart_history.json index on/after the latest confirmed top in cycle_turns.json; active = bottom forming (stage bottom_watch, no confirmed low after that top) or a confirmed low not yet moved away (42+ days and score 8+ pts above the recent low = moved away). Display only (site Upcoming turns, one bottom per line). v5.47.1"
 }
