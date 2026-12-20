@@ -86,7 +86,7 @@
 
     /* ── ATMOSPHERE: weather-as-pressure. Sits at z-index 0, BEHIND every card
        (content is z-index 1 on solid --surface panels), so it lives in the
-       gutters and periphery — the data is never touched. Data always wins. ── */
+       gutters and periphery - the data is never touched. Data always wins. ── */
     #atmosphere {
       position: fixed;
       inset: 0;
@@ -96,7 +96,7 @@
       z-index: 0;
       display: block;
     }
-    /* Forecast horizon glow — a faint bloom at the right edge (where the 4–12w
+    /* Forecast horizon glow - a faint bloom at the right edge (where the 4–12w
        projection extends), tinted by the projected direction. Not a redrawn curve. */
     #atmoForecastGlow {
       position: fixed;
@@ -1243,7 +1243,7 @@
           <button class="chart-action-btn" id="toggleJordanCalls" onclick="toggleJordanCalls()" title="Editorial graded calls from data/call_cycle.json: green hit, amber partial, red miss, grey sidelined.">◌ Editorial Calls</button>
           <button class="chart-action-btn" id="toggleAnnotationsBtn" onclick="toggleAnnotationsBtn()" title="Editorial shapes: pattern callouts, trendlines and event markers on the chart. Off by default for a clean canvas.">◌ Editorial</button>
           <button class="chart-action-btn on" id="togglePrediction" onclick="togglePrediction()">◉ Forecast</button>
-          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="SAME-DATE inverse of the forecast (100 - fc on each date), per the Sprint 43 doctrine, eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only; the exact 100 - fc values still feed the next-peak markers). A falsifiable mirror, not an independent model — when the forecast is pinned at the origin, DA's residual is pure arithmetic off it.">◉ Devil's Advocate</button>
+          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="SAME-DATE inverse of the forecast (100 - fc on each date), per the Sprint 43 doctrine, eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only; the exact 100 - fc values still feed the next-peak markers). A falsifiable mirror, not an independent model - when the forecast is pinned at the origin, DA's residual is pure arithmetic off it.">◉ Devil's Advocate</button>
           <button class="chart-action-btn on" id="toggleJ6" onclick="toggleJ6()" title="Editorial-curated curve (green): editorial overrides layered on the bot envelope tilt.">◉ J6</button>
           <button class="chart-action-btn" onclick="resetZoom()" title="Reset zoom">⊙ Reset</button>
         </div>
@@ -1403,8 +1403,8 @@
       <div class="cycle-index" id="forwardArrow">--</div>
       <div class="cycle-info">
         <div class="cycle-forward-label">NEXT MOVE</div>
-        <div class="cycle-phase" id="forwardPhase">&mdash;</div>
-        <div class="cycle-advice" id="forwardAdvice">&mdash;</div>
+        <div class="cycle-phase" id="forwardPhase">-</div>
+        <div class="cycle-advice" id="forwardAdvice">-</div>
         <div class="cycle-bar">
           <div class="cycle-bar-fill" id="forwardBarFill" style="width:0%; background:var(--blue);"></div>
         </div>
@@ -1576,7 +1576,7 @@
         <div style="color:var(--muted)">Calls populate after next sweep.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Always-on direction calls (1h–3d), never silent: <b>Editorial committed stance</b> sets direction, levels come from the tighter 7d price line, and FLAT stands only when he genuinely reads stillness. A call <b>locks when opened</b> — entry/TP/SL ride to the outcome, and the countdown drains for real. <b>Grades live elsewhere:</b> the 12h stance record is on Track Record, the 24h direction battle is on Mech vs Editorial. This card is the live leverage ticket, not a scoreboard. Perps reads these when live.
+        Always-on direction calls (1h–3d), never silent: <b>Editorial committed stance</b> sets direction, levels come from the tighter 7d price line, and FLAT stands only when he genuinely reads stillness. A call <b>locks when opened</b> - entry/TP/SL ride to the outcome, and the countdown drains for real. <b>Grades live elsewhere:</b> the 12h stance record is on Track Record, the 24h direction battle is on Mech vs Editorial. This card is the live leverage ticket, not a scoreboard. Perps reads these when live.
       </div>
     </div>
 
@@ -1596,7 +1596,7 @@
         <div style="color:var(--muted)">Scoreboard builds as calls resolve (24h horizon).</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        THE BATTLE: the coin calls. Every sweep, the mechanical confluence makes its read; the editorial committed/override direction makes his. Both get graded against what price actually did 24h later (FLAT counts — correct if price stayed range-bound, ±1.5%). Receipts below. When they diverge and one side keeps winning, that's the reweight signal. Observational — changes nothing about execution.
+        THE BATTLE: the coin calls. Every sweep, the mechanical confluence makes its read; the editorial committed/override direction makes his. Both get graded against what price actually did 24h later (FLAT counts - correct if price stayed range-bound, ±1.5%). Receipts below. When they diverge and one side keeps winning, that's the reweight signal. Observational - changes nothing about execution.
       </div>
     </div>
 
@@ -1769,7 +1769,7 @@
       </div>
     </div>
 
-    <!-- FED NET LIQUIDITY (WALCL − TGA − RRP) — regime tilt, signal = 4w change -->
+    <!-- FED NET LIQUIDITY (WALCL − TGA − RRP) - regime tilt, signal = 4w change -->
     <div class="card">
       <div class="card-label">Fed Net Liquidity · WALCL − TGA − RRP</div>
       <div style="display:flex;align-items:baseline;gap:12px;margin:4px 0 10px;">
@@ -1828,11 +1828,11 @@
     <!-- AI Markers feed (NEW v2) -->
     <div class="card">
       <div class="card-label">
-        Pattern Detections — When Today Matches a Past Turn
+        Pattern Detections - When Today Matches a Past Turn
         <button class="card-label-action" onclick="refreshMarkers()" title="Refresh">↻</button>
       </div>
       <div style="font-size:0.7em; color:var(--muted); margin:4px 0 8px; line-height:1.45;">
-        The engine stamps a detection every sweep — the live read is at the top, the editorial read on it below. <b>Chart pins are off by default</b>; toggle <b>◌ Pattern Zones</b> to see them as shaded runs. A detection is only called HIGH when the analog cluster actually separates — a strong similarity against an unresolved cluster is a regime rhyme, not an identified turn.
+        The engine stamps a detection every sweep - the live read is at the top, the editorial read on it below. <b>Chart pins are off by default</b>; toggle <b>◌ Pattern Zones</b> to see them as shaded runs. A detection is only called HIGH when the analog cluster actually separates - a strong similarity against an unresolved cluster is a regime rhyme, not an identified turn.
       </div>
       <div class="markers-list" id="markersList">
         <div style="color: var(--muted); font-size: 0.75em; text-align: center; padding: 20px;">Loading...</div>
@@ -1852,7 +1852,7 @@
         <div style="color:var(--muted);font-size:0.75em;text-align:center;padding:14px;">Named theses, graded going forward…</div>
       </div>
       <div style="font-size:0.72rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Theses that can't be backtested (too few cycle tops) — proposed reads tracked live and scored as turns print. Edit hypotheses.json to add your own.
+        Theses that can't be backtested (too few cycle tops) - proposed reads tracked live and scored as turns print. Edit hypotheses.json to add your own.
       </div>
     </div>
 
@@ -1988,14 +1988,14 @@ let showPrediction = true;
 // WEEKLY DATE GENERATION (preserved)
 // ═══════════════════════════════════════════════════════════════════════════
 // ═══════════════════════════════════════════════════════════════════════════
-// DAILY TIME-SERIES MODEL (rebuild — replaces the old 2017-2028 weekly grid)
+// DAILY TIME-SERIES MODEL (rebuild - replaces the old 2017-2028 weekly grid)
 // ═══════════════════════════════════════════════════════════════════════════
 // The chart is now a proper Chart.js time series. Every dataset is an array of
 // {x: 'YYYY-MM-DD', y: value} points carrying their own date, so:
 //   - history renders one point PER DAY from chart_history.json (real data),
 //     stops at today, never projects forward
 //     a rolling 2 years (they re-anchor every day as new history lands)
-//   - hover reads date/fg/phase straight off the point — no weekly-index lookup,
+//   - hover reads date/fg/phase straight off the point - no weekly-index lookup,
 //     so F&G/phase show correctly per day
 //   - the x-axis is driven by real dates: pan/zoom is always truthful, and the
 //     1M/3M/6M/1Y/2Y/ALL buttons window the view + adapt tick density.
@@ -2006,7 +2006,7 @@ let histPoints      = [];   // [{x, y, fg, phase, btc}]
 let forecastPoints  = [];   // [{x, y}]
 let daPoints        = [];   // [{x, y}]
 let j6Points        = [];   // [{x, y}]
-// Price projection (BTC/ETH/SOL) — week-indexed, parallel to forecast weeks.
+// Price projection (BTC/ETH/SOL) - week-indexed, parallel to forecast weeks.
 // Populated by fetchPriceProjections(). Used in the chart tooltip to show the
 // projected price for each of the big 3 at the hovered week.
 let PRICE_PROJ   = null;   // mechanical: { assets: {BTC:{weekly_price:[...]}, ...} }
@@ -2266,7 +2266,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
                     const j = projJ ? fmt(projJ[wk]) : null;
                     const d = projD ? fmt(projD[wk]) : null;
                     if (!f && !j && !d) return null;
-                    let s = `  ${label}: ${f || '—'} fc`;
+                    let s = `  ${label}: ${f || '-'} fc`;
                     if (j) s += ` / ${j} j6`;
                     if (d) s += ` / ${d} da`;
                     return s;
@@ -2314,7 +2314,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
     }
   },
   plugins: [{
-    // TODAY marker — dashed vertical line + label at the seam where realized
+    // TODAY marker - dashed vertical line + label at the seam where realized
     // current date (last history point), so it moves forward as new data lands.
     id: 'todayMarker',
     afterDraw: (c) => {
@@ -2583,7 +2583,7 @@ function _bankLine(live, cc) {
 }
 
 async function renderForwardCard(nextMove, phaseCall) {
-  // on the hit rate (from call_cycle.json live_call) — NOT the reads' suggestion. The
+  // on the hit rate (from call_cycle.json live_call) - NOT the reads' suggestion. The
   // reads' next_move is advisory and shows in the read cards. This is the decision.
   const card = document.getElementById('forwardCard');
   if (!card) return;
@@ -2614,7 +2614,7 @@ async function renderForwardCard(nextMove, phaseCall) {
     const word = { up:'Go Long', up_micro:'Long (micro)', down:'Go Short', down_micro:'Short (micro)',
                    flat:'Stay Flat', long:'Go Long', short:'Go Short' }[dir.toLowerCase()] || dir;
     if (labelEl) labelEl.textContent = "EDITORIAL COMMITTED MOVE · ON THE HIT RATE";
-  // COMMITTED — but live_call is the ONLY authority for that judgment. v1 also
+  // COMMITTED - but live_call is the ONLY authority for that judgment. v1 also
   // gated on cd.carried (countdown lags one sweep behind a fresh stamp) and
   // used invented element names (dirEl → ReferenceError → dead card). Real
   // elements, one authority, and a fresh stamp renders the instant it exists.
@@ -2625,7 +2625,7 @@ async function renderForwardCard(nextMove, phaseCall) {
     if (arrowEl) { arrowEl.textContent = '…'; arrowEl.style.color = 'var(--muted)'; }
     if (phaseEl) { phaseEl.textContent = 'Awaiting the call'; phaseEl.style.color = 'var(--muted)'; }
     if (adviceEl) adviceEl.textContent = (live && live.carried)
-      ? `last stance expired and shadow-carries (not a decision)${endTxt} — stamp the next 12h now`
+      ? `last stance expired and shadow-carries (not a decision)${endTxt} - stamp the next 12h now`
       : `no committed call. window closed, stamp the next 12h now`;
     if (barEl) { barEl.style.width = '0%'; }
     return;
@@ -2634,7 +2634,7 @@ async function renderForwardCard(nextMove, phaseCall) {
     arrowEl.style.color = col;
     phaseEl.textContent = word;
     phaseEl.style.color = col;
-    // server-computed) anchored to serverNow() — never the browser-clock stamp+12h, which
+    // server-computed) anchored to serverNow() - never the browser-clock stamp+12h, which
     // both drifted under clock skew AND assumed a fresh 12h the slot model doesn't give.
     let liveHrsLeft = null, elapsedPct = 0;
     const _boundaryIso = live.next_boundary_iso || (cd && cd.next_boundary_iso);
@@ -2687,7 +2687,7 @@ async function renderForwardCard(nextMove, phaseCall) {
     return;
   }
 
-  // No committed call yet — fall back to showing the reads' prediction (advisory) so the
+  // No committed call yet - fall back to showing the reads' prediction (advisory) so the
   // card isn't empty, clearly labeled as the reads' read, not his.
   const nm = nextMove;
   if (!nm || !nm.predicted_phase || nm.predicted_phase === 'Unknown') {
@@ -2704,8 +2704,8 @@ async function renderForwardCard(nextMove, phaseCall) {
   const conv = nm.conviction ? `  ·  ${nm.conviction} conviction` : '';
   phaseEl.textContent = nm.predicted_phase + conv;
   phaseEl.style.color = '';
-  const cf = (nm.confidence_pct != null) ? `${nm.confidence_pct}% confidence — ` : '';
-  const cfLow = (nm.confidence_pct != null && nm.confidence_pct < 40) ? ' (mixed evidence — reason with it)' : '';
+  const cf = (nm.confidence_pct != null) ? `${nm.confidence_pct}% confidence - ` : '';
+  const cfLow = (nm.confidence_pct != null && nm.confidence_pct < 40) ? ' (mixed evidence - reason with it)' : '';
   adviceEl.textContent = cf + sentenceCase(nm.reasoning || '') + cfLow;
   const fpos = PHASE_ORDER.indexOf(nm.predicted_phase);
   if (fpos >= 0) {
@@ -2737,12 +2737,12 @@ function renderPhaseBar(phaseCall, score, nextMove) {
   if (pos < 0) {
     fill.style.width = '0%';
     phaseEl.textContent = 'Awaiting the call';
-    adviceEl.textContent = 'Phase is the editorial to call — it’s pinned to every packet.';
+    adviceEl.textContent = 'Phase is the editorial to call - it’s pinned to every packet.';
     return;
   }
 
   // Light EVERY phase from the bottom up to the current one (the loading-bar look),
-  // not just the current pill — the cycle climbed through all of them.
+  // not just the current pill - the cycle climbed through all of them.
   const pct = ((pos + 1) / PHASE_ORDER.length) * 100;
   fill.style.width = pct.toFixed(1) + '%';
   pills.forEach(p => {
@@ -2842,14 +2842,14 @@ async function fetchNews() {
                        font-size:0.85em;">[${_escapeHtml(i.severity || '?')}]</span>
           ${_escapeHtml(i.headline)}</div>`).join('')}
         <div style="font-size:0.68em;color:var(--muted);margin-top:4px;opacity:.8;">
-          top ${draft.items.length} of ${draft.candidates} live catalyst envelopes — what the pipe is seeing,
+          top ${draft.items.length} of ${draft.candidates} live catalyst envelopes - what the pipe is seeing,
           not what he says it means.</div>
       </div>`;
     };
 
     if (!Array.isArray(items) || !items.length) {
       document.getElementById('newsBody').innerHTML =
-        '<span style="color:var(--muted)">Awaiting the editorial read — surfaces when news actually moves the tape.</span>'
+        '<span style="color:var(--muted)">Awaiting the editorial read - surfaces when news actually moves the tape.</span>'
         + drawDraft('curated rail is empty');
       return;
     }
@@ -2878,7 +2878,7 @@ async function fetchNews() {
       const days = (ageH / 24).toFixed(1);
       html += `<div style="border:1px solid rgba(255,77,106,0.6); background:rgba(255,77,106,0.12);
                     border-radius:6px; padding:7px 9px; margin-bottom:10px; font-size:0.78em; color:var(--red);">
-        ⚠ <b>NEWS READ STALE</b> — last curated <b>${ageH.toFixed(0)}h</b> ago (${days}d).
+        ⚠ <b>NEWS READ STALE</b> - last curated <b>${ageH.toFixed(0)}h</b> ago (${days}d).
         The lines below are <b>history, not today's tape</b>. The floor is ${FLOOR_H}h.
       </div>`;
     }
@@ -2898,12 +2898,12 @@ async function fetchNews() {
     // producer wrote 198 envelopes on the day the card sat at 48h. One read-only
     // line separates a stale curation from a dead pipe.
     html += `<div style="font-size:0.68em;color:var(--muted);margin-top:4px;border-top:1px solid var(--grid);padding-top:5px;">
-      Editorial-curated — <b>not</b> the live news_catalyst feed.
+      Editorial-curated - <b>not</b> the live news_catalyst feed.
       ${ageH != null ? ` Last curated ${ageH < 24 ? ageH.toFixed(0) + 'h' : (ageH/24).toFixed(1) + 'd'} ago.` : ''}`;
     if (d.live_scan && d.live_scan.title) {
       html += `<div style="margin-top:3px;color:var(--muted);">
         live scan: <span style="color:var(--text)">${_escapeHtml(d.live_scan.title)}</span>
-        ${d.live_scan.active_count ? ` <span style="opacity:.7">(${d.live_scan.active_count} active catalysts — the pipe is running)</span>` : ''}
+        ${d.live_scan.active_count ? ` <span style="opacity:.7">(${d.live_scan.active_count} active catalysts - the pipe is running)</span>` : ''}
       </div>`;
     }
     html += `</div>`;
@@ -2938,7 +2938,7 @@ async function fetchPiCycle() {
         <div style="height:100%;width:${pct}%;background:${color};"></div>
       </div>
       <div style="margin-top:6px;font-size:0.75em;color:var(--muted);">
-        111DMA $${Number(d.ma_111).toLocaleString()} vs 2×350DMA $${Number(d.ma_350x2).toLocaleString()}. Fires at 1.0x — calls tops within ~3 days.
+        111DMA $${Number(d.ma_111).toLocaleString()} vs 2×350DMA $${Number(d.ma_350x2).toLocaleString()}. Fires at 1.0x - calls tops within ~3 days.
       </div>`;
   } catch (e) {
     document.getElementById('piCycleBody').innerHTML = '<span style="color:var(--muted)">Pi Cycle updates next sweep.</span>';
@@ -2955,7 +2955,7 @@ async function fetchMechVsJordan() {
     const coins = ['BTC', 'ETH', 'SOL'].filter(c => summary[c]);
     if (!coins.length) throw new Error('empty');
     let html = '';
-    // Jul 19 and the page kept rendering the stale tally as if it were live —
+    // Jul 19 and the page kept rendering the stale tally as if it were live -
     // a frozen meter that LOOKS fresh is the worst kind. Say it out loud.
     try {
       const upd = d._updated ? Date.parse(d._updated) : null;
@@ -2964,7 +2964,7 @@ async function fetchMechVsJordan() {
         if (ageH > 26) {
           const ageTxt = ageH >= 48 ? `${Math.floor(ageH / 24)} days` : `${Math.floor(ageH)}h`;
           html += `<div style="border:1px solid rgba(255,77,106,0.4); background:rgba(255,77,106,0.07); border-radius:6px; padding:6px 8px; margin-bottom:10px; font-size:0.78em; color:var(--red);">
-            ⚠ SCOREBOARD STALE — last updated ${ageTxt} ago. The rounds below are the last graded ones, not today's; treat this panel as history until it advances.
+            ⚠ SCOREBOARD STALE - last updated ${ageTxt} ago. The rounds below are the last graded ones, not today's; treat this panel as history until it advances.
           </div>`;
         }
       }
@@ -2979,7 +2979,7 @@ async function fetchMechVsJordan() {
       const qh = d._queue_health || {};
       if (qh.ok === false) {
         html += `<div style="border:1px solid rgba(255,77,106,0.6); background:rgba(255,77,106,0.12); border-radius:6px; padding:7px 9px; margin-bottom:10px; font-size:0.78em; color:var(--red);">
-          🚨 QUEUE UNHEALTHY — ${_escapeHtml(qh.note || 'snapshots are being evicted before they can grade')}.
+          🚨 QUEUE UNHEALTHY - ${_escapeHtml(qh.note || 'snapshots are being evicted before they can grade')}.
           This is stronger than a stale banner: the board can keep updating while grading is impossible.
         </div>`;
       }
@@ -3010,7 +3010,7 @@ async function fetchMechVsJordan() {
           html += `<div style="font-size:0.7em;color:#f5c518;margin-bottom:8px;padding:6px;
                         background:rgba(245,197,24,0.06);border-left:2px solid #f5c518;">
             battle shape: <b>${Math.round(share * 100)}%</b> of divergences are
-            <b>${_escapeHtml(top[0].replace(/-vs-/, ' vs '))}</b> — the edge here is mostly
+            <b>${_escapeHtml(top[0].replace(/-vs-/, ' vs '))}</b> - the edge here is mostly
             flat-in-chop, not direction against direction.
           </div>`;
         }
@@ -3041,19 +3041,19 @@ async function fetchMechVsJordan() {
           ${dFlat ? ` · <b style="color:#f5c518">${dFlat}</b> of editorial wins are FLAT-in-chop against a mech scratch` : ''}
         </div>` : ''}
         ${dFlat && wd.editorial_won && (dFlat / wd.editorial_won) >= 0.8 ? `<div style="font-size:0.72em;color:#f5c518;margin-top:1px;font-style:italic;">
-          ${Math.round(dFlat / wd.editorial_won * 100)}% of the diverged edge is "he stood still in a quiet tape while the formula stayed long" — not a directional win.
+          ${Math.round(dFlat / wd.editorial_won * 100)}% of the diverged edge is "he stood still in a quiet tape while the formula stayed long" - not a directional win.
         </div>` : ''}`;
       }
       html += `<div style="margin-bottom:10px;">
         <div style="font-weight:600;color:var(--text)">${c}</div>
         <div style="font-size:0.85em;display:flex;justify-content:space-between;">
-          <span style="color:${mColor}">mechanical ${s.mechanical_record} · ${mWr != null ? mWr + '%' : '—'}</span>
-          <span style="color:${jColor}">editorial ${s.editorial_record} · ${jWr != null ? jWr + '%' : '—'}</span>
+          <span style="color:${mColor}">mechanical ${s.mechanical_record} · ${mWr != null ? mWr + '%' : '-'}</span>
+          <span style="color:${jColor}">editorial ${s.editorial_record} · ${jWr != null ? jWr + '%' : '-'}</span>
         </div>
         ${divTxt}
       </div>`;
     }
-    // take its word for it. idk what the battle is"): THE BATTLE, named — this
+    // take its word for it. idk what the battle is"): THE BATTLE, named - this
     // committed/override direction, both scored against what price actually did
     // The card showed lifetime win rates and nine finished receipts, and nothing
     // still act on.
@@ -3111,10 +3111,10 @@ async function fetchMechVsJordan() {
     // 24h later. And the receipts: the last 9 resolved rounds, row by row.
     const recentRounds = (d.resolved || []).slice(-9).reverse();
     if (recentRounds.length) {
-      html += `<div style="margin-top:10px;font-size:0.72em;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Recent rounds — the receipts</div>`;
+      html += `<div style="margin-top:10px;font-size:0.72em;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Recent rounds - the receipts</div>`;
       recentRounds.forEach(g => {
         const dt = g.opened_at ? new Date(g.opened_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-        const mv = (g.moved_pct != null) ? `${g.moved_pct > 0 ? '+' : ''}${g.moved_pct}%` : '—';
+        const mv = (g.moved_pct != null) ? `${g.moved_pct > 0 ? '+' : ''}${g.moved_pct}%` : '-';
         // A round where the tape never moved rendered as a mute "neither", which
         // reads as "both were wrong". It is not - nothing was proven, and those
         // rounds are the MAJORITY here (209 of 300 moved under 1.5%). The word
@@ -3321,7 +3321,7 @@ async function fetchCalledDates() {
       // ── #3: geometry badges - not every extremum is a dated call ──────────
       let badge = '';
       if (st.geometry_pin === 'path_extreme_at_start')
-        badge = `<span style="color:#f5c518;font-size:0.82em"> · path low/high AT THE START — geometry, not a dated call</span>`;
+        badge = `<span style="color:#f5c518;font-size:0.82em"> · path low/high AT THE START - geometry, not a dated call</span>`;
       else if (st.geometry_pin === 'horizon_pin')
         badge = `<span style="color:#f5c518;font-size:0.82em"> · pinned at the far end of the 104w horizon</span>`;
 
@@ -3330,9 +3330,9 @@ async function fetchCalledDates() {
         <div style="font-size:0.85em;">Calling <b>${fmtD(st.latest)}</b>
           <span style="color:var(--muted)">· conviction wk ${wk} (${st.mode_count} of ${denom})</span></div>
         <div style="font-size:0.78em;color:var(--muted)">
-          mean ${fmtD(st.avg)} <span style="opacity:.7">(mean of a bimodal set — not the call)</span>
+          mean ${fmtD(st.avg)} <span style="opacity:.7">(mean of a bimodal set - not the call)</span>
         </div>
-        <div style="font-size:0.8em;color:${driftColor}">${driftTxt}${driftIsClean ? '' : ' <span style="opacity:.7">(endpoint measure — includes the +1d/day calendar walk)</span>'}</div>
+        <div style="font-size:0.8em;color:${driftColor}">${driftTxt}${driftIsClean ? '' : ' <span style="opacity:.7">(endpoint measure - includes the +1d/day calendar walk)</span>'}</div>
       </div>`;
     }
     // #6 / #13: this product has no realization ledger and no staleness banner.
@@ -3340,11 +3340,11 @@ async function fetchCalledDates() {
     if (html) {
       const age = d._updated ? ((serverNow() - Date.parse(d._updated)) / 3600000) : null;
       html += `<div style="font-size:0.68em;color:var(--muted);margin-top:8px;border-top:1px solid var(--grid);padding-top:5px;">
-        these are turn dates on the SCORE curve, not price targets — and nothing grades them when they pass.
+        these are turn dates on the SCORE curve, not price targets - and nothing grades them when they pass.
         ${age != null ? `Updated ${age.toFixed(1)}h ago.${age > 3 ? ' <span style="color:#f5c518">Writer may be stale.</span>' : ''}` : ''}
       </div>`;
     }
-    document.getElementById('calledDatesBody').innerHTML = html || '<span style="color:var(--muted)">Building history — needs a few sweeps.</span>';
+    document.getElementById('calledDatesBody').innerHTML = html || '<span style="color:var(--muted)">Building history - needs a few sweeps.</span>';
   } catch (e) {
     document.getElementById('calledDatesBody').innerHTML = '<span style="color:var(--muted)">Called-date history builds over sweeps.</span>';
   }
@@ -3376,9 +3376,9 @@ async function fetchMa200w() {
     }
     const btc = coins.BTC || {};
     if (btc.ma_200w) {
-      const read = btc.ratio <= 1.05 ? 'AT/BELOW the 4-year floor — generational bottom zone'
-                 : btc.ratio >= 3 ? 'well above floor — late cycle'
-                 : 'above floor — mid cycle';
+      const read = btc.ratio <= 1.05 ? 'AT/BELOW the 4-year floor - generational bottom zone'
+                 : btc.ratio >= 3 ? 'well above floor - late cycle'
+                 : 'above floor - mid cycle';
       html += `<div style="margin-top:8px;font-size:0.75em;color:var(--muted);border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
         BTC 200wk MA: $${Number(btc.ma_200w).toLocaleString()} · price ${read}
       </div>`;
@@ -3390,7 +3390,7 @@ async function fetchMa200w() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// SERVER-ANCHORED CLOCK. The browser clock can be wrong — a skewed local clock
+// SERVER-ANCHORED CLOCK. The browser clock can be wrong - a skewed local clock
 // makes every stamp age and countdown lie. Stamps are authored on the server
 // (flow_cycle, EST), so "now" must be the SERVER's now, not the browser's. We
 // read the server wall clock from the HTTP Date header on a data fetch, adjust
@@ -3418,7 +3418,7 @@ function serverNow() { return Date.now() + SERVER_TIME_OFFSET; }
 // on the free tier, which 429s and blanks the price tiles (the "SOL shows --"
 // symptom). This SERIALIZES CoinGecko requests with a small gap, RETRIES 429/5xx
 // with backoff, and serves the LAST GOOD payload on total failure so a tile
-// never blanks once it has a value. Not a data leak — just resilience.
+// never blanks once it has a value. Not a data leak - just resilience.
 const _cgLastGood = {};
 let _cgChain = Promise.resolve();
 // which urls are currently being served from last-good. Read by the caller to
@@ -3498,7 +3498,7 @@ async function fetchCrypto() {
       if (el) {
         if (worst >= 0.5) {
           el.innerHTML = `<span style="color:#f5c518">live tiles · engine is ${macAgeH != null ? macAgeH.toFixed(1) + 'h' : '?'} behind`
-            + ` (${worstSym} differs ${worst.toFixed(1)}%)</span> — grading and calls use the engine number, not these`;
+            + ` (${worstSym} differs ${worst.toFixed(1)}%)</span> - grading and calls use the engine number, not these`;
           el.style.display = '';
         } else {
           el.innerHTML = `<span style="color:var(--muted)">live tiles · engine snapshot agrees`
@@ -3543,7 +3543,7 @@ async function fetchFearGreed() {
 
 async function fetchGork() {
   // Pinned to the EXACT @gork contract (76ED…pump) via CoinGecko's on-chain
-  // token-price endpoint — immune to CoinGecko's gork / gork-2 id reassignment,
+  // token-price endpoint - immune to CoinGecko's gork / gork-2 id reassignment,
   // which would otherwise silently swap in a $54k namesake for the real ~$2.4M token.
   const CA = '76EDL5qNcte2ZH29quTaFzagXjWAEY83CATEjyA6pump';
   try {
@@ -3568,7 +3568,7 @@ async function fetchGork() {
     _gorkWasCached = !!_cgServedStale[_gorkUrl];
     _gorkRenderAge();
   } catch(e) {
-    // keep the last good $GORK price if we ever had one — only show unavailable
+    // keep the last good $GORK price if we ever had one - only show unavailable
     // when the card has literally never loaded (never overwrite a good value).
     if (document.getElementById('gorkPrice').textContent === '--')
       document.getElementById('gorkMeta').innerHTML = '<span style="color:var(--muted)">Data unavailable</span>';
@@ -3594,7 +3594,7 @@ function _gorkRenderAge() {
     chip.id = 'gorkAgeChip';
     chip.style.cssText = 'font-size:0.72em;color:#f5c518;margin-top:2px;';
     chip.textContent = _gorkWasCached
-      ? `cached — CoinGecko rate-limited, showing last good${mins >= 1 ? ` (${mins < 60 ? Math.round(mins) + 'm' : (mins/60).toFixed(1) + 'h'} old)` : ''}`
+      ? `cached - CoinGecko rate-limited, showing last good${mins >= 1 ? ` (${mins < 60 ? Math.round(mins) + 'm' : (mins/60).toFixed(1) + 'h'} old)` : ''}`
       : `${mins < 60 ? Math.round(mins) + 'm' : (mins/60).toFixed(1) + 'h'} old`;
     el.appendChild(chip);
   } catch (e) {}
@@ -3818,7 +3818,7 @@ async function fetchMacro() {
       }
     }
 
-    // Legacy math — the 4th read
+    // Legacy math - the 4th read
     if (data.blowoff_signal) {
       const e = document.getElementById('legacyRead');
       if (e) { e.textContent = data.blowoff_signal; e.className = 'sig-val ' + data.blowoff_signal.toLowerCase(); }
@@ -3867,7 +3867,7 @@ async function fetchMacro() {
     }).catch(() => {});
 
     // with a clean label, a short value, and WHEN he last called it. The timestamp
-    // is the point — it's the one place you can spot a stale call at a glance (e.g.
+    // is the point - it's the one place you can spot a stale call at a glance (e.g.
     // "Winning Line · forecast · 1d ago" stands out as needing a refresh).
     fetch('data/editorial_calls.json?t=' + Date.now()).then(r => r.json()).then(ec => {
       const calls = (ec && ec.calls) || {};
@@ -3909,7 +3909,7 @@ async function fetchMacro() {
         const c = calls[k] || {};
         const val = fmtEditorialValue(k, c);
         const safeVal = (val === '[object Object]') ? 'Awaiting' : val;
-        const shortVal = safeVal.length > 48 ? safeVal.slice(0, 48) + '…' : (safeVal || '—');
+        const shortVal = safeVal.length > 48 ? safeVal.slice(0, 48) + '…' : (safeVal || '-');
         const label = (k === 'daily_call') ? 'Editorial Daily Call' : pretty(k);
         const a = ago(c.called_at);
         const timeStyle = a.stale
@@ -4218,7 +4218,7 @@ function renderBlowoffDetector(data) {
   });
 
   // Three different products use "top" language and only ONE of them is this
-  // card. The dangerous pair: HUNTING_TOP means BOTTOM IS IN — it is a LONG bias
+  // card. The dangerous pair: HUNTING_TOP means BOTTOM IS IN - it is a LONG bias
   // that shifts the projection analogs and votes long on every coin call. This
   // detector saying "quiet" and the marker saying HUNTING_TOP are both correct
   // and mean opposite things, and the site has never put them in one frame.
@@ -4230,7 +4230,7 @@ function renderBlowoffDetector(data) {
     const fi = mac.flow_index != null ? mac.flow_index : mac.blowoff_score;
     if (fi != null)
       strip.push(`flow index <b>${fi}</b> ${_escapeHtml(mac.flow_index_signal || mac.blowoff_signal || '')}
-        <span style="opacity:.7">(euphoria ladder — a different instrument from this card)</span>`);
+        <span style="opacity:.7">(euphoria ladder - a different instrument from this card)</span>`);
     const cyc = ((typeof PRICE_PROJ !== 'undefined' && PRICE_PROJ) || {}).cycle_position || {};
     if (cyc.marker) {
       const isTopHunt = String(cyc.marker).includes('TOP');
@@ -4260,7 +4260,7 @@ function renderBlowoffDetector(data) {
       const bt = (typeof BLOWOFF_BACKTEST !== 'undefined' && BLOWOFF_BACKTEST) || {};
       if (bt.verdict && bt.verdict !== 'CALIBRATED') {
         document.getElementById('blowoffFootnote').innerHTML =
-          `⚠ <strong style="color:#f5c518">STRICT GATE ${_escapeHtml(bt.verdict)}</strong> — ` +
+          `⚠ <strong style="color:#f5c518">STRICT GATE ${_escapeHtml(bt.verdict)}</strong> - ` +
           `${_escapeHtml(bt.verdict_note || '')} Read "quiet" as "the detector said nothing", not as "no blow-off is forming".`;
       }
     } catch (e) {}
@@ -4353,7 +4353,7 @@ function _showZoneCard(z, ev) {
       ['Pattern', _humanName(L.pattern_type)],
       ['Read', _humanName(L.detection_kind)],
     ],
-    text: [L.headline, L.narrative].filter(Boolean).join(' — '),
+    text: [L.headline, L.narrative].filter(Boolean).join(' - '),
   }, ev);
 }
 function renderMarkersOnChart() {
@@ -4587,7 +4587,7 @@ setInterval(_chartGuard(() => {
 }), 300000);
 
 async function renderMarkersFeed() {
-  // chart stay data (renderMarkersOnChart, untouched) — this feed is his read on them.
+  // chart stay data (renderMarkersOnChart, untouched) - this feed is his read on them.
   const list = document.getElementById('markersList');
   if (!list) return;
   try {
@@ -4629,7 +4629,7 @@ async function renderMarkersFeed() {
           </div>
           ${mk.tier_cap_reason ? `<div style="font-size:0.7em;color:var(--muted);margin-top:2px;font-style:italic;">${_escapeHtml(mk.tier_cap_reason)}</div>` : ''}
           ${mk.detection_kind === 'regime_rhyme' ? `<div style="font-size:0.7em;color:#f5c518;margin-top:2px;">
-            regime rhyme — which FAMILY of turns today resembles, not an identified one</div>` : ''}
+            regime rhyme - which FAMILY of turns today resembles, not an identified one</div>` : ''}
         </div>`;
       }
     } catch (e) {}
@@ -4648,7 +4648,7 @@ async function renderMarkersFeed() {
         the editorial read${jAge != null ? ` · ${jAge < 24 ? jAge.toFixed(0) + 'h' : (jAge / 24).toFixed(1) + 'd'} ago` : ''}</div>`
       + (jStale ? `<div style="border:1px solid rgba(255,77,106,0.6);background:rgba(255,77,106,0.12);
              border-radius:4px;padding:6px;margin-bottom:6px;font-size:0.74em;color:var(--red);">
-           ⚠ <b>READ IS STALE</b> — ${(jAge / 24).toFixed(1)}d old. The engine above has kept stamping the whole time.</div>`
+           ⚠ <b>READ IS STALE</b> - ${(jAge / 24).toFixed(1)}d old. The engine above has kept stamping the whole time.</div>`
          : jAmber ? `<div style="font-size:0.72em;color:#f5c518;margin-bottom:5px;">read is ${jAge.toFixed(0)}h old</div>` : '');
     list.innerHTML = strip + jHdr + lines.map(line =>
       `<div class="marker-item" style="${jStale ? 'opacity:0.65;' : ''}"><div class="mt-headline" style="line-height:1.5;">${line}</div></div>`
@@ -4803,7 +4803,7 @@ async function fetchIndicatorHistory() {
 // ═══════════════════════════════════════════════════════════════════════════
 function renderInflation(m) {
   // CPI updates MONTHLY. Show the 3m CHANGE (the signal), never the level (which only
-  // ever goes up and therefore tells you nothing). And say plainly when it last printed —
+  // ever goes up and therefore tells you nothing). And say plainly when it last printed -
   // a slow variable rendered as if it were live is a lie by omission.
   const el = document.getElementById('cpiChg');
   const sub = document.getElementById('cpiRegime');
@@ -4836,7 +4836,7 @@ async function fetchRotation() {
     }[stage] || 'var(--text)';
     const sol = d.sol_btc_divergence_pct, eth = d.eth_btc_divergence_pct;
     const bar = (v) => {
-      if (v == null) return '—';
+      if (v == null) return '-';
       const c = v >= 8 ? 'var(--green)' : v <= -3 ? 'var(--red)' : 'var(--muted)';
       return `<span style="color:${c}">${v > 0 ? '+' : ''}${v}%</span>`;
     };
@@ -4882,7 +4882,7 @@ async function fetchHypotheses() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// PATTERN ENGINE — live matcher. Shows PROVEN patterns firing on today's macro
+// PATTERN ENGINE - live matcher. Shows PROVEN patterns firing on today's macro
 // bins (>=5 separate historical turns) highlighted, plus THIN/unproven matches
 // muted. Honest by design: only proven patterns get a real voice.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -4912,20 +4912,20 @@ async function fetchDiscoveries() {
         </div>`).join('');
     }
     if (watching.length) {
-      html += `<div style="font-size:0.7em;color:var(--muted);margin:8px 0 4px;">Also matching today (unproven — watching, no live voice):</div>`;
+      html += `<div style="font-size:0.7em;color:var(--muted);margin:8px 0 4px;">Also matching today (unproven - watching, no live voice):</div>`;
       html += watching.slice(0,4).map(p => `
         <div class="discovery-item" style="opacity:0.55;">
           <div class="ddesc" style="font-size:0.8em;">${p.description || ''}</div>
         </div>`).join('');
     }
     if (!firing.length && !watching.length) {
-      const nMined = (d.mined_count != null ? d.mined_count : '—');
-      const nProven = (d.proven_count != null ? d.proven_count : '—');
+      const nMined = (d.mined_count != null ? d.mined_count : '-');
+      const nProven = (d.proven_count != null ? d.proven_count : '-');
       html = `<div style="color:var(--muted);font-size:0.72em;padding:12px;line-height:1.5;">
         <div style="color:var(--text);margin-bottom:6px;">No pattern matches today's conditions.</div>
         <div>${nMined} pattern(s) mined from history · ${nProven} proven (5+ separate turns) · 0 matching now.</div>
         <div style="margin-top:6px;">This is the engine working, not failing. A pattern fires only when today's factor
-        bins <em>actually match</em> the historical setup. It stays quiet rather than guess — that was the whole point.
+        bins <em>actually match</em> the historical setup. It stays quiet rather than guess - that was the whole point.
         As history accrues, thin patterns either graduate or die.</div>
       </div>`;
     }
@@ -5010,7 +5010,7 @@ async function loadSummary() {
   summaryIdx = 0;
 
   if (summaryKeys.length === 0) {
-    document.getElementById('summaryBody').textContent = 'No summaries yet — Editorial will commit daily.';
+    document.getElementById('summaryBody').textContent = 'No summaries yet - Editorial will commit daily.';
     document.getElementById('summaryDate').textContent = 'Pending';
     return;
   }
@@ -5042,7 +5042,7 @@ function setTimeframe(days) {
   const xScale = chart.options.scales.x;
 
   if (days === 0) {
-    // ALL — full history through full 2yr forecast. Yearly-ish labels.
+    // ALL - full history through full 2yr forecast. Yearly-ish labels.
     chart.resetZoom();
     xScale.min = undefined; xScale.max = undefined;
     xScale.time.unit = undefined;       // let Chart.js auto-pick (lands ~year/quarter)
@@ -5106,7 +5106,7 @@ async function loadChartHistory() {
       .filter(p => new Date(p.date + 'T00:00:00') <= todayCutoff)
       .sort((a, b) => new Date(a.date) - new Date(b.date));
 
-    // Build {x, y, fg, phase, btc} point objects — one per day. Each point carries
+    // Build {x, y, fg, phase, btc} point objects - one per day. Each point carries
     // its own metadata so the tooltip reads date/score/F&G/phase directly off it.
     histPoints = clean.map(p => ({
       x: p.date, y: p.index,
@@ -5128,7 +5128,7 @@ async function loadChartHistory() {
     _buildCyclePct(clean);             // FC-36: own-cycle percentile model (async, cached turns)
     chart.update('none');
 
-    // Predictions depend on CHART_TODAY for their seam — refresh them now that it's set.
+    // Predictions depend on CHART_TODAY for their seam - refresh them now that it's set.
     if (typeof fetchForecastCurve === 'function') fetchForecastCurve();
     if (typeof fetchJ6Curve === 'function') fetchJ6Curve();
   } catch(e) { console.log('chart history load failed', e); }
@@ -5164,7 +5164,7 @@ function renderAnnotations(shapes) {
 
   // Clear old annotator shapes (keep AI markers + dynamic peak markers).
   // with dynamic forecast_next_top/forecast_next_bottom/da_next_top/da_next_bottom
-  // — those need preservation on annotation refresh just like AI markers.
+  // - those need preservation on annotation refresh just like AI markers.
   // annotations button did not exist; the moment H1 wires it, a refresh would
   // FC-36: delete only the shapes this renderer created last time, so pins, zones,
   // cycles, calls, drawings and the peak dots are never wiped by a Editorial refresh.
@@ -5345,14 +5345,14 @@ function renderAnnotations(shapes) {
 }
 
 // 
-// Why: it was reading forecast_v2.json — a stale/zombie file we couldn't trace to
+// Why: it was reading forecast_v2.json - a stale/zombie file we couldn't trace to
 // any active flow_cycle.py code path. Two competing forecast systems (forecast_v2.json
 // and forecast_curve.json) were both writing to the chart's prediction dataset,
 // visible forecast didn't match the DA inverse.
 // 
 // Single source of truth is now forecast_curve.json via fetchForecastCurve() below.
 // If forecast_v2.json reappears in flow_cycle_site/data/, that means there's a zombie
-// process (older flow_cycle.py instance, scheduled task, etc.) still writing it —
+// process (older flow_cycle.py instance, scheduled task, etc.) still writing it -
 // identify and kill that process. The chart no longer reads it either way.
 
 function toggleAnnotationsBtn() {
@@ -5514,7 +5514,7 @@ async function fetchTrackRecord() {
       const dirWord = v => {
         const m = { up:'Up', down:'Down', flat:'Flat', up_micro:'Up (micro)', down_micro:'Down (micro)',
                     long:'Up', short:'Down' };
-        return m[v] || v || '—';
+        return m[v] || v || '-';
       };
       // calls, it's here, not hidden until the 12h resolves. Read from call_cycle.json's
       // live_call + countdown. Flips to a graded ✓/✗ row (below) when the window closes or
@@ -5525,7 +5525,7 @@ async function fetchTrackRecord() {
         if (ccRes.ok) {
           const cc = await ccRes.json();
           const live = cc.live_call;
-          // row rendered the very same dead stance as LIVE — with the SLOT's
+          // row rendered the very same dead stance as LIVE - with the SLOT's
           // countdown (10h) borrowed as if the expired call owned it, because
           // window_start_iso resets on every carry. One fact, two answers. The
           // row now speaks the card's language: three explicit states, and only
@@ -5538,7 +5538,7 @@ async function fetchTrackRecord() {
           const slotTxt = '';
           const slotEndTxt = (ccCd && ccCd.hours_left != null) ? ` · ${ccCd.hours_left}h left in last window` : '';
           if (live && live.direction && !isCarried) {
-            // FRESH STAMP — the only state that is genuinely LIVE.
+            // FRESH STAMP - the only state that is genuinely LIVE.
             // Countdown ticks against the call's own window end (next_boundary_iso),
             // not a hardcoded stamp+12h. A spent-bullet restamp inherits the remainder
             // (window_hours / decision_clock.end). Hardcoding 12h here painted a fresh
@@ -5566,7 +5566,7 @@ async function fetchTrackRecord() {
                 <span style="color:#4f9eff; font-weight:700; min-width:18px; text-align:center;" title="grading in progress">⏱</span>
               </div>
               <div style="font-size:0.68em; color:var(--muted); padding:0 8px 6px; ">
-                Pending — grades when this window closes, or instantly if he spends the bullet. unused reset is a miss if a first wave already printed.
+                Pending - grades when this window closes, or instantly if he spends the bullet. unused reset is a miss if a first wave already printed.
                 <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em;
                              background:${revUsed ? 'rgba(255,77,106,0.12)' : 'rgba(0,229,160,0.12)'};
                              color:${revUsed ? '#ff4d6a' : '#00e5a0'};">
@@ -5594,11 +5594,11 @@ async function fetchTrackRecord() {
                   const driftChip = (drift == null) ? '' : `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(79,158,255,0.10); color:#4f9eff;">drift ${drift >= 0 ? '+' : ''}${Number(drift).toFixed(2)}% vs open</span>`;
                   return pkChip + bankChip + chkChip + driftChip;
                 })()}
-                ${revUsed && live.is_revision ? `<span style="color:var(--muted);"> — interim grade LOCKED on the call this replaced; this one rides its remaining ${live.window_hours != null ? live.window_hours + 'h' : 'window'}, then grades.</span>` : ''}
-                ${revUsed && !live.is_revision ? '<span style="color:var(--muted);"> — revision already used this window; this call stands to the boundary.</span>' : ''}
+                ${revUsed && live.is_revision ? `<span style="color:var(--muted);"> - interim grade LOCKED on the call this replaced; this one rides its remaining ${live.window_hours != null ? live.window_hours + 'h' : 'window'}, then grades.</span>` : ''}
+                ${revUsed && !live.is_revision ? '<span style="color:var(--muted);"> - revision already used this window; this call stands to the boundary.</span>' : ''}
               </div>`;
           } else if (live && live.direction && isCarried) {
-            // CARRIED — a stance held past its decision window. Shadow-graded,
+            // CARRIED - a stance held past its decision window. Shadow-graded,
             // excluded from the hit rate, and NOT a call. No grading countdown:
             // this stance no longer owns a window to count down.
             pendingHtml = `
@@ -5606,19 +5606,19 @@ async function fetchTrackRecord() {
                 <span style="color:#f5c518; min-width:48px; font-weight:700;">EXPIRED</span>
                 <span style="color:#cbd5e0; flex:1;">Last stance <b>${dirWord(live.direction)}</b> <span style="color:var(--muted);font-size:0.85em;">· stamped ${madeAt} · window closed, already graded</span></span>
                 <span style="color:var(--muted); min-width:90px; text-align:right; font-size:0.9em;">Not counted</span>
-                <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="legacy carried row — the carry was abolished 2026-07-27. A closed window grades once and stops; it is never re-graded.">◌</span>
+                <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="legacy carried row - the carry was abolished 2026-07-27. A closed window grades once and stops; it is never re-graded.">◌</span>
               </div>
               <div style="font-size:0.68em; color:var(--muted); padding:0 8px 6px; ">
-                Awaiting the call — his last stance expired and shadow-carries${slotTxt}${slotEndTxt}. A fresh stamp replaces this row and fills the committed-move card the moment it lands.
+                Awaiting the call - his last stance expired and shadow-carries${slotTxt}${slotEndTxt}. A fresh stamp replaces this row and fills the committed-move card the moment it lands.
               </div>`;
           } else {
-            // AWAITING — no stance at all for this slot. Silence about the
+            // AWAITING - no stance at all for this slot. Silence about the
             // current slot is its own kind of lie; say it out loud.
             pendingHtml = `
               <div style="display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid rgba(160,174,192,0.2); font-size:0.8em; background:rgba(160,174,192,0.05); border-radius:6px; padding-left:8px; margin-bottom:4px;">
                 <span style="color:var(--muted); min-width:48px; font-weight:700;">AWAITING</span>
                 <span style="color:#cbd5e0; flex:1;">No committed call yet <span style="color:var(--muted);font-size:0.85em;">· awaiting the editorial stamp</span></span>
-                <span style="color:var(--muted); min-width:90px; text-align:right; font-size:0.9em;">${(ccCd && ccCd.hours_left != null) ? ccCd.hours_left + 'h left' : '—'}</span>
+                <span style="color:var(--muted); min-width:90px; text-align:right; font-size:0.9em;">${(ccCd && ccCd.hours_left != null) ? ccCd.hours_left + 'h left' : '-'}</span>
                 <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="no call stamped for this slot">…</span>
               </div>
               <div style="font-size:0.68em; color:var(--muted); padding:0 8px 6px; ">
@@ -5641,12 +5641,12 @@ async function fetchTrackRecord() {
             <div style="display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8em; opacity:0.45;">
               <span style="color:var(--muted); min-width:48px;">${odt}</span>
               <span style="color:var(--muted); flex:1; font-style:italic;">${(r.label || 'flow offline, no call')}</span>
-              <span style="color:var(--muted); min-width:56px; text-align:right;">—</span>
-              <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="offline day — not graded, not counted">⏻</span>
+              <span style="color:var(--muted); min-width:56px; text-align:right;">-</span>
+              <span style="color:var(--muted); font-weight:700; min-width:18px; text-align:center;" title="offline day - not graded, not counted">⏻</span>
             </div>`;
           }
           const pct = (r.actual_pct !== null && r.actual_pct !== undefined)
-            ? `${r.actual_pct > 0 ? '+' : ''}${r.actual_pct}%` : '—';
+            ? `${r.actual_pct > 0 ? '+' : ''}${r.actual_pct}%` : '-';
           // The score column is the CLOSE - what he is graded on. This is the best
           // the window ever offered in his direction. A miss with a strong peak is
           // a timing problem; a miss with no peak is a read problem, and the close
@@ -5669,7 +5669,7 @@ async function fetchTrackRecord() {
                         ? r.peak_favoured_pct : Math.abs(pk);
             peakTitle = `best the window offered in his direction: ${pk > 0 ? '+' : ''}${pk}%`
               + ` (${fav >= 0 ? fav : 0}% his way)`
-              + (gb > 0.3 ? ` — gave back ${gb}pp by the close` : '')
+              + (gb > 0.3 ? ` - gave back ${gb}pp by the close` : '')
               + (r.path_verdict ? ` (${String(r.path_verdict).replace(/_/g, ' ')})` : '');
           } else if (hasSw) {
             // A flat call has no direction, so it has no peak. What matters is the
@@ -5680,11 +5680,11 @@ async function fetchTrackRecord() {
             const rt = !!r.flat_round_trip;
             const swCol = rt ? '#ff4d6a' : (sw >= 0.5 ? '#f5c518' : 'var(--muted)');
             peakStr = `<span style="color:${swCol}">sw ±${sw}%</span>`;
-            peakTitle = `FLAT call — no direction, so no peak. Widest the window got from the open: ±${sw}%.`
-              + (rt ? ' ROUND TRIP: it closed quiet but was never actually still — the grade flatters this one.'
+            peakTitle = `FLAT call - no direction, so no peak. Widest the window got from the open: ±${sw}%.`
+              + (rt ? ' ROUND TRIP: it closed quiet but was never actually still - the grade flatters this one.'
                     : (sw < 0.5 ? ' Genuinely still.' : ' It moved, and the close reflects it.'));
           } else {
-            peakTitle = 'peak not recorded — this call was graded before path tracking existed';
+            peakTitle = 'peak not recorded - this call was graded before path tracking existed';
           }
           const dt = r.date ? new Date(r.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
           const bulletChip = (r.bullet_status === 'unused')
@@ -5695,7 +5695,7 @@ async function fetchTrackRecord() {
           return `
             <div style="display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8em;">
               <span style="color:var(--muted); min-width:48px;">${dt}</span>
-              <span style="color:#cbd5e0; flex:1;">Called <b>${dirWord(r.predicted)}</b>${(r.slot || '').includes('carried') ? ' <span style="font-size:0.78em; color:var(--muted); border:1px solid rgba(255,255,255,0.12); border-radius:4px; padding:0 4px;" title="LEGACY: a stance auto-re-graded past its window under the old carry rule. Abolished 2026-07-27 — a closed window now grades once and stops. Never counted toward the rate.">carried</span>' : ''}${(r.slot || '').includes('rev') ? ' <span style="font-size:0.78em; color:#4f9eff;" title="graded early on revision">rev</span>' : ''}${bulletChip}</span>
+              <span style="color:#cbd5e0; flex:1;">Called <b>${dirWord(r.predicted)}</b>${(r.slot || '').includes('carried') ? ' <span style="font-size:0.78em; color:var(--muted); border:1px solid rgba(255,255,255,0.12); border-radius:4px; padding:0 4px;" title="LEGACY: a stance auto-re-graded past its window under the old carry rule. Abolished 2026-07-27 - a closed window now grades once and stops. Never counted toward the rate.">carried</span>' : ''}${(r.slot || '').includes('rev') ? ' <span style="font-size:0.78em; color:#4f9eff;" title="graded early on revision">rev</span>' : ''}${bulletChip}</span>
               <span style="color:var(--muted); min-width:56px; text-align:right;">${pct}</span>
               <span style="min-width:62px; text-align:right; font-size:0.92em;" title="${peakTitle}">${peakStr}</span>
               <span style="color:${gradeColor[g] || 'var(--muted)'}; font-weight:700; min-width:18px; text-align:center;">${gradeIcon[g] || ''}</span>
@@ -5730,10 +5730,10 @@ async function fetchFalsificationChecklist() {
       call = (ec && ec.calls && ec.calls.falsification) || null;
     }
     if (!call || !call.value || !String(call.value).trim()) {
-      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call — this panel is his to write.</div>';
+      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call - this panel is his to write.</div>';
       return;
     }
-    // His note — split on blank lines / newlines into distinct conditions.
+    // His note - split on blank lines / newlines into distinct conditions.
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
     listEl.innerHTML = lines.map((line) => `
         <div style="margin-bottom:12px; padding:10px; background:rgba(255,77,106,0.04); border-left:2px solid #ff4d6a;">
@@ -5754,7 +5754,7 @@ async function fetchConfirmation() {
       call = (ec && ec.calls && ec.calls.confirmation) || null;
     }
     if (!call || !call.value || !String(call.value).trim()) {
-      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call — this panel is his to write.</div>';
+      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call - this panel is his to write.</div>';
       return;
     }
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
@@ -5777,7 +5777,7 @@ async function fetchMarketDrivers() {
     const d = await res.json();
     const drivers = d.market_drivers || [];
     if (!drivers.length) {
-      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px; font-style:italic;">Awaiting the editorial read on this regime — the drivers here are his editorial call, not a formula.</div>';
+      listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px; font-style:italic;">Awaiting the editorial read on this regime - the drivers here are his editorial call, not a formula.</div>';
       return;
     }
     listEl.innerHTML = drivers.map((dr, i) => {
@@ -5814,7 +5814,7 @@ async function fetchMarketDrivers() {
     const anyJordan = drivers.some(d => d.source === 'editorial');
     if (!anyJordan) {
       listEl.insertAdjacentHTML('beforeend',
-        `<div style="font-size:0.62em; color:var(--muted); margin-top:6px; opacity:0.7;">Computed from factor data — awaiting the editorial call</div>`);
+        `<div style="font-size:0.62em; color:var(--muted); margin-top:6px; opacity:0.7;">Computed from factor data - awaiting the editorial call</div>`);
     }
   } catch(e) { console.log('market drivers fetch failed', e); }
 }
@@ -5865,7 +5865,7 @@ async function fetchInvariants() {
       const pm = data.pool_mix || {};
       if (pm.top_total)
         meth.push(`top pool: <b>${pm.cycle_top}</b> cycle_top of ${pm.top_total}
-          <span style="color:#f5c518">(the rest are intermediate tops — "Top-Cycle" oversells this)</span>`);
+          <span style="color:#f5c518">(the rest are intermediate tops - "Top-Cycle" oversells this)</span>`);
       // the ONLY live consumer of this file
       const fc = (typeof FORECAST_CURVE !== 'undefined' && FORECAST_CURVE) || {};
       if (fc.invariant_confidence_mult != null)
@@ -5874,7 +5874,7 @@ async function fetchInvariants() {
       if (data.updated_at || data._updated) {
         const ts = Date.parse(data.updated_at || data._updated);
         const ageH = (serverNow() - ts) / 3600000;
-        meth.push(`updated ${ageH.toFixed(1)}h ago` + (ageH > 3 ? ' <span style="color:#f5c518">— writer may be stale</span>' : ''));
+        meth.push(`updated ${ageH.toFixed(1)}h ago` + (ageH > 3 ? ' <span style="color:#f5c518"> - writer may be stale</span>' : ''));
       }
       if ((data.rows_where_rules_disagree || []).length)
         meth.push(`<span style="color:#f5c518">${data.rows_where_rules_disagree.length} factor(s) fire under the OLD mean-based rule but not the range rule</span>`);
@@ -5889,7 +5889,7 @@ async function fetchInvariants() {
           <div style="margin-top:2px;">${_escapeHtml(data.editorial_read)}</div>
           <div style="font-size:0.9em;opacity:.7;margin-top:2px;">
             ${data.editorial_read_age_hours != null ? `${data.editorial_read_age_hours}h ago` : ''}
-            ${data.editorial_read_stale ? ' <span style="color:#f5c518">— stale</span>' : ''}
+            ${data.editorial_read_stale ? ' <span style="color:#f5c518"> - stale</span>' : ''}
             · he answers a different question from the mechanical list below</div>`;
         jEl.style.display = 'block';
       }
@@ -5928,7 +5928,7 @@ async function fetchDataGaps() {
     // Hiding the card at count 0 turns blindness into the same pixels as
     //
     // Two facts survive a zero count and both matter: pipes that are wired and
-    // returning nothing, and factors that are live but on no fingerprint — the
+    // returning nothing, and factors that are live but on no fingerprint - the
     // latter can NEVER become invariants, which is the whole point of this
     // registry. Neither is a gap in the old sense; neither is done.
     const dry = data.wired_but_dry || [];
@@ -5940,10 +5940,10 @@ async function fetchDataGaps() {
           listEl.innerHTML = `<div style="font-size:0.78em;color:var(--muted);line-height:1.6;">
             <b style="color:var(--green)">0 open gaps</b>
             ${dry.length ? ` · <b style="color:#f5c518">${dry.length} wired but dry</b>
-              <span style="opacity:.8">(${dry.map(d => _escapeHtml(d.name)).join(', ')} — the pipe exists and returned nothing this sweep)</span>` : ''}
+              <span style="opacity:.8">(${dry.map(d => _escapeHtml(d.name)).join(', ')} - the pipe exists and returned nothing this sweep)</span>` : ''}
             ${orphan.length ? `<div style="margin-top:4px;"><b style="color:#f5c518">${orphan.length} live but on no fingerprint</b>
               <span style="opacity:.8">(${orphan.slice(0, 6).map(o => _escapeHtml(o)).join(', ')}${orphan.length > 6 ? ` +${orphan.length - 6}` : ''})
-              — measured every sweep and unable to become invariants until they are backfilled onto the fingerprint set</span></div>` : ''}
+              - measured every sweep and unable to become invariants until they are backfilled onto the fingerprint set</span></div>` : ''}
           </div>`;
         } else {
           cardEl.style.display = '';
@@ -6001,12 +6001,12 @@ const PEAK_LINE_DASH = [4, 4];
 // projections. Returns {date, value} for consistent use in annotations.
 // ── REAL TURNING-POINT FINDERS ────────────────────────────────────────────
 // A "turn" is a point the curve descends INTO and climbs OUT of (a true local
-// min), or rises into and falls out of (true local max) — NOT the curve's
+// min), or rises into and falls out of (true local max) - NOT the curve's
 // starting edge. The old findAbsoluteMin grabbed the single lowest value, which
 // is the START of a rising curve, so it perpetually mislabeled "now" as a bottom
 // that slides forward daily. These require the extremum to be genuinely interior:
 // the curve must move AWAY from it on both sides by a real margin. If a rising
-// curve has no interior low, there is NO upcoming bottom — return null, and the
+// curve has no interior low, there is NO upcoming bottom - return null, and the
 // caller shows nothing (we're past the bottom, hunting the top).
 function _toSeries(arr, startIdx) {
   // normalize both modes to [{idx, value, date?}]
@@ -6073,7 +6073,7 @@ function findAbsoluteMax(arr, startIdx) {
       if (!best || item.y > best.y) best = item;
     }
     // midnight (matching anchorDate). Without this, peakDate stayed a string and
-    // _formatPeakDate(...).toLocaleDateString() threw — silently killing the whole
+    // _formatPeakDate(...).toLocaleDateString() threw - silently killing the whole
     // Next-Turns panel (left it stuck on "Awaiting forecast data"). weeksOut also
     // went NaN (string minus Date).
     return best ? { date: (typeof best.x === 'string' ? new Date(best.x + 'T00:00:00') : best.x), value: best.y } : null;
@@ -6438,19 +6438,19 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
   // longer matched the lines actually drawn.
   //
   // Now there is ONE source of truth: the same module globals the chart datasets
-  // are assigned from — `prediction`, `devilsAdvocate`, `j6Line`. We ignore any
+  // are assigned from - `prediction`, `devilsAdvocate`, `j6Line`. We ignore any
   // passed arrays and always read the live globals, so every dot lands exactly on
   // the line it belongs to, and re-rendering after ANY line update is correct.
   if (!chart) return;
   // The annotation plugin drives the on-chart peak DOTS. If it's not loaded, we
-  // still want the Next Turns PANEL to populate — so don't bail the whole function;
+  // still want the Next Turns PANEL to populate - so don't bail the whole function;
   // just skip the dot-drawing where `ann` would be used. _hasAnn gates those.
   const _hasAnn = !!(chart.options.plugins && chart.options.plugins.annotation);
   if (typeof startIdx === 'number' && startIdx >= 0) _lastStartIdx = startIdx;
   startIdx = _lastStartIdx;
 
   // Resolve the arrays FIRST (must be declared before the usingObjects check
-  // below references them — otherwise it's a temporal-dead-zone ReferenceError
+  // below references them - otherwise it's a temporal-dead-zone ReferenceError
   // that silently kills this whole function and leaves "Awaiting forecast data").
   // Prefer explicitly passed arrays (new object time-series from fetch*Curve),
   // fall back to globals. Supports both legacy flat and new {x:date, y} objects.
@@ -6499,7 +6499,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
   const weeksFor = (peakIdx) => Math.max(0, peakIdx - (startIdx || 0));
   const dateFor = (weeks) => new Date(anchorDate.getTime() + weeks * 7 * 24 * 3600 * 1000);
 
-  // Forecast turns (real interior extrema — not the rising-edge "now")
+  // Forecast turns (real interior extrema - not the rising-edge "now")
   const fcMax = findTurnMax(forecastArr, startIdx);
   const fcMin = findTurnMin(forecastArr, startIdx);
   if (fcMax) {
@@ -6660,7 +6660,7 @@ function renderEmpireReadPanel(data) {
   const fc = data.forecast || {};
   const hr = data.horse_race || {};
 
-  // 1. Status badge — show last updated time + amplitude_blend confidence indicator
+  // 1. Status badge - show last updated time + amplitude_blend confidence indicator
   const status = document.getElementById('empireReadStatus');
   if (status) {
     const updated = data._updated ? new Date(data._updated) : null;
@@ -6674,11 +6674,11 @@ function renderEmpireReadPanel(data) {
   const reasoningEl = document.getElementById('empireReadReasoning');
   const headlineEl = document.getElementById('empireReadHeadline');
   if (tilesEl && reasoningEl && headlineEl) {
-    // sniper tiles removed — they exposed what the other bots are doing (the
+    // sniper tiles removed - they exposed what the other bots are doing (the
     // one public-facing call). Single centered tile, mapped to plain language.
     // front-running decision), not the mechanical phase-lookup. Leverage = his per-sweep
     // forward call now, so his committed move IS the leverage direction. The mechanical
-    // phase-read still shows as a SECONDARY line so divergence is visible + labeled — when
+    // phase-read still shows as a SECONDARY line so divergence is visible + labeled - when
     // he front-runs against the tape ("mechanical says short, he's committed long"), that's
     // signal, not a contradiction. Reads call_cycle.json for his live call.
     (async () => {
@@ -6738,7 +6738,7 @@ function renderEmpireReadPanel(data) {
       if (nm.confidence_pct != null) {
         const cf = nm.confidence_pct;
         const cfColor = cf >= 66 ? 'var(--green)' : cf >= 40 ? 'var(--yellow)' : 'var(--muted)';
-        const cfNote = cf < 40 ? ' — mixed evidence, reason with it' : '';
+        const cfNote = cf < 40 ? ' - mixed evidence, reason with it' : '';
         confLine = `<span style="color:${cfColor};font-size:0.82em;margin-left:10px;">${cf}% confidence${cfNote}</span>`;
       }
       nextMoveRow = `
@@ -6762,7 +6762,7 @@ function renderEmpireReadPanel(data) {
       ${_ctxBox('7-Day Outlook', _outlookHtml(fc))}
       ${_ctxBox('The Race', _formatHorseRace(hr))}
     `;
-    // full-width next-move row after the grid — dedicated container so it never stacks
+    // full-width next-move row after the grid - dedicated container so it never stacks
     let nmContainer = document.getElementById('empireNextMoveRow');
     if (!nmContainer) {
       nmContainer = document.createElement('div');
@@ -6847,33 +6847,33 @@ function _escapeHtml(s) {
     .replace(/"/g, '&quot;');
 }
 
-// Recommendation tile color logic — green for longs, red for shorts, neutral for everything else
+// Recommendation tile color logic - green for longs, red for shorts, neutral for everything else
 function _leverageTile(mechValue, jordanCall, tr) {
   // per-sweep front-run). The mechanical phase-lookup shows as a labeled secondary line so
   // you can SEE when he diverges from the tape (which is itself a signal). If he hasn't
   // committed a call yet, fall back to showing the mechanical read as the headline.
   const mechMap = {
-    short_small: ['Go Short — Cautious', '#ff4d6a'], short_large: ['Go Short — Heavy', '#ff4d6a'],
+    short_small: ['Go Short - Cautious', '#ff4d6a'], short_large: ['Go Short - Heavy', '#ff4d6a'],
     short: ['Go Short', '#ff4d6a'],
-    long_small: ['Go Long — Cautious', '#00e5a0'], long_large: ['Go Long — Heavy', '#00e5a0'],
+    long_small: ['Go Long - Cautious', '#00e5a0'], long_large: ['Go Long - Heavy', '#00e5a0'],
     long: ['Go Long', '#00e5a0'],
     flat: ['Stay Flat', 'var(--yellow)'], neutral: ['Stay Flat', 'var(--yellow)'],
     out: ['Stay Out', 'var(--muted)'],
   };
   const mv = (mechValue || '').toLowerCase();
-  const [mechText, mechColor] = mechMap[mv] || [_escapeHtml(mechValue || '—'), 'var(--muted)'];
+  const [mechText, mechColor] = mechMap[mv] || [_escapeHtml(mechValue || '-'), 'var(--muted)'];
 
   let headText, headColor, jDir = null;
   if (jordanCall && jordanCall.direction) {
     jDir = jordanCall.direction.toLowerCase();
     const jMap = {
-      up: ['Go Long', '#00e5a0'], up_micro: ['Go Long — Micro', '#00e5a0'], long: ['Go Long', '#00e5a0'],
-      down: ['Go Short', '#ff4d6a'], down_micro: ['Go Short — Micro', '#ff4d6a'], short: ['Go Short', '#ff4d6a'],
+      up: ['Go Long', '#00e5a0'], up_micro: ['Go Long - Micro', '#00e5a0'], long: ['Go Long', '#00e5a0'],
+      down: ['Go Short', '#ff4d6a'], down_micro: ['Go Short - Micro', '#ff4d6a'], short: ['Go Short', '#ff4d6a'],
       flat: ['Stay Flat', 'var(--yellow)'],
     };
     [headText, headColor] = jMap[jDir] || [jordanCall.direction, 'var(--muted)'];
   } else {
-    // no committed call yet — mechanical read is the headline
+    // no committed call yet - mechanical read is the headline
     // v5.35.0: a mechanical long or short with no live call is a lean, not an instruction
     const _lean = mv.startsWith('long') ? 'Leaning Long' : mv.startsWith('short') ? 'Leaning Short' : null;
     headText = _lean || mechText;
@@ -6889,11 +6889,11 @@ function _leverageTile(mechValue, jordanCall, tr) {
   if (jordanCall && jordanCall.direction) {
     if (diverges) {
       secondary = `<div style="font-size:0.72em; color:var(--yellow); margin-top:8px; line-height:1.4;">
-        his committed call — one voice: leverage direction = committed move = coin calls.
+        his committed call - one voice: leverage direction = committed move = coin calls.
       </div>`;
     } else {
       secondary = `<div style="font-size:0.72em; color:var(--muted); margin-top:8px;">
-        his committed call — one voice: leverage direction = committed move = coin calls
+        his committed call - one voice: leverage direction = committed move = coin calls
       </div>`;
     }
   }
@@ -7325,7 +7325,7 @@ function renderCoinCallsCard(calls, hist) {
 }
 
 // Live countdown: updates every coin-call horizon label to time-remaining. When a
-// call expires, that's the signal a fresh one is due — so we show "EXPIRED · new
+// call expires, that's the signal a fresh one is due - so we show "EXPIRED · new
 // call due" rather than a dead label.
 let _coinCallTicker = null;
 function tickCoinCallCountdowns() {
@@ -7456,10 +7456,10 @@ function renderWeightFitCard(fit) {
     html += `<div style="margin-bottom:8px;padding:7px;border-radius:4px;
                   background:rgba(255,77,106,0.10);border-left:2px solid #ff4d6a;font-size:0.78em;">
       <b style="color:#ff4d6a">⚠ ${_escapeHtml(fit.overfit_risk)} OVERFIT RISK</b>
-      <span style="color:var(--muted)"> — ${fit.samples} samples / ${fit.free_parameters} free parameters
+      <span style="color:var(--muted)"> - ${fit.samples} samples / ${fit.free_parameters} free parameters
       = <b>${fit.samples_per_parameter}</b> per parameter. The improvement below is
       <b>in-sample</b> greedy descent on the window it reports, so "tighter" is guaranteed
-      by construction — it is not evidence of forward skill.</span>
+      by construction - it is not evidence of forward skill.</span>
     </div>`;
   }
 
@@ -7479,10 +7479,10 @@ function renderWeightFitCard(fit) {
     html += `<div style="margin-bottom:8px;font-size:0.85em;padding:7px;
                   background:rgba(0,229,160,0.05);border-left:2px solid #00e5a0;">
       <div style="font-size:0.7em;color:#00e5a0;letter-spacing:0.06em;text-transform:uppercase;">
-        12h BTC direction <span style="text-transform:none;">— the objective that pays</span></div>
+        12h BTC direction <span style="text-transform:none;"> - the objective that pays</span></div>
       ${hb != null ? `<b style="color:var(--muted)">${hb}%</b> → ` : ''}<b style="color:${bn ? 'var(--green)' : 'var(--muted)'}">${ha}%</b>
       ${nul != null ? `<span style="color:var(--muted)"> vs null ${nul}%</span>` : ''}
-      ${bn === false ? '<span style="color:#ff4d6a"> — does NOT beat the null</span>' : ''}
+      ${bn === false ? '<span style="color:#ff4d6a"> - does NOT beat the null</span>' : ''}
       ${dir.samples_per_parameter != null ? `<div style="font-size:0.72em;color:var(--muted);margin-top:2px;">
         ${dir.samples} samples / ${dir.free_parameters} params = ${dir.samples_per_parameter} per param
         ${dir.overfit_risk ? ` · ${_escapeHtml(dir.overfit_risk)} risk` : ''}</div>` : ''}
@@ -7509,7 +7509,7 @@ function renderWeightFitCard(fit) {
     if (ageD > 12) bits6.push('<span style="color:#f5c518">Suggestion is stale</span>');
   }
   if (fit.next_due_at) bits6.push(`next due ${_escapeHtml(String(fit.next_due_at).slice(0, 10))}`);
-  if (fit.accept_is_noop) bits6.push('<span style="color:#f5c518">Accepting this would change nothing — every weight already matches live</span>');
+  if (fit.accept_is_noop) bits6.push('<span style="color:#f5c518">Accepting this would change nothing - every weight already matches live</span>');
   else if (fit.would_change != null) bits6.push(`${fit.would_change} weight(s) would actually change`);
   if (bits6.length)
     html += `<div style="font-size:0.72em;color:var(--muted);margin-bottom:6px;">${bits6.join(' · ')}</div>`;
@@ -7525,9 +7525,9 @@ function renderWeightFitCard(fit) {
   // ── #5/#9: say HOW a decision is made, not just that one is awaited ────
   const tail = (diffs.length > 6 ? `+${diffs.length - 6} smaller · ` : '');
   html += `<div style="font-size:0.75em;color:var(--muted);margin-top:6px;">
-    ${tail}awaiting a yes/no — dropped as <code>weight_fit_decision.json</code>
+    ${tail}awaiting a yes/no - dropped as <code>weight_fit_decision.json</code>
     (<code>{"decision":"yes"|"no"}</code>, optional <code>modified_weights</code>).
-    <span style="color:#f5c518">"modified" alone is not a valid decision</span> — a partial is
+    <span style="color:#f5c518">"modified" alone is not a valid decision</span> - a partial is
     <code>yes</code> + <code>modified_weights</code>. Nothing here is ever auto-applied.
   </div>`;
   card.innerHTML = html;
@@ -7603,11 +7603,11 @@ async function fetchForecastCurve() {
 
 
 // ═══════════════════════════════════════════════════════════════════════════
-// THE RACE (quick read, near the chart) — mirrors the detailed Horse Race card
+// THE RACE (quick read, near the chart) - mirrors the detailed Horse Race card
 // (Section 8). BOTH read the same horse_race_scoreboard.json, so they're always
 // Section 8 card is the full detail view. Same pattern as the phase strip (quick,
 // up top) mirroring the phase explanation (detailed, below).
-// NOTE: named fetchRaceStandings — the quick-read mirror near the chart. The old
+// NOTE: named fetchRaceStandings - the quick-read mirror near the chart. The old
 // Section 8 Horse Race card was repurposed into the Track Record card (fetchTrackRecord);
 // this still reads the live scoreboard for the standings glance up top.
 // ═══════════════════════════════════════════════════════════════════════════
@@ -7684,13 +7684,13 @@ async function fetchRaceStandings() {
 function _prettyState(state) {
   if (!state) return '';
   const map = {
-    forecast_winning_decisive: 'Forecast is clearly ahead — the pure data read is tracking the market best.',
-    devils_winning_decisive: "Devil's Advocate is clearly ahead — the opposite path is playing out.",
-    j6_winning_decisive: "J6 is clearly ahead — Editorial read is beating the pure data forecast.",
+    forecast_winning_decisive: 'Forecast is clearly ahead - the pure data read is tracking the market best.',
+    devils_winning_decisive: "Devil's Advocate is clearly ahead - the opposite path is playing out.",
+    j6_winning_decisive: "J6 is clearly ahead - Editorial read is beating the pure data forecast.",
     forecast_leading: 'Forecast holds a mild edge right now.',
     devils_leading: "Devil's Advocate holds a mild edge right now.",
     j6_leading: "J6 holds a small edge right now.",
-    convergence: 'The lines agree — a rare alignment.',
+    convergence: 'The lines agree - a rare alignment.',
     both_wrong: "Forecast and Devil's Advocate are both off the mark right now.",
     all_three_wrong: 'All three lines are off the mark right now.',
     mixed: 'No clear winner right now.',
@@ -7698,7 +7698,7 @@ function _prettyState(state) {
   return map[state] || state.replace(/_/g, ' ');
 }
 // Same anchor logic as fetchForecastCurve but reads j6_curve.json and writes
-// to the j6Line dataset. No bridge-back (per Phase 2 spec) — line starts
+// to the j6Line dataset. No bridge-back (per Phase 2 spec) - line starts
 // exactly at startIdx.
 // ═══════════════════════════════════════════════════════════════════════════
 async function fetchJ6Curve() {
@@ -7768,7 +7768,7 @@ async function loadAll() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// ATMOSPHERE — weather-as-pressure. Regime = climate, call = gust. Data always
+// ATMOSPHERE - weather-as-pressure. Regime = climate, call = gust. Data always
 // wins: low opacity ceiling + a canvas BEHIND every solid card, so motion reads
 // in the periphery, never over a number. Win: "why does this page feel heavy
 // today." Fail: "nice animation."
@@ -7776,7 +7776,7 @@ async function loadAll() {
 //  1) THE COMMIT-GUST is the ONLY moment that punches (GUST below). Opinion, not
 //     wallpaper. first = clean hard mark · reaffirm = smaller banked lock-click ·
 //     revise = sharper + colder. If this lands wrong, nothing else matters.
-//     by editing these — "more held breath", "push feels wrong harder" — never by
+//     by editing these - "more held breath", "push feels wrong harder" - never by
 //     touching particle counts. weight = how present/heavy · motion = how restless.
 const ATMO = (function () {
   const cv = document.getElementById('atmosphere');
@@ -7788,7 +7788,7 @@ const ATMO = (function () {
   // ── engine floor (rarely touched) ──
   const CFG = { ceil: 0.50, fade: 0.085, density: 90, fps: 30, moodLerp: 0.012, baseSpeed: 1.0, leanMs: 18000 };
 
-  // ═══ 1) THE COMMIT-GUST — the one punch ═══
+  // ═══ 1) THE COMMIT-GUST - the one punch ═══
   //   ms    = how long it lives (400–600)      flash = wash strength
   //   ring  = expanding ring strength           cold  = shift toward cold blue (revise)
   //   lean  = how far the underlay leans toward the call color after (0.05–0.10)
@@ -7870,7 +7870,7 @@ const ATMO = (function () {
       if(cur.style==='laminar'){ ctx.fillRect(p.x,p.y,p.s*6*Math.sign(cur.dx||1),p.s*0.7); }
       else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,Math.PI*2); ctx.fill(); }
     }
-    // THE PUNCH — commit gust
+    // THE PUNCH - commit gust
     if(gust){ const t=(performance.now()-gust.t0)/gust.ms;
       if(t>=1){ gust=null; }
       else { const e=gustEnv(gust.shape,t)*gust.strength, cc=gust.col;
@@ -7954,7 +7954,7 @@ async function atmoSync() {
 
     if (!_previewLock) { const [name, inten, dir] = atmoPresetFromData(cc, bo, eu, phaseName); ATMO.set(name, { intensity: inten, dir }); }
 
-    // THE PUNCH — fires when the live call's stamp changes (fresh stamp / re-stamp)
+    // THE PUNCH - fires when the live call's stamp changes (fresh stamp / re-stamp)
     const lc = cc && cc.live_call;
     if (lc && lc.stamped_at && !lc.carried) {
       if (_atmoLastStamp && lc.stamped_at !== _atmoLastStamp) {
@@ -7966,7 +7966,7 @@ async function atmoSync() {
       _atmoLastStamp = lc.stamped_at; _atmoLastDir = String(lc.direction || '').toLowerCase();
     }
 
-    // forecast horizon glow — cycle leg is the honest proxy for the 4–12w projection
+    // forecast horizon glow - cycle leg is the honest proxy for the 4–12w projection
     const pos = phaseName ? PHASE_ORDER.indexOf(phaseName) : -1;
     const comp = (bo && bo.composite && bo.composite.composite) || 0;
     if (pos >= 0) {
