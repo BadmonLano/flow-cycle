@@ -3697,7 +3697,18 @@ async function fetchMacro() {
     // Derivatives / on-chain sidebar
     if (data.btc_funding != null) document.getElementById('funding').textContent = (data.btc_funding >= 0 ? '+' : '') + data.btc_funding.toFixed(4) + '%';
     if (data.eth_funding != null) document.getElementById('ethFunding').textContent = (data.eth_funding >= 0 ? '+' : '') + data.eth_funding.toFixed(4) + '%';
-    if (data.btc_oi_total != null) document.getElementById('btcOI').textContent = fmt(data.btc_oi_total);
+    if (data.btc_oi_total != null) {
+      const oiEl = document.getElementById('btcOI');
+      const coinOi = data.btc_oi_coin;
+      const coinPct = data.btc_oi_coin_pct_90d;
+      oiEl.textContent = fmt(data.btc_oi_total)
+        + (coinOi != null ? ' (' + Math.round(coinOi).toLocaleString() + ' BTC)' : '');
+      if (coinPct != null || data.btc_oi_multivenue_coin != null) {
+        oiEl.title = 'OKX coin OI: ' + (coinOi != null ? Math.round(coinOi).toLocaleString() + ' BTC' : '--')
+          + (coinPct != null ? ' (' + Math.round(coinPct) + 'th 90d pct)' : '')
+          + (data.btc_oi_multivenue_coin != null ? ' | 5-venue: ' + Math.round(data.btc_oi_multivenue_coin).toLocaleString() + ' BTC' : '');
+      }
+    }
     if (data.stablecoin_total != null) document.getElementById('stableSupply').textContent = fmt(data.stablecoin_total);
     if (data.stablecoin_7d_chg != null) {
       const el = document.getElementById('stableChg');
@@ -3778,11 +3789,13 @@ async function fetchMacro() {
       // Reserves: coins ARRIVING is distribution (bearish) -> red on a rise.
       if (data.btc_exchange_reserves != null) {
         const d7 = data.btc_exchange_reserves_chg_7d;
+        const dirTag = d7 == null ? '' : d7 > 0 ? ' (Distribution)' : d7 < 0 ? ' (Accumulation)' : '';
+        const pctTag = data.btc_exchange_reserves_pct_30d != null ? '30d pct: ' + Math.round(data.btc_exchange_reserves_pct_30d) + 'th (high = inflow/distribution/bearish) | ' : '';
         setv('btcReserves',
           Math.round(data.btc_exchange_reserves).toLocaleString() +
-            (d7 != null ? '  ·  ' + (d7 >= 0 ? '+' : '') + Math.round(d7) + ' 7d' : ''),
+            (d7 != null ? '  ·  ' + (d7 >= 0 ? '+' : '') + Math.round(d7) + ' 7d' : '') + dirTag,
           d7 == null ? '' : d7 > 0 ? 'down' : d7 < 0 ? 'up' : '',
-          (data.btc_exchange_reserves_read || '') +
+          pctTag + (data.btc_exchange_reserves_read || '') +
             (data.exchange_netflow_24h_usd != null
               ? '  |  all-asset USD flow 24h: ' +
                 (data.exchange_netflow_24h_usd >= 0 ? '+' : '') +
@@ -4965,6 +4978,16 @@ function loadETFFlows() {
         if (se) se.textContent = (st_ === 'fresh' && sc != null && !isNaN(sc)) ? '· ' + Math.round(sc) + '/100' : '';
       };
       setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score, data.etf_status);
+      if (!stale && data.etf_5d_usd_m != null) {
+        const seBtc = document.getElementById('etfBtcScore');
+        if (seBtc) {
+          const s5 = (data.etf_5d_usd_m >= 0 ? '+$' : '-$') + Math.abs(data.etf_5d_usd_m).toFixed(1) + 'M';
+          seBtc.textContent = (seBtc.textContent ? seBtc.textContent + ' ' : '') + '(5d ' + s5 + ')';
+          seBtc.title = '1d score: ' + (data.etf_flows_1d_score != null ? Math.round(data.etf_flows_1d_score) : '--')
+            + '/100 | 5-session: ' + s5 + ' (score ' + (data.etf_5d_score != null ? Math.round(data.etf_5d_score) : '--') + '/100)'
+            + (data.etf_30d_usd_m != null ? ' | 30d: ' + (data.etf_30d_usd_m >= 0 ? '+$' : '-$') + Math.abs(data.etf_30d_usd_m).toFixed(1) + 'M' : '');
+        }
+      }
       setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score, data.etf_status_eth || (stale ? 'excluded_stale' : null));
       setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score, data.etf_status_sol || (stale ? 'excluded_stale' : null));
       const st = document.getElementById('etfStaleTag');
