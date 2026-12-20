@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-20T01:44:21.744186-05:00",
+  "_updated": "2026-12-20T02:46:34.030684-05:00",
   "_version": "v2.7",
   "_doctrine": "Empire's daily synthesis packet. Phase + trend + cliff_proximity + analogues + recommendation. Read by perps/kalshi/sniper/editorial.",
   "sweep_interval_min": 60,
@@ -38,18 +38,18 @@
   },
   "market_drivers": [
     {
-      "driver": "Fear-driven selling",
-      "effect": "institutional and retail investors are selling aggressively, driving prices lower",
+      "driver": "Fed rate decision",
+      "effect": "increased market volatility and short-term uncertainty",
       "source": "editorial"
     },
     {
-      "driver": "Uncertainty over Fed policy",
-      "effect": "The delayed FOMC meeting has increased uncertainty and fear, further driving prices lower",
+      "driver": "continued selling pressure",
+      "effect": "bearish sentiment and limited upside potential",
       "source": "editorial"
     },
     {
-      "driver": "Weak macro data",
-      "effect": "Weak macro data has reinforced the bearish sentiment and fear-driven selling",
+      "driver": "fear_greed_low",
+      "effect": "continued selling pressure and bearish sentiment",
       "source": "editorial"
     }
   ],
@@ -61,7 +61,7 @@
     "next_bottom_weeks_out": 48,
     "score_7d_target": 34.6,
     "da_score_7d_target": 65.4,
-    "j6_score_7d_target": 35.4,
+    "j6_score_7d_target": 34.3,
     "score_now": 34.0,
     "_7d_target_note": "projection[1] = +7 calendar days on a weekly series. projection[0] is the ANCHOR (today) and is rebased to the current score, so reading it as an outlook printed the present and called it a forecast.",
     "amplitude_blend": 0.2,
@@ -70,7 +70,7 @@
   "horse_race": {
     "state": "forecast_leading",
     "editorial_winning_line": "forecast",
-    "editorial_horse_race_read": "The market is in a panic phase, with fear-driven selling and a lack of confidence in the near-term recovery \u2014 the bearish line is holding, and the market is waiting for a catalyst to reverse the trend.",
+    "editorial_horse_race_read": "The market is in a bearish phase with continued selling pressure and the score indicating a deepening bearish sentiment, making a small downward move the most likely outcome.",
     "forecast_residual": 11.9,
     "da_residual": 15.6,
     "j6_residual": 16.9,
@@ -81,70 +81,110 @@
     {
       "name": "grind_2022_jun_post_luna",
       "similarity": 0.777,
-      "weight": 0.3505,
+      "weight": 0.3501,
       "fingerprint_date": "2022-06-18",
       "fingerprint_type": "capitulation_bottom"
     },
     {
       "name": "bottom_2022_nov",
-      "similarity": 0.7633,
-      "weight": 0.3443,
+      "similarity": 0.7647,
+      "weight": 0.3446,
       "fingerprint_date": "2022-11-21",
       "fingerprint_type": "cycle_bottom"
     },
     {
       "name": "bottom_2024_aug",
-      "similarity": 0.6767,
-      "weight": 0.3052,
+      "similarity": 0.6774,
+      "weight": 0.3053,
       "fingerprint_date": "2024-08-05",
       "fingerprint_type": "intermediate_bottom"
     }
   ],
   "active_signal_inputs": {
-    "envelope_count": 482,
+    "envelope_count": 492,
     "by_source": {
       "flow_cycle": 3,
       "scraper": 8,
-      "news_catalyst": 148,
-      "polymarket": 323
+      "news_catalyst": 150,
+      "polymarket": 324,
+      "crucix": 7
     },
     "by_severity": {
-      "critical": 232,
+      "critical": 242,
       "low": 8,
       "high": 165,
       "medium": 77
     },
     "by_direction": {
-      "bearish": 113,
-      "neutral": 8,
-      "bullish": 11,
-      "ambiguous": 350
+      "bearish": 116,
+      "neutral": 10,
+      "bullish": 9,
+      "ambiguous": 357
     },
-    "weighted_bullish_score": 1.439,
-    "weighted_bearish_score": 13.326,
+    "weighted_bullish_score": 0.778,
+    "weighted_bearish_score": 15.07,
     "net_signal": "bearish",
     "confluence_clusters": [
       {
-        "synthetic_envelope_id": "flow_confluence_1797749061_448e38",
+        "synthetic_envelope_id": "flow_confluence_1797752794_0ef8d7",
+        "window": "15min",
+        "direction": "bearish",
+        "source_count": 2,
+        "sources": [
+          "crucix",
+          "news_catalyst"
+        ],
+        "strength": 2.971,
+        "severity": "high",
+        "summary": "2-source bearish confluence (15min window): [geo_conflict] At least six tankers hit near Hormuz as IRGC announces 'new phase",
+        "member_envelope_ids": [
+          "news_catalyst_1797752536_126ee0",
+          "news_catalyst_1797752536_90ba9f",
+          "news_catalyst_1797752537_325d23",
+          "news_catalyst_1797752539_4f3b31",
+          "crucix_energy_1797752793_838060",
+          "crucix_sustained_energy_1797752793_210937"
+        ]
+      },
+      {
+        "synthetic_envelope_id": "flow_confluence_1797752794_de664e",
+        "window": "1h",
+        "direction": "bearish",
+        "source_count": 2,
+        "sources": [
+          "crucix",
+          "news_catalyst"
+        ],
+        "strength": 2.971,
+        "severity": "high",
+        "summary": "2-source bearish confluence (1h window): [geo_conflict] At least six tankers hit near Hormuz as IRGC announces 'new phase",
+        "member_envelope_ids": [
+          "news_catalyst_1797752536_126ee0",
+          "news_catalyst_1797752536_90ba9f",
+          "news_catalyst_1797752537_325d23",
+          "news_catalyst_1797752539_4f3b31",
+          "crucix_energy_1797752793_838060",
+          "crucix_sustained_energy_1797752793_210937"
+        ]
+      },
+      {
+        "synthetic_envelope_id": "flow_confluence_1797752794_e498c6",
         "window": "6h",
         "direction": "bearish",
-        "source_count": 3,
+        "source_count": 4,
         "sources": [
+          "crucix",
           "flow_cycle",
           "news_catalyst",
           "polymarket"
         ],
-        "strength": 7.194,
+        "strength": 10.99,
         "severity": "critical",
-        "summary": "3-source bearish confluence (6h window): 2-source bearish confluence (6h window): 2-source bearish confluence (6h window)",
+        "summary": "4-source bearish confluence (6h window): 2-source bearish confluence (6h window): 2-source bearish confluence (6h window)",
         "member_envelope_ids": [
-          "flow_confluence_1797737784_8c0a17",
           "flow_confluence_1797741504_4861c6",
           "flow_confluence_1797745192_af7156",
-          "news_catalyst_1797729954_57167f",
-          "news_catalyst_1797729956_70f9c0",
-          "news_catalyst_1797729968_5364f4",
-          "news_catalyst_1797729977_e9bc3c",
+          "flow_confluence_1797749061_448e38",
           "news_catalyst_1797733696_b7cc55",
           "news_catalyst_1797733698_ff3868",
           "news_catalyst_1797737385_d6eac4",
@@ -159,62 +199,66 @@
           "news_catalyst_1797748648_53ca81",
           "news_catalyst_1797748649_0f3f35",
           "news_catalyst_1797748661_d53c8c",
-          "polymarket_1797744936_696a42",
-          "polymarket_1797745433_1b81bc",
+          "news_catalyst_1797752536_126ee0",
+          "news_catalyst_1797752536_90ba9f",
+          "news_catalyst_1797752537_325d23",
+          "news_catalyst_1797752539_4f3b31",
           "polymarket_1797746333_08cfb4",
-          "polymarket_1797748135_64bf9f"
+          "polymarket_1797748135_64bf9f",
+          "crucix_energy_1797752793_838060",
+          "crucix_sustained_energy_1797752793_210937"
         ]
       }
     ],
     "regime_break_envelopes": [],
     "top_envelopes_by_weight": [
       {
-        "id": "polymarket_1797743631_b5a486",
-        "headline": "[polymarket:mover] Texas Tech vs. Miami (FL) \u2014 Miami (FL): 58%\u2192100% (UP 41pts)",
-        "weight": 0.779,
-        "source": "polymarket",
+        "id": "crucix_sustained_energy_1797752793_210937",
+        "headline": "[crucix:sustained_narrative] energy persistent across 20 sweeps (max strength 10/10, current 10/10)",
+        "weight": 1.275,
+        "source": "crucix",
+        "tier": "A",
+        "direction": "bearish",
+        "severity": "critical"
+      },
+      {
+        "id": "crucix_sustained_macro_1797752793_1f94c0",
+        "headline": "[crucix:sustained_narrative] macro persistent across 20 sweeps (max strength 10/10, current 10/10)",
+        "weight": 1.275,
+        "source": "crucix",
         "tier": "A",
         "direction": "ambiguous",
         "severity": "critical"
       },
       {
-        "id": "polymarket_1797743631_bfb0a3",
-        "headline": "[polymarket:mover] Texas Tech vs. Miami (FL) \u2014 Texas Tech: 42%\u21920% (DOWN 41pts)",
-        "weight": 0.779,
-        "source": "polymarket",
+        "id": "crucix_sustained_social_1797752793_454373",
+        "headline": "[crucix:sustained_narrative] social persistent across 20 sweeps (max strength 8/10, current 6/10)",
+        "weight": 1.275,
+        "source": "crucix",
         "tier": "A",
-        "direction": "ambiguous",
+        "direction": "neutral",
         "severity": "critical"
       },
       {
-        "id": "polymarket_1797742730_052d60",
-        "headline": "[polymarket:mover] San Jose Sharks vs. Vancouver Canucks \u2014 San Jose Sharks: 56%\u219278% (UP 21pts)",
-        "weight": 0.768,
-        "source": "polymarket",
+        "id": "crucix_energy_1797752793_838060",
+        "headline": "[crucix:energy] strength=10/10 keywords=[oil, gas, crude, wti, brent] \u2014 oil spike = war narrative = geo tokens. Also SOL perp watch",
+        "weight": 0.85,
+        "source": "crucix",
         "tier": "A",
-        "direction": "ambiguous",
+        "direction": "bearish",
         "severity": "critical"
       },
       {
-        "id": "polymarket_1797742730_e7324f",
-        "headline": "[polymarket:mover] San Jose Sharks vs. Vancouver Canucks \u2014 Vancouver Canucks: 44%\u219222% (DOWN 21pts)",
-        "weight": 0.768,
-        "source": "polymarket",
-        "tier": "A",
-        "direction": "ambiguous",
-        "severity": "critical"
-      },
-      {
-        "id": "polymarket_drift_1797717505_de47ad",
-        "headline": "[polymarket:sustained_drift] AS Roma vs. Juventus FC: Both Teams to Score \u2014 DOWN -49.5pts over 4 scans (consistency 75%, long)",
-        "weight": 0.768,
-        "source": "polymarket",
+        "id": "crucix_macro_1797752793_e35dc6",
+        "headline": "[crucix:macro] strength=10/10 keywords=[fed, rate, inflation, cpi, unemployment] \u2014 macro event \u2014 BTC reacts first, memes follow. Check flow cycle",
+        "weight": 0.85,
+        "source": "crucix",
         "tier": "A",
         "direction": "ambiguous",
         "severity": "critical"
       }
     ],
-    "_synthesized_at": "2026-12-20T01:44:21.559573-05:00",
+    "_synthesized_at": "2026-12-20T02:46:33.678496-05:00",
     "legacy_invariants": [
       {
         "source": "invariants",
@@ -230,8 +274,8 @@
   },
   "regime": "stable",
   "regime_break_signal": false,
-  "editorial_read": "The market is in a panic phase, with fear-driven selling and a lack of confidence in the near-term recovery \u2014 the bearish line is holding, and the market is waiting for a catalyst to reverse the trend.",
-  "editorial_voice": "The market is in a panic phase, with fear-driven selling and a lack of confidence in the near-term recovery \u2014 the bearish line is holding, and the market is waiting for a catalyst to reverse the trend.",
+  "editorial_read": "The market is in a bearish phase with continued selling pressure and the score indicating a deepening bearish sentiment, making a small downward move the most likely outcome.",
+  "editorial_voice": "The market is in a bearish phase with continued selling pressure and the score indicating a deepening bearish sentiment, making a small downward move the most likely outcome.",
   "read_source": "editorial",
   "leverage_bias": "BEAR",
   "committed_bias": "BEAR",
@@ -240,7 +284,10 @@
     "kalshi_btc_weekly_up": "neutral",
     "sniper_aggression": "conservative",
     "exit_priority_signals": [
-      "Fed rate decision"
+      "Fed rate decision",
+      "Critical cross-source signal: energy persistent across 20 sweeps (max strength 10/10, current 10/10)",
+      "Critical cross-source signal: macro persistent across 20 sweeps (max strength 10/10, current 10/10)",
+      "Critical cross-source signal: social persistent across 20 sweeps (max strength 8/10, current 6/10)"
     ],
     "abort_conditions": [],
     "reasoning": "Awaiting direction.",
@@ -278,27 +325,27 @@
   },
   "cycle_signals": {
     "ma_200w": {
-      "btc_ratio": 0.679,
+      "btc_ratio": 0.678,
       "btc_zone": "AT_FLOOR",
-      "note": "BTC 0.679x 200wk MA ($68,715) \u2014 AT_FLOOR"
+      "note": "BTC 0.678x 200wk MA ($68,715) \u2014 AT_FLOOR"
     },
     "pi_cycle": {
       "ratio": 0.498,
       "signal": "far_from_top",
-      "note": "Pi Cycle 0.498x (111DMA $71,598 vs 2x350DMA $143,632): far from top \u2014 plenty of upside"
+      "note": "Pi Cycle 0.498x (111DMA $71,597 vs 2x350DMA $143,632): far from top \u2014 plenty of upside"
     },
     "funding_reset": {
       "phase": "NEUTRAL",
       "signal": "calm",
-      "note": "BTC funding calm (0.004%) \u2014 no leverage extreme."
+      "note": "BTC funding calm (0.003%) \u2014 no leverage extreme."
     },
     "realized_price": {
       "ratio": 0.94,
-      "note": "BTC $46,607 vs realized $49,773 (0.94x) \u2014 BELOW cost basis (capitulation bottom)"
+      "note": "BTC $46,518 vs realized $49,677 (0.94x) \u2014 BELOW cost basis (capitulation bottom)"
     },
     "retail": {
-      "app_presence": 23.0,
-      "search_interest": 21.0
+      "app_presence": 22.7,
+      "search_interest": 19.5
     }
   }
 }
