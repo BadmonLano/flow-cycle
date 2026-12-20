@@ -7728,13 +7728,18 @@ async function fetchRaceStandings() {
     if (!res.ok) return;
     const d = await res.json();
 
-    // 5.23.0: once the delayed-grade ledger is scored, rank on graded error.
-    const _gr = (d.scored === true && d.scoring && d.scoring.graded) ? d.scoring.graded : null;
+    // 5.48.0: rank on fair matched-sample graded error (falls back to graded).
+    const _grMatched = (d.scored === true && d.scoring && d.scoring.graded_matched && d.scoring.graded_matched.j6 && d.scoring.graded_matched.j6.mae != null)
+      ? d.scoring.graded_matched : null;
+    const _gr = _grMatched || ((d.scored === true && d.scoring && d.scoring.graded) ? d.scoring.graded : null);
+    const _grRecent = (d.scored === true && d.scoring && d.scoring.graded_recent && d.scoring.graded_recent.j6 && d.scoring.graded_recent.j6.mae != null)
+      ? d.scoring.graded_recent : null;
+    const _grRecentMeta = (d.scoring && d.scoring.graded_recent_meta) ? d.scoring.graded_recent_meta : null;
     const _g = (k, fb) => (_gr && _gr[k] && _gr[k].mae != null) ? _gr[k].mae : fb;
     const lines = [
-      { key: 'forecast', label: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _g('forecast', d.avg_forecast_residual_recent) },
-      { key: 'j6',       label: 'J6 (Editorial)', color: '#00e5a0',            resid: _g('j6', d.avg_j6_residual_recent) },
-      { key: 'devils_advocate', label: "Devil's Advocate", color: '#a855f7', resid: _g('devils', d.avg_devils_residual_recent) },
+      { key: 'forecast', label: 'Forecast', plainLabel: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _g('forecast', d.avg_forecast_residual_recent) },
+      { key: 'j6',       label: 'J6 (Editorial)', plainLabel: 'J6 (Editorial)', color: '#00e5a0',            resid: _g('j6', d.avg_j6_residual_recent) },
+      { key: 'devils_advocate', label: "Devil's Advocate <span style='font-weight:400;color:var(--muted);font-size:0.88em;'>(opposite-move mirror)</span>", plainLabel: "Devil's Advocate", color: '#a855f7', resid: _g('devils', d.avg_devils_residual_recent) },
     ];
     const ranked = lines.slice().sort((a, b) => {
       if (a.resid == null) return 1;
@@ -7760,10 +7765,29 @@ async function fetchRaceStandings() {
             <div style="color:var(--text);">${residTxt}</div>
           </div>`;
       }).join('');
+      // v5.48.0: matched-sample note + rolling 60d recent window alongside all-time.
+      if (!unscored && _grMatched) {
+        const _mN = (_grMatched.j6 && _grMatched.j6.n) ? _grMatched.j6.n : null;
+        const _mW = (_grMatched.j6 && _grMatched.j6.weeks) ? _grMatched.j6.weeks : null;
+        const _parts = [];
+        if (_mN != null && _mW != null) {
+          _parts.push(`Matched sample (${_mN} pts, ${_mW} wks)`);
+        }
+        if (_grRecent && _grRecent.forecast && _grRecent.forecast.mae != null && _grRecent.j6 && _grRecent.j6.mae != null && _grRecent.devils && _grRecent.devils.mae != null) {
+          const _wd = (_grRecentMeta && _grRecentMeta.window_days) ? _grRecentMeta.window_days : 60;
+          _parts.push(`Last ${_wd}d: Forecast ${_grRecent.forecast.mae} · J6 ${_grRecent.j6.mae} · Devil's Advocate ${_grRecent.devils.mae}`);
+        }
+        if (_parts.length) {
+          host.innerHTML += `
+            <div style="font-size:0.64em; color:var(--muted); margin-top:7px; line-height:1.45;">
+              ${_escapeHtml(_parts.join(' · '))}
+            </div>`;
+        }
+      }
       // State line in plain language under the standings.
       if (d.state_explanation || d.state) {
         host.innerHTML += `
-          <div style="font-size:0.68em; color:var(--muted); margin-top:8px; line-height:1.45;">
+          <div style="font-size:0.68em; color:var(--muted); margin-top:6px; line-height:1.45;">
             ${_escapeHtml(unscored ? 'Scoring starts once the first forecasts come due. Until then the standings are not ranked.' : (_prettyState(d.state) || d.state_explanation))}
           </div>`;
       }
@@ -7775,7 +7799,7 @@ async function fetchRaceStandings() {
       const readTxt = d.editorial_horse_race_read || (d.editorial && d.editorial.horse_race_read);
       if (!unscored && (called || readTxt)) {
         const calledLine = lines.find(l => l.key === called);
-        const calledLabel = calledLine ? calledLine.label : (called || '');
+        const calledLabel = calledLine ? (calledLine.plainLabel || calledLine.label) : (called || '');
         let html = '';
         if (calledLabel) {
           html += `<div style="margin-bottom:${readTxt ? '5px' : '0'};">
