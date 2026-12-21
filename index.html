@@ -1227,42 +1227,21 @@
 
     <!-- Main chart -->
     <div class="card">
-      <div class="card-label">Flow Cycle Index · 2017–present · Annotations</div>
+      <div class="card-label">Flow Cycle Index · 2017–present</div>
       <div class="chart-controls">
         <div class="tf-group">
           <button class="tf-btn" onclick="setTimeframe(30)">1M</button>
           <button class="tf-btn" onclick="setTimeframe(90)">3M</button>
           <button class="tf-btn" onclick="setTimeframe(180)">6M</button>
-          <button class="tf-btn" onclick="setTimeframe(365)">1Y</button>
-          <button class="tf-btn active" onclick="setTimeframe(0)" id="tfAll">ALL</button>
+          <button class="tf-btn active" onclick="setTimeframe(365)">1Y</button>
+          <button class="tf-btn" onclick="setTimeframe(0)" id="tfAll">ALL</button>
         </div>
         <div class="chart-actions">
-          <button class="chart-action-btn on" id="toggleKeyMoments" onclick="toggleKeyMoments()" title="Real BTC tops and lows from data/cycle_turns.json. Big pins are major turns. Tap a pin for its card.">◉ Key Moments</button>
-          <button class="chart-action-btn" id="toggleMarkers" onclick="toggleMarkers()" title="Runs of pattern detections from data/chart_markers.json merged into shaded zones (same analog, gaps up to 3 days). Tap a zone for its card.">◌ Pattern Zones</button>
-          <button class="chart-action-btn" id="toggleCycles" onclick="toggleCycles()" title="Hit-rate cycles from data/hit_rate_cycles.json: the Big-3 composite, resets, base, peak and arm levels (composite units, own axis).">◌ Cycles</button>
-          <button class="chart-action-btn" id="toggleJordanCalls" onclick="toggleJordanCalls()" title="Editorial graded calls from data/call_cycle.json: green hit, amber partial, red miss, grey sidelined.">◌ Editorial Calls</button>
-          <button class="chart-action-btn" id="toggleAnnotationsBtn" onclick="toggleAnnotationsBtn()" title="Editorial shapes: pattern callouts, trendlines and event markers on the chart. Off by default for a clean canvas.">◌ Editorial</button>
           <button class="chart-action-btn on" id="togglePrediction" onclick="togglePrediction()">◉ Forecast</button>
           <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="Devil's Advocate (v5.53.0): sentiment and positioning factors inverted, structural and macro factors aligned with the Forecast, plus a 3-week lagged reversal mirror. Eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only).">◉ Devil's Advocate</button>
           <button class="chart-action-btn on" id="toggleJ6" onclick="toggleJ6()" title="Editorial-curated curve (green): editorial overrides layered on the bot envelope tilt.">◉ J6</button>
           <button class="chart-action-btn" onclick="resetZoom()" title="Reset zoom">⊙ Reset</button>
         </div>
-      </div>
-      <div class="chart-row2" id="priceControls">
-        <button class="chart-action-btn on" id="toggleBtc" onclick="togglePriceSeries('btc')" title="BTC daily close from data/chart_history.json (price axis hidden; hover a point for the price)">◉ BTC</button>
-        <button class="chart-action-btn on" id="toggleLog" onclick="togglePriceLog()" title="Log or linear BTC price axis (the score axis stays linear 0-100)">LOG</button>
-        <button class="chart-action-btn" id="toggleEth" onclick="togglePriceSeries('eth')" title="ETH daily close on its own hidden log axis">◌ ETH</button>
-        <button class="chart-action-btn" id="toggleSol" onclick="togglePriceSeries('sol')" title="SOL daily close on its own hidden log axis">◌ SOL</button>
-      </div>
-      <div class="fct-toolbar" id="fctToolbar" aria-label="Drawing tools">
-        <button type="button" data-act="view" class="on" title="View mode: drag to pan, pinch to zoom">✋ View</button>
-        <button type="button" data-tool="trend" title="Trend line (drag)">╱ Trend</button>
-        <button type="button" data-tool="hline" title="Horizontal price level (tap)">― Level</button>
-        <button type="button" data-tool="zone" title="Zone / rectangle (drag)">▭ Zone</button>
-        <button type="button" data-tool="note" title="Text note (tap)">✎ Note</button>
-        <button type="button" data-act="undo" title="Undo last drawing">↶ Undo</button>
-        <button type="button" data-act="clear" title="Clear all drawings">⌫ Clear</button>
-        <span class="fct-mode" id="fctModeLabel"></span>
       </div>
       <div class="chart-wrap" style="position:relative">
         <canvas id="mainChart"></canvas>
@@ -2088,7 +2067,8 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
       // FC-36 price series (data/chart_history.json). Numeric x (epoch ms), sorted,
       // parsing:false. Zero/null prices are dropped so the log axis never sees them.
       { label: 'BTC price', key: 'btc', data: [], parsing: false, normalized: true,
-        borderColor: 'rgba(247,147,26,0.9)', borderWidth: 1.3, pointRadius: 0, pointHoverRadius: 3,
+        borderColor: 'rgba(0,0,0,0)', borderWidth: 1.3, pointRadius: 0, pointHoverRadius: 3,
+        __lineColor: 'rgba(247,147,26,0.9)', __lineHidden: true, pointHoverRadius: 0,
         tension: 0, fill: false, yAxisID: 'yBtc', order: 5, spanGaps: true },
       { label: 'ETH price', key: 'eth', data: [], parsing: false, normalized: true, hidden: true,
         borderColor: 'rgba(140,140,255,0.85)', borderWidth: 1.1, pointRadius: 0, pointHoverRadius: 3,
@@ -2104,6 +2084,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
   },
   options: {
     responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 12 } },   // headroom so the TODAY label above the plot is not clipped
     interaction: { mode: 'nearest', axis: 'x', intersect: false },
     scales: {
       x: {
@@ -4391,7 +4372,7 @@ function renderMarkersOnChart() {
 }
 
 // ---- Key Moments (cycle_turns.json) ---------------------------------------
-let showKeyMoments = true;
+let showKeyMoments = false;   // chart cleanup (Dec 21 2026): Key Moments button removed, overlay off
 let _keyTurns = null;
 async function fetchKeyMoments() {
   try {
@@ -5057,16 +5038,20 @@ function renderSummary() {
 // TIMEFRAMES (preserved)
 // ═══════════════════════════════════════════════════════════════════════════
 function setTimeframe(days) {
+  _defaultRangeApplied = true;   // a manual range choice before history loads is kept (default 1Y will not override it)
   document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
 
   // Anchor to the real today (last history point), not wall-clock, so the window
   // lines up with the data + the today-marker.
   const todayMs = (CHART_TODAY_MS !== null) ? CHART_TODAY_MS : Date.now();
-  const xScale = chart.options.scales.x;
+  // chart cleanup (Dec 21 2026): x scale resolved AFTER chart.resetZoom() inside the ALL branch,
+  // because resetZoom swaps in a fresh scales.x object; writing undefined on the old one left
+  // the previous 1M/3M/6M/1Y window in place, so ALL did nothing once a window was set.
 
   if (days === 0) {
     // ALL - full history through full 2yr forecast. Yearly-ish labels.
     chart.resetZoom();
+    const xScale = chart.options.scales.x;
     xScale.min = undefined; xScale.max = undefined;
     xScale.time.unit = undefined;       // let Chart.js auto-pick (lands ~year/quarter)
     xScale.ticks.maxTicksLimit = 12;
@@ -5074,6 +5059,7 @@ function setTimeframe(days) {
     document.getElementById('tfAll').classList.add('active');
     return;
   }
+  const xScale = chart.options.scales.x;
 
   // Windowed view: show the last `days` of history, plus a forward slice of forecast
   // so you can see where it's heading. Short frames peek a little ahead; long frames
@@ -5100,13 +5086,18 @@ function setTimeframe(days) {
 }
 
 function resetZoom() {
+  // chart cleanup (Dec 21 2026): Reset returns to the default 1Y view (was ALL).
   chart.resetZoom();
-  chart.options.scales.x.min = undefined;
-  chart.options.scales.x.max = undefined;
-  chart.options.scales.x.time.unit = undefined;
-  chart.update('none');
-  document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tfAll').classList.add('active');
+  setTimeframe(365);
+}
+
+// Default chart range: 1Y. Applied once, after history sets CHART_TODAY_MS, and never
+// again on the hourly history refresh, so a visitor's own range/zoom choice is kept.
+let _defaultRangeApplied = false;
+function _applyDefaultRange1Y() {
+  if (_defaultRangeApplied) return;
+  _defaultRangeApplied = true;
+  try { setTimeframe(365); } catch (e) { console.log('default 1Y range failed', e); }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -5150,6 +5141,7 @@ async function loadChartHistory() {
     _buildPriceSeries(clean);          // FC-36: BTC/ETH/SOL lines (data swap only)
     _buildCyclePct(clean);             // FC-36: own-cycle percentile model (async, cached turns)
     chart.update('none');
+    _applyDefaultRange1Y();            // chart cleanup (Dec 21 2026): default view is 1Y, applied once on first load
 
     // Predictions depend on CHART_TODAY for their seam - refresh them now that it's set.
     if (typeof fetchForecastCurve === 'function') fetchForecastCurve();
