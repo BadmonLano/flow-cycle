@@ -1,26 +1,26 @@
 {
-  "_updated": "2026-12-21T01:32:47.259813-05:00",
+  "_updated": "2026-12-21T02:35:21.782111-05:00",
   "offline_days": 0,
   "offline_dates": [],
-  "graded_days": 0,
-  "graded_sessions": 0,
+  "graded_days": 1,
+  "graded_sessions": 1,
   "hits": 0,
   "partials": 0,
-  "misses": 0,
-  "hit_rate_pct": null,
-  "direction_accuracy_ex_partials_pct": null,
+  "misses": 1,
+  "hit_rate_pct": 0,
+  "direction_accuracy_ex_partials_pct": 0.0,
   "expectancy_net_pct": null,
-  "coverage_pct": null,
+  "coverage_pct": 100.0,
   "coverage_detail": {
-    "completed_committed_windows": 0,
+    "completed_committed_windows": 1,
     "explicit_sitouts": 0,
-    "denominator": 0,
-    "coverage_pct": null,
+    "denominator": 1,
+    "coverage_pct": 100.0,
     "basis": "completed_windows_plus_explicit_sitouts",
     "ignored_auto_no_calls": 47,
     "_note": "coverage = completed 12h committed windows / (those windows + explicit sit-outs). Auto-logged AM/PM no-calls and empty awaiting time are not holes. Historical graded rows are untouched.",
-    "slots_with_decision": 0,
-    "elapsed_slots": 0,
+    "slots_with_decision": 1,
+    "elapsed_slots": 1,
     "logged_no_calls": 0
   },
   "no_calls": 0,
@@ -33,7 +33,7 @@
     "worked_and_held": 14,
     "held_still": 11,
     "round_trip": 5,
-    "never_still": 14,
+    "never_still": 15,
     "unknown": 2,
     "soft_misses": 13
   },
@@ -41,22 +41,66 @@
     "move_arrived": 0,
     "move_half_arrived": 0,
     "move_never_existed": 0,
-    "not_measurable": 106
+    "not_measurable": 107
   },
   "path_split_note": "Reads the tape path, not the close. worked_then_failed means the call was right first and gave it back - a timing/exit lesson, not a read lesson. never_worked means the tape never moved his way. Flat calls use held_still / round_trip / never_still (not unknown). The headline hit rate is unchanged by any of this.",
   "unpriced_note": "A call the engine could not price - usually a mid-window basis flip when the cap feed rate-limits. Since 2026-08-08 the grader re-prices both ends on BTC-only rather than voiding the call, so this should stay at 0.",
   "legacy_note": "Pre-Sprint-52 AM/PM journal grades. Preserved in the journal, shown here as a count, NOT counted in hit_rate_pct - they were graded under a retired model and are not comparable to stamp-anchored 12h windows.",
   "rate_source": "call_cycle.json graded (cycle grades only)",
   "splits": {
-    "by_structure": {},
-    "by_direction": {},
-    "by_call_source": {}
+    "by_structure": {
+      "together": {
+        "hit": 0,
+        "partial": 0,
+        "miss": 1,
+        "n": 1,
+        "hit_rate_pct": 0.0
+      }
+    },
+    "by_direction": {
+      "flat": {
+        "hit": 0,
+        "partial": 0,
+        "miss": 1,
+        "n": 1,
+        "hit_rate_pct": 0.0
+      }
+    },
+    "by_call_source": {
+      "daily_call": {
+        "hit": 0,
+        "partial": 0,
+        "miss": 1,
+        "n": 1,
+        "hit_rate_pct": 0.0
+      }
+    }
   },
   "current_streak": 0,
-  "recent": [],
+  "recent": [
+    {
+      "date": "2026-12-21",
+      "slot": "12h",
+      "predicted": "flat",
+      "actual_pct": -2.53,
+      "grade": "miss",
+      "phase": null,
+      "peak_pct": null,
+      "peak_favoured_pct": null,
+      "swing_pct": 2.531,
+      "flat_round_trip": false,
+      "gave_back_pct": 0.0,
+      "path_verdict": "never_still",
+      "peak_at_hour": null,
+      "path_backfilled": null,
+      "path_points": 21,
+      "bullet_status": "unused",
+      "revision_used": false
+    }
+  ],
   "horse_race_trend": {
     "forecast_avg_residual": 0.0,
-    "devils_avg_residual": 24.0,
+    "devils_avg_residual": 21.3,
     "j6_avg_residual": 0.5,
     "j6_direction": [
       "flat",
