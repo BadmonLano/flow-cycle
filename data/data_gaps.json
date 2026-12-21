@@ -1,13 +1,7 @@
 {
-  "updated_at": "2026-12-21T00:25:56.850936-05:00",
+  "updated_at": "2026-12-21T00:30:08.845766-05:00",
   "doctrine": "Suspected invariants we don't have data sources for yet. Each one is a possible blind spot in the discovery engine. REALITY-CHECKED each sweep against live data - a factor that IS being fetched/computed will not be listed here, so this list can't go stale and send you chasing data you already have.",
   "unknown_factors": [
-    {
-      "name": "exchange_reserves",
-      "description": "BTC held on exchanges - COIN COUNT, not USD. Distribution = top signal, accumulation = bottom signal, so the CHANGE is read, not the level, and the level is ranked against its own 30 days. CLOSED 2026-08-07 via DeFiLlama per-protocol token balances (free, no key, daily history; Binance alone held 607,976 BTC on 2026-08-07). A separate USD net-flow figure from /cexs is kept alongside as context on total custodied value - but the two DISAGREED IN DIRECTION on the day this was wired (USD said outflow, coins said inflow), because a USD aggregate moves with price and stablecoin churn. When they conflict, the coin count is this hypothesis's measure.",
-      "data_source_needed": "DeFiLlama /protocol/<cex-slug> token balances - WIRED 2026-08-07. If this row is showing, that fetch is failing.",
-      "priority": "MEDIUM"
-    },
     {
       "name": "input:eth_etf_net_musd",
       "gap_kind": "input_health",
@@ -23,30 +17,6 @@
       "priority": "MEDIUM",
       "description": "sol_etf_net_musd is null in this sweep's data",
       "data_source_needed": "SOL spot ETF daily flows (Farside is behind a Cloudflare challenge; TFTC publishes BTC only; needs a free keyed API, e.g. SoSoValue OpenAPI)"
-    },
-    {
-      "name": "input:eth_btc_divergence_pct",
-      "gap_kind": "input_health",
-      "state": "null",
-      "priority": "MEDIUM",
-      "description": "rotation_state eth_btc_divergence_pct is null (breadth leg unreadable)",
-      "data_source_needed": "ETH/BTC and SOL/BTC price history"
-    },
-    {
-      "name": "input:sol_btc_divergence_pct",
-      "gap_kind": "input_health",
-      "state": "null",
-      "priority": "MEDIUM",
-      "description": "rotation_state sol_btc_divergence_pct is null (breadth leg unreadable)",
-      "data_source_needed": "ETH/BTC and SOL/BTC price history"
-    },
-    {
-      "name": "fingerprint_factor:btc_exchange_reserves_pct_30d",
-      "gap_kind": "input_health",
-      "state": "no_live_value",
-      "priority": "MEDIUM",
-      "description": "btc_exchange_reserves_pct_30d is on the historical fingerprints but has no live value in invariants.json (current=null)",
-      "data_source_needed": "a live btc_exchange_reserves_pct_30d reading mapped onto the fingerprint scale"
     },
     {
       "name": "fingerprint_factor:eth_etf_flows",
@@ -65,14 +35,15 @@
       "data_source_needed": "a live lumber reading mapped onto the fingerprint scale"
     }
   ],
-  "count": 8,
-  "registry_count": 1,
-  "input_gaps_count": 7,
+  "count": 4,
+  "registry_count": 0,
+  "input_gaps_count": 4,
   "count_note": "FC-39: count = unproven registry factors + null/stale/placeholder live inputs (see gap_kind=input_health rows)",
   "resolved_now_live": [
     "retail_noise",
     "long_short_ratio",
     "cvd_btc",
+    "exchange_reserves",
     "options_skew",
     "realized_vol_7d_30d",
     "copper_gold_ratio",
@@ -83,5 +54,5 @@
   "gap_states_note": "THREE states, not two: FILLED (a real value was measured this sweep), WIRED_BUT_DRY (the pipe exists and returned nothing - still a gap), MISSING (no integration at all). The old test was `is not None`, which let an empty list or a zero close its own gap - kalshi markets [] and a dry x_noise both did exactly that.",
   "live_but_not_in_fingerprints": [],
   "live_but_not_in_fingerprints_note": "measured every sweep, present on NO historical fingerprint. The invariant detector iterates fingerprint keys, so these can never become confirmed invariants however live they are. Closing their gap was half the job; backfilling them onto the fingerprints is the other half.",
-  "_note": "7 previously-listed gap(s) are now LIVE and filtered out: retail_noise, long_short_ratio, cvd_btc, options_skew, realized_vol_7d_30d, copper_gold_ratio, kalshi_poly_implied_probs"
+  "_note": "8 previously-listed gap(s) are now LIVE and filtered out: retail_noise, long_short_ratio, cvd_btc, exchange_reserves, options_skew, realized_vol_7d_30d, copper_gold_ratio, kalshi_poly_implied_probs"
 }
