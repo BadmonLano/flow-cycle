@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-20T23:40:05.056809-05:00",
+  "_updated": "2026-12-21T00:05:10.027077-05:00",
   "_doctrine": "Patterns FIRING right now (today's factor bins match a mined pattern). firing[] = PROVEN patterns (>=5 separate historical turns) - real confirmation signals to weigh. watching[] = THIN patterns (3-4 turns) that also match today but haven't earned a live voice yet. Observational; never auto-gates.",
   "firing": [],
   "watching": [],
@@ -8,16 +8,16 @@
   "mined_count": 9,
   "proven_count": 3,
   "bin_sources": {
-    "yield_spread_10_2": "all_data",
-    "natgas": "all_data",
-    "us10y": "all_data",
-    "silver": "all_data",
+    "lumber": "unresolved",
     "us_m2": "all_data",
-    "lumber": "all_data",
+    "fed_balance": "all_data",
+    "us10y": "all_data",
+    "natgas": "all_data",
+    "silver": "all_data",
+    "yield_spread_10_2": "all_data",
     "stablecoin_total": "all_data",
     "fear_greed": "all_data",
-    "net_liquidity_bn": "all_data",
-    "fed_balance": "all_data"
+    "net_liquidity_bn": "all_data"
   },
   "threshold_drift": {
     "us_m2": {
@@ -27,7 +27,7 @@
         23155.2
       ],
       "now": [
-        20840.9,
+        20843.7,
         22804.5,
         23155.2
       ],
@@ -37,13 +37,15 @@
   },
   "threshold_drift_count": 1,
   "mine_ran_at": "2026-12-15T11:46:18.427328",
-  "threshold_drift_note": "the mine ran on 2026-12-15 against 4211 history rows; the matcher now recomputes bins from 4216. Where a factor appears below, its quartile cutpoints have MOVED under a label that has not - a fire or a miss on that factor may be coordinate drift, not market change.",
+  "threshold_drift_note": "the mine ran on 2026-12-15 against 4211 history rows; the matcher now recomputes bins from 4217. Where a factor appears below, its quartile cutpoints have MOVED under a label that has not - a fire or a miss on that factor may be coordinate drift, not market change.",
   "spurious_rule_note": "resolved 2026-10-28: spurious_risk means distinct_events < 5 (separate turns), in both pattern_miner.py and its _doctrine. THIN (watching) patterns are now passed to the reads and editorial labelled as weak evidence.",
-  "unresolved_factors": [],
+  "unresolved_factors": [
+    "lumber"
+  ],
   "today_bins": {
     "fear_greed": "low",
     "fed_balance": "mid high",
-    "lumber": "mid low",
+    "lumber": null,
     "natgas": "high",
     "net_liquidity_bn": "mid high",
     "silver": "high",
@@ -56,12 +58,12 @@
   "nearest_miss": {
     "pattern": null,
     "outcome": null,
-    "proven": true,
+    "proven": false,
     "unreadable_factors": [],
     "wrong_bins": [
-      "fear_greed is low, needs mid low"
+      "stablecoin_total is high, needs low"
     ],
     "distance": 1
   },
-  "why_quiet": "genuinely quiet: every mined factor read cleanly and no pattern's bins match today. This is the engine working."
+  "why_quiet": "NOT necessarily quiet tape. 1 of 10 mined factors could not be read (lumber), so every pattern using one of them is UNMATCHABLE. Fix the inputs before reading this card as silence."
 }

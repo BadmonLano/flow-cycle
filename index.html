@@ -1243,7 +1243,7 @@
           <button class="chart-action-btn" id="toggleJordanCalls" onclick="toggleJordanCalls()" title="Editorial graded calls from data/call_cycle.json: green hit, amber partial, red miss, grey sidelined.">◌ Editorial Calls</button>
           <button class="chart-action-btn" id="toggleAnnotationsBtn" onclick="toggleAnnotationsBtn()" title="Editorial shapes: pattern callouts, trendlines and event markers on the chart. Off by default for a clean canvas.">◌ Editorial</button>
           <button class="chart-action-btn on" id="togglePrediction" onclick="togglePrediction()">◉ Forecast</button>
-          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="SAME-DATE inverse of the forecast (100 - fc on each date), per the Sprint 43 doctrine, eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only; the exact 100 - fc values still feed the next-peak markers). A falsifiable mirror, not an independent model - when the forecast is pinned at the origin, DA's residual is pure arithmetic off it.">◉ Devil's Advocate</button>
+          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="Smart Contrarian Devil's Advocate (v5.53.0): sentiment and positioning factors inverted, structural and macro factors aligned with the Forecast, plus a 3-week lagged reversal mirror. Eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only).">◉ Devil's Advocate</button>
           <button class="chart-action-btn on" id="toggleJ6" onclick="toggleJ6()" title="Editorial-curated curve (green): editorial overrides layered on the bot envelope tilt.">◉ J6</button>
           <button class="chart-action-btn" onclick="resetZoom()" title="Reset zoom">⊙ Reset</button>
         </div>
@@ -1325,8 +1325,7 @@
         </div>
       </div>
       <div style="font-size: 0.6em; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); letter-spacing: 0.08em;">
-        Off by is each line's average miss, in score points, against what actually happened. Lower is better. Turns show each line's next top and next bottom within two years. Devil's Advocate is the Forecast flipped, so its turns mirror the Forecast's. Updates every 5 min.
-      </div>
+        Off by is each line's percentage off zero (reality), the live Flow Cycle Index score, on the 0-100 scale. Lower is better, and 0.0% means locked onto reality. Each day the line closest to 0.0% wins the day. The cycle winner is called at the cycle peak, then the Race resets for the next cycle. Devil's Advocate is the Smart Contrarian. Turns show each line's next top and next bottom within two years. Updates every 5 min.</div>
     </div>
 
     <div class="card" id="empireReadCard">
@@ -2005,6 +2004,7 @@ let showPrediction = true;
 let histPoints      = [];   // [{x, y, fg, phase, btc}]
 let forecastPoints  = [];   // [{x, y}]
 let daPoints        = [];   // [{x, y}]
+let _daSmartBand = false, _daBandLo = [], _daBandHi = [];   // v5.53.0 Smart Contrarian DA band
 let j6Points        = [];   // [{x, y}]
 // Price projection (BTC/ETH/SOL) - week-indexed, parallel to forecast weeks.
 // Populated by fetchPriceProjections(). Used in the chart tooltip to show the
@@ -6215,8 +6215,8 @@ function updateNextTurnsPanel(events) {
     return;
   }
 
-  // 5.30.0: every line shows its next top and its next bottom. Devil's Advocate is the
-  // Forecast flipped, so its rows are the Forecast's mirror and say so.
+  // 5.30.0: every line shows its next top and its next bottom. v5.53.0: Devil's Advocate
+  // is the Smart Contrarian, and its rows say so.
   const _lineOrder = { FORECAST: 0, J6: 1, DA: 2 };
   const _whoOf = e => String(e.label || '').trim().split(/\s+/)[0].toUpperCase();
   const sorted = events.slice().sort((a, b) => ((_lineOrder[_whoOf(a)] ?? 9) - (_lineOrder[_whoOf(b)] ?? 9)) || (a.weeksOut - b.weeksOut));
@@ -6285,7 +6285,7 @@ function updateNextTurnsPanel(events) {
         white-space: nowrap;
       ">${scoreTxt}</div>
       <div style="color: var(--text); margin-right: 12px; flex: 1;">${e.date}</div>
-      <div style="color: var(--muted); font-family: var(--font-mono);">${_weeksOutText(e.weeksOut)}${_whoOf(e) === 'DA' ? ' \u00b7 Mirror of the Forecast' : ''}</div>
+      <div style="color: var(--muted); font-family: var(--font-mono);">${_weeksOutText(e.weeksOut)}${_whoOf(e) === 'DA' ? ' \u00b7 Smart Contrarian' : ''}</div>
     </div>
   `;
   }).join('');
@@ -6446,7 +6446,9 @@ function _topRangeText(who, weeksOut) {
     const l = lb[w], u = ub[w];
     lo = (l && l.y != null) ? Number(l.y) : null;
     hi = (u && u.y != null) ? Number(u.y) : null;
-    if (who === 'DA' && lo != null && hi != null) { const t = 100 - hi; hi = 100 - lo; lo = t; }
+    // v5.53.0: Smart Contrarian DA uses its own band; mirror the Forecast band only for the legacy inverse.
+    if (who === 'DA' && !(typeof _daSmartBand !== 'undefined' && _daSmartBand)) { if (lo != null && hi != null) { const t = 100 - hi; hi = 100 - lo; lo = t; } }
+    if (who === 'DA' && typeof _daSmartBand !== 'undefined' && _daSmartBand) { const l2 = _daBandLo[w], u2 = _daBandHi[w]; lo = (l2 && l2.y != null) ? Number(l2.y) : null; hi = (u2 && u2.y != null) ? Number(u2.y) : null; }
   } else if (who === 'J6') {
     lo = (_j6BandLower[w] != null) ? Number(_j6BandLower[w]) : null;
     hi = (_j6BandUpper[w] != null) ? Number(_j6BandUpper[w]) : null;
@@ -7682,7 +7684,9 @@ async function fetchForecastCurve() {
       const d = new Date(anchor.getTime() + week * 7 * 86400000);
       const ds = d.toISOString().split('T')[0];
       let fval = projection[week];
-      let daval = (fval != null) ? 100 - fval : null;
+      // v5.53.0: Devil's Advocate = Smart Contrarian projection when the engine publishes it.
+      const _daSmart = Array.isArray(data.devils_advocate_projection) ? data.devils_advocate_projection : null;
+      let daval = (_daSmart && _daSmart[week] != null) ? _daSmart[week] : ((fval != null) ? 100 - fval : null);
       // Week 0 = today: snap forecast + DA to the realized score so the lines
       // emanate cleanly from the TODAY seam instead of jumping to week-0 projection.
       if (week === 0 && currentScore != null) { fval = currentScore; daval = currentScore; }
@@ -7699,6 +7703,9 @@ async function fetchForecastCurve() {
     }
 
     forecastPoints = fcData; daPoints = daData; fcBandLower = bandLo; fcBandUpper = bandHi;
+    _daSmartBand = !!(Array.isArray(data.devils_advocate_projection) && Array.isArray(data.devils_advocate_band_lower));
+    _daBandLo = _daSmartBand ? data.devils_advocate_band_lower.map((v, k) => ({ y: v })) : [];
+    _daBandHi = _daSmartBand ? (data.devils_advocate_band_upper || []).map((v, k) => ({ y: v })) : [];
     prediction = forecastPoints; devilsAdvocate = daPoints;  // legacy shims
 
     const setDS = (k, arr) => { const dd = chart.data.datasets.find(d => d.key === k); if (dd) dd.data = arr; };
@@ -7741,23 +7748,14 @@ async function fetchRaceStandings() {
     if (!res.ok) return;
     const d = await res.json();
 
-    // 5.52.0: highlight live v5.52 window once graded points land; keep 28-week matched archive visible.
-    const _grV552Raw = (d.scoring && d.scoring.graded_since_v552) ? d.scoring.graded_since_v552 : null;
-    const _grV552Meta = (d.scoring && d.scoring.graded_since_v552_meta) ? d.scoring.graded_since_v552_meta : null;
-    const _grV552 = (d.scored === true && _grV552Raw && _grV552Raw.forecast && _grV552Raw.j6 && _grV552Raw.devils
-      && _grV552Raw.j6.n > 0 && _grV552Raw.forecast.mae != null && _grV552Raw.j6.mae != null && _grV552Raw.devils.mae != null)
-      ? _grV552Raw : null;
-    const _grMatched = (d.scored === true && d.scoring && d.scoring.graded_matched && d.scoring.graded_matched.j6 && d.scoring.graded_matched.j6.mae != null)
-      ? d.scoring.graded_matched : null;
-    const _gr = _grV552 || _grMatched || ((d.scored === true && d.scoring && d.scoring.graded) ? d.scoring.graded : null);
-    const _grRecent = (d.scored === true && d.scoring && d.scoring.graded_recent && d.scoring.graded_recent.j6 && d.scoring.graded_recent.j6.mae != null)
-      ? d.scoring.graded_recent : null;
-    const _grRecentMeta = (d.scoring && d.scoring.graded_recent_meta) ? d.scoring.graded_recent_meta : null;
-    const _g = (k, fb) => (_gr && _gr[k] && _gr[k].mae != null) ? _gr[k].mae : fb;
+    // v5.53.0: daily percentage off zero (reality). No archive, no grading, no waiting.
+    const _pct = v => (v == null || !isFinite(Number(v))) ? null : Number(v).toFixed(1);
+    const _today = (d.today_off_pct && typeof d.today_off_pct === 'object') ? d.today_off_pct : null;
+    const _avg = (d.cycle_avg_off_pct && typeof d.cycle_avg_off_pct === 'object') ? d.cycle_avg_off_pct : null;
     const lines = [
-      { key: 'forecast', label: 'Forecast', plainLabel: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _g('forecast', d.avg_forecast_residual_recent) },
-      { key: 'j6',       label: 'J6 (Editorial)', plainLabel: 'J6 (Editorial)', color: '#00e5a0',            resid: _g('j6', d.avg_j6_residual_recent) },
-      { key: 'devils_advocate', label: "Devil's Advocate <span style='font-weight:400;color:var(--muted);font-size:0.88em;'>(forecast invert)</span>", plainLabel: "Devil's Advocate", color: '#a855f7', resid: _g('devils', d.avg_devils_residual_recent) },
+      { key: 'forecast', dk: 'forecast', label: 'Forecast', plainLabel: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _today ? _today.forecast : d.forecast_off_pct },
+      { key: 'j6',       dk: 'j6', label: 'J6 (Editorial)', plainLabel: 'J6 (Editorial)', color: '#00e5a0',            resid: _today ? _today.j6 : d.j6_off_pct },
+      { key: 'devils_advocate', dk: 'devils', label: "Devil's Advocate <span style='font-weight:400;color:var(--muted);font-size:0.88em;'>(smart contrarian)</span>", plainLabel: "Devil's Advocate", color: '#a855f7', resid: _today ? _today.devils : d.devils_off_pct },
     ];
     const ranked = lines.slice().sort((a, b) => {
       if (a.resid == null) return 1;
@@ -7765,58 +7763,38 @@ async function fetchRaceStandings() {
       return a.resid - b.resid;
     });
     const medals = ['🥇', '🥈', '🥉'];
+    const _names = { forecast: 'Forecast', j6: 'J6', devils: "Devil's Advocate", tie: 'Tie' };
 
-    const unscored = (d.scored === true) ? false : !!(d.scored === false || d.week0_pinned || String(d.state || '').toLowerCase().indexOf('degraded') === 0);
+    const unscored = false;
     const host = document.getElementById('raceStandings');
     if (host) {
-      host.innerHTML = (unscored ? lines : ranked).map((l, i) => {
-        const residTxt = unscored ? '<span style="color:var(--muted);">Not scored yet</span>' : (l.resid == null)
-          ? '<span style="color:var(--muted);">Warming up</span>'
-          : `Off by <span style="font-weight:700;">${l.resid}</span> pts`;
-        return `
-          <div style="display:flex; align-items:center; padding:6px 4px; font-size:0.74em;
-               border-bottom:1px solid var(--border);">
-            <div style="width:22px; flex-shrink:0;">${unscored ? '' : (medals[i] || '')}</div>
-            <div style="width:9px; height:9px; border-radius:50%; background:${l.color};
-                 margin-right:9px; flex-shrink:0;"></div>
-            <div style="font-weight:700; color:${l.color}; flex:1;">${l.label}</div>
-            <div style="color:var(--text);">${residTxt}</div>
-          </div>`;
+      host.innerHTML = ranked.map((l, i) => {
+        const residTxt = (l.resid == null)
+          ? '<span style="color:var(--muted);">Awaiting race data...</span>'
+          : 'Off by <span style="font-weight:700;">' + _pct(l.resid) + '</span>%';
+        const avgTxt = (_avg && _avg[l.dk] != null) ? ' <span style="color:var(--muted);font-size:0.88em;">(cycle avg ' + _pct(_avg[l.dk]) + '%)</span>' : '';
+        return [
+          '          <div style="display:flex; align-items:center; padding:6px 4px; font-size:0.74em;',
+          '               border-bottom:1px solid var(--border);">',
+          '            <div style="width:22px; flex-shrink:0;">' + (l.resid == null ? '' : (medals[i] || '')) + '</div>',
+          '            <div style="width:9px; height:9px; border-radius:50%; background:' + l.color + ';',
+          '                 margin-right:9px; flex-shrink:0;"></div>',
+          '            <div style="font-weight:700; color:' + l.color + '; flex:1;">' + l.label + '</div>',
+          '            <div style="color:var(--text);">' + residTxt + avgTxt + '</div>',
+          '          </div>'].join('\n');
       }).join('');
-      // v5.52.0: live v5.52 window badge/caption + 28-week historical archive + rolling 60d.
-      if (!unscored && (_grV552 || _grMatched)) {
-        const _cutLbl = (_grV552Meta && _grV552Meta.cutoff_label) ? _grV552Meta.cutoff_label : 'Dec 20';
-        const _parts = [];
-        if (_grV552) {
-          const _vN = _grV552.j6.n;
-          const _vW = _grV552.j6.weeks;
-          _parts.push(`Live v5.52 window (since ${_cutLbl}: ${_vN} pts, ${_vW} wks)`);
-          if (_grMatched && _grMatched.forecast && _grMatched.j6 && _grMatched.devils) {
-            _parts.push(`Archive (${_grMatched.j6.n} pts, ${_grMatched.j6.weeks} wks): Forecast ${_grMatched.forecast.mae} · J6 ${_grMatched.j6.mae} · Devil's Advocate ${_grMatched.devils.mae}`);
-          }
-        } else {
-          _parts.push(`Live v5.52 window started ${_cutLbl} · awaiting first graded week`);
-          if (_grMatched && _grMatched.j6 && _grMatched.j6.n != null && _grMatched.j6.weeks != null) {
-            _parts.push(`Archive matched (${_grMatched.j6.n} pts, ${_grMatched.j6.weeks} wks)`);
-          }
-          if (_grRecent && _grRecent.forecast && _grRecent.forecast.mae != null && _grRecent.j6 && _grRecent.j6.mae != null && _grRecent.devils && _grRecent.devils.mae != null) {
-            const _wd = (_grRecentMeta && _grRecentMeta.window_days) ? _grRecentMeta.window_days : 60;
-            _parts.push(`Last ${_wd}d: Forecast ${_grRecent.forecast.mae} · J6 ${_grRecent.j6.mae} · Devil's Advocate ${_grRecent.devils.mae}`);
-          }
-        }
-        if (_parts.length) {
-          host.innerHTML += `
-            <div style="font-size:0.64em; color:var(--muted); margin-top:7px; line-height:1.45;">
-              ${_escapeHtml(_parts.join(' · '))}
-            </div>`;
-        }
-      }
-      // State line in plain language under the standings.
-      if (d.state_explanation || d.state) {
-        host.innerHTML += `
-          <div style="font-size:0.68em; color:var(--muted); margin-top:6px; line-height:1.45;">
-            ${_escapeHtml(unscored ? 'Scoring starts once the first forecasts come due. Until then the standings are not ranked.' : (_prettyState(d.state) || d.state_explanation))}
-          </div>`;
+      const _parts = [];
+      if (d.today_winner) _parts.push("Today's winner: " + (_names[d.today_winner] || d.today_winner));
+      if (d.days_tracked != null) _parts.push('Cycle ' + (d.cycle_id || 1) + ', day ' + d.days_tracked);
+      const _w = d.daily_wins;
+      if (_w) _parts.push("Daily wins: Forecast " + (_w.forecast || 0) + " · J6 " + (_w.j6 || 0) + " · Devil's Advocate " + (_w.devils || 0) + " · Ties " + (_w.ties || 0));
+      if (d.cycle_leader) _parts.push('Cycle leader: ' + (_names[d.cycle_leader] || d.cycle_leader));
+      const _lcw = d.last_cycle_winner;
+      if (_lcw && _lcw.cycle_winner) _parts.push('Last cycle winner: ' + (_names[_lcw.cycle_winner] || _lcw.cycle_winner));
+      _parts.push('Cycle winner is called at the cycle peak, then the Race resets for the next cycle');
+      host.innerHTML += '<div style="font-size:0.64em; color:var(--muted); margin-top:7px; line-height:1.45;">' + _escapeHtml(_parts.join(' · ')) + '</div>';
+      if (d.race_note) {
+        host.innerHTML += '<div style="font-size:0.68em; color:var(--muted); margin-top:6px; line-height:1.45;">' + _escapeHtml(d.race_note) + '</div>';
       }
     }
 
