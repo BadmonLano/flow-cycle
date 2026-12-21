@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-21T06:59:00.442501-05:00",
+  "_updated": "2026-12-21T14:15:09.430345-05:00",
   "_note": "Loaded at boot.",
   "calls": {
     "phase": {
@@ -59,12 +59,12 @@
       "value": "BTC daily close below $43,079 Dec 5 low or US10Y push above 5.15%"
     },
     "leverage_bias": {
-      "reasoning": "set via 6am thesis signal",
-      "called_at": "2026-12-20T13:52:09.716095-05:00",
-      "display": "NEUTRAL",
-      "display_text": "NEUTRAL",
-      "data_at_call": 34,
-      "value": "NEUTRAL"
+      "value": "BEAR",
+      "reasoning": "Held from the last market read; no fresh call since.",
+      "called_at": "2026-12-21T14:15:09.371812-05:00",
+      "display": "BEAR",
+      "display_text": "BEAR",
+      "data_at_call": 34
     },
     "the_read": {
       "reasoning": "Refreshed from Dec 20 live market data and catalysts.",
@@ -253,49 +253,82 @@
       "value": "BTC daily close above $50,000 with Fear & Greed clearing 20 and composite score holding above 38."
     },
     "daily_call": {
-      "reasoning": "BTC ($46,512), ETH ($1,539), and SOL ($59.85) are consolidating with a flat trend, Fear & Greed at 13, and the 7-day BTC projection flat inside +/-0.5%.",
-      "called_at": "2026-12-20T13:11:00.894094-05:00",
-      "display": "FLAT",
-      "display_text": "FLAT",
-      "data_at_call": null,
-      "value": "FLAT"
+      "value": "DOWN_MICRO",
+      "reasoning": "Held from the last market read; no fresh call since.",
+      "called_at": "2026-12-21T14:15:09.429346-05:00",
+      "display": "DOWN_MICRO",
+      "display_text": "DOWN_MICRO",
+      "data_at_call": null
     }
   },
   "content_age_hours": {
-    "phase": 17.8,
-    "winning_line": 17.8,
-    "pattern_match": 17.8,
-    "cycle_position": 17.8,
-    "surprise_index": 55.4,
-    "invariants_firing": 55.4,
-    "exit_priority_signal": 17.8,
-    "leverage_bias": 17.1,
-    "the_read": 17.8,
-    "voice": 17.8,
-    "falsification": 17.8,
-    "j6_line": 17.8,
-    "cliff_proximity": 0.0,
-    "detections": 55.4,
-    "data_gaps": 17.8,
-    "horse_race_read": 17.8,
-    "reset_euphoria": 2.2,
-    "btc_call": 17.8,
-    "eth_call": 17.8,
-    "sol_call": 17.8,
-    "news_read": 17.8,
-    "next_phase": 17.8,
-    "next_phase_conviction": 17.8,
-    "market_drivers": 17.8,
-    "confirmation": 17.8,
-    "daily_call": 17.8
+    "phase": 25.1,
+    "winning_line": 25.1,
+    "pattern_match": 25.1,
+    "cycle_position": 25.1,
+    "surprise_index": 62.7,
+    "invariants_firing": 62.7,
+    "exit_priority_signal": 25.1,
+    "leverage_bias": 0.0,
+    "the_read": 25.1,
+    "voice": 25.1,
+    "falsification": 25.1,
+    "j6_line": 25.1,
+    "cliff_proximity": 7.3,
+    "detections": 62.7,
+    "data_gaps": 25.1,
+    "horse_race_read": 25.1,
+    "reset_euphoria": 9.5,
+    "btc_call": 25.1,
+    "eth_call": 25.1,
+    "sol_call": 25.1,
+    "news_read": 25.1,
+    "next_phase": 25.1,
+    "next_phase_conviction": 25.1,
+    "market_drivers": 25.1,
+    "confirmation": 25.1,
+    "daily_call": 0.0
   },
   "_content_clock_note": "per-item age from each call's OWN called_at. `_updated` above is the FILE clock and advances on any field - it is not evidence that any particular call is fresh.",
-  "news_read_age_hours": 17.8,
-  "news_read_stale": false,
+  "news_read_age_hours": 25.1,
+  "news_read_stale": true,
   "news_read_floor_hours": 24.0,
+  "mechanical_draft": {
+    "source": "signal_contracts (venue of record)",
+    "items": [
+      {
+        "headline": "[geo_conflict] Trump is \u2018encouraging\u2019 Putin by using Russian talking points, former MI6 chief warns - The Independent",
+        "direction": "bearish",
+        "severity": "critical",
+        "signal_type": "catalyst",
+        "emitted_at": "2026-12-21T18:40:19Z",
+        "id": "news_catalyst_1797878419_a54830"
+      },
+      {
+        "headline": "[geo_conflict] Russia's GRU accused of planning attack in NATO frontline country - Yahoo",
+        "direction": "bearish",
+        "severity": "critical",
+        "signal_type": "catalyst",
+        "emitted_at": "2026-12-21T17:19:51Z",
+        "id": "news_catalyst_1797873591_6fe1b0"
+      },
+      {
+        "headline": "[geo_conflict] Will Russia attack Europe? Spy agencies on what could happen next - The Guardian",
+        "direction": "bearish",
+        "severity": "critical",
+        "signal_type": "catalyst",
+        "emitted_at": "2026-12-21T17:19:51Z",
+        "id": "news_catalyst_1797873591_0fdf12"
+      }
+    ],
+    "candidates": 40,
+    "drafted_at": "2026-12-21T14:15:09.444352-05:00",
+    "status": "backstop_available",
+    "_rule": "Severity-ranked, newest-first, expired envelopes dropped. This is a labelled BACKSTOP for a stale curated rail, not a replacement for curation - the floor is freshness honesty, not an unfiltered dump."
+  },
   "live_scan": {
-    "title": "Could an AI stock market crash trigger a global recession in 2027? - logos-pres",
-    "at": "2026-12-21T06:47:41.707146-05:00",
+    "title": "Tariffs, investment, and the missing trade collapse - CEPR",
+    "at": "2026-12-21T13:41:04.148583-05:00",
     "active_count": 20,
     "_note": "read-only proof the news_catalyst pipe is producing. This is NOT the card body and never auto-publishes - it exists so a stale CURATION cannot be mistaken for a dead PIPELINE."
   },
