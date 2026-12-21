@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T06:58:58.990119-05:00",
+  "updated_at": "2026-12-21T08:03:42.384177-05:00",
   "current_actual": 35,
   "forecast_today": 35.0,
   "devils_today": 35.0,
@@ -7,19 +7,19 @@
   "devils_residual_now": 0.0,
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
-  "avg_devils_residual_recent": 8.0,
-  "avg_j6_residual_recent": 1.0,
+  "avg_devils_residual_recent": 5.3,
+  "avg_j6_residual_recent": 1.1,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
-  "cumulative_devils_residual": 96.0,
-  "cumulative_j6_residual": 12.1,
-  "j6_today": 37.3,
-  "j6_residual_now": 2.3,
-  "state": "forecast_winning_decisive",
-  "regime": "forecast_winning_decisive",
+  "cumulative_devils_residual": 64.0,
+  "cumulative_j6_residual": 13.3,
+  "j6_today": 36.8,
+  "j6_residual_now": 1.8,
+  "state": "convergence",
+  "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
-  "state_explanation": "Forecast is clearly ahead.",
-  "state_detail": "Forecast residual 0.0 vs devil's advocate 8.0 - a 8.0pt absolute edge. (Ratio deliberately not printed: it is unstable whenever the leader approaches zero.)",
+  "state_explanation": "The lines agree, a rare alignment.",
+  "state_detail": "Both forecast and devil's advocate are tracking reality. High-conviction zone (rare). Reality validates both possible paths simultaneously.",
   "scored": true,
   "scoring": {
     "basis": "daily_off_zero_pct",
@@ -35,7 +35,7 @@
   "days_tracked": 0,
   "today_off_pct": {
     "forecast": 0.0,
-    "j6": 2.3,
+    "j6": 1.8,
     "devils": 0.0
   },
   "cycle_avg_off_pct": {
@@ -61,16 +61,16 @@
   "completed_cycles_count": 0,
   "cycle_winner_rule": "Cycle winner is called at the cycle peak, then the Race resets for the next cycle.",
   "forecast_off_pct": 0.0,
-  "j6_off_pct": 2.3,
+  "j6_off_pct": 1.8,
   "devils_off_pct": 0.0,
   "race_basis": "yesterday_1day_ahead",
   "pending_targets_next": {
     "2026-12-22": {
       "forecast": 35.07,
-      "j6": 36.09,
+      "j6": 35.6,
       "devils": 35.04,
       "from_date": "2026-12-21",
-      "saved_at": "2026-12-21T06:58:58.988117-05:00",
+      "saved_at": "2026-12-21T08:03:42.381176-05:00",
       "j6_factor_drivers": {
         "fed_liquidity": {
           "val": 100.0,
@@ -121,10 +121,10 @@
           "contrib": -149.52
         },
         "btc_chg": {
-          "val": 9.4,
-          "signal": -40.6,
+          "val": 10.9,
+          "signal": -39.1,
           "weight": 2.9,
-          "contrib": -117.74
+          "contrib": -113.39
         },
         "ma_200w_factor": {
           "val": 95.0,
@@ -133,16 +133,22 @@
           "contrib": 112.5
         },
         "btc_futures_basis": {
-          "val": 64.0,
-          "signal": 14.0,
+          "val": 65.0,
+          "signal": 15.0,
           "weight": 7.43,
-          "contrib": 104.02
+          "contrib": 111.45
         },
         "vix": {
-          "val": 64.0,
-          "signal": 14.0,
+          "val": 65.0,
+          "signal": 15.0,
           "weight": 7.0,
-          "contrib": 98.0
+          "contrib": 105.0
+        },
+        "eth_funding": {
+          "val": 82.7,
+          "signal": 32.7,
+          "weight": 2.5,
+          "contrib": 81.75
         },
         "realized_vol_7d": {
           "val": 70.4,
@@ -156,12 +162,6 @@
           "weight": 6.53,
           "contrib": -78.36
         },
-        "btc_funding": {
-          "val": 80.6,
-          "signal": 30.6,
-          "weight": 2.5,
-          "contrib": 76.5
-        },
         "realized_price_factor": {
           "val": 87.8,
           "signal": 37.8,
@@ -173,12 +173,6 @@
           "signal": 47.6,
           "weight": 1.5,
           "contrib": 71.4
-        },
-        "eth_funding": {
-          "val": 76.5,
-          "signal": 26.5,
-          "weight": 2.5,
-          "contrib": 66.25
         },
         "usdjpy": {
           "val": 38.0,
@@ -210,6 +204,12 @@
           "weight": 1.5,
           "contrib": -26.25
         },
+        "btc_oi_total": {
+          "val": 74.5,
+          "signal": 24.5,
+          "weight": 1.0,
+          "contrib": 24.5
+        },
         "copper_chg": {
           "val": 32.7,
           "signal": -17.3,
@@ -236,7 +236,7 @@
   "leverage_recommendation": "info_only",
   "race_leader": null,
   "race_note": "Day 0 live reading: each line's % off today's live score. Daily wins start on tomorrow's graded sweep.",
-  "state_leverage_before_info_only": "high_directional_with_forecast",
+  "state_leverage_before_info_only": "high",
   "lev_context": "mechanical state 'info_only' - read the numbers, not the label",
   "lev_context_note": "This describes what the MECHANICAL layer can see, not what you should do. 'No mechanical edge' means this layer has nothing to offer right now - it is a statement about the layer, not a ban on trading. Your read is a separate input and it outranks this.",
   "convergence_zone": true,
