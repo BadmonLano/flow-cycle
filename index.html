@@ -7741,10 +7741,15 @@ async function fetchRaceStandings() {
     if (!res.ok) return;
     const d = await res.json();
 
-    // 5.48.0: rank on fair matched-sample graded error (falls back to graded).
+    // 5.52.0: highlight live v5.52 window once graded points land; keep 28-week matched archive visible.
+    const _grV552Raw = (d.scoring && d.scoring.graded_since_v552) ? d.scoring.graded_since_v552 : null;
+    const _grV552Meta = (d.scoring && d.scoring.graded_since_v552_meta) ? d.scoring.graded_since_v552_meta : null;
+    const _grV552 = (d.scored === true && _grV552Raw && _grV552Raw.forecast && _grV552Raw.j6 && _grV552Raw.devils
+      && _grV552Raw.j6.n > 0 && _grV552Raw.forecast.mae != null && _grV552Raw.j6.mae != null && _grV552Raw.devils.mae != null)
+      ? _grV552Raw : null;
     const _grMatched = (d.scored === true && d.scoring && d.scoring.graded_matched && d.scoring.graded_matched.j6 && d.scoring.graded_matched.j6.mae != null)
       ? d.scoring.graded_matched : null;
-    const _gr = _grMatched || ((d.scored === true && d.scoring && d.scoring.graded) ? d.scoring.graded : null);
+    const _gr = _grV552 || _grMatched || ((d.scored === true && d.scoring && d.scoring.graded) ? d.scoring.graded : null);
     const _grRecent = (d.scored === true && d.scoring && d.scoring.graded_recent && d.scoring.graded_recent.j6 && d.scoring.graded_recent.j6.mae != null)
       ? d.scoring.graded_recent : null;
     const _grRecentMeta = (d.scoring && d.scoring.graded_recent_meta) ? d.scoring.graded_recent_meta : null;
@@ -7778,17 +7783,26 @@ async function fetchRaceStandings() {
             <div style="color:var(--text);">${residTxt}</div>
           </div>`;
       }).join('');
-      // v5.48.0: matched-sample note + rolling 60d recent window alongside all-time.
-      if (!unscored && _grMatched) {
-        const _mN = (_grMatched.j6 && _grMatched.j6.n) ? _grMatched.j6.n : null;
-        const _mW = (_grMatched.j6 && _grMatched.j6.weeks) ? _grMatched.j6.weeks : null;
+      // v5.52.0: live v5.52 window badge/caption + 28-week historical archive + rolling 60d.
+      if (!unscored && (_grV552 || _grMatched)) {
+        const _cutLbl = (_grV552Meta && _grV552Meta.cutoff_label) ? _grV552Meta.cutoff_label : 'Dec 20';
         const _parts = [];
-        if (_mN != null && _mW != null) {
-          _parts.push(`Matched sample (${_mN} pts, ${_mW} wks)`);
-        }
-        if (_grRecent && _grRecent.forecast && _grRecent.forecast.mae != null && _grRecent.j6 && _grRecent.j6.mae != null && _grRecent.devils && _grRecent.devils.mae != null) {
-          const _wd = (_grRecentMeta && _grRecentMeta.window_days) ? _grRecentMeta.window_days : 60;
-          _parts.push(`Last ${_wd}d: Forecast ${_grRecent.forecast.mae} · J6 ${_grRecent.j6.mae} · Devil's Advocate ${_grRecent.devils.mae}`);
+        if (_grV552) {
+          const _vN = _grV552.j6.n;
+          const _vW = _grV552.j6.weeks;
+          _parts.push(`Live v5.52 window (since ${_cutLbl}: ${_vN} pts, ${_vW} wks)`);
+          if (_grMatched && _grMatched.forecast && _grMatched.j6 && _grMatched.devils) {
+            _parts.push(`Archive (${_grMatched.j6.n} pts, ${_grMatched.j6.weeks} wks): Forecast ${_grMatched.forecast.mae} · J6 ${_grMatched.j6.mae} · Devil's Advocate ${_grMatched.devils.mae}`);
+          }
+        } else {
+          _parts.push(`Live v5.52 window started ${_cutLbl} · awaiting first graded week`);
+          if (_grMatched && _grMatched.j6 && _grMatched.j6.n != null && _grMatched.j6.weeks != null) {
+            _parts.push(`Archive matched (${_grMatched.j6.n} pts, ${_grMatched.j6.weeks} wks)`);
+          }
+          if (_grRecent && _grRecent.forecast && _grRecent.forecast.mae != null && _grRecent.j6 && _grRecent.j6.mae != null && _grRecent.devils && _grRecent.devils.mae != null) {
+            const _wd = (_grRecentMeta && _grRecentMeta.window_days) ? _grRecentMeta.window_days : 60;
+            _parts.push(`Last ${_wd}d: Forecast ${_grRecent.forecast.mae} · J6 ${_grRecent.j6.mae} · Devil's Advocate ${_grRecent.devils.mae}`);
+          }
         }
         if (_parts.length) {
           host.innerHTML += `
