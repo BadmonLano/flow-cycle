@@ -1243,7 +1243,7 @@
           <button class="chart-action-btn" id="toggleJordanCalls" onclick="toggleJordanCalls()" title="Editorial graded calls from data/call_cycle.json: green hit, amber partial, red miss, grey sidelined.">◌ Editorial Calls</button>
           <button class="chart-action-btn" id="toggleAnnotationsBtn" onclick="toggleAnnotationsBtn()" title="Editorial shapes: pattern callouts, trendlines and event markers on the chart. Off by default for a clean canvas.">◌ Editorial</button>
           <button class="chart-action-btn on" id="togglePrediction" onclick="togglePrediction()">◉ Forecast</button>
-          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="Smart Contrarian Devil's Advocate (v5.53.0): sentiment and positioning factors inverted, structural and macro factors aligned with the Forecast, plus a 3-week lagged reversal mirror. Eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only).">◉ Devil's Advocate</button>
+          <button class="chart-action-btn on" id="toggleDevilsAdvocate" onclick="toggleDevilsAdvocate()" title="Devil's Advocate (v5.53.0): sentiment and positioning factors inverted, structural and macro factors aligned with the Forecast, plus a 3-week lagged reversal mirror. Eased from today's score over the first 4 weeks so the line doesn't jump at the TODAY seam (display only).">◉ Devil's Advocate</button>
           <button class="chart-action-btn on" id="toggleJ6" onclick="toggleJ6()" title="Editorial-curated curve (green): editorial overrides layered on the bot envelope tilt.">◉ J6</button>
           <button class="chart-action-btn" onclick="resetZoom()" title="Reset zoom">⊙ Reset</button>
         </div>
@@ -1325,7 +1325,7 @@
         </div>
       </div>
       <div style="font-size: 0.6em; color: var(--muted); margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); letter-spacing: 0.08em;">
-        Off by is each line's percentage off zero (reality), the live Flow Cycle Index score, on the 0-100 scale. Lower is better, and 0.0% means locked onto reality. Each day the line closest to 0.0% wins the day. The cycle winner is called at the cycle peak, then the Race resets for the next cycle. Devil's Advocate is the Smart Contrarian. Turns show each line's next top and next bottom within two years. Updates every 5 min.</div>
+        Off by is each line's percentage off zero (reality), the live Flow Cycle Index score, on the 0-100 scale. Lower is better, and 0.0% means locked onto reality. Each day the line closest to 0.0% wins the day. The cycle winner is called at the cycle peak, then the Race resets for the next cycle. Devil's Advocate is the inverse of Forecast. Turns show each line's next top and next bottom within two years. Updates every 5 min.</div>
     </div>
 
     <div class="card" id="empireReadCard">
@@ -2004,7 +2004,7 @@ let showPrediction = true;
 let histPoints      = [];   // [{x, y, fg, phase, btc}]
 let forecastPoints  = [];   // [{x, y}]
 let daPoints        = [];   // [{x, y}]
-let _daSmartBand = false, _daBandLo = [], _daBandHi = [];   // v5.53.0 Smart Contrarian DA band
+let _daSmartBand = false, _daBandLo = [], _daBandHi = [];   // v5.53.0 Devil's Advocate band
 let j6Points        = [];   // [{x, y}]
 // Price projection (BTC/ETH/SOL) - week-indexed, parallel to forecast weeks.
 // Populated by fetchPriceProjections(). Used in the chart tooltip to show the
@@ -6216,7 +6216,7 @@ function updateNextTurnsPanel(events) {
   }
 
   // 5.30.0: every line shows its next top and its next bottom. v5.53.0: Devil's Advocate
-  // is the Smart Contrarian, and its rows say so.
+  // is Devil's Advocate.
   const _lineOrder = { FORECAST: 0, J6: 1, DA: 2 };
   const _whoOf = e => String(e.label || '').trim().split(/\s+/)[0].toUpperCase();
   const sorted = events.slice().sort((a, b) => ((_lineOrder[_whoOf(a)] ?? 9) - (_lineOrder[_whoOf(b)] ?? 9)) || (a.weeksOut - b.weeksOut));
@@ -6285,7 +6285,7 @@ function updateNextTurnsPanel(events) {
         white-space: nowrap;
       ">${scoreTxt}</div>
       <div style="color: var(--text); margin-right: 12px; flex: 1;">${e.date}</div>
-      <div style="color: var(--muted); font-family: var(--font-mono);">${_weeksOutText(e.weeksOut)}${_whoOf(e) === 'DA' ? ' \u00b7 Smart Contrarian' : ''}</div>
+      <div style="color: var(--muted); font-family: var(--font-mono);">${_weeksOutText(e.weeksOut)}</div>
     </div>
   `;
   }).join('');
@@ -6446,7 +6446,7 @@ function _topRangeText(who, weeksOut) {
     const l = lb[w], u = ub[w];
     lo = (l && l.y != null) ? Number(l.y) : null;
     hi = (u && u.y != null) ? Number(u.y) : null;
-    // v5.53.0: Smart Contrarian DA uses its own band; mirror the Forecast band only for the legacy inverse.
+    // v5.53.0: Devil's Advocate uses its own band; mirror the Forecast band only for the legacy inverse.
     if (who === 'DA' && !(typeof _daSmartBand !== 'undefined' && _daSmartBand)) { if (lo != null && hi != null) { const t = 100 - hi; hi = 100 - lo; lo = t; } }
     if (who === 'DA' && typeof _daSmartBand !== 'undefined' && _daSmartBand) { const l2 = _daBandLo[w], u2 = _daBandHi[w]; lo = (l2 && l2.y != null) ? Number(l2.y) : null; hi = (u2 && u2.y != null) ? Number(u2.y) : null; }
   } else if (who === 'J6') {
@@ -7684,7 +7684,7 @@ async function fetchForecastCurve() {
       const d = new Date(anchor.getTime() + week * 7 * 86400000);
       const ds = d.toISOString().split('T')[0];
       let fval = projection[week];
-      // v5.53.0: Devil's Advocate = Smart Contrarian projection when the engine publishes it.
+      // v5.53.0: Devil's Advocate = devils_advocate_projection when the engine publishes it.
       const _daSmart = Array.isArray(data.devils_advocate_projection) ? data.devils_advocate_projection : null;
       let daval = (_daSmart && _daSmart[week] != null) ? _daSmart[week] : ((fval != null) ? 100 - fval : null);
       // Week 0 = today: snap forecast + DA to the realized score so the lines
@@ -7755,7 +7755,7 @@ async function fetchRaceStandings() {
     const lines = [
       { key: 'forecast', dk: 'forecast', label: 'Forecast', plainLabel: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _today ? _today.forecast : d.forecast_off_pct },
       { key: 'j6',       dk: 'j6', label: 'J6 (Editorial)', plainLabel: 'J6 (Editorial)', color: '#00e5a0',            resid: _today ? _today.j6 : d.j6_off_pct },
-      { key: 'devils_advocate', dk: 'devils', label: "Devil's Advocate <span style='font-weight:400;color:var(--muted);font-size:0.88em;'>(smart contrarian)</span>", plainLabel: "Devil's Advocate", color: '#a855f7', resid: _today ? _today.devils : d.devils_off_pct },
+      { key: 'devils_advocate', dk: 'devils', label: "Devil's Advocate", plainLabel: "Devil's Advocate", color: '#a855f7', resid: _today ? _today.devils : d.devils_off_pct },
     ];
     const ranked = lines.slice().sort((a, b) => {
       if (a.resid == null) return 1;
@@ -7776,7 +7776,7 @@ async function fetchRaceStandings() {
         return [
           '          <div style="display:flex; align-items:center; padding:6px 4px; font-size:0.74em;',
           '               border-bottom:1px solid var(--border);">',
-          '            <div style="width:22px; flex-shrink:0;">' + (l.resid == null ? '' : (medals[i] || '')) + '</div>',
+          '            <div style="width:22px; flex-shrink:0;">' + (l.resid == null || !d.days_tracked ? '' : (medals[i] || '')) + '</div>',
           '            <div style="width:9px; height:9px; border-radius:50%; background:' + l.color + ';',
           '                 margin-right:9px; flex-shrink:0;"></div>',
           '            <div style="font-weight:700; color:' + l.color + '; flex:1;">' + l.label + '</div>',

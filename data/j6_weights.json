@@ -2,7 +2,7 @@
   "version": 2,
   "schema_version": "unified_v2_2026-05-26",
   "updated_at": "2026-12-20T23:30:00-05:00",
-  "updated_by": "flow_v5.53.0",
+  "updated_by": "flow_v5.53.1",
   "calibration_source": "Claude + Doc1 + Grok + Doc3 + Doc4 + Doc5 - 6-model arithmetic mean",
   "reasoning": "Unified weight file governing all 4 chart lines. base_weights = 6-model averaged calibration (Claude + 5 others, arithmetic mean). Forecast uses these weights with envelopes off. J6 uses these weights + j6_overrides + envelopes weighted 1.5x. DA inverts forecast. History is realized data. All four lines, one file.",
   "base_weights": {
@@ -418,11 +418,11 @@
       "description": "Pure macro algorithm projection. Ignores bot envelopes. Uses 6-model averaged base_weights (replaces stale hardcoded weights)."
     },
     "da": {
-      "type": "smart_contrarian",
-      "formula": "Smart Contrarian: invert sentiment/positioning/crowd factors (100 - val), keep structural and macro factors aligned with Forecast, run pattern similarity with base_weights, then blend a 3-week lagged reversal mirror of Forecast",
+      "type": "devils_advocate",
+      "formula": "Devil's Advocate: invert sentiment/positioning/crowd factors (100 - val), keep structural and macro factors aligned with Forecast, run pattern similarity with base_weights, then blend a 3-week lagged reversal mirror of Forecast",
       "source_line": "forecast_curve.json devils_advocate_projection",
       "color": "purple",
-      "description": "Devil's Advocate (Smart Contrarian, v5.53.0): reads crowd sentiment and positioning the other way while structural and macro factors stay aligned with Forecast, and leans into a 3-week lagged reversal mirror after Forecast bends or accelerates away from 50. Scored daily by percentage off zero (reality) against its own 1-day-ahead prediction from yesterday."
+      "description": "Devil's Advocate (v5.53.0): reads crowd sentiment and positioning the other way while structural and macro factors stay aligned with Forecast, and leans into a 3-week lagged reversal mirror after Forecast bends or accelerates away from 50. Scored daily by percentage off zero (reality) against its own 1-day-ahead prediction from yesterday."
     },
     "j6": {
       "type": "curated_projection",
@@ -503,7 +503,7 @@
     {
       "at": "2026-12-20T23:58:00-05:00",
       "source": "flow_v5.53.0",
-      "reasoning": "Devil's Advocate upgraded from the 100 - forecast[t] mirror to the Smart Contrarian algorithm. The Race is now scored daily by percentage off zero (reality) using yesterday's 1-day-ahead prediction; cycle winner called at the cycle peak, then reset.",
+      "reasoning": "Devil's Advocate upgraded from the 100 - forecast[t] mirror to the Devil's Advocate algorithm. The Race is now scored daily by percentage off zero (reality) using yesterday's 1-day-ahead prediction; cycle winner called at the cycle peak, then reset.",
       "target": "line_configs.da",
       "n_weights": 0
     }
