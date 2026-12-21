@@ -1,7 +1,7 @@
 {
-  "_updated": "2026-12-21T00:30:44.069344-05:00",
+  "_updated": "2026-12-21T01:33:04.095483-05:00",
   "current_state": {
-    "score": 35,
+    "score": 34,
     "trend": "flat",
     "phase": "Panic",
     "phase_source": "editorial",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The score is in a coil with no clear directional movement, and the base rate suggests HOLD is the statistically honest default.",
+      "reasoning": "The score is in a coil with no clear directional break, and the base rate suggests HOLD is the statistically honest default.",
       "reads_agree": "No",
-      "confirmed_if": "BTC price remains below 50W MA and fear/greed index stays below 20",
-      "invalidated_if": "BTC price breaks above 50W MA and fear/greed index rises above 30",
+      "confirmed_if": "A sustained increase in fear_greed above 20 and a rise in BTC momentum over 40",
+      "invalidated_if": "A sharp drop in gold_strength below 30 and a significant increase in DXY weakness above 50",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -180,28 +180,13 @@
         }
       },
       "bank_sensor": {
-        "fires": true,
-        "status": "BANK_RANGE_BREAK",
-        "suggestion": "banked_flip",
+        "fires": false,
+        "status": "clock_short",
+        "suggestion": "held",
         "_unvalidated": true,
-        "reason": "bank",
-        "favoured_pct": 0.0,
-        "gave_back_pp": 0.0,
-        "peak_at_hour": null,
-        "elapsed_hours": 10.63,
-        "net_pct_so_far": -2.522,
-        "swing_pct": 2.522,
-        "material_band_pct": 1.75,
-        "time_left_min": 82,
-        "suggested_direction": "down",
-        "reading": "flat broke the range (-2.52% vs band 1.75%). bank the flat (interim grade locks) and restamp down for the remaining 82m. binding:false. nothing auto-revises.",
-        "_thresholds": {
-          "fav_min_pct": 0.25,
-          "giveback_min_pp": 0.35,
-          "stall_hours": 1.5,
-          "min_left_min": 30
-        },
-        "_caveat": "BANK SENSOR. advisory only. never auto-restamps. unused bullet at the boundary is the miss of the lever, not discipline."
+        "reason": null,
+        "reading": "only 19m left. bank needs >=30m so the second leg is not a coin flip.",
+        "time_left_min": 19
       },
       "live_bullet_last_check_iso": "2026-12-20T23:40:04.676188-05:00",
       "live_bullet_drift_vs_call_pct": -2.519,
@@ -211,10 +196,10 @@
       "next_boundary_iso": "2026-12-21T01:52:09.852403-05:00",
       "slot_id": "2026-12-20-AM",
       "stamped_at": "2026-12-20T13:52:09.783220-05:00",
-      "stamped_ago_min": 637,
-      "seconds_left": 4930,
-      "minutes_left": 82,
-      "hours_left": 1.4,
+      "stamped_ago_min": 700,
+      "seconds_left": 1163,
+      "minutes_left": 19,
+      "hours_left": 0.3,
       "as_of": "2026-12-20T13:52:09.783220-05:00",
       "invalidate_if": [
         "Daily close above $50,000 on volume flips constructive",
@@ -225,7 +210,7 @@
       "live_bullet_last_check_iso": "2026-12-20T23:40:04.676188-05:00",
       "live_bullet_drift_vs_call_pct": -2.519,
       "carried": false,
-      "note": "1.4h left in this 12h window (anchored to the call stamp). BANK: first wave in. banked_flip suggested. spend the bullet or hold. Your 1 re-stamp is still available. restamp grades this call NOW and rides the remainder of stamp+12h (never a fresh 12h, never an AM/PM line). unused reset is a miss of the lever."
+      "note": "0.3h left in this 12h window (anchored to the call stamp). Your 1 re-stamp is still available. restamp grades this call NOW and rides the remainder of stamp+12h (never a fresh 12h, never an AM/PM line). unused reset is a miss of the lever."
     },
     "live_bullet": {
       "last_check_iso": "2026-12-20T23:40:04.676188-05:00",
@@ -237,7 +222,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 14.8,
+      "composite": 14.7,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 1,
@@ -245,7 +230,7 @@
         "required_above_70": 4,
         "current_above_70": 1,
         "required_composite": 80,
-        "current_composite": 14.8,
+        "current_composite": 14.7,
         "all_conditions_met": false
       }
     },
@@ -276,7 +261,7 @@
         }
       },
       "retail": {
-        "score": 2.6,
+        "score": 2.3,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 14,
@@ -284,14 +269,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0043,
-          "funding_score": 8.6,
+          "btc_funding": 0.0038,
+          "funding_score": 7.6,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0043,
+          "funding_raw": 0.0038,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -310,7 +295,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 279127463717.0,
+          "stablecoin_level": 279134568253.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 36,
           "stablecoin_level_note": "supply $279B, 60d change -3.0% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -353,22 +338,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 99.5
+        "hours_until": 98.5
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 440.0
+        "hours_until": 439.0
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 560.0
+        "hours_until": 559.0
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 901.5
+        "hours_until": 900.5
       }
     }
   },
