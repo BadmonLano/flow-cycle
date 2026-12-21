@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-20T22:49:47.643811-05:00",
+  "_updated": "2026-12-20T22:54:58.198151-05:00",
   "current_state": {
     "score": 34,
     "trend": "flat",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The score is in the Panic band and shows no clear movement, aligning with the consensus to hold.",
+      "reasoning": "The score remains within the Panic band and shows no clear breakout signals, consistent with historical analogs.",
       "reads_agree": "No",
-      "confirmed_if": "A sustained period of stablecoin growth and a rise in fear/greed above 20",
-      "invalidated_if": "A sharp increase in BTC momentum or a significant drop in VIX and gold strength",
+      "confirmed_if": "A sustained increase in fear/greed above 20 and a rise in BTC momentum over 30d",
+      "invalidated_if": "A sharp drop in VIX below 30 and a significant rise in DXY weakness above 40",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -188,13 +188,13 @@
         "favoured_pct": 0.0,
         "gave_back_pp": 0.0,
         "peak_at_hour": null,
-        "elapsed_hours": 8.95,
+        "elapsed_hours": 9.04,
         "net_pct_so_far": -2.167,
         "swing_pct": 2.167,
         "material_band_pct": 1.66,
-        "time_left_min": 182,
+        "time_left_min": 177,
         "suggested_direction": "down",
-        "reading": "flat broke the range (-2.17% vs band 1.66%). bank the flat (interim grade locks) and restamp down for the remaining 182m. binding:false. nothing auto-revises.",
+        "reading": "flat broke the range (-2.17% vs band 1.66%). bank the flat (interim grade locks) and restamp down for the remaining 177m. binding:false. nothing auto-revises.",
         "_thresholds": {
           "fav_min_pct": 0.25,
           "giveback_min_pp": 0.35,
@@ -211,9 +211,9 @@
       "next_boundary_iso": "2026-12-21T01:52:09.852403-05:00",
       "slot_id": "2026-12-20-AM",
       "stamped_at": "2026-12-20T13:52:09.783220-05:00",
-      "stamped_ago_min": 537,
-      "seconds_left": 10979,
-      "minutes_left": 182,
+      "stamped_ago_min": 542,
+      "seconds_left": 10666,
+      "minutes_left": 177,
       "hours_left": 3.0,
       "as_of": "2026-12-20T13:52:09.783220-05:00",
       "invalidate_if": [
@@ -237,15 +237,15 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 14.3,
+      "composite": 12.8,
       "alert": "quiet",
       "strict_fire": false,
-      "signatures_above_70": 1,
+      "signatures_above_70": 0,
       "strict_conditions": {
         "required_above_70": 4,
-        "current_above_70": 1,
+        "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 14.3,
+        "current_composite": 12.8,
         "all_conditions_met": false
       }
     },
@@ -254,10 +254,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": -3.28,
-          "gain_30d": -22.46,
-          "gain_60d": -44.77,
-          "gain_90d": -47.23,
+          "gain_7d": -3.62,
+          "gain_30d": -22.74,
+          "gain_60d": -44.96,
+          "gain_90d": -47.42,
           "acceleration": 0
         }
       },
@@ -271,12 +271,12 @@
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
           "current_multiple": 1.06,
-          "pct_of_ath": 36.6,
+          "pct_of_ath": 36.5,
           "all_time_high": 124752.53125
         }
       },
       "retail": {
-        "score": 1.4,
+        "score": 1.5,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 14,
@@ -284,14 +284,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0023,
-          "funding_score": 4.6,
+          "btc_funding": 0.0025,
+          "funding_score": 5.0,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0023,
+          "funding_raw": 0.0025,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -320,20 +320,21 @@
         }
       },
       "breadth": {
-        "score": 77.1,
-        "status": "ALT_SEASON_dom_missing",
+        "score": 66.9,
+        "status": "alts_outperforming",
         "metrics": {
           "eth_btc_score": 90,
-          "sol_btc_score": 62.4,
-          "btc_dom_score": null,
-          "btc_dom_available": false,
+          "sol_btc_score": 62.6,
+          "btc_dom_score": 36.0,
+          "btc_dom_available": true,
           "legs_used": [
             "eth_btc",
-            "sol_btc"
+            "sol_btc",
+            "btc_dom"
           ],
-          "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
-          "eth_btc_chg_30d": 17.81,
-          "sol_btc_chg_30d": 10.79
+          "_dom_note": null,
+          "eth_btc_chg_30d": 17.89,
+          "sol_btc_chg_30d": 10.88
         }
       },
       "shape": {
