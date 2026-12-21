@@ -1,8 +1,8 @@
 {
   "version": 2,
   "schema_version": "unified_v2_2026-05-26",
-  "updated_at": "2026-12-20T15:10:25.201749-05:00",
-  "updated_by": "editorial_via_j6_action",
+  "updated_at": "2026-12-20T22:45:00-05:00",
+  "updated_by": "flow_v5.51.0",
   "calibration_source": "Claude + Doc1 + Grok + Doc3 + Doc4 + Doc5 \u2014 6-model arithmetic mean",
   "reasoning": "Unified weight file governing all 4 chart lines. base_weights = 6-model averaged calibration (Claude + 5 others, arithmetic mean). Forecast uses these weights with envelopes off. J6 uses these weights + j6_overrides + envelopes weighted 1.5x. DA inverts forecast. History is realized data. All four lines, one file.",
   "base_weights": {
@@ -59,7 +59,9 @@
       "mayer_multiple": 6.53,
       "yield_curve_2s10s": 5.08,
       "btc_drawdown_ath": 7.32,
-      "eth_btc_ratio": 5.78
+      "eth_btc_ratio": 5.78,
+      "dex_volume_total": 5.5,
+      "retail_brokerage_strength": 5.0
     },
     "fingerprint_trust": {
       "2017-12-17": 3.0,
@@ -484,6 +486,12 @@
       "source": "v5.50.2_consensus_53",
       "reasoning": "base_weights.factor_weights set to the 53-factor consensus (7-voter mean; pvp_ratio and avg_hold_mins 0.0, pump.fun feed dead). The 25 dead flat mirror keys on base_weights synced to the same values. j6_overrides untouched. Forecast pattern similarity now reads base_weights.",
       "n_weights": 53
+    },
+    {
+      "at": "2026-12-20T22:45:00-05:00",
+      "source": "v5.51.0_lth_dex_retail",
+      "reasoning": "Added dex_volume_total (5.5, DeFiLlama chain-agnostic DEX volume) and retail_brokerage_strength (5.0, Yahoo HOOD+COIN 30d momentum/RS vs BTC) to base_weights.factor_weights (55 factors total), replacing the retired Pump.fun slots; lth_supply unmuted via BGeometrics illiquid-supply/last (8h TTL cache). j6_overrides untouched.",
+      "n_weights": 55
     }
   ],
   "j6_bias_28d": 10.37,
