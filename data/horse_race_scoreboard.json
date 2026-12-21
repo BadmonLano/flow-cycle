@@ -1,127 +1,245 @@
 {
-  "updated_at": "2026-12-20T23:40:13.576041-05:00",
+  "updated_at": "2026-12-21T00:05:21.489765-05:00",
   "current_actual": 34,
   "forecast_today": 34.0,
-  "devils_today": 66.0,
+  "devils_today": 34.0,
   "forecast_residual_now": 0.0,
-  "devils_residual_now": 32.0,
+  "devils_residual_now": 0.0,
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
-  "avg_devils_residual_recent": 32.0,
+  "avg_devils_residual_recent": 29.3,
   "avg_j6_residual_recent": 0.5,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
-  "cumulative_devils_residual": 384.0,
-  "cumulative_j6_residual": 5.9,
-  "j6_today": 34.2,
-  "j6_residual_now": 0.2,
-  "state": "forecast_leading",
-  "regime": "forecast_leading",
+  "cumulative_devils_residual": 352.0,
+  "cumulative_j6_residual": 6.1,
+  "j6_today": 33.4,
+  "j6_residual_now": 0.6,
+  "state": "forecast_winning_decisive",
+  "regime": "forecast_winning_decisive",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
-  "state_explanation": "Forecast holds a small edge right now.",
-  "state_detail": "Forecast slightly ahead by 5.6 points avg residual. Mild bull bias.",
+  "state_explanation": "Forecast is clearly ahead.",
+  "state_detail": "Forecast residual 0.0 vs devil's advocate 29.3 - a 29.3pt absolute edge. (Ratio deliberately not printed: it is unstable whenever the leader approaches zero.)",
   "scored": true,
   "scoring": {
-    "basis": "delayed_grade_ledger",
+    "basis": "daily_off_zero_pct",
     "scored": true,
-    "min_graded_weeks": 4,
-    "graded": {
-      "forecast": {
-        "n": 404,
-        "weeks": 31,
-        "mae": 11.9
-      },
-      "j6": {
-        "n": 315,
-        "weeks": 28,
-        "mae": 16.9
-      },
-      "devils": {
-        "n": 404,
-        "weeks": 31,
-        "mae": 15.6
-      }
-    },
-    "graded_matched": {
-      "forecast": {
-        "n": 314,
-        "weeks": 28,
-        "mae": 10.8
-      },
-      "j6": {
-        "n": 314,
-        "weeks": 28,
-        "mae": 16.9
-      },
-      "devils": {
-        "n": 314,
-        "weeks": 28,
-        "mae": 16.4
-      }
-    },
-    "graded_recent": {
-      "forecast": {
-        "n": 138,
-        "weeks": 9,
-        "mae": 11.8
-      },
-      "j6": {
-        "n": 138,
-        "weeks": 9,
-        "mae": 18.8
-      },
-      "devils": {
-        "n": 138,
-        "weeks": 9,
-        "mae": 19.3
-      }
-    },
-    "graded_recent_meta": {
-      "window_days": 60,
-      "from_date": "2026-10-21"
-    },
-    "graded_since_v552": {
-      "forecast": {
-        "n": 0,
-        "weeks": 0,
-        "mae": null
-      },
-      "j6": {
-        "n": 0,
-        "weeks": 0,
-        "mae": null
-      },
-      "devils": {
-        "n": 0,
-        "weeks": 0,
-        "mae": null
-      }
-    },
-    "graded_since_v552_meta": {
-      "cutoff_iso": "2026-12-20T23:30:00-05:00",
-      "cutoff_label": "Dec 20",
-      "version": "v5.52.0",
-      "active": false
-    },
-    "vintages": 27,
-    "ledger_file": "bots/bot_logs/forecast_grade_ledger.json"
+    "unit": "percent",
+    "reality": "live Flow Cycle Index score (cur_score)",
+    "rule": "Each line is scored every day by its percentage off zero (reality) on the 0-100 scale: abs(reality - line today), bounded 0.0% to 100.0%. The daily winner is whoever is closest to 0.0%. The cycle winner is called at the cycle peak, then the Race resets for the next cycle."
   },
+  "race_mode": "daily_off_zero_pct",
+  "race_unit": "percent",
+  "cycle_id": 1,
+  "cycle_started": "2026-12-21",
+  "days_tracked": 0,
+  "today_off_pct": {
+    "forecast": null,
+    "j6": null,
+    "devils": null
+  },
+  "cycle_avg_off_pct": {
+    "forecast": null,
+    "j6": null,
+    "devils": null
+  },
+  "daily_wins": {
+    "forecast": 0,
+    "j6": 0,
+    "devils": 0,
+    "ties": 0
+  },
+  "h2h_daily_wins": {
+    "forecast": 0,
+    "j6": 0,
+    "ties": 0
+  },
+  "today_winner": null,
+  "today_h2h_winner": null,
+  "cycle_leader": null,
+  "last_cycle_winner": null,
+  "completed_cycles_count": 0,
+  "cycle_winner_rule": "Cycle winner is called at the cycle peak, then the Race resets for the next cycle.",
+  "forecast_off_pct": null,
+  "j6_off_pct": null,
+  "devils_off_pct": null,
+  "race_basis": "yesterday_1day_ahead",
+  "pending_targets_next": {
+    "2026-12-22": {
+      "forecast": 34.07,
+      "j6": 32.2,
+      "devils": 34.04,
+      "from_date": "2026-12-21",
+      "saved_at": "2026-12-21T00:05:21.487765-05:00",
+      "j6_factor_drivers": {
+        "fed_liquidity": {
+          "val": 100.0,
+          "signal": 50.0,
+          "weight": 9.0,
+          "contrib": 450.0
+        },
+        "ma_50w_factor": {
+          "val": 95.0,
+          "signal": 45.0,
+          "weight": 6.97,
+          "contrib": 313.65
+        },
+        "fear_greed": {
+          "val": 14.0,
+          "signal": -36.0,
+          "weight": 7.5,
+          "contrib": -270.0
+        },
+        "mvrv_zscore": {
+          "val": 18.0,
+          "signal": -32.0,
+          "weight": 7.5,
+          "contrib": -240.0
+        },
+        "global_m2": {
+          "val": 72.0,
+          "signal": 22.0,
+          "weight": 8.27,
+          "contrib": 181.94
+        },
+        "mstr_btc_ratio": {
+          "val": 26.0,
+          "signal": -24.0,
+          "weight": 6.23,
+          "contrib": -149.52
+        },
+        "realized_vol_7d": {
+          "val": 80.6,
+          "signal": 30.6,
+          "weight": 3.94,
+          "contrib": 120.56
+        },
+        "ma_200w_factor": {
+          "val": 95.0,
+          "signal": 45.0,
+          "weight": 2.5,
+          "contrib": 112.5
+        },
+        "btc_futures_basis": {
+          "val": 65.0,
+          "signal": 15.0,
+          "weight": 7.43,
+          "contrib": 111.45
+        },
+        "vix": {
+          "val": 65.0,
+          "signal": 15.0,
+          "weight": 7.0,
+          "contrib": 105.0
+        },
+        "btc_chg": {
+          "val": 20.3,
+          "signal": -29.7,
+          "weight": 2.9,
+          "contrib": -86.13
+        },
+        "us02y": {
+          "val": 97.6,
+          "signal": 47.6,
+          "weight": 1.5,
+          "contrib": 71.4
+        },
+        "usdjpy": {
+          "val": 37.0,
+          "signal": -13.0,
+          "weight": 5.08,
+          "contrib": -66.04
+        },
+        "lth_supply": {
+          "val": 57.0,
+          "signal": 7.0,
+          "weight": 8.19,
+          "contrib": 57.33
+        },
+        "russell": {
+          "val": 19.3,
+          "signal": -30.7,
+          "weight": 1.5,
+          "contrib": -46.05
+        },
+        "copper_gold_ratio": {
+          "val": 27.6,
+          "signal": -22.4,
+          "weight": 2.0,
+          "contrib": -44.8
+        },
+        "eth_funding": {
+          "val": 37.8,
+          "signal": -12.2,
+          "weight": 2.5,
+          "contrib": -30.5
+        },
+        "sp500": {
+          "val": 32.5,
+          "signal": -17.5,
+          "weight": 1.5,
+          "contrib": -26.25
+        },
+        "copper_chg": {
+          "val": 32.7,
+          "signal": -17.3,
+          "weight": 1.31,
+          "contrib": -22.66
+        },
+        "baltic_dry": {
+          "val": 85.0,
+          "signal": 35.0,
+          "weight": 0.63,
+          "contrib": 22.05
+        },
+        "yield_curve_2s10s": {
+          "val": 54.0,
+          "signal": 4.0,
+          "weight": 5.08,
+          "contrib": 20.32
+        },
+        "fed_balance": {
+          "val": 70.2,
+          "signal": 20.2,
+          "weight": 1.0,
+          "contrib": 20.2
+        },
+        "funding_reset_factor": {
+          "val": 44.9,
+          "signal": -5.1,
+          "weight": 3.5,
+          "contrib": -17.85
+        },
+        "oil": {
+          "val": 16.3,
+          "signal": -33.7,
+          "weight": 0.5,
+          "contrib": -16.85
+        },
+        "us10y": {
+          "val": 34.9,
+          "signal": -15.1,
+          "weight": 1.0,
+          "contrib": -15.1
+        }
+      }
+    }
+  },
+  "day0": true,
+  "forecast_avg_residual": null,
+  "j6_avg_residual": null,
+  "devils_avg_residual": null,
   "week0_pinned": false,
   "ratio_suppressed": false,
-  "grading_contract": {
-    "graded": "each weekly frozen curve, week+k vs the realized score k weeks later (delayed-grade ledger)",
-    "lookback_sweeps": 12,
-    "note": "the *_recent residual fields are week-0 values kept for history; ranking uses scoring.graded"
-  },
-  "da_role": "inverse_mirror",
-  "da_role_note": "devils_today = 100 - forecast_today, same date. It is a FALSIFIER reflection, not an independent model - when the forecast residual is pinned at 0, DA's residual collapses to |2*actual - 100| purely as arithmetic. It should not be read as a third horse that lost.",
+  "da_role": "smart_contrarian",
+  "da_role_note": "Devil's Advocate is the Smart Contrarian (v5.53.0): sentiment/positioning/crowd factors inverted, structural and macro factors aligned with Forecast, plus a 3-week lagged reversal mirror. Scored daily by % off zero like Forecast and J6.",
   "leverage_recommendation": "info_only",
-  "race_leader": "forecast",
-  "race_note": "Forecast is currently winning the race (avg off 11.9 vs Devil's Advocate 15.6, J6 16.9).",
-  "state_leverage_before_info_only": "moderate_with_forecast",
+  "race_leader": null,
+  "race_note": "Cycle live \u00b7 scoring starts on tomorrow's sweep",
+  "state_leverage_before_info_only": "high_directional_with_forecast",
   "lev_context": "mechanical state 'info_only' - read the numbers, not the label",
   "lev_context_note": "This describes what the MECHANICAL layer can see, not what you should do. 'No mechanical edge' means this layer has nothing to offer right now - it is a statement about the layer, not a ban on trading. Your read is a separate input and it outranks this.",
-  "convergence_zone": false,
-  "convergence_explanation": "",
+  "convergence_zone": true,
+  "convergence_explanation": "Forecast and devil's advocate are pointing at similar values. When the lines themselves agree, that's high-conviction signal regardless of which is winning the residual race.",
   "doctrine": "Three-way race: forecast (pure macro), DA (inverse falsifier), J6 (empire intel-curated). State values: forecast_winning_decisive (bull thesis confirmed) | devils_winning_decisive (inverse path) | j6_winning_decisive (empire intel adding alpha, promote overrides) | forecast_leading / devils_leading / j6_leading (mild edges) | convergence (rare alignment, highest conviction) | both_wrong (2-way models broken) | all_three_wrong (stale model, re-run 6-model triangulation, leverage zero) | mixed (no clear winner). J6 states only fire after 3+ sweeps of J6 history (warm-up)."
 }
