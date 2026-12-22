@@ -1,9 +1,9 @@
 {
-  "_updated": "2026-12-15T11:46:18.427328",
+  "_updated": "2026-12-22T12:11:35.869253",
   "_doctrine": "MINED from indicator_history \u2014 real co-occurrences that preceded BTC tops/bottoms within 30d. Guards: support>=4, precision>=60%, lift>=1.5x over base rate. spurious_risk=true means fewer than 5 separate turns (distinct_events < 5) \u2014 promising but unproven. Read lift + support, NOT just confidence: a 90% pattern on 4 matches is weaker than 70% on 20.",
   "base_rates": {
-    "precedes_top": 0.207,
-    "precedes_bottom": 0.222
+    "precedes_top": 0.206,
+    "precedes_bottom": 0.221
   },
   "params": {
     "min_support": 4,
@@ -16,25 +16,48 @@
     {
       "conditions": [
         {
-          "factor": "fear_greed",
-          "bin": "mid low"
+          "factor": "lumber",
+          "bin": "high"
         },
         {
-          "factor": "lumber",
+          "factor": "us_m2",
           "bin": "mid low"
         }
       ],
       "precedes": "BTC bottom",
-      "support": 41,
-      "hits": 28,
+      "support": 24,
+      "hits": 20,
       "distinct_events": 6,
-      "precision": 0.683,
-      "base_rate": 0.222,
-      "lift": 3.08,
-      "confidence": 0.683,
+      "precision": 0.833,
+      "base_rate": 0.221,
+      "lift": 3.77,
+      "confidence": 0.833,
       "spurious_risk": false,
       "n_conditions": 2,
-      "description": "When fear_greed = mid low AND lumber = mid low, a BTC bottom followed within 30 days (68% precision, 6 separate turns, 41 total days, 3.1x lift)"
+      "description": "When lumber = high AND us_m2 = mid low, a BTC bottom followed within 30 days (83% precision, 6 separate turns, 24 total days, 3.8x lift)"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "fear_greed",
+          "bin": "low"
+        },
+        {
+          "factor": "us_m2",
+          "bin": "mid low"
+        }
+      ],
+      "precedes": "BTC bottom",
+      "support": 34,
+      "hits": 22,
+      "distinct_events": 6,
+      "precision": 0.647,
+      "base_rate": 0.221,
+      "lift": 2.93,
+      "confidence": 0.647,
+      "spurious_risk": false,
+      "n_conditions": 2,
+      "description": "When fear_greed = low AND us_m2 = mid low, a BTC bottom followed within 30 days (65% precision, 6 separate turns, 34 total days, 2.9x lift)"
     },
     {
       "conditions": [
@@ -52,8 +75,8 @@
       "hits": 5,
       "distinct_events": 5,
       "precision": 0.625,
-      "base_rate": 0.207,
-      "lift": 3.02,
+      "base_rate": 0.206,
+      "lift": 3.03,
       "confidence": 0.521,
       "spurious_risk": false,
       "n_conditions": 2,
@@ -62,48 +85,48 @@
     {
       "conditions": [
         {
-          "factor": "lumber",
+          "factor": "fear_greed",
           "bin": "high"
         },
         {
-          "factor": "us_m2",
-          "bin": "mid low"
-        }
-      ],
-      "precedes": "BTC bottom",
-      "support": 8,
-      "hits": 5,
-      "distinct_events": 5,
-      "precision": 0.625,
-      "base_rate": 0.222,
-      "lift": 2.82,
-      "confidence": 0.521,
-      "spurious_risk": false,
-      "n_conditions": 2,
-      "description": "When lumber = high AND us_m2 = mid low, a BTC bottom followed within 30 days (62% precision, 5 separate turns, 8 total days, 2.8x lift)"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "us_m2",
-          "bin": "mid low"
-        },
-        {
-          "factor": "net_liquidity_bn",
+          "factor": "fed_balance",
           "bin": "mid low"
         }
       ],
       "precedes": "BTC top",
-      "support": 15,
-      "hits": 11,
+      "support": 19,
+      "hits": 14,
       "distinct_events": 3,
-      "precision": 0.733,
-      "base_rate": 0.207,
-      "lift": 3.54,
-      "confidence": 0.367,
+      "precision": 0.737,
+      "base_rate": 0.206,
+      "lift": 3.57,
+      "confidence": 0.368,
       "spurious_risk": true,
       "n_conditions": 2,
-      "description": "When us_m2 = mid low AND net_liquidity_bn = mid low, a BTC top followed within 30 days (73% precision, 3 separate turns, 15 total days, 3.5x lift, THIN \u2014 unproven)"
+      "description": "When fear_greed = high AND fed_balance = mid low, a BTC top followed within 30 days (74% precision, 3 separate turns, 19 total days, 3.6x lift, THIN \u2014 unproven)"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "fear_greed",
+          "bin": "mid low"
+        },
+        {
+          "factor": "lumber",
+          "bin": "mid low"
+        }
+      ],
+      "precedes": "BTC bottom",
+      "support": 41,
+      "hits": 25,
+      "distinct_events": 5,
+      "precision": 0.61,
+      "base_rate": 0.221,
+      "lift": 2.76,
+      "confidence": 0.508,
+      "spurious_risk": false,
+      "n_conditions": 2,
+      "description": "When fear_greed = mid low AND lumber = mid low, a BTC bottom followed within 30 days (61% precision, 5 separate turns, 41 total days, 2.8x lift)"
     },
     {
       "conditions": [
@@ -121,8 +144,8 @@
       "hits": 4,
       "distinct_events": 4,
       "precision": 0.667,
-      "base_rate": 0.222,
-      "lift": 3.01,
+      "base_rate": 0.221,
+      "lift": 3.02,
       "confidence": 0.444,
       "spurious_risk": true,
       "n_conditions": 2,
@@ -131,25 +154,48 @@
     {
       "conditions": [
         {
-          "factor": "fear_greed",
-          "bin": "high"
+          "factor": "us_m2",
+          "bin": "mid low"
         },
         {
-          "factor": "fed_balance",
+          "factor": "net_liquidity_bn",
           "bin": "mid low"
         }
       ],
       "precedes": "BTC top",
       "support": 18,
-      "hits": 13,
+      "hits": 11,
       "distinct_events": 3,
-      "precision": 0.722,
-      "base_rate": 0.207,
-      "lift": 3.49,
-      "confidence": 0.361,
+      "precision": 0.611,
+      "base_rate": 0.206,
+      "lift": 2.96,
+      "confidence": 0.306,
       "spurious_risk": true,
       "n_conditions": 2,
-      "description": "When fear_greed = high AND fed_balance = mid low, a BTC top followed within 30 days (72% precision, 3 separate turns, 18 total days, 3.5x lift, THIN \u2014 unproven)"
+      "description": "When us_m2 = mid low AND net_liquidity_bn = mid low, a BTC top followed within 30 days (61% precision, 3 separate turns, 18 total days, 3.0x lift, THIN \u2014 unproven)"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "dxy",
+          "bin": "high"
+        },
+        {
+          "factor": "us10y",
+          "bin": "mid low"
+        }
+      ],
+      "precedes": "BTC top",
+      "support": 10,
+      "hits": 6,
+      "distinct_events": 3,
+      "precision": 0.6,
+      "base_rate": 0.206,
+      "lift": 2.91,
+      "confidence": 0.3,
+      "spurious_risk": true,
+      "n_conditions": 2,
+      "description": "When dxy = high AND us10y = mid low, a BTC top followed within 30 days (60% precision, 3 separate turns, 10 total days, 2.9x lift, THIN \u2014 unproven)"
     },
     {
       "conditions": [
@@ -167,8 +213,8 @@
       "hits": 3,
       "distinct_events": 3,
       "precision": 0.6,
-      "base_rate": 0.207,
-      "lift": 2.9,
+      "base_rate": 0.206,
+      "lift": 2.91,
       "confidence": 0.3,
       "spurious_risk": true,
       "n_conditions": 2,
@@ -186,16 +232,16 @@
         }
       ],
       "precedes": "BTC bottom",
-      "support": 48,
+      "support": 47,
       "hits": 30,
       "distinct_events": 3,
-      "precision": 0.625,
-      "base_rate": 0.222,
-      "lift": 2.82,
-      "confidence": 0.312,
+      "precision": 0.638,
+      "base_rate": 0.221,
+      "lift": 2.89,
+      "confidence": 0.319,
       "spurious_risk": true,
       "n_conditions": 2,
-      "description": "When natgas = high AND stablecoin_total = low, a BTC bottom followed within 30 days (62% precision, 3 separate turns, 48 total days, 2.8x lift, THIN \u2014 unproven)"
+      "description": "When natgas = high AND stablecoin_total = low, a BTC bottom followed within 30 days (64% precision, 3 separate turns, 47 total days, 2.9x lift, THIN \u2014 unproven)"
     },
     {
       "conditions": [
@@ -213,8 +259,8 @@
       "hits": 3,
       "distinct_events": 3,
       "precision": 0.6,
-      "base_rate": 0.222,
-      "lift": 2.71,
+      "base_rate": 0.221,
+      "lift": 2.72,
       "confidence": 0.3,
       "spurious_risk": true,
       "n_conditions": 2,

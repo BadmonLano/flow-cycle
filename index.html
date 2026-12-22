@@ -2234,24 +2234,43 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
                 const wk = Math.round((new Date(hx + 'T00:00:00') - anchor) / (7*86400000));
                 if (wk >= 0) {
                   const fmt = v => v == null ? null : (v >= 1000 ? '$'+Math.round(v).toLocaleString() : '$'+v.toFixed(2));
-                  const row = (label, projF, projJ, projD) => {
-                    const f = projF ? fmt(projF[wk]) : null;
-                    const j = projJ ? fmt(projJ[wk]) : null;
-                    const d = projD ? fmt(projD[wk]) : null;
+                  // Hover prices follow each curve's own drawn Flow score (Dec 22 2026 fix).
+                  // price = today's price * (1 + 0.447% * (curve score at this date - today's score) * coin beta).
+                  // The price is a strictly increasing function of that curve's score, so a lower
+                  // score always shows a lower price, a higher score a higher price, and an equal
+                  // score today's price. Week 0 (today) always shows today's price.
+                  const HP_K = 0.447;
+                  const drawn = key => { const d = chart.data.datasets.find(x => x.key === key); return (d && Array.isArray(d.data)) ? d.data : []; };
+                  const scoreAt = (arr, w) => { const pt = arr[w]; const y = (pt && typeof pt === 'object') ? pt.y : pt; return (y == null || !isFinite(y)) ? null : Number(y); };
+                  const fcArr = drawn('fc'), j6Arr = drawn('j6'), daArr = drawn('da');
+                  const sNow = scoreAt(fcArr, 0) ?? scoreAt(j6Arr, 0) ?? (histPoints.length ? histPoints[histPoints.length - 1].y : null);
+                  const px = (cur, beta, arr) => {
+                    if (cur == null || sNow == null) return null;
+                    if (wk === 0) return cur;
+                    const s = scoreAt(arr, wk);
+                    if (s == null) return null;
+                    return cur * (1 + HP_K * (s - sNow) * (beta || 1) / 100);
+                  };
+                  const row = (label, fV, jV, dV) => {
+                    const f = fmt(fV);
+                    const j = fmt(jV);
+                    const d = fmt(dV);
                     if (!f && !j && !d) return null;
-                    let s = `  ${label}: ${f || '-'} fc`;
-                    if (j) s += ` / ${j} j6`;
-                    if (d) s += ` / ${d} da`;
+                    let s = '  ' + label + ': ' + (f || '-') + ' fc';
+                    if (j) s += ' / ' + j + ' j6';
+                    if (d) s += ' / ' + d + ' da';
                     return s;
                   };
                   const A = (PRICE_PROJ && PRICE_PROJ.assets) || {};
                   const J = (J6_PRICE_PROJ && J6_PRICE_PROJ.assets) || {};
                   lines.push('  ── projected price ──');
                   ['BTC','ETH','SOL'].forEach(sym => {
+                    const curP = (A[sym] && A[sym].current) ?? (J[sym] && J[sym].current);
+                    const betaP = (A[sym] && A[sym].beta) || (J[sym] && J[sym].beta) || 1;
                     const r = row(sym,
-                      A[sym] && A[sym].weekly_price,
-                      J[sym] && J[sym].weekly_price,
-                      A[sym] && A[sym].da_weekly_price);
+                      px(curP, betaP, fcArr),
+                      px(curP, betaP, j6Arr),
+                      px(curP, betaP, daArr));
                     if (r) lines.push(r);
                   });
                 }

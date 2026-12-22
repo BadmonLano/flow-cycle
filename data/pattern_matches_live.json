@@ -1,17 +1,18 @@
 {
-  "_updated": "2026-12-22T12:09:35.293056-05:00",
+  "_updated": "2026-12-22T13:14:36.900526-05:00",
   "_doctrine": "Patterns FIRING right now (today's factor bins match a mined pattern). firing[] = PROVEN patterns (>=5 separate historical turns) - real confirmation signals to weigh. watching[] = THIN patterns (3-4 turns) that also match today but haven't earned a live voice yet. Observational; never auto-gates.",
   "firing": [],
   "watching": [],
   "firing_count": 0,
   "watching_count": 0,
-  "mined_count": 9,
-  "proven_count": 3,
+  "mined_count": 11,
+  "proven_count": 4,
   "bin_sources": {
     "lumber": "all_data",
     "natgas": "all_data",
     "silver": "all_data",
     "fed_balance": "all_data",
+    "dxy": "all_data",
     "us10y": "all_data",
     "yield_spread_10_2": "all_data",
     "us_m2": "all_data",
@@ -19,28 +20,13 @@
     "net_liquidity_bn": "all_data",
     "fear_greed": "all_data"
   },
-  "threshold_drift": {
-    "us_m2": {
-      "then": [
-        20829.6,
-        22686.0,
-        23155.2
-      ],
-      "now": [
-        20843.7,
-        22804.5,
-        23155.2
-      ],
-      "max_shift": 118.5,
-      "shift_pct_of_span": 5.1
-    }
-  },
-  "threshold_drift_count": 1,
-  "mine_ran_at": "2026-12-15T11:46:18.427328",
-  "threshold_drift_note": "the mine ran on 2026-12-15 against 4211 history rows; the matcher now recomputes bins from 4218. Where a factor appears below, its quartile cutpoints have MOVED under a label that has not - a fire or a miss on that factor may be coordinate drift, not market change.",
+  "threshold_drift": {},
+  "threshold_drift_count": 0,
+  "mine_ran_at": "2026-12-22T12:11:35.869253",
   "spurious_rule_note": "resolved 2026-10-28: spurious_risk means distinct_events < 5 (separate turns), in both pattern_miner.py and its _doctrine. THIN (watching) patterns are now passed to the reads and editorial labelled as weak evidence.",
   "unresolved_factors": [],
   "today_bins": {
+    "dxy": "high",
     "fear_greed": "low",
     "fed_balance": "mid high",
     "lumber": "mid low",
@@ -59,7 +45,7 @@
     "proven": true,
     "unreadable_factors": [],
     "wrong_bins": [
-      "fear_greed is low, needs mid low"
+      "us_m2 is high, needs mid low"
     ],
     "distance": 1
   },

@@ -1,13 +1,13 @@
 {
-  "_updated": "2026-12-15T11:46:18.850515",
-  "_doctrine": "Next-day calendar + volatility patterns, BTC daily closes from indicator_history, 2024-01-02 -> 2026-12-15 (1067 graded days). Guards: support>=8, lift>=1.3x, one-sided binomial p<0.05. 2172 hypotheses tested; survives_multiple_testing = Bonferroni p<0.05/tests (PROVEN). Others are THIN (watching). Signal only - never sizes or opens a trade.",
-  "graded_days": 1067,
+  "_updated": "2026-12-22T12:11:36.542379",
+  "_doctrine": "Next-day calendar + volatility patterns, BTC daily closes from indicator_history, 2024-01-02 -> 2026-12-22 (1082 graded days). Guards: support>=8, lift>=1.3x, one-sided binomial p<0.05. 2172 hypotheses tested; survives_multiple_testing = Bonferroni p<0.05/tests (PROVEN). Others are THIN (watching). Signal only - never sizes or opens a trade.",
+  "graded_days": 1082,
   "big_move_threshold_pct": 2.3,
   "base_rates": {
-    "next-day UP": 0.5042174320524836,
-    "next-day BIG move (|ret| >= 2.30%)": 0.2511715089034677,
-    "next-day BIG UP (>= +2.30%)": 0.12652296157450796,
-    "next-day BIG DOWN (<= -2.30%)": 0.1246485473289597
+    "next-day UP": 0.5018484288354899,
+    "next-day BIG move (|ret| >= 2.30%)": 0.2513863216266174,
+    "next-day BIG UP (>= +2.30%)": 0.1266173752310536,
+    "next-day BIG DOWN (<= -2.30%)": 0.12476894639556377
   },
   "tests": 2172,
   "patterns": [
@@ -16,48 +16,6 @@
         {
           "factor": "vol7",
           "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 267,
-      "hits": 91,
-      "precision": 0.341,
-      "base_rate": 0.251,
-      "lift": 1.36,
-      "p_value": 0.00066,
-      "mean_next_day_ret_pct": 0.15,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When vol7=high: next-day BIG move (|ret| >= 2.30%) 91/267 (34% vs base 25%, 1.36x, p=0.0007, mean next-day +0.15%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "vol7",
-          "bin": "high"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Wed"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 40,
-      "hits": 13,
-      "precision": 0.325,
-      "base_rate": 0.125,
-      "lift": 2.61,
-      "p_value": 0.00079,
-      "mean_next_day_ret_pct": -0.84,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 13/40 (32% vs base 12%, 2.61x, p=0.0008, mean next-day -0.84%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "vol7",
-          "bin": "high"
         },
         {
           "factor": "weekday",
@@ -65,16 +23,16 @@
         }
       ],
       "target": "next-day UP",
-      "support": 41,
-      "hits": 31,
-      "precision": 0.756,
-      "base_rate": 0.504,
-      "lift": 1.5,
-      "p_value": 0.00087,
-      "mean_next_day_ret_pct": 1.53,
+      "support": 42,
+      "hits": 32,
+      "precision": 0.762,
+      "base_rate": 0.502,
+      "lift": 1.52,
+      "p_value": 0.00051,
+      "mean_next_day_ret_pct": 1.4,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Sun: next-day UP 31/41 (76% vs base 50%, 1.50x, p=0.0009, mean next-day +1.53%) - THIN"
+      "description": "When vol7=high AND weekday=Sun: next-day UP 32/42 (76% vs base 50%, 1.52x, p=0.0005, mean next-day +1.40%) - THIN"
     },
     {
       "conditions": [
@@ -84,154 +42,39 @@
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 268,
-      "hits": 90,
-      "precision": 0.336,
+      "support": 271,
+      "hits": 92,
+      "precision": 0.339,
       "base_rate": 0.251,
-      "lift": 1.34,
-      "p_value": 0.00119,
-      "mean_next_day_ret_pct": 0.05,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low: next-day BIG move (|ret| >= 2.30%) 90/268 (34% vs base 25%, 1.34x, p=0.0012, mean next-day +0.05%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "mom7",
-          "bin": "low"
-        },
-        {
-          "factor": "vol7",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 90,
-      "hits": 36,
-      "precision": 0.4,
-      "base_rate": 0.251,
-      "lift": 1.59,
-      "p_value": 0.00135,
+      "lift": 1.35,
+      "p_value": 0.00074,
       "mean_next_day_ret_pct": 0.08,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND vol7=high: next-day BIG move (|ret| >= 2.30%) 36/90 (40% vs base 25%, 1.59x, p=0.0014, mean next-day +0.08%) - THIN"
+      "description": "When mom7=low: next-day BIG move (|ret| >= 2.30%) 92/271 (34% vs base 25%, 1.35x, p=0.0007, mean next-day +0.08%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "any_macro",
-          "bin": "yes"
+          "factor": "mom7",
+          "bin": "low"
         },
         {
-          "factor": "vol7",
-          "bin": "high"
+          "factor": "prev_move",
+          "bin": "mid low"
         }
       ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 57,
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 49,
       "hits": 15,
-      "precision": 0.263,
-      "base_rate": 0.125,
-      "lift": 2.11,
-      "p_value": 0.00349,
-      "mean_next_day_ret_pct": -0.48,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When any_macro=yes AND vol7=high: next-day BIG DOWN (<= -2.30%) 15/57 (26% vs base 12%, 2.11x, p=0.0035, mean next-day -0.48%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "mom7",
-          "bin": "low"
-        },
-        {
-          "factor": "prev_move",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 101,
-      "hits": 38,
-      "precision": 0.376,
-      "base_rate": 0.251,
-      "lift": 1.5,
-      "p_value": 0.00365,
-      "mean_next_day_ret_pct": -0.14,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low AND prev_move=high: next-day BIG move (|ret| >= 2.30%) 38/101 (38% vs base 25%, 1.50x, p=0.0037, mean next-day -0.14%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "vol7",
-          "bin": "high"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Sun"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 41,
-      "hits": 12,
-      "precision": 0.293,
+      "precision": 0.306,
       "base_rate": 0.127,
-      "lift": 2.31,
-      "p_value": 0.00381,
-      "mean_next_day_ret_pct": 1.53,
+      "lift": 2.42,
+      "p_value": 0.00077,
+      "mean_next_day_ret_pct": 0.66,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Sun: next-day BIG UP (>= +2.30%) 12/41 (29% vs base 13%, 2.31x, p=0.0038, mean next-day +1.53%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "mom7",
-          "bin": "low"
-        },
-        {
-          "factor": "prev_move",
-          "bin": "mid low"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 47,
-      "hits": 13,
-      "precision": 0.277,
-      "base_rate": 0.127,
-      "lift": 2.19,
-      "p_value": 0.00454,
-      "mean_next_day_ret_pct": 0.63,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low AND prev_move=mid low: next-day BIG UP (>= +2.30%) 13/47 (28% vs base 13%, 2.19x, p=0.0045, mean next-day +0.63%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "mom7",
-          "bin": "low"
-        },
-        {
-          "factor": "prev_move",
-          "bin": "mid low"
-        }
-      ],
-      "target": "next-day UP",
-      "support": 47,
-      "hits": 33,
-      "precision": 0.702,
-      "base_rate": 0.504,
-      "lift": 1.39,
-      "p_value": 0.0047,
-      "mean_next_day_ret_pct": 0.63,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low AND prev_move=mid low: next-day UP 33/47 (70% vs base 50%, 1.39x, p=0.0047, mean next-day +0.63%) - THIN"
+      "description": "When mom7=low AND prev_move=mid low: next-day BIG UP (>= +2.30%) 15/49 (31% vs base 13%, 2.42x, p=0.0008, mean next-day +0.66%) - THIN"
     },
     {
       "conditions": [
@@ -245,16 +88,85 @@
         }
       ],
       "target": "next-day BIG UP (>= +2.30%)",
-      "support": 37,
-      "hits": 11,
-      "precision": 0.297,
+      "support": 36,
+      "hits": 12,
+      "precision": 0.333,
       "base_rate": 0.127,
-      "lift": 2.35,
-      "p_value": 0.00482,
-      "mean_next_day_ret_pct": 1.0,
+      "lift": 2.63,
+      "p_value": 0.00111,
+      "mean_next_day_ret_pct": 1.13,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When prev_move=mid low AND weekday=Tue: next-day BIG UP (>= +2.30%) 11/37 (30% vs base 13%, 2.35x, p=0.0048, mean next-day +1.00%) - THIN"
+      "description": "When prev_move=mid low AND weekday=Tue: next-day BIG UP (>= +2.30%) 12/36 (33% vs base 13%, 2.63x, p=0.0011, mean next-day +1.13%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "mom7",
+          "bin": "low"
+        },
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 34,
+      "hits": 17,
+      "precision": 0.5,
+      "base_rate": 0.251,
+      "lift": 1.99,
+      "p_value": 0.00156,
+      "mean_next_day_ret_pct": -0.16,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When mom7=low AND month_pos=first3: next-day BIG move (|ret| >= 2.30%) 17/34 (50% vs base 25%, 1.99x, p=0.0016, mean next-day -0.16%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "mom7",
+          "bin": "low"
+        },
+        {
+          "factor": "vol7",
+          "bin": "high"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 92,
+      "hits": 36,
+      "precision": 0.391,
+      "base_rate": 0.251,
+      "lift": 1.56,
+      "p_value": 0.00216,
+      "mean_next_day_ret_pct": 0.03,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When mom7=low AND vol7=high: next-day BIG move (|ret| >= 2.30%) 36/92 (39% vs base 25%, 1.56x, p=0.0022, mean next-day +0.03%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "mom7",
+          "bin": "high"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Sun"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 39,
+      "hits": 12,
+      "precision": 0.308,
+      "base_rate": 0.127,
+      "lift": 2.43,
+      "p_value": 0.00242,
+      "mean_next_day_ret_pct": 1.18,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When mom7=high AND weekday=Sun: next-day BIG UP (>= +2.30%) 12/39 (31% vs base 13%, 2.43x, p=0.0024, mean next-day +1.18%) - THIN"
     },
     {
       "conditions": [
@@ -267,17 +179,174 @@
           "bin": "Wed"
         }
       ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "target": "next-day BIG DOWN (<= -2.30%)",
       "support": 40,
-      "hits": 18,
-      "precision": 0.45,
-      "base_rate": 0.251,
-      "lift": 1.79,
-      "p_value": 0.00491,
-      "mean_next_day_ret_pct": -0.84,
+      "hits": 12,
+      "precision": 0.3,
+      "base_rate": 0.125,
+      "lift": 2.4,
+      "p_value": 0.0027,
+      "mean_next_day_ret_pct": -0.76,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Wed: next-day BIG move (|ret| >= 2.30%) 18/40 (45% vs base 25%, 1.79x, p=0.0049, mean next-day -0.84%) - THIN"
+      "description": "When vol7=high AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 12/40 (30% vs base 12%, 2.40x, p=0.0027, mean next-day -0.76%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "any_macro",
+          "bin": "yes"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Wed"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 51,
+      "hits": 14,
+      "precision": 0.275,
+      "base_rate": 0.125,
+      "lift": 2.2,
+      "p_value": 0.00312,
+      "mean_next_day_ret_pct": -0.74,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When any_macro=yes AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 14/51 (28% vs base 12%, 2.20x, p=0.0031, mean next-day -0.74%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 17,
+      "hits": 10,
+      "precision": 0.588,
+      "base_rate": 0.251,
+      "lift": 2.34,
+      "p_value": 0.00324,
+      "mean_next_day_ret_pct": -0.1,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When month_pos=first3 AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 10/17 (59% vs base 25%, 2.34x, p=0.0032, mean next-day -0.10%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        },
+        {
+          "factor": "prev_move",
+          "bin": "high"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 31,
+      "hits": 10,
+      "precision": 0.323,
+      "base_rate": 0.125,
+      "lift": 2.59,
+      "p_value": 0.00334,
+      "mean_next_day_ret_pct": -0.98,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When month_pos=first3 AND prev_move=high: next-day BIG DOWN (<= -2.30%) 10/31 (32% vs base 12%, 2.59x, p=0.0033, mean next-day -0.98%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        },
+        {
+          "factor": "prev_move",
+          "bin": "high"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 31,
+      "hits": 15,
+      "precision": 0.484,
+      "base_rate": 0.251,
+      "lift": 1.92,
+      "p_value": 0.00435,
+      "mean_next_day_ret_pct": -0.98,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When month_pos=first3 AND prev_move=high: next-day BIG move (|ret| >= 2.30%) 15/31 (48% vs base 25%, 1.92x, p=0.0043, mean next-day -0.98%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "weekday",
+          "bin": "Wed"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 154,
+      "hits": 31,
+      "precision": 0.201,
+      "base_rate": 0.125,
+      "lift": 1.61,
+      "p_value": 0.00475,
+      "mean_next_day_ret_pct": -0.36,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When weekday=Wed: next-day BIG DOWN (<= -2.30%) 31/154 (20% vs base 12%, 1.61x, p=0.0047, mean next-day -0.36%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "vol7",
+          "bin": "high"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 37,
+      "hits": 17,
+      "precision": 0.459,
+      "base_rate": 0.251,
+      "lift": 1.83,
+      "p_value": 0.00482,
+      "mean_next_day_ret_pct": 0.64,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When vol7=high AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 17/37 (46% vs base 25%, 1.83x, p=0.0048, mean next-day +0.64%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "any_macro",
+          "bin": "yes"
+        },
+        {
+          "factor": "mom7",
+          "bin": "low"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 58,
+      "hits": 24,
+      "precision": 0.414,
+      "base_rate": 0.251,
+      "lift": 1.65,
+      "p_value": 0.0049,
+      "mean_next_day_ret_pct": -0.05,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When any_macro=yes AND mom7=low: next-day BIG move (|ret| >= 2.30%) 24/58 (41% vs base 25%, 1.65x, p=0.0049, mean next-day -0.05%) - THIN"
     },
     {
       "conditions": [
@@ -295,31 +364,35 @@
       "hits": 6,
       "precision": 0.429,
       "base_rate": 0.127,
-      "lift": 3.39,
-      "p_value": 0.00496,
+      "lift": 3.38,
+      "p_value": 0.00498,
       "mean_next_day_ret_pct": 1.29,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When cpi=after AND weekday=Thu: next-day BIG UP (>= +2.30%) 6/14 (43% vs base 13%, 3.39x, p=0.0050, mean next-day +1.29%) - THIN"
+      "description": "When cpi=after AND weekday=Thu: next-day BIG UP (>= +2.30%) 6/14 (43% vs base 13%, 3.38x, p=0.0050, mean next-day +1.29%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "weekday",
-          "bin": "Sun"
+          "factor": "mom7",
+          "bin": "low"
+        },
+        {
+          "factor": "prev_move",
+          "bin": "mid low"
         }
       ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 153,
-      "hits": 31,
-      "precision": 0.203,
-      "base_rate": 0.127,
-      "lift": 1.6,
-      "p_value": 0.00527,
-      "mean_next_day_ret_pct": 0.47,
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 49,
+      "hits": 21,
+      "precision": 0.429,
+      "base_rate": 0.251,
+      "lift": 1.7,
+      "p_value": 0.00507,
+      "mean_next_day_ret_pct": 0.66,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When weekday=Sun: next-day BIG UP (>= +2.30%) 31/153 (20% vs base 13%, 1.60x, p=0.0053, mean next-day +0.47%) - THIN"
+      "description": "When mom7=low AND prev_move=mid low: next-day BIG move (|ret| >= 2.30%) 21/49 (43% vs base 25%, 1.70x, p=0.0051, mean next-day +0.66%) - THIN"
     },
     {
       "conditions": [
@@ -338,11 +411,11 @@
       "precision": 0.289,
       "base_rate": 0.125,
       "lift": 2.32,
-      "p_value": 0.00538,
-      "mean_next_day_ret_pct": -0.74,
+      "p_value": 0.00542,
+      "mean_next_day_ret_pct": -0.82,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 11/38 (29% vs base 12%, 2.32x, p=0.0054, mean next-day -0.74%) - THIN"
+      "description": "When mom7=low AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 11/38 (29% vs base 12%, 2.32x, p=0.0054, mean next-day -0.82%) - THIN"
     },
     {
       "conditions": [
@@ -355,17 +428,59 @@
           "bin": "high"
         }
       ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 101,
-      "hits": 22,
-      "precision": 0.218,
-      "base_rate": 0.125,
-      "lift": 1.75,
-      "p_value": 0.00608,
-      "mean_next_day_ret_pct": -0.14,
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 100,
+      "hits": 37,
+      "precision": 0.37,
+      "base_rate": 0.251,
+      "lift": 1.47,
+      "p_value": 0.0057,
+      "mean_next_day_ret_pct": -0.11,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND prev_move=high: next-day BIG DOWN (<= -2.30%) 22/101 (22% vs base 12%, 1.75x, p=0.0061, mean next-day -0.14%) - THIN"
+      "description": "When mom7=low AND prev_move=high: next-day BIG move (|ret| >= 2.30%) 37/100 (37% vs base 25%, 1.47x, p=0.0057, mean next-day -0.11%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "weekday",
+          "bin": "Sun"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 155,
+      "hits": 31,
+      "precision": 0.2,
+      "base_rate": 0.127,
+      "lift": 1.58,
+      "p_value": 0.00647,
+      "mean_next_day_ret_pct": 0.42,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When weekday=Sun: next-day BIG UP (>= +2.30%) 31/155 (20% vs base 13%, 1.58x, p=0.0065, mean next-day +0.42%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "mom7",
+          "bin": "low"
+        },
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 34,
+      "hits": 10,
+      "precision": 0.294,
+      "base_rate": 0.125,
+      "lift": 2.36,
+      "p_value": 0.00696,
+      "mean_next_day_ret_pct": -0.16,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When mom7=low AND month_pos=first3: next-day BIG DOWN (<= -2.30%) 10/34 (29% vs base 12%, 2.36x, p=0.0070, mean next-day -0.16%) - THIN"
     },
     {
       "conditions": [
@@ -374,44 +489,44 @@
           "bin": "yes"
         },
         {
-          "factor": "weekday",
-          "bin": "Wed"
+          "factor": "vol7",
+          "bin": "high"
         }
       ],
       "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 50,
-      "hits": 13,
-      "precision": 0.26,
+      "support": 62,
+      "hits": 15,
+      "precision": 0.242,
       "base_rate": 0.125,
-      "lift": 2.09,
-      "p_value": 0.00705,
-      "mean_next_day_ret_pct": -0.68,
+      "lift": 1.94,
+      "p_value": 0.00816,
+      "mean_next_day_ret_pct": -0.36,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When any_macro=yes AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 13/50 (26% vs base 12%, 2.09x, p=0.0070, mean next-day -0.68%) - THIN"
+      "description": "When any_macro=yes AND vol7=high: next-day BIG DOWN (<= -2.30%) 15/62 (24% vs base 12%, 1.94x, p=0.0082, mean next-day -0.36%) - THIN"
     },
     {
       "conditions": [
         {
           "factor": "mom7",
-          "bin": "high"
+          "bin": "mid low"
         },
         {
-          "factor": "weekday",
-          "bin": "Sun"
+          "factor": "month_pos",
+          "bin": "first3"
         }
       ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 39,
-      "hits": 11,
-      "precision": 0.282,
-      "base_rate": 0.127,
-      "lift": 2.23,
-      "p_value": 0.00745,
-      "mean_next_day_ret_pct": 0.91,
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 30,
+      "hits": 14,
+      "precision": 0.467,
+      "base_rate": 0.251,
+      "lift": 1.86,
+      "p_value": 0.00861,
+      "mean_next_day_ret_pct": -0.72,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=high AND weekday=Sun: next-day BIG UP (>= +2.30%) 11/39 (28% vs base 13%, 2.23x, p=0.0075, mean next-day +0.91%) - THIN"
+      "description": "When mom7=mid low AND month_pos=first3: next-day BIG move (|ret| >= 2.30%) 14/30 (47% vs base 25%, 1.86x, p=0.0086, mean next-day -0.72%) - THIN"
     },
     {
       "conditions": [
@@ -425,62 +540,16 @@
         }
       ],
       "target": "next-day UP",
-      "support": 38,
-      "hits": 27,
-      "precision": 0.711,
-      "base_rate": 0.504,
-      "lift": 1.41,
-      "p_value": 0.00799,
-      "mean_next_day_ret_pct": 0.8,
+      "support": 40,
+      "hits": 28,
+      "precision": 0.7,
+      "base_rate": 0.502,
+      "lift": 1.39,
+      "p_value": 0.00884,
+      "mean_next_day_ret_pct": 0.6,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND weekday=Sun: next-day UP 27/38 (71% vs base 50%, 1.41x, p=0.0080, mean next-day +0.80%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "any_macro",
-          "bin": "yes"
-        },
-        {
-          "factor": "vol7",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 57,
-      "hits": 23,
-      "precision": 0.404,
-      "base_rate": 0.251,
-      "lift": 1.61,
-      "p_value": 0.00821,
-      "mean_next_day_ret_pct": -0.48,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When any_macro=yes AND vol7=high: next-day BIG move (|ret| >= 2.30%) 23/57 (40% vs base 25%, 1.61x, p=0.0082, mean next-day -0.48%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        },
-        {
-          "factor": "prev_move",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 30,
-      "hits": 14,
-      "precision": 0.467,
-      "base_rate": 0.251,
-      "lift": 1.86,
-      "p_value": 0.00854,
-      "mean_next_day_ret_pct": -0.55,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When month_pos=first3 AND prev_move=high: next-day BIG move (|ret| >= 2.30%) 14/30 (47% vs base 25%, 1.86x, p=0.0085, mean next-day -0.55%) - THIN"
+      "description": "When mom7=low AND weekday=Sun: next-day UP 28/40 (70% vs base 50%, 1.39x, p=0.0088, mean next-day +0.60%) - THIN"
     },
     {
       "conditions": [
@@ -489,50 +558,27 @@
           "bin": "low"
         },
         {
-          "factor": "month_pos",
-          "bin": "first3"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 33,
-      "hits": 15,
-      "precision": 0.455,
-      "base_rate": 0.251,
-      "lift": 1.81,
-      "p_value": 0.00883,
-      "mean_next_day_ret_pct": 0.13,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low AND month_pos=first3: next-day BIG move (|ret| >= 2.30%) 15/33 (46% vs base 25%, 1.81x, p=0.0088, mean next-day +0.13%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        },
-        {
-          "factor": "prev_move",
+          "factor": "vol7",
           "bin": "high"
         }
       ],
       "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 30,
-      "hits": 9,
-      "precision": 0.3,
+      "support": 92,
+      "hits": 20,
+      "precision": 0.217,
       "base_rate": 0.125,
-      "lift": 2.41,
-      "p_value": 0.00887,
-      "mean_next_day_ret_pct": -0.55,
+      "lift": 1.74,
+      "p_value": 0.00891,
+      "mean_next_day_ret_pct": 0.03,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When month_pos=first3 AND prev_move=high: next-day BIG DOWN (<= -2.30%) 9/30 (30% vs base 12%, 2.41x, p=0.0089, mean next-day -0.55%) - THIN"
+      "description": "When mom7=low AND vol7=high: next-day BIG DOWN (<= -2.30%) 20/92 (22% vs base 12%, 1.74x, p=0.0089, mean next-day +0.03%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "any_macro",
-          "bin": "yes"
+          "factor": "prev_move",
+          "bin": "mid low"
         },
         {
           "factor": "weekday",
@@ -540,16 +586,39 @@
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 42,
-      "hits": 18,
-      "precision": 0.429,
+      "support": 36,
+      "hits": 16,
+      "precision": 0.444,
       "base_rate": 0.251,
-      "lift": 1.71,
-      "p_value": 0.00904,
-      "mean_next_day_ret_pct": 0.61,
+      "lift": 1.77,
+      "p_value": 0.00907,
+      "mean_next_day_ret_pct": 1.13,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When any_macro=yes AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 18/42 (43% vs base 25%, 1.71x, p=0.0090, mean next-day +0.61%) - THIN"
+      "description": "When prev_move=mid low AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 16/36 (44% vs base 25%, 1.77x, p=0.0091, mean next-day +1.13%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        },
+        {
+          "factor": "vol7",
+          "bin": "high"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 19,
+      "hits": 10,
+      "precision": 0.526,
+      "base_rate": 0.251,
+      "lift": 2.09,
+      "p_value": 0.00928,
+      "mean_next_day_ret_pct": 0.11,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When month_pos=first3 AND vol7=high: next-day BIG move (|ret| >= 2.30%) 10/19 (53% vs base 25%, 2.09x, p=0.0093, mean next-day +0.11%) - THIN"
     },
     {
       "conditions": [
@@ -568,49 +637,57 @@
       "precision": 0.375,
       "base_rate": 0.125,
       "lift": 3.01,
-      "p_value": 0.00984,
-      "mean_next_day_ret_pct": -0.93,
+      "p_value": 0.00989,
+      "mean_next_day_ret_pct": -0.87,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When month_pos=first3 AND weekday=Mon: next-day BIG DOWN (<= -2.30%) 6/16 (38% vs base 12%, 3.01x, p=0.0098, mean next-day -0.93%) - THIN"
+      "description": "When month_pos=first3 AND weekday=Mon: next-day BIG DOWN (<= -2.30%) 6/16 (38% vs base 12%, 3.01x, p=0.0099, mean next-day -0.87%) - THIN"
     },
     {
       "conditions": [
         {
           "factor": "mom7",
           "bin": "low"
+        },
+        {
+          "factor": "prev_move",
+          "bin": "high"
         }
       ],
       "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 268,
-      "hits": 47,
-      "precision": 0.175,
+      "support": 100,
+      "hits": 21,
+      "precision": 0.21,
       "base_rate": 0.125,
-      "lift": 1.41,
-      "p_value": 0.00999,
-      "mean_next_day_ret_pct": 0.05,
+      "lift": 1.68,
+      "p_value": 0.01114,
+      "mean_next_day_ret_pct": -0.11,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low: next-day BIG DOWN (<= -2.30%) 47/268 (18% vs base 12%, 1.41x, p=0.0100, mean next-day +0.05%) - THIN"
+      "description": "When mom7=low AND prev_move=high: next-day BIG DOWN (<= -2.30%) 21/100 (21% vs base 12%, 1.68x, p=0.0111, mean next-day -0.11%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "weekday",
-          "bin": "Wed"
+          "factor": "mom7",
+          "bin": "low"
+        },
+        {
+          "factor": "prev_move",
+          "bin": "mid low"
         }
       ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 151,
-      "hits": 29,
-      "precision": 0.192,
-      "base_rate": 0.125,
-      "lift": 1.54,
-      "p_value": 0.01166,
-      "mean_next_day_ret_pct": -0.28,
+      "target": "next-day UP",
+      "support": 49,
+      "hits": 33,
+      "precision": 0.673,
+      "base_rate": 0.502,
+      "lift": 1.34,
+      "p_value": 0.01139,
+      "mean_next_day_ret_pct": 0.66,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When weekday=Wed: next-day BIG DOWN (<= -2.30%) 29/151 (19% vs base 12%, 1.54x, p=0.0117, mean next-day -0.28%) - THIN"
+      "description": "When mom7=low AND prev_move=mid low: next-day UP 33/49 (67% vs base 50%, 1.34x, p=0.0114, mean next-day +0.66%) - THIN"
     },
     {
       "conditions": [
@@ -620,43 +697,39 @@
         },
         {
           "factor": "weekday",
-          "bin": "Tue"
+          "bin": "Wed"
         }
       ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 36,
-      "hits": 10,
-      "precision": 0.278,
-      "base_rate": 0.127,
-      "lift": 2.2,
-      "p_value": 0.01175,
-      "mean_next_day_ret_pct": 0.83,
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 40,
+      "hits": 17,
+      "precision": 0.425,
+      "base_rate": 0.251,
+      "lift": 1.69,
+      "p_value": 0.01223,
+      "mean_next_day_ret_pct": -0.76,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Tue: next-day BIG UP (>= +2.30%) 10/36 (28% vs base 13%, 2.20x, p=0.0118, mean next-day +0.83%) - THIN"
+      "description": "When vol7=high AND weekday=Wed: next-day BIG move (|ret| >= 2.30%) 17/40 (42% vs base 25%, 1.69x, p=0.0122, mean next-day -0.76%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "month_pos",
-          "bin": "first3"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Tue"
+          "factor": "mom7",
+          "bin": "low"
         }
       ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 17,
-      "hits": 9,
-      "precision": 0.529,
-      "base_rate": 0.251,
-      "lift": 2.11,
-      "p_value": 0.01278,
-      "mean_next_day_ret_pct": -0.2,
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 271,
+      "hits": 47,
+      "precision": 0.173,
+      "base_rate": 0.125,
+      "lift": 1.39,
+      "p_value": 0.01236,
+      "mean_next_day_ret_pct": 0.08,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When month_pos=first3 AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 9/17 (53% vs base 25%, 2.11x, p=0.0128, mean next-day -0.20%) - THIN"
+      "description": "When mom7=low: next-day BIG DOWN (<= -2.30%) 47/271 (17% vs base 12%, 1.39x, p=0.0124, mean next-day +0.08%) - THIN"
     },
     {
       "conditions": [
@@ -665,67 +738,86 @@
           "bin": "yes"
         },
         {
-          "factor": "mom7",
-          "bin": "low"
+          "factor": "vol7",
+          "bin": "high"
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 56,
-      "hits": 22,
-      "precision": 0.393,
+      "support": 62,
+      "hits": 24,
+      "precision": 0.387,
       "base_rate": 0.251,
-      "lift": 1.56,
-      "p_value": 0.01363,
-      "mean_next_day_ret_pct": -0.11,
+      "lift": 1.54,
+      "p_value": 0.0127,
+      "mean_next_day_ret_pct": -0.36,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When any_macro=yes AND mom7=low: next-day BIG move (|ret| >= 2.30%) 22/56 (39% vs base 25%, 1.56x, p=0.0136, mean next-day -0.11%) - THIN"
+      "description": "When any_macro=yes AND vol7=high: next-day BIG move (|ret| >= 2.30%) 24/62 (39% vs base 25%, 1.54x, p=0.0127, mean next-day -0.36%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "mom7",
-          "bin": "low"
-        },
-        {
           "factor": "vol7",
           "bin": "high"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 90,
-      "hits": 19,
-      "precision": 0.211,
-      "base_rate": 0.125,
-      "lift": 1.69,
-      "p_value": 0.01428,
-      "mean_next_day_ret_pct": 0.08,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low AND vol7=high: next-day BIG DOWN (<= -2.30%) 19/90 (21% vs base 12%, 1.69x, p=0.0143, mean next-day +0.08%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "prev_move",
-          "bin": "mid low"
         },
         {
-          "factor": "vol7",
-          "bin": "high"
+          "factor": "weekday",
+          "bin": "Sun"
         }
       ],
       "target": "next-day BIG UP (>= +2.30%)",
-      "support": 48,
-      "hits": 12,
-      "precision": 0.25,
+      "support": 42,
+      "hits": 11,
+      "precision": 0.262,
       "base_rate": 0.127,
-      "lift": 1.98,
-      "p_value": 0.01452,
-      "mean_next_day_ret_pct": 0.75,
+      "lift": 2.07,
+      "p_value": 0.01339,
+      "mean_next_day_ret_pct": 1.4,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When prev_move=mid low AND vol7=high: next-day BIG UP (>= +2.30%) 12/48 (25% vs base 13%, 1.98x, p=0.0145, mean next-day +0.75%) - THIN"
+      "description": "When vol7=high AND weekday=Sun: next-day BIG UP (>= +2.30%) 11/42 (26% vs base 13%, 2.07x, p=0.0134, mean next-day +1.40%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "vol7",
+          "bin": "high"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 37,
+      "hits": 10,
+      "precision": 0.27,
+      "base_rate": 0.127,
+      "lift": 2.13,
+      "p_value": 0.01439,
+      "mean_next_day_ret_pct": 0.64,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When vol7=high AND weekday=Tue: next-day BIG UP (>= +2.30%) 10/37 (27% vs base 13%, 2.13x, p=0.0144, mean next-day +0.64%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 154,
+      "hits": 51,
+      "precision": 0.331,
+      "base_rate": 0.251,
+      "lift": 1.32,
+      "p_value": 0.01619,
+      "mean_next_day_ret_pct": 0.36,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When weekday=Tue: next-day BIG move (|ret| >= 2.30%) 51/154 (33% vs base 25%, 1.32x, p=0.0162, mean next-day +0.36%) - THIN"
     },
     {
       "conditions": [
@@ -739,62 +831,16 @@
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 35,
-      "hits": 15,
-      "precision": 0.429,
+      "support": 38,
+      "hits": 16,
+      "precision": 0.421,
       "base_rate": 0.251,
-      "lift": 1.71,
-      "p_value": 0.01646,
-      "mean_next_day_ret_pct": 0.1,
+      "lift": 1.67,
+      "p_value": 0.01639,
+      "mean_next_day_ret_pct": -0.18,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When prev_move=mid high AND weekday=Wed: next-day BIG move (|ret| >= 2.30%) 15/35 (43% vs base 25%, 1.71x, p=0.0165, mean next-day +0.10%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "mom7",
-          "bin": "mid low"
-        },
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 32,
-      "hits": 14,
-      "precision": 0.438,
-      "base_rate": 0.251,
-      "lift": 1.74,
-      "p_value": 0.01652,
-      "mean_next_day_ret_pct": -0.62,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=mid low AND month_pos=first3: next-day BIG move (|ret| >= 2.30%) 14/32 (44% vs base 25%, 1.74x, p=0.0165, mean next-day -0.62%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "prev_move",
-          "bin": "high"
-        },
-        {
-          "factor": "vol7",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 120,
-      "hits": 41,
-      "precision": 0.342,
-      "base_rate": 0.251,
-      "lift": 1.36,
-      "p_value": 0.01675,
-      "mean_next_day_ret_pct": -0.06,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When prev_move=high AND vol7=high: next-day BIG move (|ret| >= 2.30%) 41/120 (34% vs base 25%, 1.36x, p=0.0168, mean next-day -0.06%) - THIN"
+      "description": "When prev_move=mid high AND weekday=Wed: next-day BIG move (|ret| >= 2.30%) 16/38 (42% vs base 25%, 1.67x, p=0.0164, mean next-day -0.18%) - THIN"
     },
     {
       "conditions": [
@@ -803,40 +849,105 @@
           "bin": "low"
         },
         {
-          "factor": "month_pos",
-          "bin": "first3"
+          "factor": "weekday",
+          "bin": "Thu"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 38,
+      "hits": 10,
+      "precision": 0.263,
+      "base_rate": 0.127,
+      "lift": 2.08,
+      "p_value": 0.01736,
+      "mean_next_day_ret_pct": 0.33,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When mom7=low AND weekday=Thu: next-day BIG UP (>= +2.30%) 10/38 (26% vs base 13%, 2.08x, p=0.0174, mean next-day +0.33%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "fomc",
+          "bin": "day"
+        },
+        {
+          "factor": "prev_move",
+          "bin": "high"
         }
       ],
       "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 33,
-      "hits": 9,
-      "precision": 0.273,
+      "support": 9,
+      "hits": 4,
+      "precision": 0.444,
       "base_rate": 0.125,
-      "lift": 2.19,
-      "p_value": 0.01696,
-      "mean_next_day_ret_pct": 0.13,
+      "lift": 3.56,
+      "p_value": 0.01814,
+      "mean_next_day_ret_pct": -1.44,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND month_pos=first3: next-day BIG DOWN (<= -2.30%) 9/33 (27% vs base 12%, 2.19x, p=0.0170, mean next-day +0.13%) - THIN"
+      "description": "When fomc=day AND prev_move=high: next-day BIG DOWN (<= -2.30%) 4/9 (44% vs base 12%, 3.56x, p=0.0181, mean next-day -1.44%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 154,
+      "hits": 29,
+      "precision": 0.188,
+      "base_rate": 0.127,
+      "lift": 1.49,
+      "p_value": 0.01837,
+      "mean_next_day_ret_pct": 0.36,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When weekday=Tue: next-day BIG UP (>= +2.30%) 29/154 (19% vs base 13%, 1.49x, p=0.0184, mean next-day +0.36%) - THIN"
     },
     {
       "conditions": [
         {
           "factor": "vol7",
-          "bin": "high"
+          "bin": "mid low"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Tue"
         }
       ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 267,
-      "hits": 46,
-      "precision": 0.172,
-      "base_rate": 0.127,
-      "lift": 1.36,
-      "p_value": 0.0185,
-      "mean_next_day_ret_pct": 0.15,
+      "target": "next-day UP",
+      "support": 33,
+      "hits": 23,
+      "precision": 0.697,
+      "base_rate": 0.502,
+      "lift": 1.39,
+      "p_value": 0.01848,
+      "mean_next_day_ret_pct": 0.81,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high: next-day BIG UP (>= +2.30%) 46/267 (17% vs base 13%, 1.36x, p=0.0185, mean next-day +0.15%) - THIN"
+      "description": "When vol7=mid low AND weekday=Tue: next-day UP 23/33 (70% vs base 50%, 1.39x, p=0.0185, mean next-day +0.81%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 107,
+      "hits": 37,
+      "precision": 0.346,
+      "base_rate": 0.251,
+      "lift": 1.38,
+      "p_value": 0.01853,
+      "mean_next_day_ret_pct": -0.1,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When month_pos=first3: next-day BIG move (|ret| >= 2.30%) 37/107 (35% vs base 25%, 1.38x, p=0.0185, mean next-day -0.10%) - THIN"
     },
     {
       "conditions": [
@@ -855,141 +966,80 @@
       "precision": 0.304,
       "base_rate": 0.125,
       "lift": 2.44,
-      "p_value": 0.01864,
-      "mean_next_day_ret_pct": -0.61,
+      "p_value": 0.01873,
+      "mean_next_day_ret_pct": -0.63,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When fomc=day AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 7/23 (30% vs base 12%, 2.44x, p=0.0186, mean next-day -0.61%) - THIN"
+      "description": "When fomc=day AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 7/23 (30% vs base 12%, 2.44x, p=0.0187, mean next-day -0.63%) - THIN"
     },
     {
       "conditions": [
+        {
+          "factor": "mom7",
+          "bin": "low"
+        },
         {
           "factor": "weekday",
           "bin": "Tue"
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 152,
-      "hits": 50,
-      "precision": 0.329,
+      "support": 45,
+      "hits": 18,
+      "precision": 0.4,
       "base_rate": 0.251,
-      "lift": 1.31,
-      "p_value": 0.01916,
-      "mean_next_day_ret_pct": 0.35,
+      "lift": 1.59,
+      "p_value": 0.02015,
+      "mean_next_day_ret_pct": 0.47,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When weekday=Tue: next-day BIG move (|ret| >= 2.30%) 50/152 (33% vs base 25%, 1.31x, p=0.0192, mean next-day +0.35%) - THIN"
+      "description": "When mom7=low AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 18/45 (40% vs base 25%, 1.59x, p=0.0202, mean next-day +0.47%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "vol7",
+          "bin": "mid high"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Wed"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 45,
+      "hits": 11,
+      "precision": 0.244,
+      "base_rate": 0.125,
+      "lift": 1.96,
+      "p_value": 0.02016,
+      "mean_next_day_ret_pct": -0.49,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When vol7=mid high AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 11/45 (24% vs base 12%, 1.96x, p=0.0202, mean next-day -0.49%) - THIN"
     },
     {
       "conditions": [
         {
           "factor": "prev_move",
-          "bin": "mid low"
-        },
-        {
-          "factor": "vol7",
           "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 48,
-      "hits": 19,
-      "precision": 0.396,
-      "base_rate": 0.251,
-      "lift": 1.58,
-      "p_value": 0.01926,
-      "mean_next_day_ret_pct": 0.75,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When prev_move=mid low AND vol7=high: next-day BIG move (|ret| >= 2.30%) 19/48 (40% vs base 25%, 1.58x, p=0.0193, mean next-day +0.75%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "cpi",
-          "bin": "after"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 28,
-      "hits": 8,
-      "precision": 0.286,
-      "base_rate": 0.127,
-      "lift": 2.26,
-      "p_value": 0.0196,
-      "mean_next_day_ret_pct": 0.76,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When cpi=after: next-day BIG UP (>= +2.30%) 8/28 (29% vs base 13%, 2.26x, p=0.0196, mean next-day +0.76%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "any_macro",
-          "bin": "yes"
         },
         {
-          "factor": "cpi",
-          "bin": "after"
+          "factor": "weekday",
+          "bin": "Wed"
         }
       ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 28,
-      "hits": 8,
-      "precision": 0.286,
-      "base_rate": 0.127,
-      "lift": 2.26,
-      "p_value": 0.0196,
-      "mean_next_day_ret_pct": 0.76,
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 51,
+      "hits": 12,
+      "precision": 0.235,
+      "base_rate": 0.125,
+      "lift": 1.89,
+      "p_value": 0.02096,
+      "mean_next_day_ret_pct": -0.93,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When any_macro=yes AND cpi=after: next-day BIG UP (>= +2.30%) 8/28 (29% vs base 13%, 2.26x, p=0.0196, mean next-day +0.76%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        },
-        {
-          "factor": "vol7",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 18,
-      "hits": 6,
-      "precision": 0.333,
-      "base_rate": 0.127,
-      "lift": 2.63,
-      "p_value": 0.01963,
-      "mean_next_day_ret_pct": 0.89,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When month_pos=first3 AND vol7=high: next-day BIG UP (>= +2.30%) 6/18 (33% vs base 13%, 2.63x, p=0.0196, mean next-day +0.89%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        },
-        {
-          "factor": "vol7",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 18,
-      "hits": 9,
-      "precision": 0.5,
-      "base_rate": 0.251,
-      "lift": 1.99,
-      "p_value": 0.01994,
-      "mean_next_day_ret_pct": 0.89,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When month_pos=first3 AND vol7=high: next-day BIG move (|ret| >= 2.30%) 9/18 (50% vs base 25%, 1.99x, p=0.0199, mean next-day +0.89%) - THIN"
+      "description": "When prev_move=high AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 12/51 (24% vs base 12%, 1.89x, p=0.0210, mean next-day -0.93%) - THIN"
     },
     {
       "conditions": [
@@ -1008,11 +1058,11 @@
       "precision": 0.41,
       "base_rate": 0.251,
       "lift": 1.63,
-      "p_value": 0.02127,
-      "mean_next_day_ret_pct": 0.91,
+      "p_value": 0.02144,
+      "mean_next_day_ret_pct": 1.18,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=high AND weekday=Sun: next-day BIG move (|ret| >= 2.30%) 16/39 (41% vs base 25%, 1.63x, p=0.0213, mean next-day +0.91%) - THIN"
+      "description": "When mom7=high AND weekday=Sun: next-day BIG move (|ret| >= 2.30%) 16/39 (41% vs base 25%, 1.63x, p=0.0214, mean next-day +1.18%) - THIN"
     },
     {
       "conditions": [
@@ -1022,7 +1072,7 @@
         },
         {
           "factor": "weekday",
-          "bin": "Tue"
+          "bin": "Thu"
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
@@ -1031,30 +1081,34 @@
       "precision": 0.417,
       "base_rate": 0.251,
       "lift": 1.66,
-      "p_value": 0.02179,
-      "mean_next_day_ret_pct": 0.83,
+      "p_value": 0.02196,
+      "mean_next_day_ret_pct": 0.06,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 15/36 (42% vs base 25%, 1.66x, p=0.0218, mean next-day +0.83%) - THIN"
+      "description": "When vol7=high AND weekday=Thu: next-day BIG move (|ret| >= 2.30%) 15/36 (42% vs base 25%, 1.66x, p=0.0220, mean next-day +0.06%) - THIN"
     },
     {
       "conditions": [
+        {
+          "factor": "prev_move",
+          "bin": "high"
+        },
         {
           "factor": "vol7",
           "bin": "high"
         }
       ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 267,
-      "hits": 45,
-      "precision": 0.169,
-      "base_rate": 0.125,
-      "lift": 1.35,
-      "p_value": 0.02208,
-      "mean_next_day_ret_pct": 0.15,
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 122,
+      "hits": 41,
+      "precision": 0.336,
+      "base_rate": 0.251,
+      "lift": 1.34,
+      "p_value": 0.02248,
+      "mean_next_day_ret_pct": -0.09,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high: next-day BIG DOWN (<= -2.30%) 45/267 (17% vs base 12%, 1.35x, p=0.0221, mean next-day +0.15%) - THIN"
+      "description": "When prev_move=high AND vol7=high: next-day BIG move (|ret| >= 2.30%) 41/122 (34% vs base 25%, 1.34x, p=0.0225, mean next-day -0.09%) - THIN"
     },
     {
       "conditions": [
@@ -1069,11 +1123,11 @@
       "precision": 0.292,
       "base_rate": 0.125,
       "lift": 2.34,
-      "p_value": 0.02355,
-      "mean_next_day_ret_pct": -0.55,
+      "p_value": 0.02366,
+      "mean_next_day_ret_pct": -0.57,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When fomc=day: next-day BIG DOWN (<= -2.30%) 7/24 (29% vs base 12%, 2.34x, p=0.0236, mean next-day -0.55%) - THIN"
+      "description": "When fomc=day: next-day BIG DOWN (<= -2.30%) 7/24 (29% vs base 12%, 2.34x, p=0.0237, mean next-day -0.57%) - THIN"
     },
     {
       "conditions": [
@@ -1092,99 +1146,168 @@
       "precision": 0.292,
       "base_rate": 0.125,
       "lift": 2.34,
-      "p_value": 0.02355,
-      "mean_next_day_ret_pct": -0.55,
+      "p_value": 0.02366,
+      "mean_next_day_ret_pct": -0.57,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When any_macro=yes AND fomc=day: next-day BIG DOWN (<= -2.30%) 7/24 (29% vs base 12%, 2.34x, p=0.0236, mean next-day -0.55%) - THIN"
+      "description": "When any_macro=yes AND fomc=day: next-day BIG DOWN (<= -2.30%) 7/24 (29% vs base 12%, 2.34x, p=0.0237, mean next-day -0.57%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "cpi",
+          "bin": "after"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 29,
+      "hits": 8,
+      "precision": 0.276,
+      "base_rate": 0.127,
+      "lift": 2.18,
+      "p_value": 0.02424,
+      "mean_next_day_ret_pct": 0.6,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When cpi=after: next-day BIG UP (>= +2.30%) 8/29 (28% vs base 13%, 2.18x, p=0.0242, mean next-day +0.60%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "any_macro",
+          "bin": "yes"
+        },
+        {
+          "factor": "cpi",
+          "bin": "after"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 29,
+      "hits": 8,
+      "precision": 0.276,
+      "base_rate": 0.127,
+      "lift": 2.18,
+      "p_value": 0.02424,
+      "mean_next_day_ret_pct": 0.6,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When any_macro=yes AND cpi=after: next-day BIG UP (>= +2.30%) 8/29 (28% vs base 13%, 2.18x, p=0.0242, mean next-day +0.60%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "any_macro",
+          "bin": "yes"
+        },
+        {
+          "factor": "mom7",
+          "bin": "low"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 58,
+      "hits": 13,
+      "precision": 0.224,
+      "base_rate": 0.125,
+      "lift": 1.8,
+      "p_value": 0.02453,
+      "mean_next_day_ret_pct": -0.05,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When any_macro=yes AND mom7=low: next-day BIG DOWN (<= -2.30%) 13/58 (22% vs base 12%, 1.80x, p=0.0245, mean next-day -0.05%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        },
+        {
+          "factor": "vol7",
+          "bin": "high"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 19,
+      "hits": 6,
+      "precision": 0.316,
+      "base_rate": 0.127,
+      "lift": 2.49,
+      "p_value": 0.02577,
+      "mean_next_day_ret_pct": 0.11,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When month_pos=first3 AND vol7=high: next-day BIG UP (>= +2.30%) 6/19 (32% vs base 13%, 2.49x, p=0.0258, mean next-day +0.11%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "any_macro",
+          "bin": "yes"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 43,
+      "hits": 17,
+      "precision": 0.395,
+      "base_rate": 0.251,
+      "lift": 1.57,
+      "p_value": 0.02655,
+      "mean_next_day_ret_pct": 0.7,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When any_macro=yes AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 17/43 (40% vs base 25%, 1.57x, p=0.0266, mean next-day +0.70%) - THIN"
     },
     {
       "conditions": [
         {
           "factor": "mom7",
-          "bin": "low"
+          "bin": "mid low"
+        },
+        {
+          "factor": "month_pos",
+          "bin": "first3"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 30,
+      "hits": 8,
+      "precision": 0.267,
+      "base_rate": 0.125,
+      "lift": 2.14,
+      "p_value": 0.02725,
+      "mean_next_day_ret_pct": -0.72,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When mom7=mid low AND month_pos=first3: next-day BIG DOWN (<= -2.30%) 8/30 (27% vs base 12%, 2.14x, p=0.0272, mean next-day -0.72%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "cpi",
+          "bin": "after"
         },
         {
           "factor": "vol7",
           "bin": "mid high"
         }
       ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 89,
-      "hits": 18,
-      "precision": 0.202,
-      "base_rate": 0.125,
-      "lift": 1.62,
-      "p_value": 0.02528,
-      "mean_next_day_ret_pct": -0.15,
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 8,
+      "hits": 5,
+      "precision": 0.625,
+      "base_rate": 0.251,
+      "lift": 2.49,
+      "p_value": 0.02794,
+      "mean_next_day_ret_pct": 0.23,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND vol7=mid high: next-day BIG DOWN (<= -2.30%) 18/89 (20% vs base 12%, 1.62x, p=0.0253, mean next-day -0.15%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "weekday",
-          "bin": "Tue"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 152,
-      "hits": 28,
-      "precision": 0.184,
-      "base_rate": 0.127,
-      "lift": 1.46,
-      "p_value": 0.02614,
-      "mean_next_day_ret_pct": 0.35,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When weekday=Tue: next-day BIG UP (>= +2.30%) 28/152 (18% vs base 13%, 1.46x, p=0.0261, mean next-day +0.35%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "prev_move",
-          "bin": "mid low"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Tue"
-        }
-      ],
-      "target": "next-day UP",
-      "support": 37,
-      "hits": 25,
-      "precision": 0.676,
-      "base_rate": 0.504,
-      "lift": 1.34,
-      "p_value": 0.02651,
-      "mean_next_day_ret_pct": 1.0,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When prev_move=mid low AND weekday=Tue: next-day UP 25/37 (68% vs base 50%, 1.34x, p=0.0265, mean next-day +1.00%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "fomc",
-          "bin": "day"
-        },
-        {
-          "factor": "prev_move",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 10,
-      "hits": 4,
-      "precision": 0.4,
-      "base_rate": 0.125,
-      "lift": 3.21,
-      "p_value": 0.02721,
-      "mean_next_day_ret_pct": -1.23,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When fomc=day AND prev_move=high: next-day BIG DOWN (<= -2.30%) 4/10 (40% vs base 12%, 3.21x, p=0.0272, mean next-day -1.23%) - THIN"
+      "description": "When cpi=after AND vol7=mid high: next-day BIG move (|ret| >= 2.30%) 5/8 (62% vs base 25%, 2.49x, p=0.0279, mean next-day +0.23%) - THIN"
     },
     {
       "conditions": [
@@ -1203,34 +1326,30 @@
       "precision": 0.5,
       "base_rate": 0.251,
       "lift": 1.99,
-      "p_value": 0.02787,
-      "mean_next_day_ret_pct": -0.93,
+      "p_value": 0.02801,
+      "mean_next_day_ret_pct": -0.87,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When month_pos=first3 AND weekday=Mon: next-day BIG move (|ret| >= 2.30%) 8/16 (50% vs base 25%, 1.99x, p=0.0279, mean next-day -0.93%) - THIN"
+      "description": "When month_pos=first3 AND weekday=Mon: next-day BIG move (|ret| >= 2.30%) 8/16 (50% vs base 25%, 1.99x, p=0.0280, mean next-day -0.87%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "prev_move",
-          "bin": "mid low"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Tue"
+          "factor": "vol7",
+          "bin": "high"
         }
       ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 37,
-      "hits": 15,
-      "precision": 0.405,
-      "base_rate": 0.251,
-      "lift": 1.61,
-      "p_value": 0.02833,
-      "mean_next_day_ret_pct": 1.0,
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 271,
+      "hits": 45,
+      "precision": 0.166,
+      "base_rate": 0.125,
+      "lift": 1.33,
+      "p_value": 0.02819,
+      "mean_next_day_ret_pct": 0.09,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When prev_move=mid low AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 15/37 (40% vs base 25%, 1.61x, p=0.0283, mean next-day +1.00%) - THIN"
+      "description": "When vol7=high: next-day BIG DOWN (<= -2.30%) 45/271 (17% vs base 12%, 1.33x, p=0.0282, mean next-day +0.09%) - THIN"
     },
     {
       "conditions": [
@@ -1249,11 +1368,145 @@
       "precision": 0.333,
       "base_rate": 0.125,
       "lift": 2.67,
-      "p_value": 0.03074,
+      "p_value": 0.03085,
       "mean_next_day_ret_pct": -0.87,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When month_pos=last2 AND vol7=mid high: next-day BIG DOWN (<= -2.30%) 5/15 (33% vs base 12%, 2.67x, p=0.0307, mean next-day -0.87%) - THIN"
+      "description": "When month_pos=last2 AND vol7=mid high: next-day BIG DOWN (<= -2.30%) 5/15 (33% vs base 12%, 2.67x, p=0.0308, mean next-day -0.87%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "prev_move",
+          "bin": "mid low"
+        },
+        {
+          "factor": "vol7",
+          "bin": "mid high"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 60,
+      "hits": 22,
+      "precision": 0.367,
+      "base_rate": 0.251,
+      "lift": 1.46,
+      "p_value": 0.0316,
+      "mean_next_day_ret_pct": -0.12,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When prev_move=mid low AND vol7=mid high: next-day BIG move (|ret| >= 2.30%) 22/60 (37% vs base 25%, 1.46x, p=0.0316, mean next-day -0.12%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "prev_move",
+          "bin": "mid low"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day UP",
+      "support": 36,
+      "hits": 24,
+      "precision": 0.667,
+      "base_rate": 0.502,
+      "lift": 1.33,
+      "p_value": 0.03427,
+      "mean_next_day_ret_pct": 1.13,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When prev_move=mid low AND weekday=Tue: next-day UP 24/36 (67% vs base 50%, 1.33x, p=0.0343, mean next-day +1.13%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "prev_move",
+          "bin": "mid low"
+        },
+        {
+          "factor": "vol7",
+          "bin": "high"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 48,
+      "hits": 11,
+      "precision": 0.229,
+      "base_rate": 0.127,
+      "lift": 1.81,
+      "p_value": 0.03483,
+      "mean_next_day_ret_pct": 0.63,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When prev_move=mid low AND vol7=high: next-day BIG UP (>= +2.30%) 11/48 (23% vs base 13%, 1.81x, p=0.0348, mean next-day +0.63%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "mom7",
+          "bin": "low"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 271,
+      "hits": 45,
+      "precision": 0.166,
+      "base_rate": 0.127,
+      "lift": 1.31,
+      "p_value": 0.03496,
+      "mean_next_day_ret_pct": 0.08,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When mom7=low: next-day BIG UP (>= +2.30%) 45/271 (17% vs base 13%, 1.31x, p=0.0350, mean next-day +0.08%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "cpi",
+          "bin": "day"
+        },
+        {
+          "factor": "vol7",
+          "bin": "mid low"
+        }
+      ],
+      "target": "next-day UP",
+      "support": 8,
+      "hits": 7,
+      "precision": 0.875,
+      "base_rate": 0.502,
+      "lift": 1.74,
+      "p_value": 0.03597,
+      "mean_next_day_ret_pct": 1.31,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When cpi=day AND vol7=mid low: next-day UP 7/8 (88% vs base 50%, 1.74x, p=0.0360, mean next-day +1.31%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "fomc",
+          "bin": "eve"
+        },
+        {
+          "factor": "mom7",
+          "bin": "low"
+        }
+      ],
+      "target": "next-day UP",
+      "support": 8,
+      "hits": 7,
+      "precision": 0.875,
+      "base_rate": 0.502,
+      "lift": 1.74,
+      "p_value": 0.03597,
+      "mean_next_day_ret_pct": 1.75,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When fomc=eve AND mom7=low: next-day UP 7/8 (88% vs base 50%, 1.74x, p=0.0360, mean next-day +1.75%) - THIN"
     },
     {
       "conditions": [
@@ -1262,136 +1515,21 @@
           "bin": "low"
         },
         {
-          "factor": "prev_move",
-          "bin": "mid low"
+          "factor": "weekday",
+          "bin": "Thu"
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 47,
-      "hits": 18,
-      "precision": 0.383,
+      "support": 38,
+      "hits": 15,
+      "precision": 0.395,
       "base_rate": 0.251,
-      "lift": 1.52,
-      "p_value": 0.03159,
-      "mean_next_day_ret_pct": 0.63,
+      "lift": 1.57,
+      "p_value": 0.03646,
+      "mean_next_day_ret_pct": 0.33,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND prev_move=mid low: next-day BIG move (|ret| >= 2.30%) 18/47 (38% vs base 25%, 1.52x, p=0.0316, mean next-day +0.63%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "vol7",
-          "bin": "low"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Sat"
-        }
-      ],
-      "target": "next-day UP",
-      "support": 34,
-      "hits": 23,
-      "precision": 0.676,
-      "base_rate": 0.504,
-      "lift": 1.34,
-      "p_value": 0.03219,
-      "mean_next_day_ret_pct": 0.35,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When vol7=low AND weekday=Sat: next-day UP 23/34 (68% vs base 50%, 1.34x, p=0.0322, mean next-day +0.35%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "any_macro",
-          "bin": "yes"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Tue"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 42,
-      "hits": 10,
-      "precision": 0.238,
-      "base_rate": 0.127,
-      "lift": 1.88,
-      "p_value": 0.03371,
-      "mean_next_day_ret_pct": 0.61,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When any_macro=yes AND weekday=Tue: next-day BIG UP (>= +2.30%) 10/42 (24% vs base 13%, 1.88x, p=0.0337, mean next-day +0.61%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "vol7",
-          "bin": "high"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Sun"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 41,
-      "hits": 16,
-      "precision": 0.39,
-      "base_rate": 0.251,
-      "lift": 1.55,
-      "p_value": 0.03467,
-      "mean_next_day_ret_pct": 1.53,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Sun: next-day BIG move (|ret| >= 2.30%) 16/41 (39% vs base 25%, 1.55x, p=0.0347, mean next-day +1.53%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "prev_move",
-          "bin": "mid high"
-        },
-        {
-          "factor": "vol7",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 61,
-      "hits": 13,
-      "precision": 0.213,
-      "base_rate": 0.125,
-      "lift": 1.71,
-      "p_value": 0.03566,
-      "mean_next_day_ret_pct": -0.09,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When prev_move=mid high AND vol7=high: next-day BIG DOWN (<= -2.30%) 13/61 (21% vs base 12%, 1.71x, p=0.0357, mean next-day -0.09%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        },
-        {
-          "factor": "vol7",
-          "bin": "mid high"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 26,
-      "hits": 7,
-      "precision": 0.269,
-      "base_rate": 0.125,
-      "lift": 2.16,
-      "p_value": 0.03588,
-      "mean_next_day_ret_pct": -0.14,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When month_pos=first3 AND vol7=mid high: next-day BIG DOWN (<= -2.30%) 7/26 (27% vs base 12%, 2.16x, p=0.0359, mean next-day -0.14%) - THIN"
+      "description": "When mom7=low AND weekday=Thu: next-day BIG move (|ret| >= 2.30%) 15/38 (40% vs base 25%, 1.57x, p=0.0365, mean next-day +0.33%) - THIN"
     },
     {
       "conditions": [
@@ -1410,126 +1548,80 @@
       "precision": 0.395,
       "base_rate": 0.251,
       "lift": 1.57,
-      "p_value": 0.0362,
-      "mean_next_day_ret_pct": -0.74,
+      "p_value": 0.03646,
+      "mean_next_day_ret_pct": -0.82,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND weekday=Wed: next-day BIG move (|ret| >= 2.30%) 15/38 (40% vs base 25%, 1.57x, p=0.0362, mean next-day -0.74%) - THIN"
+      "description": "When mom7=low AND weekday=Wed: next-day BIG move (|ret| >= 2.30%) 15/38 (40% vs base 25%, 1.57x, p=0.0365, mean next-day -0.82%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "mom7",
+          "factor": "prev_move",
           "bin": "low"
         },
         {
           "factor": "weekday",
-          "bin": "Sat"
+          "bin": "Sun"
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 35,
-      "hits": 14,
-      "precision": 0.4,
+      "support": 38,
+      "hits": 15,
+      "precision": 0.395,
       "base_rate": 0.251,
-      "lift": 1.59,
-      "p_value": 0.0377,
-      "mean_next_day_ret_pct": 0.15,
+      "lift": 1.57,
+      "p_value": 0.03646,
+      "mean_next_day_ret_pct": 0.16,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When mom7=low AND weekday=Sat: next-day BIG move (|ret| >= 2.30%) 14/35 (40% vs base 25%, 1.59x, p=0.0377, mean next-day +0.15%) - THIN"
+      "description": "When prev_move=low AND weekday=Sun: next-day BIG move (|ret| >= 2.30%) 15/38 (40% vs base 25%, 1.57x, p=0.0365, mean next-day +0.16%) - THIN"
     },
     {
       "conditions": [
+        {
+          "factor": "prev_move",
+          "bin": "mid low"
+        },
         {
           "factor": "vol7",
           "bin": "high"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Thu"
         }
       ],
       "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 35,
-      "hits": 14,
-      "precision": 0.4,
+      "support": 48,
+      "hits": 18,
+      "precision": 0.375,
       "base_rate": 0.251,
-      "lift": 1.59,
-      "p_value": 0.0377,
-      "mean_next_day_ret_pct": 0.42,
+      "lift": 1.49,
+      "p_value": 0.03928,
+      "mean_next_day_ret_pct": 0.63,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=high AND weekday=Thu: next-day BIG move (|ret| >= 2.30%) 14/35 (40% vs base 25%, 1.59x, p=0.0377, mean next-day +0.42%) - THIN"
+      "description": "When prev_move=mid low AND vol7=high: next-day BIG move (|ret| >= 2.30%) 18/48 (38% vs base 25%, 1.49x, p=0.0393, mean next-day +0.63%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "mom7",
-          "bin": "low"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Thu"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 37,
-      "hits": 9,
-      "precision": 0.243,
-      "base_rate": 0.127,
-      "lift": 1.92,
-      "p_value": 0.03773,
-      "mean_next_day_ret_pct": 0.68,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low AND weekday=Thu: next-day BIG UP (>= +2.30%) 9/37 (24% vs base 13%, 1.92x, p=0.0377, mean next-day +0.68%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "mom7",
-          "bin": "mid low"
-        },
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 32,
-      "hits": 8,
-      "precision": 0.25,
-      "base_rate": 0.125,
-      "lift": 2.01,
-      "p_value": 0.03894,
-      "mean_next_day_ret_pct": -0.62,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=mid low AND month_pos=first3: next-day BIG DOWN (<= -2.30%) 8/32 (25% vs base 12%, 2.01x, p=0.0389, mean next-day -0.62%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "vol7",
-          "bin": "mid low"
+          "factor": "any_macro",
+          "bin": "yes"
         },
         {
           "factor": "weekday",
           "bin": "Tue"
         }
       ],
-      "target": "next-day UP",
-      "support": 31,
-      "hits": 21,
-      "precision": 0.677,
-      "base_rate": 0.504,
-      "lift": 1.34,
-      "p_value": 0.03919,
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 43,
+      "hits": 10,
+      "precision": 0.233,
+      "base_rate": 0.127,
+      "lift": 1.84,
+      "p_value": 0.03929,
       "mean_next_day_ret_pct": 0.7,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When vol7=mid low AND weekday=Tue: next-day UP 21/31 (68% vs base 50%, 1.34x, p=0.0392, mean next-day +0.70%) - THIN"
+      "description": "When any_macro=yes AND weekday=Tue: next-day BIG UP (>= +2.30%) 10/43 (23% vs base 13%, 1.84x, p=0.0393, mean next-day +0.70%) - THIN"
     },
     {
       "conditions": [
@@ -1548,11 +1640,53 @@
       "precision": 0.5,
       "base_rate": 0.251,
       "lift": 1.99,
-      "p_value": 0.0392,
+      "p_value": 0.03937,
       "mean_next_day_ret_pct": 1.29,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When cpi=after AND weekday=Thu: next-day BIG move (|ret| >= 2.30%) 7/14 (50% vs base 25%, 1.99x, p=0.0392, mean next-day +1.29%) - THIN"
+      "description": "When cpi=after AND weekday=Thu: next-day BIG move (|ret| >= 2.30%) 7/14 (50% vs base 25%, 1.99x, p=0.0394, mean next-day +1.29%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "cpi",
+          "bin": "after"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 29,
+      "hits": 12,
+      "precision": 0.414,
+      "base_rate": 0.251,
+      "lift": 1.65,
+      "p_value": 0.0406,
+      "mean_next_day_ret_pct": 0.6,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When cpi=after: next-day BIG move (|ret| >= 2.30%) 12/29 (41% vs base 25%, 1.65x, p=0.0406, mean next-day +0.60%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "any_macro",
+          "bin": "yes"
+        },
+        {
+          "factor": "cpi",
+          "bin": "after"
+        }
+      ],
+      "target": "next-day BIG move (|ret| >= 2.30%)",
+      "support": 29,
+      "hits": 12,
+      "precision": 0.414,
+      "base_rate": 0.251,
+      "lift": 1.65,
+      "p_value": 0.0406,
+      "mean_next_day_ret_pct": 0.6,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When any_macro=yes AND cpi=after: next-day BIG move (|ret| >= 2.30%) 12/29 (41% vs base 25%, 1.65x, p=0.0406, mean next-day +0.60%) - THIN"
     },
     {
       "conditions": [
@@ -1571,63 +1705,17 @@
       "precision": 0.414,
       "base_rate": 0.251,
       "lift": 1.65,
-      "p_value": 0.04036,
-      "mean_next_day_ret_pct": 0.42,
+      "p_value": 0.0406,
+      "mean_next_day_ret_pct": 0.45,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When month_pos=first3 AND prev_move=mid high: next-day BIG move (|ret| >= 2.30%) 12/29 (41% vs base 25%, 1.65x, p=0.0404, mean next-day +0.42%) - THIN"
+      "description": "When month_pos=first3 AND prev_move=mid high: next-day BIG move (|ret| >= 2.30%) 12/29 (41% vs base 25%, 1.65x, p=0.0406, mean next-day +0.45%) - THIN"
     },
     {
       "conditions": [
         {
           "factor": "prev_move",
-          "bin": "high"
-        },
-        {
-          "factor": "vol7",
-          "bin": "high"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 120,
-      "hits": 22,
-      "precision": 0.183,
-      "base_rate": 0.125,
-      "lift": 1.47,
-      "p_value": 0.04054,
-      "mean_next_day_ret_pct": -0.06,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When prev_move=high AND vol7=high: next-day BIG DOWN (<= -2.30%) 22/120 (18% vs base 12%, 1.47x, p=0.0405, mean next-day -0.06%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "any_macro",
-          "bin": "yes"
-        },
-        {
-          "factor": "mom7",
-          "bin": "low"
-        }
-      ],
-      "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 56,
-      "hits": 12,
-      "precision": 0.214,
-      "base_rate": 0.125,
-      "lift": 1.72,
-      "p_value": 0.04091,
-      "mean_next_day_ret_pct": -0.11,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When any_macro=yes AND mom7=low: next-day BIG DOWN (<= -2.30%) 12/56 (21% vs base 12%, 1.72x, p=0.0409, mean next-day -0.11%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "prev_move",
-          "bin": "high"
+          "bin": "mid high"
         },
         {
           "factor": "weekday",
@@ -1635,85 +1723,35 @@
         }
       ],
       "target": "next-day BIG DOWN (<= -2.30%)",
-      "support": 50,
-      "hits": 11,
-      "precision": 0.22,
+      "support": 38,
+      "hits": 9,
+      "precision": 0.237,
       "base_rate": 0.125,
-      "lift": 1.76,
-      "p_value": 0.04134,
-      "mean_next_day_ret_pct": -0.79,
+      "lift": 1.9,
+      "p_value": 0.04082,
+      "mean_next_day_ret_pct": -0.18,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When prev_move=high AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 11/50 (22% vs base 12%, 1.76x, p=0.0413, mean next-day -0.79%) - THIN"
+      "description": "When prev_move=mid high AND weekday=Wed: next-day BIG DOWN (<= -2.30%) 9/38 (24% vs base 12%, 1.90x, p=0.0408, mean next-day -0.18%) - THIN"
     },
     {
       "conditions": [
         {
           "factor": "month_pos",
           "bin": "first3"
-        },
-        {
-          "factor": "vol7",
-          "bin": "mid high"
         }
       ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 26,
-      "hits": 11,
-      "precision": 0.423,
-      "base_rate": 0.251,
-      "lift": 1.68,
-      "p_value": 0.04137,
-      "mean_next_day_ret_pct": -0.14,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When month_pos=first3 AND vol7=mid high: next-day BIG move (|ret| >= 2.30%) 11/26 (42% vs base 25%, 1.68x, p=0.0414, mean next-day -0.14%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "fomc",
-          "bin": "eve"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Tue"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 23,
-      "hits": 10,
-      "precision": 0.435,
-      "base_rate": 0.251,
-      "lift": 1.73,
-      "p_value": 0.04201,
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 107,
+      "hits": 20,
+      "precision": 0.187,
+      "base_rate": 0.125,
+      "lift": 1.5,
+      "p_value": 0.04151,
       "mean_next_day_ret_pct": -0.1,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When fomc=eve AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 10/23 (44% vs base 25%, 1.73x, p=0.0420, mean next-day -0.10%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "prev_move",
-          "bin": "high"
-        },
-        {
-          "factor": "weekday",
-          "bin": "Sun"
-        }
-      ],
-      "target": "next-day BIG UP (>= +2.30%)",
-      "support": 32,
-      "hits": 8,
-      "precision": 0.25,
-      "base_rate": 0.127,
-      "lift": 1.98,
-      "p_value": 0.04204,
-      "mean_next_day_ret_pct": 1.03,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When prev_move=high AND weekday=Sun: next-day BIG UP (>= +2.30%) 8/32 (25% vs base 13%, 1.98x, p=0.0420, mean next-day +1.03%) - THIN"
+      "description": "When month_pos=first3: next-day BIG DOWN (<= -2.30%) 20/107 (19% vs base 12%, 1.50x, p=0.0415, mean next-day -0.10%) - THIN"
     },
     {
       "conditions": [
@@ -1732,95 +1770,103 @@
       "precision": 0.381,
       "base_rate": 0.251,
       "lift": 1.52,
-      "p_value": 0.04329,
-      "mean_next_day_ret_pct": 0.03,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=high AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 16/42 (38% vs base 25%, 1.52x, p=0.0433, mean next-day +0.03%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "mom7",
-          "bin": "low"
-        },
-        {
-          "factor": "vol7",
-          "bin": "mid high"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 89,
-      "hits": 30,
-      "precision": 0.337,
-      "base_rate": 0.251,
-      "lift": 1.34,
-      "p_value": 0.04346,
-      "mean_next_day_ret_pct": -0.15,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When mom7=low AND vol7=mid high: next-day BIG move (|ret| >= 2.30%) 30/89 (34% vs base 25%, 1.34x, p=0.0435, mean next-day -0.15%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "month_pos",
-          "bin": "first3"
-        }
-      ],
-      "target": "next-day BIG move (|ret| >= 2.30%)",
-      "support": 107,
-      "hits": 35,
-      "precision": 0.327,
-      "base_rate": 0.251,
-      "lift": 1.3,
-      "p_value": 0.04746,
+      "p_value": 0.0436,
       "mean_next_day_ret_pct": -0.01,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When month_pos=first3: next-day BIG move (|ret| >= 2.30%) 35/107 (33% vs base 25%, 1.30x, p=0.0475, mean next-day -0.01%) - THIN"
+      "description": "When mom7=high AND weekday=Tue: next-day BIG move (|ret| >= 2.30%) 16/42 (38% vs base 25%, 1.52x, p=0.0436, mean next-day -0.01%) - THIN"
     },
     {
       "conditions": [
         {
-          "factor": "cpi",
-          "bin": "after"
-        }
-      ],
-      "target": "next-day UP",
-      "support": 28,
-      "hits": 19,
-      "precision": 0.679,
-      "base_rate": 0.504,
-      "lift": 1.35,
-      "p_value": 0.04786,
-      "mean_next_day_ret_pct": 0.76,
-      "survives_multiple_testing": false,
-      "spurious_risk": true,
-      "description": "When cpi=after: next-day UP 19/28 (68% vs base 50%, 1.35x, p=0.0479, mean next-day +0.76%) - THIN"
-    },
-    {
-      "conditions": [
-        {
-          "factor": "any_macro",
-          "bin": "yes"
+          "factor": "prev_move",
+          "bin": "low"
         },
         {
-          "factor": "cpi",
-          "bin": "after"
+          "factor": "weekday",
+          "bin": "Sun"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 38,
+      "hits": 9,
+      "precision": 0.237,
+      "base_rate": 0.127,
+      "lift": 1.87,
+      "p_value": 0.04425,
+      "mean_next_day_ret_pct": 0.16,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When prev_move=low AND weekday=Sun: next-day BIG UP (>= +2.30%) 9/38 (24% vs base 13%, 1.87x, p=0.0442, mean next-day +0.16%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "vol7",
+          "bin": "low"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Sat"
         }
       ],
       "target": "next-day UP",
-      "support": 28,
-      "hits": 19,
-      "precision": 0.679,
-      "base_rate": 0.504,
-      "lift": 1.35,
-      "p_value": 0.04786,
-      "mean_next_day_ret_pct": 0.76,
+      "support": 35,
+      "hits": 23,
+      "precision": 0.657,
+      "base_rate": 0.502,
+      "lift": 1.31,
+      "p_value": 0.04687,
+      "mean_next_day_ret_pct": 0.4,
       "survives_multiple_testing": false,
       "spurious_risk": true,
-      "description": "When any_macro=yes AND cpi=after: next-day UP 19/28 (68% vs base 50%, 1.35x, p=0.0479, mean next-day +0.76%) - THIN"
+      "description": "When vol7=low AND weekday=Sat: next-day UP 23/35 (66% vs base 50%, 1.31x, p=0.0469, mean next-day +0.40%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "prev_move",
+          "bin": "high"
+        },
+        {
+          "factor": "vol7",
+          "bin": "high"
+        }
+      ],
+      "target": "next-day BIG DOWN (<= -2.30%)",
+      "support": 122,
+      "hits": 22,
+      "precision": 0.18,
+      "base_rate": 0.125,
+      "lift": 1.45,
+      "p_value": 0.04791,
+      "mean_next_day_ret_pct": -0.09,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When prev_move=high AND vol7=high: next-day BIG DOWN (<= -2.30%) 22/122 (18% vs base 12%, 1.45x, p=0.0479, mean next-day -0.09%) - THIN"
+    },
+    {
+      "conditions": [
+        {
+          "factor": "vol7",
+          "bin": "mid low"
+        },
+        {
+          "factor": "weekday",
+          "bin": "Tue"
+        }
+      ],
+      "target": "next-day BIG UP (>= +2.30%)",
+      "support": 33,
+      "hits": 8,
+      "precision": 0.242,
+      "base_rate": 0.127,
+      "lift": 1.91,
+      "p_value": 0.04974,
+      "mean_next_day_ret_pct": 0.81,
+      "survives_multiple_testing": false,
+      "spurious_risk": true,
+      "description": "When vol7=mid low AND weekday=Tue: next-day BIG UP (>= +2.30%) 8/33 (24% vs base 13%, 1.91x, p=0.0497, mean next-day +0.81%) - THIN"
     }
   ]
 }
