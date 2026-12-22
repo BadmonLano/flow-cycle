@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-21T23:10:38.217654-05:00",
+  "_updated": "2026-12-21T23:20:36.369401-05:00",
   "current_state": {
     "score": 34,
     "trend": "flat",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The current phase is Panic, and both reads agree on the need for caution due to low conviction and risk-off sentiment.",
-      "reads_agree": "Partial agreement on the signal, but diverge on the forward phase and confidence.",
-      "confirmed_if": "BTC price remains below 50W MA and fear/greed index stays below 20",
-      "invalidated_if": "BTC price breaks above 50W MA and fear/greed index rises above 30",
+      "reasoning": "The score remains within the Panic band, and no clear directional breakers are present, making HOLD the statistically honest default.",
+      "reads_agree": "No",
+      "confirmed_if": "A sharp increase in retail noise volume and sentiment, or a breakout above the 50-week moving average",
+      "invalidated_if": "A major macro event (e.g., Fed rate decision) triggers a sharp and sustained move in either direction, or a significant drop in VIX and gold strength",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,15 +44,15 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 12.9,
+      "composite": 14.2,
       "alert": "quiet",
       "strict_fire": false,
-      "signatures_above_70": 0,
+      "signatures_above_70": 1,
       "strict_conditions": {
         "required_above_70": 4,
-        "current_above_70": 0,
+        "current_above_70": 1,
         "required_composite": 80,
-        "current_composite": 12.9,
+        "current_composite": 14.2,
         "all_conditions_met": false
       }
     },
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 1.5,
+        "score": 1.3,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 12,
@@ -91,24 +91,24 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0025,
-          "funding_score": 5.0,
+          "btc_funding": 0.0022,
+          "funding_score": 4.4,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0025,
+          "funding_raw": 0.0022,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
         }
       },
       "macro": {
-        "score": 17.2,
+        "score": 17.3,
         "status": "risk_off",
         "metrics": {
-          "dxy_score": 3.9,
+          "dxy_score": 4.3,
           "stablecoin_score": 0,
           "stablecoin_available": true,
           "legs_used": [
@@ -117,7 +117,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 278897081428.0,
+          "stablecoin_level": 278876882661.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 36,
           "stablecoin_level_note": "supply $279B, 60d change -3.1% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -127,19 +127,18 @@
         }
       },
       "breadth": {
-        "score": 66.9,
-        "status": "alts_outperforming",
+        "score": 75.9,
+        "status": "ALT_SEASON_dom_missing",
         "metrics": {
           "eth_btc_score": 90,
           "sol_btc_score": 59.7,
-          "btc_dom_score": 40.0,
-          "btc_dom_available": true,
+          "btc_dom_score": null,
+          "btc_dom_available": false,
           "legs_used": [
             "eth_btc",
-            "sol_btc",
-            "btc_dom"
+            "sol_btc"
           ],
-          "_dom_note": null,
+          "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
           "eth_btc_chg_30d": 16.94,
           "sol_btc_chg_30d": 9.92
         }
@@ -161,22 +160,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 77.0
+        "hours_until": 76.7
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 417.5
+        "hours_until": 417.2
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 537.5
+        "hours_until": 537.2
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 879.0
+        "hours_until": 878.7
       }
     }
   },
