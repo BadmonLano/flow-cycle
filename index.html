@@ -1513,6 +1513,7 @@
         <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
           The conditions that would invalidate the current call. If any happen, the call was wrong.
         </div>
+        <div id="wrongCallGrounding" class="rw-grounding" style="font-size:0.7em; color:#a0aec0; margin-top:6px; line-height:1.45;"></div>
         <div id="falsificationList" style="margin-top:12px;">
           <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
         </div>
@@ -1525,6 +1526,7 @@
         <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
           The signals that confirm the current call.
         </div>
+        <div id="rightCallGrounding" class="rw-grounding" style="font-size:0.7em; color:#a0aec0; margin-top:6px; line-height:1.45;"></div>
         <div id="confirmationList" style="margin-top:12px;">
           <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
         </div>
@@ -5418,6 +5420,7 @@ async function init() {
     fetchRaceStandings(),
     fetchFalsificationChecklist(),
     fetchConfirmation(),
+    fetchRightWrongGrounding(),
     fetchMarketDrivers(),
     fetchInvariants(),
     fetchDataGaps(),
@@ -5729,6 +5732,94 @@ async function fetchTrackRecord() {
       hrEl.innerHTML = '';
     }
   } catch(e) { console.log('track record fetch failed', e); }
+}
+
+// v5.54.0: Right/Wrong grounding. Ties both panels to the directional call graded on the
+// 12h hit rate (cap-weighted big-3 move from the stamp: 0.1% noise band, 0.5% conviction
+// band). Source order: live committed call, else the last graded call, else the editorial
+// daily_call. Also shows the call's own invalidate_if once, under the Wrong panel.
+function _rwEsc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function _rwBandRule(dir) {
+  const d = String(dir || '').toLowerCase();
+  if (d === 'flat') return 'FLAT: right inside +/-0.5%, wrong past +/-0.5% either way (up or down).';
+  if (d === 'up') return 'UP: right at +0.5% or more, wrong if flat or down.';
+  if (d === 'up_micro') return 'UP_MICRO: right at +0.1% or more, wrong if down past -0.1%.';
+  if (d === 'down') return 'DOWN: right at -0.5% or more, wrong if flat or up.';
+  if (d === 'down_micro') return 'DOWN_MICRO: right at -0.1% or more, wrong if up past +0.1%.';
+  if (d === 'out') return 'OUT: sidelined, not graded on the hit rate.';
+  return '';
+}
+function _rwDirWord(dir) {
+  const m = { up:'UP', up_micro:'UP_MICRO', flat:'FLAT', down:'DOWN', down_micro:'DOWN_MICRO', out:'OUT', long:'UP', short:'DOWN' };
+  const d = String(dir || '').toLowerCase();
+  return m[d] || String(dir || '').toUpperCase();
+}
+function _rwStamp(iso) {
+  try {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
+  } catch (e) { return ''; }
+}
+function _rwNum(v) { const n = Number(v); return (v === null || v === undefined || v === '' || !isFinite(n)) ? null : n; }
+async function fetchRightWrongGrounding() {
+  const wEl = document.getElementById('wrongCallGrounding');
+  const rEl = document.getElementById('rightCallGrounding');
+  if (!wEl && !rEl) return;
+  const getJson = async (u) => { try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+  try {
+    const [cc, ec] = await Promise.all([getJson('data/call_cycle.json'), getJson('data/editorial_calls.json')]);
+    const live = cc && cc.live_call && cc.live_call.direction ? cc.live_call : null;
+    const graded = cc && Array.isArray(cc.graded) && cc.graded.length ? cc.graded[cc.graded.length - 1] : null;
+    const edDc = ec && ec.calls && ec.calls.daily_call ? ec.calls.daily_call : null;
+    let call = null, label = '', dir = '', stampIso = '', ctx = {}, inv = [], extra = '';
+    if (live) {
+      call = live; label = 'Live call'; dir = live.direction;
+      stampIso = live.stamped_at || live.as_of || live.window_start_iso || '';
+      ctx = (live.context && live.context.macro) || {};
+      if (_rwNum(ctx.score) === null && live.context) ctx = Object.assign({}, ctx, { score: live.context.score });
+      inv = Array.isArray(live.invalidate_if) ? live.invalidate_if : [];
+    } else if (graded && graded.direction) {
+      call = graded; label = 'Last graded call'; dir = graded.direction;
+      stampIso = graded.made_at || (graded.window && graded.window.from) || '';
+      ctx = (graded.context_at_call && graded.context_at_call.macro) || {};
+      if (_rwNum(ctx.score) === null && graded.context_at_call) ctx = Object.assign({}, ctx, { score: graded.context_at_call.score });
+      inv = Array.isArray(graded.invalidate_if) ? graded.invalidate_if : [];
+      const g = graded.grade ? String(graded.grade) : '';
+      const np = _rwNum(graded.net_pct);
+      extra = 'No live call right now' + (g ? ' · graded ' + g + (np !== null ? ' at ' + (np > 0 ? '+' : '') + np.toFixed(2) + '%' : '') : '');
+    } else if (edDc && edDc.value) {
+      call = edDc; label = 'Editorial daily call'; dir = typeof edDc.value === 'string' ? edDc.value : (edDc.value.direction || '');
+      stampIso = edDc.called_at || '';
+    }
+    if (!call || !dir) {
+      if (wEl) wEl.textContent = '';
+      if (rEl) rEl.textContent = '';
+      return;
+    }
+    const parts = ['Judged against: ' + label + ' ' + _rwDirWord(dir), '12h window'];
+    const btc = _rwNum(ctx.btc_price);
+    const score = _rwNum(ctx.score);
+    if (btc !== null) parts.push('Entry BTC $' + Math.round(btc).toLocaleString('en-US'));
+    if (score !== null) parts.push('Score ' + score);
+    const stamp = _rwStamp(stampIso);
+    if (stamp) parts.push('As of ' + stamp);
+    const rule = _rwBandRule(dir);
+    const line1 = '<div style="color:#cbd5e0;">' + _rwEsc(parts.join(' · ')) + '</div>';
+    const line2 = rule ? '<div>' + _rwEsc(rule) + '</div>' : '';
+    const line3 = extra ? '<div style="color:var(--muted);">' + _rwEsc(extra) + '</div>' : '';
+    let invHtml = '';
+    const invClean = inv.map(x => String(x || '').trim()).filter(Boolean);
+    if (invClean.length) {
+      invHtml = '<div style="margin-top:4px; color:var(--muted);">Flip conditions named with this call: ' +
+        invClean.map(x => _rwEsc(x)).join(' | ') + '</div>';
+    }
+    if (wEl) wEl.innerHTML = line1 + line2 + line3 + invHtml;
+    if (rEl) rEl.innerHTML = line1 + line2 + line3;
+  } catch (e) { console.log('right/wrong grounding failed', e); }
 }
 
 async function fetchFalsificationChecklist() {
@@ -8121,6 +8212,7 @@ setInterval(fetchJordanThesis, 120000);
 setInterval(fetchTrackRecord, 120000);
 setInterval(fetchRaceStandings, 120000);  // quick-read mirror near the chart
 setInterval(fetchFalsificationChecklist, 240000);  // 4 min
+setInterval(fetchRightWrongGrounding, 240000);  // v5.54.0 Right/Wrong grounding
 setInterval(fetchInvariants, 240000);              // 4 min
 setInterval(fetchDataGaps, 600000);                // 10 min (rarely changes)
 setInterval(_chartGuard(fetchForecastCurve), 300000);           // 5 min (curve updates per sweep, sweeps are 4h)
