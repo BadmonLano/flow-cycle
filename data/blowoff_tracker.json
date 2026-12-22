@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-22T15:21:30.467605",
+  "_updated": "2026-12-22T16:33:43.161222",
   "anchor_date": "2026-12-22",
   "current_btc_price": 45421,
   "signatures": {
@@ -29,7 +29,7 @@
       }
     },
     "retail": {
-      "score": 4.0,
+      "score": 5.1,
       "status": "fear_dominant",
       "metrics": {
         "fg_current": 12,
@@ -37,21 +37,21 @@
         "fg_max_30d": 19,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.0066,
-        "funding_score": 13.2,
+        "btc_funding": 0.0085,
+        "funding_score": 17.0,
         "legs_used": [
           "fear_greed",
           "funding"
         ],
         "_funding_missing_note": null,
-        "funding_raw": 0.0066,
+        "funding_raw": 0.0085,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
       }
     },
     "macro": {
-      "score": 17.1,
+      "score": 17.4,
       "status": "risk_off",
       "metrics": {
         "dxy_score": 6.8,
@@ -63,29 +63,28 @@
           "vix",
           "sp500"
         ],
-        "stablecoin_level": 278879488500.0,
+        "stablecoin_level": 278881506151.0,
         "stablecoin_source": "defillama_all_pegged",
         "stablecoin_rows_same_source": 37,
         "stablecoin_level_note": "supply $279B, 60d change -3.1% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
         "vix_score": 50,
-        "sp500_score": 33.8,
+        "sp500_score": 35.9,
         "aligned_count": 0
       }
     },
     "breadth": {
-      "score": 64.9,
-      "status": "alts_outperforming",
+      "score": 73.1,
+      "status": "ALT_SEASON_dom_missing",
       "metrics": {
         "eth_btc_score": 90,
         "sol_btc_score": 53.7,
-        "btc_dom_score": 40.3,
-        "btc_dom_available": true,
+        "btc_dom_score": null,
+        "btc_dom_available": false,
         "legs_used": [
           "eth_btc",
-          "sol_btc",
-          "btc_dom"
+          "sol_btc"
         ],
-        "_dom_note": null,
+        "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
         "eth_btc_chg_30d": 16.61,
         "sol_btc_chg_30d": 8.53
       }
@@ -102,15 +101,15 @@
     }
   },
   "composite": {
-    "composite": 13.1,
+    "composite": 14.6,
     "alert": "quiet",
     "strict_fire": false,
-    "signatures_above_70": 0,
+    "signatures_above_70": 1,
     "strict_conditions": {
       "required_above_70": 4,
-      "current_above_70": 0,
+      "current_above_70": 1,
       "required_composite": 80,
-      "current_composite": 13.1,
+      "current_composite": 14.6,
       "all_conditions_met": false
     }
   },
@@ -127,7 +126,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-22T15:21:30.463332",
+    "_checked_at": "2026-12-22T16:33:43.155953",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -224,8 +223,8 @@
       "z_roc30": -1.95,
       "fg7": 11.3,
       "fg7_pct_730d": 7.9,
-      "flow_index7": 33.9,
-      "flow_index7_pct_730d": 3.2,
+      "flow_index7": 34.0,
+      "flow_index7_pct_730d": 3.3,
       "rsi14": 33.9,
       "rsi_divergence": false,
       "fg_divergence": false,
@@ -237,7 +236,7 @@
         "window_rows": 60,
         "source": "defillama_all_pegged",
         "rows_same_source": 37,
-        "level": 278879488500.0,
+        "level": 278881506151.0,
         "chg_60rows_pct": -3.09,
         "available": true,
         "status": "measured"
@@ -327,7 +326,7 @@
   },
   "trend": {
     "composite_7_sweeps_ago": 0.3,
-    "delta_7": 12.8,
+    "delta_7": 14.3,
     "direction": "rising",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,

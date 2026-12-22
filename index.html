@@ -2037,7 +2037,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
         yAxisID: 'y', order: 2,
       },
       {
-        label: "Devil's Advocate (eased from today over 4 weeks)", key: 'da', data: daPoints,
+        label: "Devil's Advocate", key: 'da', data: daPoints,
         borderColor: '#a855f7',
         borderDash: [8, 4],
         fill: false, tension: 0.3,
@@ -2187,7 +2187,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
             if (ds.key === 'fcBandLower' || ds.key === 'fcBandUpper') return null;
             if (ds.key === 'hist')  return `  Flow Score: ${Math.round(val)}`;
             if (ds.key === 'fc')    return `  Forecast: ${Math.round(val)}`;
-            if (ds.key === 'da')    return `  Devil's Advocate (eased from today over 4 weeks): ${Math.round(val)}`;
+            if (ds.key === 'da')    return `  Devil's Advocate: ${Math.round(val)}`;
             if (ds.key === 'btc' || ds.key === 'eth' || ds.key === 'sol') {
               // hist point already prints BTC/ETH/SOL in afterBody; only label when no hist row is under the cursor
               const hasHist = ctx.chart.tooltip && (ctx.chart.tooltip.dataPoints || []).some(dp => dp.dataset && dp.dataset.key === 'hist');
@@ -6470,9 +6470,8 @@ function _topRangeText(who, weeksOut) {
     const l = lb[w], u = ub[w];
     lo = (l && l.y != null) ? Number(l.y) : null;
     hi = (u && u.y != null) ? Number(u.y) : null;
-    // v5.53.0: Devil's Advocate uses its own band; mirror the Forecast band only for the legacy inverse.
-    if (who === 'DA' && !(typeof _daSmartBand !== 'undefined' && _daSmartBand)) { if (lo != null && hi != null) { const t = 100 - hi; hi = 100 - lo; lo = t; } }
-    if (who === 'DA' && typeof _daSmartBand !== 'undefined' && _daSmartBand) { const l2 = _daBandLo[w], u2 = _daBandHi[w]; lo = (l2 && l2.y != null) ? Number(l2.y) : null; hi = (u2 && u2.y != null) ? Number(u2.y) : null; }
+    // v5.55.0: Devil's Advocate uses its own confidence band (legacy mirror removed).
+    if (who === 'DA') { if (typeof _daSmartBand !== 'undefined' && _daSmartBand) { const l2 = _daBandLo[w], u2 = _daBandHi[w]; lo = (l2 && l2.y != null) ? Number(l2.y) : null; hi = (u2 && u2.y != null) ? Number(u2.y) : null; } else { lo = null; hi = null; } }
   } else if (who === 'J6') {
     lo = (_j6BandLower[w] != null) ? Number(_j6BandLower[w]) : null;
     hi = (_j6BandUpper[w] != null) ? Number(_j6BandUpper[w]) : null;
@@ -7696,19 +7695,17 @@ async function fetchForecastCurve() {
       const d = new Date(anchor.getTime() + week * 7 * 86400000);
       const ds = d.toISOString().split('T')[0];
       let fval = projection[week];
-      // v5.53.0: Devil's Advocate = devils_advocate_projection when the engine publishes it.
+      // v5.55.0: Devil's Advocate = devils_advocate_projection (da_adaptive_v555, anchored at week 0; no mirror fallback).
       const _daSmart = Array.isArray(data.devils_advocate_projection) ? data.devils_advocate_projection : null;
-      let daval = (_daSmart && _daSmart[week] != null) ? _daSmart[week] : ((fval != null) ? 100 - fval : null);
+      let daval = (_daSmart && _daSmart[week] != null) ? _daSmart[week] : null;
       // Week 0 = today: snap forecast + DA to the realized score so the lines
       // emanate cleanly from the TODAY seam instead of jumping to week-0 projection.
-      if (week === 0 && currentScore != null) { fval = currentScore; daval = currentScore; }
+      if (week === 0 && currentScore != null) { fval = currentScore; if (daval != null) daval = currentScore; }
       if (fval  != null) fcData.push({ x: ds, y: Math.round(fval * 10) / 10 });
-      if (daval != null) daData.push({ x: ds, y: Math.round(daval * 10) / 10 });
-      // FC-36 (display only): the drawn DA line eases in from today's score over the first
-      // 4 weeks (linear) so it doesn't jump at the TODAY seam. daData above is untouched.
       if (daval != null) {
-        const dshow = (week > 0 && week < 4 && currentScore != null) ? currentScore + (daval - currentScore) * (week / 4) : daval;
-        daShown.push({ x: ds, y: Math.round(dshow * 10) / 10 });
+        const drounded = Math.round(daval * 10) / 10;
+        daData.push({ x: ds, y: drounded });
+        daShown.push({ x: ds, y: drounded });
       }
       if (lowerBand[week] != null) bandLo.push({ x: ds, y: lowerBand[week] });
       if (upperBand[week] != null) bandHi.push({ x: ds, y: upperBand[week] });
@@ -7837,7 +7834,7 @@ function _prettyState(state) {
   if (!state) return '';
   const map = {
     forecast_winning_decisive: 'Forecast is clearly ahead - the pure data read is tracking the market best.',
-    devils_winning_decisive: "Devil's Advocate is clearly ahead - the opposite path is playing out.",
+    devils_winning_decisive: "Devil's Advocate is clearly ahead: the adaptive skeptic path is playing out.",
     j6_winning_decisive: "J6 is clearly ahead - Editorial read is beating the pure data forecast.",
     forecast_leading: 'Forecast holds a mild edge right now.',
     devils_leading: "Devil's Advocate holds a mild edge right now.",
