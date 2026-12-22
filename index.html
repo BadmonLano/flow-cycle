@@ -2234,12 +2234,11 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
                 const wk = Math.round((new Date(hx + 'T00:00:00') - anchor) / (7*86400000));
                 if (wk >= 0) {
                   const fmt = v => v == null ? null : (v >= 1000 ? '$'+Math.round(v).toLocaleString() : '$'+v.toFixed(2));
-                  // Hover prices follow each curve's own drawn Flow score (Dec 22 2026 fix).
-                  // price = today's price * (1 + 0.447% * (curve score at this date - today's score) * coin beta).
-                  // The price is a strictly increasing function of that curve's score, so a lower
-                  // score always shows a lower price, a higher score a higher price, and an equal
-                  // score today's price. Week 0 (today) always shows today's price.
-                  const HP_K = 0.447;
+                  // Hover prices follow each curve's own drawn Flow score with horizon-aware log elasticity (Dec 22 2026).
+                  // Scales smoothly from 0.447%/pt at wk 1 (7d empirical slope) to ~1.69%/pt at wk 13 (90d)
+                  // and ~2.85%/pt at wk 52 (364d, matching Cycles 12-15), using exp() so prices stay strictly
+                  // positive and strictly increasing in each curve's score. Week 0 always shows today's price.
+                  const hpRate = w => 0.447 + 2.553 * (1 - Math.exp(-Math.max(0, w - 1) / 18));
                   const drawn = key => { const d = chart.data.datasets.find(x => x.key === key); return (d && Array.isArray(d.data)) ? d.data : []; };
                   const scoreAt = (arr, w) => { const pt = arr[w]; const y = (pt && typeof pt === 'object') ? pt.y : pt; return (y == null || !isFinite(y)) ? null : Number(y); };
                   const fcArr = drawn('fc'), j6Arr = drawn('j6'), daArr = drawn('da');
@@ -2249,7 +2248,7 @@ const chart = new Chart(document.getElementById('mainChart').getContext('2d'), {
                     if (wk === 0) return cur;
                     const s = scoreAt(arr, wk);
                     if (s == null) return null;
-                    return cur * (1 + HP_K * (s - sNow) * (beta || 1) / 100);
+                    return cur * Math.exp(hpRate(wk) * (s - sNow) * (beta || 1) / 100);
                   };
                   const row = (label, fV, jV, dV) => {
                     const f = fmt(fV);
