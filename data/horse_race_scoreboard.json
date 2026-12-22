@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T02:25:22.596976-05:00",
+  "updated_at": "2026-12-22T03:34:40.547951-05:00",
   "current_actual": 33,
   "forecast_today": 33.0,
   "devils_today": 33.0,
@@ -8,13 +8,13 @@
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
   "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 2.2,
+  "avg_j6_residual_recent": 3.4,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
   "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 26.1,
-  "j6_today": 24.5,
-  "j6_residual_now": 8.5,
+  "cumulative_j6_residual": 40.9,
+  "j6_today": 18.0,
+  "j6_residual_now": 15.0,
   "state": "convergence",
   "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
@@ -226,10 +226,10 @@
     },
     "2026-12-23": {
       "forecast": 33.11,
-      "j6": 23.94,
+      "j6": 17.47,
       "devils": 33.06,
       "from_date": "2026-12-22",
-      "saved_at": "2026-12-22T02:25:22.593978-05:00",
+      "saved_at": "2026-12-22T03:34:40.544951-05:00",
       "j6_factor_drivers": {
         "fed_liquidity": {
           "val": 100.0,
@@ -255,6 +255,18 @@
           "weight": 7.5,
           "contrib": -247.5
         },
+        "btc_drawdown_ath": {
+          "val": 20.0,
+          "signal": -30.0,
+          "weight": 7.32,
+          "contrib": -219.6
+        },
+        "eth_btc_ratio": {
+          "val": 87.0,
+          "signal": 37.0,
+          "weight": 5.78,
+          "contrib": 213.86
+        },
         "global_m2": {
           "val": 72.0,
           "signal": 22.0,
@@ -266,12 +278,6 @@
           "signal": 29.0,
           "weight": 5.0,
           "contrib": 145.0
-        },
-        "btc_chg": {
-          "val": 10.6,
-          "signal": -39.4,
-          "weight": 2.9,
-          "contrib": -114.26
         },
         "ma_200w_factor": {
           "val": 95.0,
@@ -291,17 +297,41 @@
           "weight": 7.43,
           "contrib": 96.59
         },
+        "btc_funding": {
+          "val": 15.0,
+          "signal": -35.0,
+          "weight": 2.5,
+          "contrib": -87.5
+        },
         "realized_vol_7d": {
           "val": 70.0,
           "signal": 20.0,
           "weight": 3.94,
           "contrib": 78.8
         },
+        "mayer_multiple": {
+          "val": 38.0,
+          "signal": -12.0,
+          "weight": 6.53,
+          "contrib": -78.36
+        },
+        "realized_price_factor": {
+          "val": 87.0,
+          "signal": 37.0,
+          "weight": 2.0,
+          "contrib": 74.0
+        },
         "us02y": {
           "val": 98.8,
           "signal": 48.8,
           "weight": 1.5,
           "contrib": 73.2
+        },
+        "btc_chg": {
+          "val": 25.8,
+          "signal": -24.2,
+          "weight": 2.9,
+          "contrib": -70.18
         },
         "lth_supply": {
           "val": 57.0,
@@ -316,10 +346,10 @@
           "contrib": -55.88
         },
         "gold_chg": {
-          "val": 26.0,
-          "signal": -24.0,
+          "val": 21.0,
+          "signal": -29.0,
           "weight": 1.8,
-          "contrib": -43.2
+          "contrib": -52.2
         },
         "russell": {
           "val": 21.7,
@@ -339,12 +369,6 @@
           "weight": 6.23,
           "contrib": -37.38
         },
-        "btc_funding": {
-          "val": 37.0,
-          "signal": -13.0,
-          "weight": 2.5,
-          "contrib": -32.5
-        },
         "baltic_dry": {
           "val": 95.5,
           "signal": 45.5,
@@ -356,30 +380,6 @@
           "signal": 5.0,
           "weight": 5.08,
           "contrib": 25.4
-        },
-        "silver_chg": {
-          "val": 31.0,
-          "signal": -19.0,
-          "weight": 1.19,
-          "contrib": -22.61
-        },
-        "dex_volume_total": {
-          "val": 46.0,
-          "signal": -4.0,
-          "weight": 5.5,
-          "contrib": -22.0
-        },
-        "natgas": {
-          "val": 88.6,
-          "signal": 38.6,
-          "weight": 0.5,
-          "contrib": 19.3
-        },
-        "fed_balance": {
-          "val": 69.2,
-          "signal": 19.2,
-          "weight": 1.0,
-          "contrib": 19.2
         }
       }
     }
