@@ -1253,7 +1253,7 @@
     <div class="cycle-status">
       <div class="cycle-index-wrap">
         <div class="cycle-index" id="cycleIndex">--</div>
-        <div class="cycle-pct" id="cyclePctTag" title="Where today's score sits among this cycle's daily scores (cycle = every run up and back down, from the latest confirmed low, major or minor, in data/cycle_turns.json to today). The 0-100 score itself is unchanged."></div>
+        <div class="cycle-pct" id="cyclePctTag" title="Cycle number since the Aug 1, 2016 low: every completed low to top to next low run (major or minor, from data/cycle_turns.json) plus the current open cycle."></div>
       </div>
       <div class="cycle-info">
         <div class="cycle-phase" id="cyclePhase">Loading...</div>
@@ -1510,10 +1510,6 @@
         <div style="font-size:0.6em; color:#ff4d6a; letter-spacing:0.1em; text-transform:uppercase; font-weight:700;">
           What Would Make Us Wrong
         </div>
-        <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-          The conditions that would invalidate the current call. If any happen, the call was wrong.
-        </div>
-        <div id="wrongCallGrounding" class="rw-grounding" style="font-size:0.7em; color:#a0aec0; margin-top:6px; line-height:1.45;"></div>
         <div id="falsificationList" style="margin-top:12px;">
           <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
         </div>
@@ -1523,10 +1519,6 @@
         <div style="font-size:0.6em; color:#00e5a0; letter-spacing:0.1em; text-transform:uppercase; font-weight:700;">
           What Would Make Us Right
         </div>
-        <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-          The signals that confirm the current call.
-        </div>
-        <div id="rightCallGrounding" class="rw-grounding" style="font-size:0.7em; color:#a0aec0; margin-top:6px; line-height:1.45;"></div>
         <div id="confirmationList" style="margin-top:12px;">
           <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
         </div>
@@ -2444,21 +2436,42 @@ async function _buildCyclePct(rows) {
     renderCyclePctTag();
   } catch (e) { console.log('cycle pct failed', e); }
 }
+// FC-103: cycle number since the Aug 1, 2016 low. Same run rule as _fc51b_past_runs
+// (flow_cycle.py): a confirmed low starts a run when at least one confirmed top sits
+// between it and the next confirmed low. Cycle number = completed runs + the current open cycle.
+const CYCLE_COUNT_START = '2016-08-01';
+function _cycleCountSince2016(turnsDoc) {
+  const turns = Array.isArray(turnsDoc) ? turnsDoc : ((turnsDoc && Array.isArray(turnsDoc.turns)) ? turnsDoc.turns : []);
+  const lows = turns.filter(t => t && t.type === 'low' && t.date).slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
+                    .filter(t => String(t.date) >= CYCLE_COUNT_START);
+  const tops = turns.filter(t => t && t.type === 'top' && t.date);
+  if (!lows.length) return null;
+  let completed = 0;
+  for (let i = 0; i + 1 < lows.length; i++) {
+    if (tops.some(t => t.date > lows[i].date && t.date < lows[i + 1].date)) completed++;
+  }
+  const curLow = lows[lows.length - 1];
+  const after = tops.filter(t => t.date > curLow.date).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const curTop = after.length ? after.reduce((a, b) => (Number(b.price) > Number(a.price) ? b : a)) : null;
+  return { cycle: completed + 1, completed: completed, low: curLow, top: curTop };
+}
+function _cycleCountDate(iso) {
+  const M = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const p = String(iso || '').slice(0, 10).split('-');
+  if (p.length < 3) return String(iso || '');
+  return M[Number(p[1]) - 1] + ' ' + Number(p[2]) + ', ' + p[0];
+}
 function renderCyclePctTag() {
   const el = document.getElementById('cyclePctTag');
-  const P = window.FlowCyclePct, M = window._cyclePctModel, rows = window._chartHistoryRows;
-  if (!el || !P || !M || !rows || !rows.length) return;
-  const last = rows[rows.length - 1];
-  const score = (_lastLiveScore != null && isFinite(_lastLiveScore)) ? _lastLiveScore : (last ? last.index : null);
-  const rec = P.current(M, rows, score);
-  if (!rec) { el.textContent = ''; return; }
-  const low = (M.lows || []).find(l => l.date === rec.window);
-  el.innerHTML = rec.early ? _escapeHtml(P.label(rec))
-               : '<b>' + _escapeHtml(P.ordinal(rec.pct)) + '</b> ' + _escapeHtml(P.cyclePhrase ? P.cyclePhrase(rec) : 'percentile of this cycle');
-  el.title = (rec.downLeg ? `Last cycle: its top (${rec.topDate}) is confirmed, so it is in its down leg; the next cycle starts at the next confirmed low. ` : '') +
-             `Cycle = every run up and back down, low to low, all-time high or not: latest confirmed low (major or minor) in cycle_turns.json (${rec.window}${low && low.price ? ', BTC $' + Math.round(low.price).toLocaleString() : ''}) to today. ` +
-             `Share of the ${rec.n} daily scores in chart_history.json since then that are at or below today's score ${Math.round(score)}` +
-             `${rec.missing ? ' (' + rec.missing + ' calendar days missing from chart_history, not counted)' : ''}. The 0-100 score is unchanged.`;
+  if (!el || !_cycleTurns) return;
+  const c = _cycleCountSince2016(_cycleTurns);
+  if (!c) { el.textContent = ''; return; }
+  el.innerHTML = '<b>Cycle ' + c.cycle + '</b> (since Aug 2016)';
+  let leg;
+  if (c.top) leg = 'current cycle started ' + _cycleCountDate(c.low.date) + ' low, topped ' + _cycleCountDate(c.top.date) + ', now in down leg';
+  else leg = 'current cycle started ' + _cycleCountDate(c.low.date) + ' low, no confirmed top yet';
+  el.title = 'Cycle ' + c.cycle + ' since Aug 1, 2016 (' + c.completed + ' completed bull/bear cycle' + (c.completed === 1 ? '' : 's') +
+             ', ' + leg + '). Each cycle is one low to top to next low run, major or minor, from cycle_turns.json.';
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -5420,7 +5433,6 @@ async function init() {
     fetchRaceStandings(),
     fetchFalsificationChecklist(),
     fetchConfirmation(),
-    fetchRightWrongGrounding(),
     fetchMarketDrivers(),
     fetchInvariants(),
     fetchDataGaps(),
@@ -5732,94 +5744,6 @@ async function fetchTrackRecord() {
       hrEl.innerHTML = '';
     }
   } catch(e) { console.log('track record fetch failed', e); }
-}
-
-// v5.54.0: Right/Wrong grounding. Ties both panels to the directional call graded on the
-// 12h hit rate (cap-weighted big-3 move from the stamp: 0.1% noise band, 0.5% conviction
-// band). Source order: live committed call, else the last graded call, else the editorial
-// daily_call. Also shows the call's own invalidate_if once, under the Wrong panel.
-function _rwEsc(s) {
-  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-function _rwBandRule(dir) {
-  const d = String(dir || '').toLowerCase();
-  if (d === 'flat') return 'FLAT: right inside +/-0.5%, wrong past +/-0.5% either way (up or down).';
-  if (d === 'up') return 'UP: right at +0.5% or more, wrong if flat or down.';
-  if (d === 'up_micro') return 'UP_MICRO: right at +0.1% or more, wrong if down past -0.1%.';
-  if (d === 'down') return 'DOWN: right at -0.5% or more, wrong if flat or up.';
-  if (d === 'down_micro') return 'DOWN_MICRO: right at -0.1% or more, wrong if up past +0.1%.';
-  if (d === 'out') return 'OUT: sidelined, not graded on the hit rate.';
-  return '';
-}
-function _rwDirWord(dir) {
-  const m = { up:'UP', up_micro:'UP_MICRO', flat:'FLAT', down:'DOWN', down_micro:'DOWN_MICRO', out:'OUT', long:'UP', short:'DOWN' };
-  const d = String(dir || '').toLowerCase();
-  return m[d] || String(dir || '').toUpperCase();
-}
-function _rwStamp(iso) {
-  try {
-    if (!iso) return '';
-    const d = new Date(iso);
-    if (isNaN(d.getTime())) return '';
-    return d.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
-  } catch (e) { return ''; }
-}
-function _rwNum(v) { const n = Number(v); return (v === null || v === undefined || v === '' || !isFinite(n)) ? null : n; }
-async function fetchRightWrongGrounding() {
-  const wEl = document.getElementById('wrongCallGrounding');
-  const rEl = document.getElementById('rightCallGrounding');
-  if (!wEl && !rEl) return;
-  const getJson = async (u) => { try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
-  try {
-    const [cc, ec] = await Promise.all([getJson('data/call_cycle.json'), getJson('data/editorial_calls.json')]);
-    const live = cc && cc.live_call && cc.live_call.direction ? cc.live_call : null;
-    const graded = cc && Array.isArray(cc.graded) && cc.graded.length ? cc.graded[cc.graded.length - 1] : null;
-    const edDc = ec && ec.calls && ec.calls.daily_call ? ec.calls.daily_call : null;
-    let call = null, label = '', dir = '', stampIso = '', ctx = {}, inv = [], extra = '';
-    if (live) {
-      call = live; label = 'Live call'; dir = live.direction;
-      stampIso = live.stamped_at || live.as_of || live.window_start_iso || '';
-      ctx = (live.context && live.context.macro) || {};
-      if (_rwNum(ctx.score) === null && live.context) ctx = Object.assign({}, ctx, { score: live.context.score });
-      inv = Array.isArray(live.invalidate_if) ? live.invalidate_if : [];
-    } else if (graded && graded.direction) {
-      call = graded; label = 'Last graded call'; dir = graded.direction;
-      stampIso = graded.made_at || (graded.window && graded.window.from) || '';
-      ctx = (graded.context_at_call && graded.context_at_call.macro) || {};
-      if (_rwNum(ctx.score) === null && graded.context_at_call) ctx = Object.assign({}, ctx, { score: graded.context_at_call.score });
-      inv = Array.isArray(graded.invalidate_if) ? graded.invalidate_if : [];
-      const g = graded.grade ? String(graded.grade) : '';
-      const np = _rwNum(graded.net_pct);
-      extra = 'No live call right now' + (g ? ' · graded ' + g + (np !== null ? ' at ' + (np > 0 ? '+' : '') + np.toFixed(2) + '%' : '') : '');
-    } else if (edDc && edDc.value) {
-      call = edDc; label = 'Editorial daily call'; dir = typeof edDc.value === 'string' ? edDc.value : (edDc.value.direction || '');
-      stampIso = edDc.called_at || '';
-    }
-    if (!call || !dir) {
-      if (wEl) wEl.textContent = '';
-      if (rEl) rEl.textContent = '';
-      return;
-    }
-    const parts = ['Judged against: ' + label + ' ' + _rwDirWord(dir), '12h window'];
-    const btc = _rwNum(ctx.btc_price);
-    const score = _rwNum(ctx.score);
-    if (btc !== null) parts.push('Entry BTC $' + Math.round(btc).toLocaleString('en-US'));
-    if (score !== null) parts.push('Score ' + score);
-    const stamp = _rwStamp(stampIso);
-    if (stamp) parts.push('As of ' + stamp);
-    const rule = _rwBandRule(dir);
-    const line1 = '<div style="color:#cbd5e0;">' + _rwEsc(parts.join(' · ')) + '</div>';
-    const line2 = rule ? '<div>' + _rwEsc(rule) + '</div>' : '';
-    const line3 = extra ? '<div style="color:var(--muted);">' + _rwEsc(extra) + '</div>' : '';
-    let invHtml = '';
-    const invClean = inv.map(x => String(x || '').trim()).filter(Boolean);
-    if (invClean.length) {
-      invHtml = '<div style="margin-top:4px; color:var(--muted);">Flip conditions named with this call: ' +
-        invClean.map(x => _rwEsc(x)).join(' | ') + '</div>';
-    }
-    if (wEl) wEl.innerHTML = line1 + line2 + line3 + invHtml;
-    if (rEl) rEl.innerHTML = line1 + line2 + line3;
-  } catch (e) { console.log('right/wrong grounding failed', e); }
 }
 
 async function fetchFalsificationChecklist() {
@@ -6883,15 +6807,6 @@ function renderEmpireReadPanel(data) {
       } catch(e) {}
       tilesEl.innerHTML = _leverageTile(tr.perps || 'neutral', jCall, tr);
       reasoningEl.textContent = humanize(_empireReadText(data, jCall));  // v5.48.1
-      // v5.35.0: what would make a neutral model read lean, small text under the reason
-      const _oldLt = reasoningEl.querySelector('.lean-triggers'); if (_oldLt) _oldLt.remove();
-      if (!jCall && tr.lean_triggers) {
-        const lt = document.createElement('div');
-        lt.className = 'lean-triggers';
-        lt.style.cssText = 'font-size:0.78em; color:var(--muted); margin-top:6px; line-height:1.4;';
-        lt.textContent = String(tr.lean_triggers);
-        reasoningEl.appendChild(lt);
-      }
       _renderExitBlock(data, jCall);
     })();
     // v5.48.1: Empire Read shows the live editorial read, never a stale 'Awaiting direction.'.
@@ -7433,11 +7348,8 @@ function renderPriceForecastCard() {
       + '<div style="font-weight:600;font-size:0.95rem;">' + sym + ': <span style="color:' + pctColor + '">' + fmt(d7) + '</span> in 7 days <span style="color:' + pctColor + ';font-size:0.85em">(' + (isFlat ? 'Flat, ' : '') + sgn(pct7) + ')</span>' + catStr + '</div>'
       + _ppSparkline(days, cur)
       + '</div>'
-      + ((lo != null && hi != null) ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">Likely range: ' + fmt(lo) + ' to ' + fmt(hi) + '</div>' : '')
-      + (sub ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">' + sub + '</div>' : '')
       + (betaLine ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">' + betaLine + '</div>' : '')
       + '<div style="display:flex;gap:5px;overflow-x:auto;font-size:0.7rem;color:var(--muted);margin-top:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;">' + chips + '</div>'
-      + (track ? '<div style="font-size:0.68rem;color:var(--muted);margin-top:5px;">' + track + '</div>' : '')
       + '</div>';
   });
 
@@ -8212,7 +8124,6 @@ setInterval(fetchJordanThesis, 120000);
 setInterval(fetchTrackRecord, 120000);
 setInterval(fetchRaceStandings, 120000);  // quick-read mirror near the chart
 setInterval(fetchFalsificationChecklist, 240000);  // 4 min
-setInterval(fetchRightWrongGrounding, 240000);  // v5.54.0 Right/Wrong grounding
 setInterval(fetchInvariants, 240000);              // 4 min
 setInterval(fetchDataGaps, 600000);                // 10 min (rarely changes)
 setInterval(_chartGuard(fetchForecastCurve), 300000);           // 5 min (curve updates per sweep, sweeps are 4h)
