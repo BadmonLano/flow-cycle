@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T00:17:02.259377-05:00",
+  "updated_at": "2026-12-22T01:20:52.330219-05:00",
   "current_actual": 34,
   "forecast_today": 34.0,
   "devils_today": 34.0,
@@ -8,13 +8,13 @@
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
   "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 1.1,
+  "avg_j6_residual_recent": 1.5,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
   "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 13.2,
-  "j6_today": 34.7,
-  "j6_residual_now": 0.7,
+  "cumulative_j6_residual": 18.1,
+  "j6_today": 28.4,
+  "j6_residual_now": 5.6,
   "state": "convergence",
   "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
@@ -226,10 +226,10 @@
     },
     "2026-12-23": {
       "forecast": 34.07,
-      "j6": 34.07,
+      "j6": 27.79,
       "devils": 34.04,
       "from_date": "2026-12-22",
-      "saved_at": "2026-12-22T00:17:02.255371-05:00",
+      "saved_at": "2026-12-22T01:20:52.326217-05:00",
       "j6_factor_drivers": {
         "fed_liquidity": {
           "val": 100.0,
@@ -268,10 +268,16 @@
           "contrib": -149.52
         },
         "retail_brokerage_strength": {
-          "val": 78.0,
-          "signal": 28.0,
+          "val": 79.0,
+          "signal": 29.0,
           "weight": 5.0,
-          "contrib": 140.0
+          "contrib": 145.0
+        },
+        "btc_chg": {
+          "val": 10.6,
+          "signal": -39.4,
+          "weight": 2.9,
+          "contrib": -114.26
         },
         "ma_200w_factor": {
           "val": 95.0,
@@ -286,10 +292,10 @@
           "contrib": 112.0
         },
         "btc_futures_basis": {
-          "val": 64.0,
-          "signal": 14.0,
+          "val": 63.0,
+          "signal": 13.0,
           "weight": 7.43,
-          "contrib": 104.02
+          "contrib": 96.59
         },
         "realized_vol_7d": {
           "val": 70.0,
@@ -309,23 +315,11 @@
           "weight": 5.08,
           "contrib": -60.96
         },
-        "eth_funding": {
-          "val": 73.0,
-          "signal": 23.0,
-          "weight": 2.5,
-          "contrib": 57.5
-        },
         "lth_supply": {
           "val": 57.0,
           "signal": 7.0,
           "weight": 8.19,
           "contrib": 57.33
-        },
-        "gold_chg": {
-          "val": 21.0,
-          "signal": -29.0,
-          "weight": 1.8,
-          "contrib": -52.2
         },
         "russell": {
           "val": 21.7,
@@ -334,16 +328,16 @@
           "contrib": -42.45
         },
         "copper_gold_ratio": {
+          "val": 31.0,
+          "signal": -19.0,
+          "weight": 2.0,
+          "contrib": -38.0
+        },
+        "gold_chg": {
           "val": 33.0,
           "signal": -17.0,
-          "weight": 2.0,
-          "contrib": -34.0
-        },
-        "btc_funding": {
-          "val": 37.0,
-          "signal": -13.0,
-          "weight": 2.5,
-          "contrib": -32.5
+          "weight": 1.8,
+          "contrib": -30.6
         },
         "baltic_dry": {
           "val": 95.5,
@@ -351,23 +345,29 @@
           "weight": 0.63,
           "contrib": 28.66
         },
+        "eth_funding": {
+          "val": 61.0,
+          "signal": 11.0,
+          "weight": 2.5,
+          "contrib": 27.5
+        },
         "yield_curve_2s10s": {
           "val": 55.0,
           "signal": 5.0,
           "weight": 5.08,
           "contrib": 25.4
         },
-        "silver_chg": {
-          "val": 31.0,
-          "signal": -19.0,
-          "weight": 1.19,
-          "contrib": -22.61
-        },
         "copper_chg": {
-          "val": 67.0,
-          "signal": 17.0,
+          "val": 69.0,
+          "signal": 19.0,
           "weight": 1.31,
-          "contrib": 22.27
+          "contrib": 24.89
+        },
+        "btc_funding": {
+          "val": 41.0,
+          "signal": -9.0,
+          "weight": 2.5,
+          "contrib": -22.5
         },
         "dex_volume_total": {
           "val": 46.0,
