@@ -1,25 +1,25 @@
 {
-  "updated_at": "2026-12-22T20:08:12.094382-05:00",
-  "current_actual": 36,
-  "forecast_today": 36.0,
-  "devils_today": 36.0,
+  "updated_at": "2026-12-22T21:10:30.825933-05:00",
+  "current_actual": 35,
+  "forecast_today": 35.0,
+  "devils_today": 35.0,
   "forecast_residual_now": 0.0,
   "devils_residual_now": 0.0,
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
   "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 8.4,
+  "avg_j6_residual_recent": 7.8,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
   "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 100.4,
-  "j6_today": 31.0,
-  "j6_residual_now": 5.0,
-  "state": "j6_leading",
-  "regime": "j6_leading",
+  "cumulative_j6_residual": 93.0,
+  "j6_today": 32.6,
+  "j6_residual_now": 2.4,
+  "state": "j6_winning_decisive",
+  "regime": "j6_winning_decisive",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
-  "state_explanation": "J6 holds a small edge right now.",
-  "state_detail": "J6 slightly ahead - residual 1.3 vs forecast 1.9 vs DA 2.0. Empire intel adding mild edge over both pure macro lines.",
+  "state_explanation": "J6 is clearly ahead.",
+  "state_detail": "J6 tracking ~3.0x better than forecast and ~3.3x better than DA. Empire intel layer is adding real alpha - consider promoting current j6_overrides into base via Lano-triggered re-triangulation.",
   "scored": true,
   "scoring": {
     "basis": "daily_off_zero_pct",
@@ -34,14 +34,14 @@
   "cycle_started": "2026-12-21",
   "days_tracked": 1,
   "today_off_pct": {
-    "forecast": 1.9,
-    "j6": 1.3,
-    "devils": 2.0
+    "forecast": 0.9,
+    "j6": 0.3,
+    "devils": 1.0
   },
   "cycle_avg_off_pct": {
-    "forecast": 1.9,
-    "j6": 1.3,
-    "devils": 2.0
+    "forecast": 0.9,
+    "j6": 0.3,
+    "devils": 1.0
   },
   "daily_wins": {
     "forecast": 0,
@@ -60,9 +60,9 @@
   "last_cycle_winner": null,
   "completed_cycles_count": 0,
   "cycle_winner_rule": "Cycle winner is called at the cycle peak, then the Race resets for the next cycle.",
-  "forecast_off_pct": 1.9,
-  "j6_off_pct": 1.3,
-  "devils_off_pct": 2.0,
+  "forecast_off_pct": 0.9,
+  "j6_off_pct": 0.3,
+  "devils_off_pct": 1.0,
   "race_basis": "yesterday_1day_ahead",
   "pending_targets_next": {
     "2026-12-22": {
@@ -225,11 +225,11 @@
       }
     },
     "2026-12-23": {
-      "forecast": 36.07,
-      "j6": 30.4,
-      "devils": 36.16,
+      "forecast": 35.06,
+      "j6": 31.96,
+      "devils": 35.17,
       "from_date": "2026-12-22",
-      "saved_at": "2026-12-22T20:08:12.091379-05:00",
+      "saved_at": "2026-12-22T21:10:30.821933-05:00",
       "j6_factor_drivers": {
         "fed_liquidity": {
           "val": 100.0,
@@ -274,10 +274,16 @@
           "contrib": 181.94
         },
         "retail_brokerage_strength": {
-          "val": 78.0,
-          "signal": 28.0,
+          "val": 77.0,
+          "signal": 27.0,
           "weight": 5.0,
-          "contrib": 140.0
+          "contrib": 135.0
+        },
+        "btc_chg": {
+          "val": 95.5,
+          "signal": 45.5,
+          "weight": 2.9,
+          "contrib": 131.95
         },
         "btc_funding": {
           "val": 97.0,
@@ -351,17 +357,17 @@
           "weight": 1.5,
           "contrib": -50.55
         },
+        "gold_chg": {
+          "val": 22.0,
+          "signal": -28.0,
+          "weight": 1.8,
+          "contrib": -50.4
+        },
         "mstr_btc_ratio": {
           "val": 44.0,
           "signal": -6.0,
           "weight": 6.23,
           "contrib": -37.38
-        },
-        "gold_chg": {
-          "val": 30.0,
-          "signal": -20.0,
-          "weight": 1.8,
-          "contrib": -36.0
         },
         "copper_gold_ratio": {
           "val": 33.0,
@@ -374,28 +380,22 @@
           "signal": 45.5,
           "weight": 0.63,
           "contrib": 28.66
-        },
-        "copper_chg": {
-          "val": 69.0,
-          "signal": 19.0,
-          "weight": 1.31,
-          "contrib": 24.89
         }
       }
     }
   },
   "day0": false,
-  "forecast_avg_residual": 1.9,
-  "j6_avg_residual": 1.3,
-  "devils_avg_residual": 2.0,
+  "forecast_avg_residual": 0.9,
+  "j6_avg_residual": 0.3,
+  "devils_avg_residual": 1.0,
   "week0_pinned": false,
   "ratio_suppressed": false,
   "da_role": "devils_advocate",
   "da_role_note": "Devil's Advocate (v5.53.0): sentiment/positioning/crowd factors inverted, structural and macro factors aligned with Forecast, plus a 3-week lagged reversal mirror. Scored daily by % off zero like Forecast and J6.",
   "leverage_recommendation": "info_only",
   "race_leader": "j6",
-  "race_note": "J6 leads this cycle (avg off 1.3% vs the field: Forecast 1.9%, J6 1.3%, Devil's Advocate 2.0%). Today's winner: J6.",
-  "state_leverage_before_info_only": "moderate_with_j6",
+  "race_note": "J6 leads this cycle (avg off 0.3% vs the field: Forecast 0.9%, J6 0.3%, Devil's Advocate 1.0%). Today's winner: J6.",
+  "state_leverage_before_info_only": "follow_j6_direction",
   "lev_context": "mechanical state 'info_only' - read the numbers, not the label",
   "lev_context_note": "This describes what the MECHANICAL layer can see, not what you should do. 'No mechanical edge' means this layer has nothing to offer right now - it is a statement about the layer, not a ban on trading. Your read is a separate input and it outranks this.",
   "convergence_zone": true,
