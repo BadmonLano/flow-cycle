@@ -1546,7 +1546,7 @@
         <div style="color:var(--muted)">Calls populate after next sweep.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Always-on direction calls (1h–3d), never silent: <b>Editorial committed stance</b> sets direction, levels come from the tighter 7d price line, and FLAT stands only when he genuinely reads stillness. A call <b>locks when opened</b> - entry/TP/SL ride to the outcome, and the countdown drains for real. <b>Grades live elsewhere:</b> the 12h stance record is on Track Record, the 24h direction battle is on Mech vs Editorial. This card is the live leverage ticket, not a scoreboard. Perps reads these when live.
+        Always-on direction calls (1h to 3d): the <b>editorial direction</b> sets each ticket, an explicit editorial call first, otherwise the editorial committed stance. An explicit editorial ticket carries its own levels; committed-stance levels come from the tighter 7d price line. When an editorial call goes past its 48h floor with no new call, the overdue auto-refresh can stamp <b>FLAT</b> with no levels, and that row is labeled <b>overdue auto-refresh</b> (it is not a live stillness read). A directional call <b>locks when opened</b>: entry/TP/SL ride to the outcome, and the countdown drains on active directional tickets. TP/SL are graded on the intraday price path, and a ticket that gets replaced is graded before it is overwritten. <b>Ticket record</b> below; the 12h stance record is on Track Record, the 24h direction battle is on Mech vs Editorial. Perps reads these when live.
       </div>
     </div>
 
@@ -7418,9 +7418,11 @@ function renderCoinCallsCard(calls, hist) {
     const _sm = SRC_MAP[c.source] || { chip: c.source || '?', color: 'var(--muted)', title: '' };
     const src = _sm.chip, srcColor = _sm.color, srcTitle = _sm.title;
     if (dir === 'FLAT') {
+      // FC-112: an overdue auto-refresh FLAT is not a live stillness read
+      const _overdueFlat = c.auto_refreshed === true || String(c.note || '').toLowerCase().includes('overdue refresh');
       html += `<div class="etf-row" style="margin-bottom:8px;">
         <span class="etf-name">${sym} <span style="color:${srcColor};font-size:0.7em" title="${_escapeHtml(srcTitle)}">${src}</span></span>
-        <span style="color:var(--muted)">FLAT</span></div>`;
+        <span style="color:var(--muted)">FLAT${_overdueFlat ? ` <span style="font-size:0.75em;color:var(--muted);opacity:0.8" title="${_escapeHtml(c.flat_reason || 'overdue auto-refresh, not a live stillness read')}">(overdue auto-refresh)</span>` : ''}</span></div>`;
     } else {
       // countdown: opened_at + horizon_hours -> time remaining, ticks live
       const openedAt = c.opened_at || null;
@@ -7439,20 +7441,24 @@ function renderCoinCallsCard(calls, hist) {
   // card. The card's job is the live call; the record lives in Track Record and
   // that can disagree. Kept behind a flag rather than deleted so the data path
   // stays intact if you want it back.
-  const SHOW_COIN_CALL_RECORD = false;
+  // FC-112: ticket record is visible. Counts cover every graded ticket in the log
+  // (editorial, committed and mechanical), with the editorial-voice subset beside it.
+  const SHOW_COIN_CALL_RECORD = true;
   const graded = (hist && hist.graded) || [];
-  const jcalls = graded.filter(g => g.source === 'editorial');
-  if (SHOW_COIN_CALL_RECORD && jcalls.length) {
-    const recent = jcalls.slice(-8);
-    const w = recent.filter(g => g.result === 'win').length;
-    const l = recent.filter(g => g.result === 'loss').length;
-    const t = recent.filter(g => g.result === 'timeout').length;
+  if (SHOW_COIN_CALL_RECORD && graded.length) {
+    const cnt = (arr, r) => arr.filter(g => g.result === r).length;
+    const ed = graded.filter(g => g.source === 'editorial' || g.source === 'editorial_committed' || g.source === 'editorial_committed_mirror');
+    const w = cnt(graded, 'win'), l = cnt(graded, 'loss'), t = cnt(graded, 'timeout'), sp = cnt(graded, 'superseded');
+    const decided = w + l;
+    const pct = decided ? ` (${(w / decided * 100).toFixed(1)}% of decided)` : '';
     html += `<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:0.8em;">
-      <div style="color:var(--muted);margin-bottom:4px;">Leverage record (last ${recent.length}): <b style="color:var(--green)">${w}W</b> / <b style="color:var(--red)">${l}L</b> / ${t} timeout</div>`;
-    recent.slice(-3).reverse().forEach(g => {
+      <div style="color:var(--muted);margin-bottom:4px;">Ticket record (${graded.length} graded): <b style="color:var(--green)">${w}W</b> / <b style="color:var(--red)">${l}L</b> / ${t} timeout${sp ? ` / ${sp} superseded` : ''}${pct}</div>
+      <div style="color:var(--muted);margin-bottom:4px;font-size:0.92em;">Editorial voice (${ed.length}): <b style="color:var(--green)">${cnt(ed,'win')}W</b> / <b style="color:var(--red)">${cnt(ed,'loss')}L</b> / ${cnt(ed,'timeout')} timeout${cnt(ed,'superseded') ? ` / ${cnt(ed,'superseded')} superseded` : ''}</div>`;
+    graded.slice(-5).reverse().forEach(g => {
       const mark = g.result === 'win' ? '✓' : g.result === 'loss' ? '✗' : '≈';
       const mc = g.result === 'win' ? 'var(--green)' : g.result === 'loss' ? 'var(--red)' : 'var(--muted)';
-      html += `<div style="color:var(--muted);font-size:0.92em;"><span style="color:${mc}">${mark}</span> ${g.asset} ${g.direction}: ${(g.detail||'').slice(0,80)}</div>`;
+      const when = g.graded_at ? new Date(g.graded_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) : '';
+      html += `<div style="color:var(--muted);font-size:0.92em;"><span style="color:${mc}">${mark}</span> ${when} ${_escapeHtml(g.asset)} ${_escapeHtml(g.direction)} (${_escapeHtml(g.source || '?')}): ${_escapeHtml(String(g.detail||'').slice(0,90))}</div>`;
     });
     html += `</div>`;
   }
