@@ -1556,7 +1556,7 @@
         <div style="color:var(--muted)">Builds as predictions mature (7d).</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Average miss of the 7-day price projection compared with simply holding today's price, plus how often it called the right direction. Lower miss is better.
+        Average miss is the gap between the J6 7-day price target and the real price 7 days later, compared with simply holding today's price, plus how often it called the right direction. Measured on every graded call with no smoothing. Lower miss is better.
       </div>
     </div>
 
@@ -7274,6 +7274,8 @@ async function fetchPriceProjections() {
     if (mRes && mRes.ok) PRICE_PROJ = await mRes.json();
     if (jRes && jRes.ok) J6_PRICE_PROJ = await jRes.json();
     renderPriceForecastCard();
+    // FC-115: the Price Accuracy card reads J6_PRICE_PROJ, so redraw it once the projection lands.
+    try { if (document.getElementById('priceAccuracyBody')) renderPriceAccuracyCard(_priceAccuracyLast); } catch (e) {}
     if (chart) chart.update('none');  // refresh so tooltip picks up new data
   } catch (e) { console.log('price projection fetch failed', e); }
 }
@@ -7300,14 +7302,29 @@ function _ppSparkline(days, cur) {
 function _ppTrackText(sym, tr) {
   const c = tr && tr.coins && tr.coins[sym];
   if (!c) return '';
-  const since = c.since_v544;
-  const useNew = since && since.n >= 5;
-  const rec = useNew ? since : c.all;
-  if (!rec || rec.mae_pct == null) return '';
-  const tag = useNew ? 'New model so far' : 'Before the Dec 17 model update';
-  const hold = rec.hold_mae_pct != null ? ', holding today\'s price missed ' + rec.hold_mae_pct.toFixed(1) + '%' : '';
+  // FC-115: epoch-aware label; a mixed record is never called "before the Dec 17 model update".
+  const e = _paEpoch(tr, c);
+  let rec, tag;
+  if (e.postN >= e.minN && e.post) {
+    rec = e.post; tag = 'New model so far';
+  } else if (e.postN > 0) {
+    if (e.enriched && e.pre) { rec = e.pre; tag = _paPlural(e.postN, 'new-model call') + ' graded so far, showing calls before the Dec 17 update'; }
+    else { rec = c.all; tag = _paPlural(e.postN, 'new-model call') + ' graded so far, mixed with calls from before the Dec 17 update'; }
+  } else {
+    rec = c.all; tag = 'All calls before the Dec 17 model update';
+  }
+  if (!rec) return '';
+  rec = Object.assign({}, rec, {
+    mae_pct: rec.mae_pct != null ? rec.mae_pct : rec.j6_avg_err_pct,
+    hold_mae_pct: rec.hold_mae_pct != null ? rec.hold_mae_pct : rec.hold_avg_err_pct,
+    dir_hit_pct: rec.dir_hit_pct != null ? rec.dir_hit_pct : rec.j6_dir_hit_pct,
+  });
+  const mae = rec.mae_pct != null ? rec.mae_pct : rec.j6_avg_err_pct;
+  const holdv = rec.hold_mae_pct != null ? rec.hold_mae_pct : rec.hold_avg_err_pct;
+  if (mae == null) return '';
+  const hold = holdv != null ? ', holding today\'s price missed ' + holdv.toFixed(1) + '%' : '';
   const dir = rec.dir_hit_pct != null ? '. Direction was right ' + Math.round(rec.dir_hit_pct) + '% of the time' : '';
-  return tag + ': over ' + rec.n + ' past 7-day calls, the projection missed by ' + rec.mae_pct.toFixed(1) + '% on average' + hold + dir + '.';
+  return tag + ': over ' + rec.n + ' past 7-day calls, the projection missed by ' + mae.toFixed(1) + '% on average' + hold + dir + '.';
 }
 
 function renderPriceForecastCard() {
@@ -7536,11 +7553,116 @@ function tickCallCycleCountdowns() {
 }
 
 // ── Price Accuracy card ──────────────────────────────────────────────────────
+// FC-115: epoch-aware 7-day record of the J6 7-day price target, with context.
+let _priceAccuracyLast = null;
 async function fetchPriceAccuracy() {
   try {
     const acc = await fetch('data/price_accuracy.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null);
-    renderPriceAccuracyCard(acc);
+    if (acc) _priceAccuracyLast = acc;
+    renderPriceAccuracyCard(_priceAccuracyLast);
   } catch (e) { console.log('price accuracy fetch failed', e); }
+}
+function _paNum(v) { return (v == null || v === '' || !isFinite(Number(v))) ? null : Number(v); }
+function _paPct(v, d) { const n = _paNum(v); return n == null ? null : n.toFixed(d == null ? 1 : d) + '%'; }
+function _paDate(iso) {
+  // Plain dates (YYYY-MM-DD) are calendar days; timestamps are shown in ET.
+  if (!iso) return null;
+  const s = String(iso);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T12:00:00Z') : new Date(s);
+  if (isNaN(d.getTime())) return null;
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(s) ? 'UTC' : 'America/New_York' }).format(d);
+}
+function _paDateTimeET(iso) {
+  if (!iso) return null;
+  const d = new Date(String(iso));
+  if (isNaN(d.getTime())) return null;
+  const day = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }).format(d);
+  const tm = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(d);
+  return day + ', ' + tm + ' ET';
+}
+function _paPlural(n, word) { return n + ' ' + word + (Number(n) === 1 ? '' : 's'); }
+// Epoch state for one coin. Uses the FC-115 fields when present; on the older
+// schema it falls back to since_v544 and never calls a mixed record "before".
+function _paEpoch(tr, c) {
+  const minN = _paNum(tr && tr.post_min_display) || 5;
+  const post = c && c.post_dec17;
+  const pre = c && c.pre_dec17;
+  if (post && typeof post === 'object' && pre && typeof pre === 'object') {
+    const pn = _paNum(post.n) || 0;
+    return { postN: pn, minN: minN, pre: pre.n ? pre : null, post: pn ? post : null, enriched: true };
+  }
+  const since = c && c.since_v544;
+  const pn = (since && _paNum(since.n)) || 0;
+  return { postN: pn, minN: minN, pre: null, post: pn ? since : null, legacyAll: c && c.all, enriched: false };
+}
+function _paEpochLabel(e) {
+  if (e.postN <= 0) return 'All calls before the Dec 17 model update';
+  if (e.postN < e.minN) return _paPlural(e.postN, 'new-model call') + ' graded so far (calls before the Dec 17 update shown separately until ' + e.minN + ' grade)';
+  return 'New model so far (' + _paPlural(e.postN, 'graded call') + ' since the Dec 17 update)';
+}
+function _paRecordLines(sym, rec, label, small) {
+  if (!rec || _paNum(rec.mae_pct != null ? rec.mae_pct : rec.j6_avg_err_pct) == null) return '';
+  const mae = _paPct(rec.mae_pct != null ? rec.mae_pct : rec.j6_avg_err_pct);
+  const hold = _paPct(rec.hold_mae_pct != null ? rec.hold_mae_pct : rec.hold_avg_err_pct);
+  const dir = _paNum(rec.dir_hit_pct != null ? rec.dir_hit_pct : rec.j6_dir_hit_pct);
+  let h = '<div class="etf-row" style="margin-bottom:2px;gap:8px;flex-wrap:wrap;">'
+    + (small ? '<span class="etf-name" style="font-size:0.9em;">' + sym + ', before the update</span>' : '<span class="etf-name">' + sym + '</span>')
+    + '<span style="font-size:' + (small ? '0.8em' : '0.85em') + ';">Average miss <b>' + mae + '</b>' + (hold != null ? ' <span style="color:var(--muted)">vs ' + hold + ' holding today\'s price</span>' : '') + '</span>'
+    + '</div>';
+  const bits = [];
+  if (dir != null) {
+    const fx = _paNum(rec.flat_excluded_count);
+    let d = 'Direction right <b>' + Math.round(dir) + '%</b> of the time' + (_paNum(rec.j6_dir_scored_count) != null && fx > 0 ? ' (' + rec.j6_dir_scored_count + ' scored)' : '');
+    if (fx != null && fx > 0) d += '; ' + fx + ' of ' + rec.n + ' calls ' + (fx === 1 ? 'was' : 'were') + ' flat (within 0.5%) and not scored for direction';
+    bits.push(d);
+  }
+  if (rec.n != null) bits.push(rec.n + ' calls');
+  if (label) bits.push(label);
+  h += '<div style="font-size:0.68rem;color:var(--muted);margin-bottom:' + (small ? '3' : '2') + 'px;">' + bits.join(', ') + '.</div>';
+  return h;
+}
+function _paContextLines(sym, rec) {
+  if (!rec || !rec.n) return '';
+  const out = [];
+  const up = _paNum(rec.j6_pred_up_count), dn = _paNum(rec.j6_pred_down_count), fl = _paNum(rec.j6_pred_flat_count);
+  const adn = _paNum(rec.actual_down_count), aup = _paNum(rec.actual_up_count);
+  if (up != null && dn != null && adn != null && aup != null) {
+    let called;
+    if (fl != null && fl > up && fl > dn) called = 'flat on ' + fl;
+    else called = (up >= dn) ? 'up on ' + up : 'down on ' + dn;
+    if (fl != null && fl > 0 && !(fl > up && fl > dn)) called += ' and flat on ' + fl;
+    const moved = (adn >= aup) ? sym + ' fell on ' + adn : sym + ' rose on ' + aup;
+    let s = 'J6 predicted ' + called + ' of ' + rec.n + ' calls while ' + moved + ' of ' + rec.n + ' windows';
+    const bias = _paNum(rec.signed_bias_pct);
+    if (bias != null && Math.abs(bias) >= 0.05) s += ', so its targets ran ' + Math.abs(bias).toFixed(1) + '% ' + (bias > 0 ? 'above' : 'below') + ' the price 7 days later on average';
+    out.push(s + '.');
+  }
+  const cmp = [];
+  const j6e = _paPct(rec.j6_avg_err_pct), fce = _paPct(rec.fc_avg_err_pct), dae = _paPct(rec.da_avg_err_pct);
+  if (fce != null) cmp.push('Forecast ' + fce + (_paNum(rec.fc_dir_hit_pct) != null ? ' (' + Math.round(rec.fc_dir_hit_pct) + '% direction)' : ''));
+  if (dae != null) cmp.push('Devil\'s Advocate ' + dae + (_paNum(rec.da_dir_hit_pct) != null ? ' (' + Math.round(rec.da_dir_hit_pct) + '% direction)' : ''));
+  if (cmp.length && j6e != null) out.push('Same calls, average miss: J6 ' + j6e + ', ' + cmp.join(', ') + '.');
+  const bh = _paNum(rec.beat_hold_count), bt = _paNum(rec.beat_hold_total);
+  const trend = [];
+  if (bh != null && bt) trend.push('Beat holding today\'s price on ' + bh + ' of ' + bt + ' calls');
+  const l30j = _paPct(rec.last_30_j6_err_pct), l30h = _paPct(rec.last_30_hold_err_pct);
+  if (l30j != null) trend.push('last ' + (rec.last_30_n || 30) + ' calls missed ' + l30j + (l30h != null ? ' vs ' + l30h + ' holding' : ''));
+  if (trend.length) out.push(trend.join('; ') + '.');
+  const dd = _paNum(rec.distinct_days), iw = _paNum(rec.approx_independent_7d_windows);
+  if (dd != null) {
+    let s = rec.n + ' calls across ' + _paPlural(dd, 'day') + (iw != null ? ' (about ' + _paPlural(iw, 'independent 7-day window') + ')' : '');
+    if (_paNum(rec.largest_gap_days) != null && rec.largest_gap_days >= 7 && rec.largest_gap_start && rec.largest_gap_end) {
+      s += ', with a gap from ' + _paDate(rec.largest_gap_start) + ' to ' + _paDate(rec.largest_gap_end);
+    }
+    out.push(s + '.');
+  }
+  const f = _paDate(rec.first_call_at), l = _paDate(rec.last_call_at), g = _paDate(rec.last_graded_at);
+  if (f || g) {
+    let s = f ? 'Calls placed ' + f + (l && l !== f ? ' to ' + l : '') : '';
+    if (g) s += (s ? ', l' : 'L') + 'ast checked ' + g;
+    out.push(s + '.');
+  }
+  return out.map(s => '<div style="font-size:0.66rem;color:var(--muted);margin-bottom:2px;line-height:1.4;">' + s + '</div>').join('');
 }
 function renderPriceAccuracyCard(acc) {
   const card = document.getElementById('priceAccuracyBody');
@@ -7550,25 +7672,65 @@ function renderPriceAccuracyCard(acc) {
   const coins = (tr && tr.coins) || {};
   const has = ['BTC','ETH','SOL'].some(s => coins[s] && coins[s].all && coins[s].all.mae_pct != null);
   if (!has) { card.innerHTML = '<div style="color:var(--muted)">Builds as predictions mature (7d).</div>'; return; }
-  let html = '';
+  let html = '<div style="font-size:0.7rem;color:var(--text);margin-bottom:6px;">Grades the <b>J6 7-day price target</b> against the real price 7 days later.</div>';
   ['BTC','ETH','SOL'].forEach(sym => {
     const c = coins[sym];
     if (!c || !c.all || c.all.mae_pct == null) return;
-    const since = c.since_v544;
-    const useNew = since && since.n >= 5;
-    const rec = useNew ? since : c.all;
-    const tag = useNew ? 'new model so far' : 'before the Dec 17 model update';
-    html += '<div class="etf-row" style="margin-bottom:2px;">'
-      + '<span class="etf-name">' + sym + '</span>'
-      + '<span style="font-size:0.85em;">Average miss <b>' + rec.mae_pct.toFixed(1) + '%</b>' + (rec.hold_mae_pct != null ? ' <span style="color:var(--muted)">vs ' + rec.hold_mae_pct.toFixed(1) + '% holding today\'s price</span>' : '') + '</span>'
-      + '</div>'
-      + '<div style="font-size:0.68rem;color:var(--muted);margin-bottom:7px;">'
-      + (rec.dir_hit_pct != null ? 'Direction right <b>' + Math.round(rec.dir_hit_pct) + '%</b> of the time. ' : '') + rec.n + ' calls, ' + tag + (rec.last_graded ? '. Last graded ' + _escapeHtml(String(rec.last_graded).slice(0, 10)) + '.' : '')
-      + '</div>';
+    const e = _paEpoch(tr, c);
+    let block = '';
+    let ctxRec = null;
+    if (e.postN >= e.minN && e.post) {
+      block += _paRecordLines(sym, e.enriched ? e.post : e.post, _paEpochLabel(e), false);
+      ctxRec = e.enriched ? e.post : null;
+    } else if (e.postN > 0) {
+      // Mixed: show the new-model calls and the older calls separately, never merged.
+      if (e.enriched && e.post) {
+        block += _paRecordLines(sym, e.post, _paEpochLabel(e), false);
+        if (e.pre) block += _paRecordLines(sym, e.pre, 'before the Dec 17 model update', true);
+        ctxRec = e.pre || e.post;
+      } else {
+        block += _paRecordLines(sym, c.all, _paPlural(e.postN, 'new-model call') + ' graded so far, mixed with calls from before the Dec 17 update until ' + e.minN + ' grade', false);
+      }
+    } else {
+      const rec = (e.enriched && e.pre) ? e.pre : c.all;
+      block += _paRecordLines(sym, c.all, 'All calls before the Dec 17 model update', false);
+      ctxRec = (e.enriched && e.pre) ? e.pre : rec;
+    }
+    if (ctxRec && ctxRec.n && e.enriched && e.postN > 0 && e.postN < e.minN && e.pre && e.post) {
+      block += _paContextLines(sym, e.post);
+      block += '<div style="font-size:0.64rem;color:var(--muted);margin:2px 0 1px;">Before the Dec 17 update:</div>' + _paContextLines(sym, e.pre);
+    } else {
+      block += _paContextLines(sym, ctxRec);
+    }
+    html += '<div style="margin-bottom:8px;">' + block + '</div>';
   });
-  html += '<div style="font-size:0.68rem;color:var(--muted);margin-top:4px;border-top:1px solid var(--grid);padding-top:5px;">'
-    + 'Average miss is the average gap between the 7-day price target and the price 7 days later, measured on every graded call with no smoothing. Lower is better.'
-    + '</div>';
+  // New-model pending status (dynamic, from the prediction log).
+  const pend = _paNum(tr.post_pending_count);
+  const postGraded = _paNum(tr.post_count);
+  if (pend != null && (pend > 0 || (postGraded != null && postGraded > 0))) {
+    const graded = postGraded || 0;
+    let s = 'New model: ' + graded + ' of ' + (graded + pend) + ' graded.';
+    const when = _paDateTimeET(tr.post_next_grade_at);
+    if (pend > 0 && when) s += ' ' + (graded > 0 ? 'Next' : 'First') + ' call grades ' + when + '.';
+    const flats = ['BTC','ETH','SOL'].map(sym => {
+      const c = coins[sym];
+      const f = c ? _paNum(c.post_pending_flat_count) : null;
+      const p = c ? _paNum(c.post_pending_count) : null;
+      return (f != null && p) ? sym + ' ' + f + ' of ' + p : null;
+    }).filter(Boolean);
+    if (pend > 0 && flats.length) s += ' Flat calls so far (within 0.5%, not scored for direction): ' + flats.join(', ') + ' pending.';
+    html += '<div style="font-size:0.68rem;color:var(--text);margin-top:4px;line-height:1.4;">' + _escapeHtml(s) + '</div>';
+  }
+  // Decision-grade note from price_accuracy.json consumer_contract.
+  const cc = acc && acc.consumer_contract;
+  if (cc && cc.decision_grade === false) {
+    const amber = (Array.isArray(cc.amber_now) ? cc.amber_now : []).map(a => String(a));
+    const lose = amber.filter(a => /loses to spot-hold baseline/.test(a)).map(a => a.split(':')[0].trim()).filter(a => /^(BTC|ETH|SOL)$/.test(a));
+    const txt = lose.length
+      ? 'Not beating simply holding today\'s price yet on ' + lose.join(', ') + ', so treat these numbers as a rough guide.'
+      : 'These numbers are not strong enough yet to lean on, so treat them as a rough guide.';
+    html += '<div style="font-size:0.66rem;margin-top:5px;padding:3px 7px;border-radius:4px;display:inline-block;color:var(--yellow);background:rgba(245,197,24,0.08);border-left:2px solid var(--yellow);">' + _escapeHtml(txt) + '</div>';
+  }
   card.innerHTML = html;
 }
 
