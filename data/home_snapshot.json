@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-23T14:28:38.612711-05:00",
+  "_updated": "2026-12-23T15:32:24.610810-05:00",
   "current_state": {
     "score": 36,
     "trend": "flat",
@@ -7,14 +7,14 @@
     "phase_source": "editorial",
     "phase_leg": "flat",
     "next_move": {
-      "predicted_phase": "Denial",
+      "predicted_phase": "Panic",
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The market remains in a state of uncertainty with no clear breakout, and the phase is anchored in Denial with sideways consolidation expected.",
+      "reasoning": "The market remains in Panic with no clear directional move, and the score is stable within the Panic band.",
       "reads_agree": "Yes",
-      "confirmed_if": "Prolonged sideways consolidation with no directional breakouts and continued high volatility.",
-      "invalidated_if": "A sharp, sustained move in either direction with a clear breakout in BTC or a major macro event.",
+      "confirmed_if": "BTC price remains below the 50-week MA and VIX stays elevated",
+      "invalidated_if": "BTC breaks above the 50-week MA with a surge in fear/greed and a drop in VIX",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 12.8,
+      "composite": 14.2,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 12.8,
+        "current_composite": 14.2,
         "all_conditions_met": false
       }
     },
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 5.2,
+        "score": 5.7,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 10,
@@ -91,21 +91,21 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0087,
-          "funding_score": 17.4,
+          "btc_funding": 0.0095,
+          "funding_score": 19.0,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0087,
+          "funding_raw": 0.0095,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
         }
       },
       "macro": {
-        "score": 16.9,
+        "score": 17.0,
         "status": "risk_off",
         "metrics": {
           "dxy_score": 2.4,
@@ -117,29 +117,28 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 278505934331.0,
+          "stablecoin_level": 278528724825.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 38,
           "stablecoin_level_note": "supply $279B, 60d change -3.2% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
           "vix_score": 50,
-          "sp500_score": 40.9,
+          "sp500_score": 41.8,
           "aligned_count": 0
         }
       },
       "breadth": {
-        "score": 61.6,
-        "status": "alts_outperforming",
+        "score": 69.8,
+        "status": "alts_outperforming_dom_missing",
         "metrics": {
           "eth_btc_score": 87.6,
           "sol_btc_score": 49.5,
-          "btc_dom_score": 37.2,
-          "btc_dom_available": true,
+          "btc_dom_score": null,
+          "btc_dom_available": false,
           "legs_used": [
             "eth_btc",
-            "sol_btc",
-            "btc_dom"
+            "sol_btc"
           ],
-          "_dom_note": null,
+          "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
           "eth_btc_chg_30d": 14.44,
           "sol_btc_chg_30d": 7.54
         }
@@ -161,22 +160,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 37.5
+        "hours_until": 36.5
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 378.0
+        "hours_until": 377.0
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 498.0
+        "hours_until": 497.0
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 839.5
+        "hours_until": 838.5
       }
     }
   },
