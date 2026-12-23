@@ -7600,7 +7600,7 @@ function _paEpochLabel(e) {
   if (e.postN < e.minN) return _paPlural(e.postN, 'new-model call') + ' graded so far (calls before the Dec 17 update shown separately until ' + e.minN + ' grade)';
   return 'New model so far (' + _paPlural(e.postN, 'graded call') + ' since the Dec 17 update)';
 }
-function _paRecordLines(sym, rec, label, small) {
+function _paRecordLines(sym, rec, label, small, showMeta) {
   if (!rec || _paNum(rec.mae_pct != null ? rec.mae_pct : rec.j6_avg_err_pct) == null) return '';
   const mae = _paPct(rec.mae_pct != null ? rec.mae_pct : rec.j6_avg_err_pct);
   const hold = _paPct(rec.hold_mae_pct != null ? rec.hold_mae_pct : rec.hold_avg_err_pct);
@@ -7609,6 +7609,7 @@ function _paRecordLines(sym, rec, label, small) {
     + (small ? '<span class="etf-name" style="font-size:0.9em;">' + sym + ', before the update</span>' : '<span class="etf-name">' + sym + '</span>')
     + '<span style="font-size:' + (small ? '0.8em' : '0.85em') + ';">Average miss <b>' + mae + '</b>' + (hold != null ? ' <span style="color:var(--muted)">vs ' + hold + ' holding today\'s price</span>' : '') + '</span>'
     + '</div>';
+  if (showMeta === false) return h;
   const bits = [];
   if (dir != null) {
     const fx = _paNum(rec.flat_excluded_count);
@@ -7617,7 +7618,8 @@ function _paRecordLines(sym, rec, label, small) {
     bits.push(d);
   }
   if (rec.n != null) bits.push(rec.n + ' calls');
-  if (label) bits.push(label);
+  // Lowercase the epoch label so it reads on from the call count (no stray capital "All").
+  if (label) bits.push(bits.length ? label.charAt(0).toLowerCase() + label.slice(1) : label);
   h += '<div style="font-size:0.68rem;color:var(--muted);margin-bottom:' + (small ? '3' : '2') + 'px;">' + bits.join(', ') + '.</div>';
   return h;
 }
@@ -7664,6 +7666,57 @@ function _paContextLines(sym, rec) {
   }
   return out.map(s => '<div style="font-size:0.66rem;color:var(--muted);margin-bottom:2px;line-height:1.4;">' + s + '</div>').join('');
 }
+// Compact card: one short line per coin. Epoch wording lives once in the shared footer.
+function _paEpochState(e) {
+  if (e.postN <= 0) return 'pre';
+  if (e.postN < e.minN) return 'mixed';
+  return 'post';
+}
+function _paEpochTag(e) {
+  const s = _paEpochState(e);
+  if (s === 'pre') return 'pre-Dec-17 calls';
+  if (s === 'mixed') return _paPlural(e.postN, 'new-model call') + ' graded';
+  return 'new model';
+}
+// Which record the bold main row shows (same choice the card made before the compact pass).
+function _paMainRec(c, e) {
+  if (e.postN > 0 && e.post) return e.post;
+  return c.all;
+}
+// Which enriched record the compact line and footer dates describe.
+function _paCtxRec(c, e) {
+  if (!e.enriched) return (e.postN > 0 && e.postN < e.minN) ? c.all : (e.post || c.all);
+  if (e.postN > 0 && e.post) return e.post;
+  return e.pre || null;
+}
+function _paCompactLine(rec, tag) {
+  if (!rec) return '';
+  const bits = [];
+  const dir = _paNum(rec.dir_hit_pct != null ? rec.dir_hit_pct : rec.j6_dir_hit_pct);
+  if (dir != null) bits.push(Math.round(dir) + '% dir');
+  if (rec.n != null) bits.push(rec.n + ' calls');
+  const da = _paPct(rec.da_avg_err_pct);
+  if (da != null) bits.push('DA ' + da);
+  const bh = _paNum(rec.beat_hold_count), bt = _paNum(rec.beat_hold_total);
+  if (bh != null && bt) bits.push('beat hold ' + bh + '/' + bt);
+  if (tag) bits.push(tag);
+  if (!bits.length) return '';
+  return '<div style="font-size:0.68rem;color:var(--muted);margin-bottom:2px;">' + _escapeHtml(bits.join(' \u00b7 ')) + '</div>';
+}
+function _paSpan(recs) {
+  let first = null, last = null, graded = null;
+  recs.forEach(r => {
+    if (!r) return;
+    const f = r.first_call_at || r.first_call, l = r.last_call_at, g = r.last_graded_at || r.last_graded;
+    if (f && (!first || Date.parse(f) < Date.parse(first))) first = f;
+    if (l && (!last || Date.parse(l) > Date.parse(last))) last = l;
+    if (g && (!graded || Date.parse(g) > Date.parse(graded))) graded = g;
+  });
+  const fd = _paDate(first), ld = _paDate(last), gd = _paDate(graded);
+  let s = fd ? fd + (ld && ld !== fd ? ' to ' + ld : '') : '';
+  if (gd) s += (s ? ', checked ' : 'checked ') + gd;
+  return s;
+}
 function renderPriceAccuracyCard(acc) {
   const card = document.getElementById('priceAccuracyBody');
   if (!card) return;
@@ -7673,14 +7726,17 @@ function renderPriceAccuracyCard(acc) {
   const has = ['BTC','ETH','SOL'].some(s => coins[s] && coins[s].all && coins[s].all.mae_pct != null);
   if (!has) { card.innerHTML = '<div style="color:var(--muted)">Builds as predictions mature (7d).</div>'; return; }
   let html = '<div style="font-size:0.7rem;color:var(--text);margin-bottom:6px;">Grades the <b>J6 7-day price target</b> against the real price 7 days later.</div>';
+  let details = '';
+  const shown = [];
   ['BTC','ETH','SOL'].forEach(sym => {
     const c = coins[sym];
     if (!c || !c.all || c.all.mae_pct == null) return;
     const e = _paEpoch(tr, c);
+    // Full verbose block (kept intact, moved into the collapsed Details below).
     let block = '';
     let ctxRec = null;
     if (e.postN >= e.minN && e.post) {
-      block += _paRecordLines(sym, e.enriched ? e.post : e.post, _paEpochLabel(e), false);
+      block += _paRecordLines(sym, e.post, _paEpochLabel(e), false);
       ctxRec = e.enriched ? e.post : null;
     } else if (e.postN > 0) {
       // Mixed: show the new-model calls and the older calls separately, never merged.
@@ -7702,11 +7758,57 @@ function renderPriceAccuracyCard(acc) {
     } else {
       block += _paContextLines(sym, ctxRec);
     }
-    html += '<div style="margin-bottom:8px;">' + block + '</div>';
+    details += '<div style="margin-bottom:8px;">' + block + '</div>';
+    // Compact visible block: bold main row(s) unchanged, plus one short line.
+    let vis = '';
+    if (e.postN >= e.minN && e.post) {
+      vis += _paRecordLines(sym, e.post, null, false, false);
+    } else if (e.postN > 0) {
+      if (e.enriched && e.post) {
+        vis += _paRecordLines(sym, e.post, null, false, false);
+        if (e.pre) vis += _paRecordLines(sym, e.pre, null, true, false);
+      } else {
+        vis += _paRecordLines(sym, c.all, null, false, false);
+      }
+    } else {
+      vis += _paRecordLines(sym, c.all, null, false, false);
+    }
+    const compactRec = _paCtxRec(c, e) || _paMainRec(c, e);
+    shown.push({ sym: sym, c: c, e: e, state: _paEpochState(e), compactRec: compactRec });
+    vis += '<div class="pa-compact" data-pa-sym="' + sym + '">' + _paCompactLine(compactRec, null) + '</div>';
+    html += '<div style="margin-bottom:8px;">' + vis + '</div>';
   });
-  // New-model pending status (dynamic, from the prediction log).
+  // Shared footer line 1: epoch + date span, once.
+  const states = Array.from(new Set(shown.map(x => x.state)));
+  const differ = states.length > 1;
+  if (differ) {
+    // Coins sit in different epochs: tag each compact line instead of one shared label.
+    shown.forEach(x => {
+      const marker = '<div class="pa-compact" data-pa-sym="' + x.sym + '">' + _paCompactLine(x.compactRec, null) + '</div>';
+      html = html.replace(marker, '<div class="pa-compact" data-pa-sym="' + x.sym + '">' + _paCompactLine(x.compactRec, _paEpochTag(x.e)) + '</div>');
+    });
+  }
+  const minN = _paNum(tr.post_min_display) || 5;
+  let foot1 = '';
+  if (differ) {
+    foot1 = 'Epochs differ by coin (tagged above).';
+  } else if (states[0] === 'pre') {
+    const span = _paSpan(shown.map(x => x.e.enriched ? x.e.pre : x.c.all));
+    foot1 = 'Pre-Dec-17 calls' + (span ? ' (' + span + ')' : '') + '.';
+  } else if (states[0] === 'mixed') {
+    const span = _paSpan(shown.map(x => (x.e.enriched && x.e.pre) ? x.e.pre : x.compactRec));
+    const sep = shown.every(x => x.e.enriched && x.e.post) ? 'pre-Dec-17 calls shown separately' : 'mixed with pre-Dec-17 calls';
+    foot1 = 'New model building: under ' + minN + ' new-model calls graded, ' + sep + (span ? ' (' + span + ')' : '') + '.';
+  } else {
+    const span = _paSpan(shown.map(x => x.compactRec));
+    const anyPre = shown.some(x => x.e.pre && x.e.pre.n);
+    foot1 = 'New model since the Dec 17 update' + (span ? ' (' + span + ')' : '') + (anyPre ? '; pre-Dec-17 calls in Details' : '') + '.';
+  }
+  if (foot1) html += '<div style="font-size:0.68rem;color:var(--muted);margin-top:4px;line-height:1.4;">' + _escapeHtml(foot1) + '</div>';
+  // Shared footer line 2: new-model pending status (short; flat counts live in Details).
   const pend = _paNum(tr.post_pending_count);
   const postGraded = _paNum(tr.post_count);
+  let pendFull = '';
   if (pend != null && (pend > 0 || (postGraded != null && postGraded > 0))) {
     const graded = postGraded || 0;
     let s = 'New model: ' + graded + ' of ' + (graded + pend) + ' graded.';
@@ -7719,8 +7821,12 @@ function renderPriceAccuracyCard(acc) {
       return (f != null && p) ? sym + ' ' + f + ' of ' + p : null;
     }).filter(Boolean);
     if (pend > 0 && flats.length) s += ' Flat calls so far (within 0.5%, not scored for direction): ' + flats.join(', ') + ' pending.';
-    html += '<div style="font-size:0.68rem;color:var(--text);margin-top:4px;line-height:1.4;">' + _escapeHtml(s) + '</div>';
+    pendFull = s;
+    let s2 = 'New model: ' + graded + '/' + (graded + pend) + ' graded.';
+    if (pend > 0 && when) s2 += ' ' + (graded > 0 ? 'Next' : 'First') + ' grade ' + when + '.';
+    html += '<div style="font-size:0.68rem;color:var(--text);margin-top:2px;line-height:1.4;">' + _escapeHtml(s2) + '</div>';
   }
+  if (pendFull) details += '<div style="font-size:0.68rem;color:var(--text);margin-top:4px;line-height:1.4;">' + _escapeHtml(pendFull) + '</div>';
   // Decision-grade note from price_accuracy.json consumer_contract.
   const cc = acc && acc.consumer_contract;
   if (cc && cc.decision_grade === false) {
@@ -7729,9 +7835,25 @@ function renderPriceAccuracyCard(acc) {
     const txt = lose.length
       ? 'Not beating simply holding today\'s price yet on ' + lose.join(', ') + ', so treat these numbers as a rough guide.'
       : 'These numbers are not strong enough yet to lean on, so treat them as a rough guide.';
-    html += '<div style="font-size:0.66rem;margin-top:5px;padding:3px 7px;border-radius:4px;display:inline-block;color:var(--yellow);background:rgba(245,197,24,0.08);border-left:2px solid var(--yellow);">' + _escapeHtml(txt) + '</div>';
+    const joinNames = (a) => a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0];
+    const short = lose.length
+      ? 'Caution: ' + joinNames(lose) + ' ' + (lose.length > 1 ? 'lose' : 'loses') + ' to holding today\'s price.'
+      : 'Caution: not decision-grade yet, treat as a rough guide.';
+    const amberStyle = 'font-size:0.66rem;margin-top:5px;padding:3px 7px;border-radius:4px;display:inline-block;color:var(--yellow);background:rgba(245,197,24,0.08);border-left:2px solid var(--yellow);';
+    html += '<div style="' + amberStyle + '">' + _escapeHtml(short) + '</div>';
+    details += '<div style="' + amberStyle + '">' + _escapeHtml(txt) + '</div>';
   }
+  if (details) {
+    html += '<details class="pa-details" style="margin-top:6px;"><summary style="cursor:pointer;font-size:0.66rem;color:var(--muted);letter-spacing:0.04em;">Details</summary>'
+      + '<div style="margin-top:6px;">' + details + '</div></details>';
+  }
+  // Redraws run every minute: skip identical HTML, and keep Details open if the reader opened it.
+  if (card.getAttribute('data-pa-html') === html) return;
+  const prevD = card.querySelector('details.pa-details');
+  const wasOpen = !!(prevD && prevD.open);
   card.innerHTML = html;
+  card.setAttribute('data-pa-html', html);
+  if (wasOpen) { const d = card.querySelector('details.pa-details'); if (d) d.open = true; }
 }
 
 // ── Weight Fit card ──────────────────────────────────────────────────────────
