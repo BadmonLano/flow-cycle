@@ -1546,7 +1546,7 @@
         <div style="color:var(--muted)">Calls populate after next sweep.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Always-on direction calls (1h to 3d): the <b>editorial direction</b> sets each ticket, an explicit editorial call first, otherwise the editorial committed stance. An explicit editorial ticket carries its own levels; committed-stance levels come from the tighter 7d price line. When an editorial call goes past its 48h floor with no new call, the overdue auto-refresh can stamp <b>FLAT</b> with no levels, and that row is labeled <b>overdue auto-refresh</b> (it is not a live stillness read). A directional call <b>locks when opened</b>: entry/TP/SL ride to the outcome, and the countdown drains on active directional tickets. TP/SL are graded on the intraday price path, and a ticket that gets replaced is graded before it is overwritten. <b>Ticket record</b> below; the 12h stance record is on Track Record, the 24h direction battle is on Mech vs Editorial. Perps reads these when live.
+        1h to 3d calls set by editorial direction; entry, TP, and SL lock when opened.
       </div>
     </div>
 
@@ -1554,9 +1554,6 @@
       <div class="card-label">Price Accuracy · 7-day track record</div>
       <div id="priceAccuracyBody">
         <div style="color:var(--muted)">Builds as predictions mature (7d).</div>
-      </div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Average miss is the gap between the J6 7-day price target and the real price 7 days later, compared with simply holding today's price, plus how often it called the right direction. Measured on every graded call with no smoothing. Lower miss is better.
       </div>
     </div>
 
@@ -7413,6 +7410,17 @@ async function fetchCoinCalls() {
     renderCoinCallsCard(callsR, histR);
   } catch (e) { console.log('coin calls fetch failed', e); }
 }
+// Short copy pass: show any ISO timestamp inside a ticket detail as ET, e.g. "Dec 18, 5:36 AM ET".
+// Timestamps without a zone, and all other text, are left untouched.
+function _ccPrettyTimes(s) {
+  return String(s == null ? '' : s).replace(/\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})\b/g, function (m) {
+    const d = new Date(m);
+    if (isNaN(d.getTime())) return m;
+    const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).format(d);
+    const tm = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(d);
+    return day + ', ' + tm + ' ET';
+  });
+}
 function renderCoinCallsCard(calls, hist) {
   const card = document.getElementById('coinCallsBody');
   if (!card) return;
@@ -7475,7 +7483,7 @@ function renderCoinCallsCard(calls, hist) {
       const mark = g.result === 'win' ? '✓' : g.result === 'loss' ? '✗' : '≈';
       const mc = g.result === 'win' ? 'var(--green)' : g.result === 'loss' ? 'var(--red)' : 'var(--muted)';
       const when = g.graded_at ? new Date(g.graded_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) : '';
-      html += `<div style="color:var(--muted);font-size:0.92em;"><span style="color:${mc}">${mark}</span> ${when} ${_escapeHtml(g.asset)} ${_escapeHtml(g.direction)} (${_escapeHtml(g.source || '?')}): ${_escapeHtml(String(g.detail||'').slice(0,90))}</div>`;
+      html += `<div style="color:var(--muted);font-size:0.92em;"><span style="color:${mc}">${mark}</span> ${when} ${_escapeHtml(g.asset)} ${_escapeHtml(g.direction)} (${_escapeHtml(g.source || '?')}): ${_escapeHtml(_ccPrettyTimes(String(g.detail||'')).slice(0,90))}</div>`;
     });
     html += `</div>`;
   }
@@ -7717,6 +7725,30 @@ function _paSpan(recs) {
   if (gd) s += (s ? ', checked ' : 'checked ') + gd;
   return s;
 }
+// Short copy pass: one plain line per coin on the card face; epoch split and context live in Details.
+// Face record: the newer numbers once enough have graded, otherwise the graded record on hand.
+function _paFaceRec(c, e) {
+  if (e.postN >= e.minN && e.post) return e.post;
+  if (e.enriched && e.pre && e.pre.n) return e.pre;
+  return c.all;
+}
+function _paFaceRow(sym, rec) {
+  if (!rec) return '';
+  const mae = _paPct(rec.mae_pct != null ? rec.mae_pct : rec.j6_avg_err_pct);
+  if (mae == null) return '';
+  const hold = _paPct(rec.hold_mae_pct != null ? rec.hold_mae_pct : rec.hold_avg_err_pct);
+  const dir = _paNum(rec.dir_hit_pct != null ? rec.dir_hit_pct : rec.j6_dir_hit_pct);
+  let right = 'Off <b>' + mae + '</b>' + (hold != null ? ' <span style="color:var(--muted)">(flat ' + hold + ')</span>' : '');
+  if (dir != null) right += ' \u00b7 Direction ' + Math.round(dir) + '%';
+  return '<div class="pa-row" data-pa-sym="' + sym + '" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px;font-size:0.8rem;">'
+    + '<span class="etf-name" style="min-width:2.4em;font-weight:600;color:var(--text);">' + sym + ' </span>'
+    + '<span style="text-align:right;">' + right + '</span></div>';
+}
+// "Thu Dec 24" in ET (no comma, no clock time).
+function _paWeekdayShort(iso) {
+  const t = _paDateTimeET(iso);
+  return t ? t.replace(/, \d{1,2}:\d{2} [AP]M ET$/, '').replace(',', '') : null;
+}
 function renderPriceAccuracyCard(acc) {
   const card = document.getElementById('priceAccuracyBody');
   if (!card) return;
@@ -7725,7 +7757,7 @@ function renderPriceAccuracyCard(acc) {
   const coins = (tr && tr.coins) || {};
   const has = ['BTC','ETH','SOL'].some(s => coins[s] && coins[s].all && coins[s].all.mae_pct != null);
   if (!has) { card.innerHTML = '<div style="color:var(--muted)">Builds as predictions mature (7d).</div>'; return; }
-  let html = '<div style="font-size:0.7rem;color:var(--text);margin-bottom:6px;">Grades the <b>J6 7-day price target</b> against the real price 7 days later.</div>';
+  let html = '<div style="font-size:0.7rem;color:var(--text);margin-bottom:6px;">J6 7-day target vs real price 7 days later.</div>';
   let details = '';
   const shown = [];
   ['BTC','ETH','SOL'].forEach(sym => {
@@ -7759,54 +7791,38 @@ function renderPriceAccuracyCard(acc) {
       block += _paContextLines(sym, ctxRec);
     }
     details += '<div style="margin-bottom:8px;">' + block + '</div>';
-    // Compact visible block: bold main row(s) unchanged, plus one short line.
-    let vis = '';
-    if (e.postN >= e.minN && e.post) {
-      vis += _paRecordLines(sym, e.post, null, false, false);
-    } else if (e.postN > 0) {
-      if (e.enriched && e.post) {
-        vis += _paRecordLines(sym, e.post, null, false, false);
-        if (e.pre) vis += _paRecordLines(sym, e.pre, null, true, false);
-      } else {
-        vis += _paRecordLines(sym, c.all, null, false, false);
-      }
-    } else {
-      vis += _paRecordLines(sym, c.all, null, false, false);
-    }
-    const compactRec = _paCtxRec(c, e) || _paMainRec(c, e);
-    shown.push({ sym: sym, c: c, e: e, state: _paEpochState(e), compactRec: compactRec });
-    vis += '<div class="pa-compact" data-pa-sym="' + sym + '">' + _paCompactLine(compactRec, null) + '</div>';
-    html += '<div style="margin-bottom:8px;">' + vis + '</div>';
+    // One plain line per coin on the card face.
+    const faceRec = _paFaceRec(c, e);
+    shown.push({ sym: sym, c: c, e: e, state: _paEpochState(e), compactRec: faceRec });
+    html += _paFaceRow(sym, faceRec);
   });
-  // Shared footer line 1: epoch + date span, once.
-  const states = Array.from(new Set(shown.map(x => x.state)));
-  const differ = states.length > 1;
-  if (differ) {
-    // Coins sit in different epochs: tag each compact line instead of one shared label.
-    shown.forEach(x => {
-      const marker = '<div class="pa-compact" data-pa-sym="' + x.sym + '">' + _paCompactLine(x.compactRec, null) + '</div>';
-      html = html.replace(marker, '<div class="pa-compact" data-pa-sym="' + x.sym + '">' + _paCompactLine(x.compactRec, _paEpochTag(x.e)) + '</div>');
-    });
-  }
-  const minN = _paNum(tr.post_min_display) || 5;
-  let foot1 = '';
-  if (differ) {
-    foot1 = 'Epochs differ by coin (tagged above).';
-  } else if (states[0] === 'pre') {
-    const span = _paSpan(shown.map(x => x.e.enriched ? x.e.pre : x.c.all));
-    foot1 = 'Pre-Dec-17 calls' + (span ? ' (' + span + ')' : '') + '.';
-  } else if (states[0] === 'mixed') {
-    const span = _paSpan(shown.map(x => (x.e.enriched && x.e.pre) ? x.e.pre : x.compactRec));
-    const sep = shown.every(x => x.e.enriched && x.e.post) ? 'pre-Dec-17 calls shown separately' : 'mixed with pre-Dec-17 calls';
-    foot1 = 'New model building: under ' + minN + ' new-model calls graded, ' + sep + (span ? ' (' + span + ')' : '') + '.';
-  } else {
-    const span = _paSpan(shown.map(x => x.compactRec));
-    const anyPre = shown.some(x => x.e.pre && x.e.pre.n);
-    foot1 = 'New model since the Dec 17 update' + (span ? ' (' + span + ')' : '') + (anyPre ? '; pre-Dec-17 calls in Details' : '') + '.';
-  }
-  if (foot1) html += '<div style="font-size:0.68rem;color:var(--muted);margin-top:4px;line-height:1.4;">' + _escapeHtml(foot1) + '</div>';
-  // Shared footer line 2: new-model pending status (short; flat counts live in Details).
+  // One short shared footer line: graded count, plus pending count and next grade day (or last checked day).
   const pend = _paNum(tr.post_pending_count);
+  const preN = _paNum(tr.pre_count);
+  const postN = _paNum(tr.post_count);
+  let gradedN = null;
+  if (preN != null || postN != null) gradedN = (preN || 0) + (postN || 0);
+  else {
+    const ns = shown.map(x => _paNum((x.compactRec || {}).n)).filter(n => n != null);
+    if (ns.length) gradedN = Math.max.apply(null, ns);
+  }
+  let foot = gradedN != null ? gradedN + ' graded' : '';
+  if (pend != null && pend > 0) {
+    foot += (foot ? ' \u00b7 ' : '') + pend + ' pending';
+    const day = _paWeekdayShort(tr.post_next_grade_at);
+    if (day) foot += ' (next ' + day + ')';
+  } else {
+    let lastG = null;
+    shown.forEach(x => {
+      const r = x.compactRec || {};
+      const g = r.last_graded_at || r.last_graded;
+      if (g && (!lastG || Date.parse(g) > Date.parse(lastG))) lastG = g;
+    });
+    const gd = _paDate(lastG);
+    if (foot && gd) foot += ' \u00b7 checked ' + gd;
+  }
+  if (foot) html += '<div class="pa-foot" style="font-size:0.68rem;color:var(--muted);margin-top:4px;line-height:1.4;">' + _escapeHtml(foot) + '</div>';
+  // Pending status and flat counts, kept inside Details only.
   const postGraded = _paNum(tr.post_count);
   let pendFull = '';
   if (pend != null && (pend > 0 || (postGraded != null && postGraded > 0))) {
@@ -7822,9 +7838,6 @@ function renderPriceAccuracyCard(acc) {
     }).filter(Boolean);
     if (pend > 0 && flats.length) s += ' Flat calls so far (within 0.5%, not scored for direction): ' + flats.join(', ') + ' pending.';
     pendFull = s;
-    let s2 = 'New model: ' + graded + '/' + (graded + pend) + ' graded.';
-    if (pend > 0 && when) s2 += ' ' + (graded > 0 ? 'Next' : 'First') + ' grade ' + when + '.';
-    html += '<div style="font-size:0.68rem;color:var(--text);margin-top:2px;line-height:1.4;">' + _escapeHtml(s2) + '</div>';
   }
   if (pendFull) details += '<div style="font-size:0.68rem;color:var(--text);margin-top:4px;line-height:1.4;">' + _escapeHtml(pendFull) + '</div>';
   // Decision-grade note from price_accuracy.json consumer_contract.
@@ -7840,7 +7853,6 @@ function renderPriceAccuracyCard(acc) {
       ? 'Caution: ' + joinNames(lose) + ' ' + (lose.length > 1 ? 'lose' : 'loses') + ' to holding today\'s price.'
       : 'Caution: not decision-grade yet, treat as a rough guide.';
     const amberStyle = 'font-size:0.66rem;margin-top:5px;padding:3px 7px;border-radius:4px;display:inline-block;color:var(--yellow);background:rgba(245,197,24,0.08);border-left:2px solid var(--yellow);';
-    html += '<div style="' + amberStyle + '">' + _escapeHtml(short) + '</div>';
     details += '<div style="' + amberStyle + '">' + _escapeHtml(txt) + '</div>';
   }
   if (details) {
