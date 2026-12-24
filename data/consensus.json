@@ -1,102 +1,105 @@
 {
   "oracle": {
     "top_matching_factors": [
-      "fed_liquidity",
-      "ma_200w_factor",
-      "pi_cycle_factor",
-      "fear_greed",
-      "dxy_weakness"
-    ],
-    "diverging_factors": [
       "gold_strength",
       "stablecoin_growth",
       "vix"
     ],
-    "oracle_verdict": "APPROACHING",
+    "diverging_factors": [
+      "dxy_weakness",
+      "fear_greed"
+    ],
+    "oracle_verdict": "DIVERGING",
     "phase": "Panic",
     "regime_direction": "RISK_OFF",
     "classifier_signal": "CAUTION",
-    "confidence": 0.6,
+    "confidence": 0.75,
     "next_move": {
-      "predicted_phase": "Panic",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and while Panic holds on a heavy leg (score 34, BTC -20.06% 30d at $47,597, Fear and Greed 13, cooler 0.1% vs 0.5% PCE sold -1.20% +1h), easing funding (0.0031%), VIX at 15.68, recovering CVD (39), and positive global M2 (+4.49% YoY) show no directional breaker ahead of Dec 25 options expiry (25h out).",
-      "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral.",
-      "invalidated_if": "Score breaks 2+ points down below 32 with Fear and Greed sliding toward single digits (6 to 10), VIX jumping well above 15.68, and exchange netflows surging, or breaks 2+ points up into Denial/Anxiety with Fear and Greed reclaiming 20+ and ETF flows turning strongly positive."
+      "reasoning": "The market remains in a state of uncertainty, with fear and greed at historically low levels, and volatility elevated, suggesting the phase is likely to remain in Depression as the market digests macroeconomic and geopolitical risks.",
+      "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+      "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
+      "predicted_phase_clamped_from": "Depression",
+      "direction_geometry_would_be": "DOWN",
+      "direction_kept_as_hold": true,
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"fed_liquidity\", \"ma_200w_factor\", \"pi_cycle_factor\", \"fear_greed\", \"dxy_weakness\"], \"diverging_factors\": [\"gold_strength\", \"stablecoin_growth\", \"vix\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Panic\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"CAUTION\", \"confidence\": 0.6, \"next_move\": {\"predicted_phase\": \"Panic\", \"direction\": \"HOLD\", \"conviction\": \"medium\", \"reasoning\": \"Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and",
+    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"stablecoin_growth\", \"vix\"],\n  \"diverging_factors\": [\"dxy_weakness\", \"fear_greed\"],\n  \"oracle_verdict\": \"DIVERGING\",\n  \"phase\": \"Depression\",\n  \"regime_direction\": \"RISK_OFF\",\n  \"classifier_signal\": \"CAUTION\",\n  \"confidence\": 0.75,\n  \"next_move\": {\n    \"predicted_phase\": \"Depression\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a state of uncertainty, with fear and greed at historically low levels, and",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261224T045851",
-    "gc_answered_at": "2026-12-24T02:58:17.142552-05:00"
+    "phase_clamped_from": "Depression",
+    "gc_sweep_id": "20261224T060028",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "classifier": {
     "top_matching_factors": [
-      "fed_liquidity",
-      "ma_200w_factor",
-      "pi_cycle_factor",
-      "fear_greed",
-      "dxy_weakness"
-    ],
-    "diverging_factors": [
       "gold_strength",
       "stablecoin_growth",
       "vix"
     ],
-    "oracle_verdict": "APPROACHING",
+    "diverging_factors": [
+      "dxy_weakness",
+      "fear_greed"
+    ],
+    "oracle_verdict": "DIVERGING",
     "phase": "Panic",
     "regime_direction": "RISK_OFF",
     "classifier_signal": "CAUTION",
-    "confidence": 0.6,
+    "confidence": 0.75,
     "next_move": {
-      "predicted_phase": "Panic",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and while Panic holds on a heavy leg (score 34, BTC -20.06% 30d at $47,597, Fear and Greed 13, cooler 0.1% vs 0.5% PCE sold -1.20% +1h), easing funding (0.0031%), VIX at 15.68, recovering CVD (39), and positive global M2 (+4.49% YoY) show no directional breaker ahead of Dec 25 options expiry (25h out).",
-      "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral.",
-      "invalidated_if": "Score breaks 2+ points down below 32 with Fear and Greed sliding toward single digits (6 to 10), VIX jumping well above 15.68, and exchange netflows surging, or breaks 2+ points up into Denial/Anxiety with Fear and Greed reclaiming 20+ and ETF flows turning strongly positive."
+      "reasoning": "The market remains in a state of uncertainty, with fear and greed at historically low levels, and volatility elevated, suggesting the phase is likely to remain in Depression as the market digests macroeconomic and geopolitical risks.",
+      "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+      "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
+      "predicted_phase_clamped_from": "Depression",
+      "direction_geometry_would_be": "DOWN",
+      "direction_kept_as_hold": true,
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"fed_liquidity\", \"ma_200w_factor\", \"pi_cycle_factor\", \"fear_greed\", \"dxy_weakness\"], \"diverging_factors\": [\"gold_strength\", \"stablecoin_growth\", \"vix\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Panic\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"CAUTION\", \"confidence\": 0.6, \"next_move\": {\"predicted_phase\": \"Panic\", \"direction\": \"HOLD\", \"conviction\": \"medium\", \"reasoning\": \"Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and",
+    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"stablecoin_growth\", \"vix\"],\n  \"diverging_factors\": [\"dxy_weakness\", \"fear_greed\"],\n  \"oracle_verdict\": \"DIVERGING\",\n  \"phase\": \"Depression\",\n  \"regime_direction\": \"RISK_OFF\",\n  \"classifier_signal\": \"CAUTION\",\n  \"confidence\": 0.75,\n  \"next_move\": {\n    \"predicted_phase\": \"Depression\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a state of uncertainty, with fear and greed at historically low levels, and",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261224T045851",
-    "gc_answered_at": "2026-12-24T02:58:17.142552-05:00"
+    "phase_clamped_from": "Depression",
+    "gc_sweep_id": "20261224T060028",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "analyst": {
     "top_matching_factors": [
-      "fed_liquidity",
-      "ma_200w_factor",
-      "pi_cycle_factor",
-      "fear_greed",
-      "dxy_weakness"
-    ],
-    "diverging_factors": [
       "gold_strength",
       "stablecoin_growth",
       "vix"
     ],
-    "oracle_verdict": "APPROACHING",
+    "diverging_factors": [
+      "dxy_weakness",
+      "fear_greed"
+    ],
+    "oracle_verdict": "DIVERGING",
     "phase": "Panic",
     "regime_direction": "RISK_OFF",
     "classifier_signal": "CAUTION",
-    "confidence": 0.6,
+    "confidence": 0.75,
     "next_move": {
-      "predicted_phase": "Panic",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and while Panic holds on a heavy leg (score 34, BTC -20.06% 30d at $47,597, Fear and Greed 13, cooler 0.1% vs 0.5% PCE sold -1.20% +1h), easing funding (0.0031%), VIX at 15.68, recovering CVD (39), and positive global M2 (+4.49% YoY) show no directional breaker ahead of Dec 25 options expiry (25h out).",
-      "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral.",
-      "invalidated_if": "Score breaks 2+ points down below 32 with Fear and Greed sliding toward single digits (6 to 10), VIX jumping well above 15.68, and exchange netflows surging, or breaks 2+ points up into Denial/Anxiety with Fear and Greed reclaiming 20+ and ETF flows turning strongly positive."
+      "reasoning": "The market remains in a state of uncertainty, with fear and greed at historically low levels, and volatility elevated, suggesting the phase is likely to remain in Depression as the market digests macroeconomic and geopolitical risks.",
+      "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+      "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
+      "predicted_phase_clamped_from": "Depression",
+      "direction_geometry_would_be": "DOWN",
+      "direction_kept_as_hold": true,
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"fed_liquidity\", \"ma_200w_factor\", \"pi_cycle_factor\", \"fear_greed\", \"dxy_weakness\"], \"diverging_factors\": [\"gold_strength\", \"stablecoin_growth\", \"vix\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Panic\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"CAUTION\", \"confidence\": 0.6, \"next_move\": {\"predicted_phase\": \"Panic\", \"direction\": \"HOLD\", \"conviction\": \"medium\", \"reasoning\": \"Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and",
+    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"stablecoin_growth\", \"vix\"],\n  \"diverging_factors\": [\"dxy_weakness\", \"fear_greed\"],\n  \"oracle_verdict\": \"DIVERGING\",\n  \"phase\": \"Depression\",\n  \"regime_direction\": \"RISK_OFF\",\n  \"classifier_signal\": \"CAUTION\",\n  \"confidence\": 0.75,\n  \"next_move\": {\n    \"predicted_phase\": \"Depression\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a state of uncertainty, with fear and greed at historically low levels, and",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261224T045851",
-    "gc_answered_at": "2026-12-24T02:58:17.142552-05:00"
+    "phase_clamped_from": "Depression",
+    "gc_sweep_id": "20261224T060028",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "narrative": {
     "headline": "Awaiting headline",
@@ -109,41 +112,43 @@
     "final_signal": "CAUTION",
     "final_phase": "Panic",
     "alert_tier": "MED",
-    "consensus_confidence": 0.47,
-    "key_reasoning": "Trust-weighted across fresh Analyst (7.67, confidence 0.60, CAUTION/RISK_OFF/APPROACHING) and measured-only Narrative stub (6.00, confidence 0.30) yields CAUTION at 0.47, holding Panic as the legal rung below live score 34 (Denial 32-38). Neutral funding (0.0031%), calm VIX (15.68), and positive global M2 (+4.49% YoY) cap acute panic risk, while extreme fear (13), -$77.38M ETF outflow, -0.61% 7d stablecoin change, and cooler 0.1% PCE selling off (-1.20% 1h) keep downside pressure live.",
+    "consensus_confidence": 0.85,
+    "key_reasoning": "The consensus leans toward Panic due to higher trust in the pattern analyst, who highlights diverging factors and a cautionary signal. The narrative writer aligns with Panic but with lower confidence.",
     "disagreements_noted": [
-      "Analog similarity mismatch: Narrative stub states 39% similarity to Jun 2022 Post-Luna Bottom while live cycle_position.json reports 74.9% (75.02% in editorial prompt) to grind_2022_jun_post_luna.",
-      "Embedded request snapshot lag: the Analyst snippet inside final call's request reflects sweep 20261223T234558 (score 35, BTC 46904, -22.96% 30d, funding 0.0072%, 28h to expiry, 8/140=6% coil), reconciled here against live sweep 20261224T025657 (score 34, BTC 47597, -20.84% 30d in indicator_history.json / -20.06% in fresh Analyst reply, funding 0.0031%, 25h to expiry, 12/140=9% coil).",
-      "Narrative coverage gap: Narrative read is measured-only (confidence 0.30, awaiting headline, no forward call) versus Analyst's full read (APPROACHING, RISK_OFF, CAUTION, confidence 0.60, HOLD medium).",
-      "Score-band vs editorial phase tension: live score 34 sits in Denial (32-38) while live current_state.json and fresh Analyst hold Panic (one rung down, legal under +/-1 doctrine)."
+      "predicted_phase: Depression vs. Panic",
+      "confidence: 0.75 vs. 0.3"
     ],
     "next_move": {
       "predicted_phase": "Panic",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "Only 12 of 140 (9%) 12h windows moved +/-2+ score points over the last 7 days, and with 0 proven/thin pattern detector triggers firing ahead of Dec 25 4:00 AM ET monthly options expiry (25h out, size only), holding Panic inside the coil is the statistically grounded call.",
-      "reads_agree": "Partial: fresh Analyst calls Panic/HOLD/medium, while Narrative stub provides no forward call (measured-only, confidence 0.30), so there is no full two-read consensus.",
-      "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral (0.0031%).",
-      "invalidated_if": "Score breaks below 32 with Fear and Greed dropping toward single digits (6 to 10), VIX spiking well above 15.68, and BTC closing under the Dec 5 low ($43,078.71), or breaks above 38 with Fear and Greed reclaiming 20+ and daily ETF flows flipping positive.",
+      "reasoning": "The score remains within the Panic band, and no strong evidence suggests a move beyond \u00b11 rung.",
+      "reads_agree": "No",
+      "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+      "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
       "confidence_pct": 88.0,
       "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
     },
-    "raw_response": "{\"final_signal\": \"CAUTION\", \"final_phase\": \"Panic\", \"alert_tier\": \"MED\", \"consensus_confidence\": 0.47, \"key_reasoning\": \"Trust-weighted across fresh Analyst (7.67, confidence 0.60, CAUTION/RISK_OFF/APPROACHING) and measured-only Narrative stub (6.00, confidence 0.30) yields CAUTION at 0.47, holding Panic as the legal rung below live score 34 (Denial 32-38). Neutral funding (0.0031%), calm VIX (15.68), and positive global M2 (+4.49% YoY) cap acute panic risk, while extreme fear (13), -$77.38M ETF",
+    "raw_response": "{\n  \"final_signal\": \"CAUTION\",\n  \"final_phase\": \"Panic\",\n  \"alert_tier\": \"HIGH\",\n  \"consensus_confidence\": 0.85,\n  \"key_reasoning\": \"The consensus leans toward Panic due to higher trust in the pattern analyst, who highlights diverging factors and a cautionary signal. The narrative writer aligns with Panic but with lower confidence.\",\n  \"disagreements_noted\": [\"predicted_phase: Depression vs. Panic\", \"confidence: 0.75 vs. 0.3\"],\n  \"next_move\": {\n    \"predicted_phase\": \"Panic\",\n    \"direction\": \"H",
     "reader": "consensus_review",
-    "reads_avg_confidence": 0.45,
+    "reads_avg_confidence": 0.525,
     "reader_reads": {
       "analyst": {
         "signal": "CAUTION",
         "phase": "Panic",
-        "verdict": "APPROACHING",
-        "confidence": 0.6,
+        "verdict": "DIVERGING",
+        "confidence": 0.75,
         "next_move": {
-          "predicted_phase": "Panic",
+          "predicted_phase": "Capitulation",
           "direction": "HOLD",
           "conviction": "medium",
-          "reasoning": "Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and while Panic holds on a heavy leg (score 34, BTC -20.06% 30d at $47,597, Fear and Greed 13, cooler 0.1% vs 0.5% PCE sold -1.20% +1h), easing funding (0.0031%), VIX at 15.68, recovering CVD (39), and positive global M2 (+4.49% YoY) show no directional breaker ahead of Dec 25 options expiry (25h out).",
-          "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral.",
-          "invalidated_if": "Score breaks 2+ points down below 32 with Fear and Greed sliding toward single digits (6 to 10), VIX jumping well above 15.68, and exchange netflows surging, or breaks 2+ points up into Denial/Anxiety with Fear and Greed reclaiming 20+ and ETF flows turning strongly positive."
+          "reasoning": "The market remains in a state of uncertainty, with fear and greed at historically low levels, and volatility elevated, suggesting the phase is likely to remain in Depression as the market digests macroeconomic and geopolitical risks.",
+          "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+          "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
+          "predicted_phase_clamped_from": "Depression",
+          "direction_geometry_would_be": "DOWN",
+          "direction_kept_as_hold": true,
+          "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
         }
       },
       "narrative": {
@@ -155,15 +160,15 @@
       "review": {
         "signal": "CAUTION",
         "phase": "Panic",
-        "confidence": 0.47,
+        "confidence": 0.85,
         "next_move": {
           "predicted_phase": "Panic",
           "direction": "HOLD",
           "conviction": "medium",
-          "reasoning": "Only 12 of 140 (9%) 12h windows moved +/-2+ score points over the last 7 days, and with 0 proven/thin pattern detector triggers firing ahead of Dec 25 4:00 AM ET monthly options expiry (25h out, size only), holding Panic inside the coil is the statistically grounded call.",
-          "reads_agree": "Partial: fresh Analyst calls Panic/HOLD/medium, while Narrative stub provides no forward call (measured-only, confidence 0.30), so there is no full two-read consensus.",
-          "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral (0.0031%).",
-          "invalidated_if": "Score breaks below 32 with Fear and Greed dropping toward single digits (6 to 10), VIX spiking well above 15.68, and BTC closing under the Dec 5 low ($43,078.71), or breaks above 38 with Fear and Greed reclaiming 20+ and daily ETF flows flipping positive.",
+          "reasoning": "The score remains within the Panic band, and no strong evidence suggests a move beyond \u00b11 rung.",
+          "reads_agree": "No",
+          "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+          "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
           "confidence_pct": 88.0,
           "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
         }
@@ -177,22 +182,25 @@
       }
     },
     "advisory": true,
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261224T045851",
-    "gc_answered_at": "2026-12-24T02:59:34.114172-05:00"
+    "gc_sweep_id": "20261224T060028",
+    "gc_fallback": "no answer younger than 3h",
+    "provider": "fallback_chain"
   },
   "reader_reads": {
     "analyst": {
       "phase": "Panic",
-      "confidence": 0.6,
+      "confidence": 0.75,
       "next_move": {
-        "predicted_phase": "Panic",
+        "predicted_phase": "Capitulation",
         "direction": "HOLD",
         "conviction": "medium",
-        "reasoning": "Over the last 7 days the score moved 2+ points in only 12 of 140 (9%) 12h windows, and while Panic holds on a heavy leg (score 34, BTC -20.06% 30d at $47,597, Fear and Greed 13, cooler 0.1% vs 0.5% PCE sold -1.20% +1h), easing funding (0.0031%), VIX at 15.68, recovering CVD (39), and positive global M2 (+4.49% YoY) show no directional breaker ahead of Dec 25 options expiry (25h out).",
-        "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral.",
-        "invalidated_if": "Score breaks 2+ points down below 32 with Fear and Greed sliding toward single digits (6 to 10), VIX jumping well above 15.68, and exchange netflows surging, or breaks 2+ points up into Denial/Anxiety with Fear and Greed reclaiming 20+ and ETF flows turning strongly positive."
+        "reasoning": "The market remains in a state of uncertainty, with fear and greed at historically low levels, and volatility elevated, suggesting the phase is likely to remain in Depression as the market digests macroeconomic and geopolitical risks.",
+        "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+        "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
+        "predicted_phase_clamped_from": "Depression",
+        "direction_geometry_would_be": "DOWN",
+        "direction_kept_as_hold": true,
+        "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
       }
     },
     "narrative": {
@@ -202,15 +210,15 @@
     },
     "review": {
       "signal": "CAUTION",
-      "confidence": 0.47,
+      "confidence": 0.85,
       "next_move": {
         "predicted_phase": "Panic",
         "direction": "HOLD",
         "conviction": "medium",
-        "reasoning": "Only 12 of 140 (9%) 12h windows moved +/-2+ score points over the last 7 days, and with 0 proven/thin pattern detector triggers firing ahead of Dec 25 4:00 AM ET monthly options expiry (25h out, size only), holding Panic inside the coil is the statistically grounded call.",
-        "reads_agree": "Partial: fresh Analyst calls Panic/HOLD/medium, while Narrative stub provides no forward call (measured-only, confidence 0.30), so there is no full two-read consensus.",
-        "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC trades under the 200d MA ($68,284) and 50w MA ($70,364), and funding stays near neutral (0.0031%).",
-        "invalidated_if": "Score breaks below 32 with Fear and Greed dropping toward single digits (6 to 10), VIX spiking well above 15.68, and BTC closing under the Dec 5 low ($43,078.71), or breaks above 38 with Fear and Greed reclaiming 20+ and daily ETF flows flipping positive.",
+        "reasoning": "The score remains within the Panic band, and no strong evidence suggests a move beyond \u00b11 rung.",
+        "reads_agree": "No",
+        "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
+        "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in retail sentiment and funding rates",
         "confidence_pct": 88.0,
         "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
       }
@@ -218,25 +226,21 @@
   },
   "_alias_note": "oracle and classifier are ALIASES of analyst, kept for back-compat since the oracle+classifier roles merged into one read. There are THREE voices: analyst, narrative, final call. Counting the top-level keys counts one read three times.",
   "voices": 3,
-  "timestamp": "2026-12-24T04:58:51.947381-05:00",
+  "timestamp": "2026-12-24T06:01:08.654948-05:00",
   "architecture": "3-read-sequential-v2.4",
   "relay_status": {
-    "sweep_id": "20261224T045851",
+    "sweep_id": "20261224T060028",
     "version": "fc45-1",
     "mode": "relay_non_blocking",
     "relay_version": "v5.29.0-relay",
     "roles": {
       "analyst": {
-        "status": "answered",
-        "answered_by": "flow_team",
-        "answered_at": "2026-12-24T02:58:17.142552-05:00",
-        "answer_age_min": 120.6
+        "status": "fallback",
+        "reason": "no answer younger than 3h"
       },
       "review": {
-        "status": "answered",
-        "answered_by": "flow_team",
-        "answered_at": "2026-12-24T02:59:34.114172-05:00",
-        "answer_age_min": 119.3
+        "status": "fallback",
+        "reason": "no answer younger than 3h"
       }
     }
   }
