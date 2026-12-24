@@ -1569,10 +1569,7 @@
     <div class="card">
       <div class="card-label">Weight Fit · back-tester</div>
       <div id="weightFitBody">
-        <div style="color:var(--muted)">Fits every 3 days on graded weeks-ahead error. A suggestion appears only when it beats the live setting on held-out weeks.</div>
-      </div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Runs <b>every 3 days</b>. It replays each saved weekly J6 curve against the score that actually printed weeks later, and tunes one setting: how much J6 leans on its own analog picks versus the published forecast. The most recent quarter of graded weeks is held out; a change is suggested only if it is better there. Suggestions are reviewed manually and nothing here is auto-applied.
+        <div style="color:var(--muted)">Checked daily. Waiting for the next fit.</div>
       </div>
     </div>
 
@@ -7852,97 +7849,61 @@ async function fetchWeightFit() {
 function renderWeightFitCard(fit) {
   const card = document.getElementById('weightFitBody');
   if (!card) return;
-  if (!fit || !fit.ok) { card.innerHTML = '<div style="color:var(--muted)">Fits every 3 days on graded weeks-ahead error. A suggestion appears only when it beats the live setting on held-out weeks.</div>'; return; }
-  const impr = fit.improvement || 0;
-  if (impr < 0.5) {
-    card.innerHTML = `<div style="color:var(--muted)">No change suggested: the live setting already scores best on the held-out graded weeks (avg ${fit.error_after} points off).</div>`;
-    return;
+  const prevD = card.querySelector('details.wf-details');
+  const wasOpen = !!(prevD && prevD.open);
+  const muted = 'color:var(--muted)';
+  if (!fit || !fit.ok) { card.innerHTML = '<div style="' + muted + '">Checked daily. Waiting for the next fit.</div>'; return; }
+  const lf = fit.ledger_fit || {};
+  const num = (v) => (v == null || v === '' || !isFinite(Number(v))) ? null : Number(v);
+  const one = (v) => { const x = num(v); return x == null ? 'n/a' : x.toFixed(1); };
+  const trust = (v) => { const x = num(v); return x == null ? '?' : String(Math.round(x * 10) / 10); };
+  const live = num(lf.current_trust);
+  const best = num(lf.best_trust);
+  const impr = num(fit.improvement) || 0;
+  const changing = fit.recommendation === 'change' && impr >= 0.1 && best != null && live != null && best !== live;
+  let line1;
+  if (changing) {
+    const d = Math.round((best - live) * 10) / 10;
+    line1 = 'Analog lean: ' + trust(best) + ' of 10 suggested (live ' + trust(live) + ', ' + (d > 0 ? '+' : '') + d + ')';
+  } else {
+    line1 = 'Analog lean: ' + trust(live) + ' of 10, no change';
   }
-  const diffs = fit.diffs || [];
-  let html = '';
+  const dayET = (iso) => {
+    if (!iso) return '';
+    const s = String(iso);
+    const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T12:00:00-05:00' : s);
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  };
+  const last = dayET(fit.last_fit_at || fit._updated);
+  const line2 = 'Checked daily' + (last ? ', last ' + last : '');
 
-  // 69 samples across 31 free parameters is 2.2 per parameter. The DIRECTIONAL
-  // fitter would call that SEVERE and say so; the residual fitter shipped
-  // "-11.79 tighter" naked. Same number, same threshold, both paths.
-  if (fit.overfit_risk && ['SEVERE', 'HIGH'].includes(fit.overfit_risk)) {
-    html += `<div style="margin-bottom:8px;padding:7px;border-radius:4px;
-                  background:rgba(255,77,106,0.10);border-left:2px solid #ff4d6a;font-size:0.78em;">
-      <b style="color:#ff4d6a">⚠ ${_escapeHtml(fit.overfit_risk)} OVERFIT RISK</b>
-      <span style="color:var(--muted)"> - ${fit.samples} samples / ${fit.free_parameters} free parameters
-      = <b>${fit.samples_per_parameter}</b> per parameter. The improvement below is
-      <b>in-sample</b> greedy descent on the window it reports, so "tighter" is guaranteed
-      by construction - it is not evidence of forward skill.</span>
-    </div>`;
+  const bc = num(fit.holdout_mae_live_bias_corrected);
+  const raw = num(fit.holdout_mae_raw != null ? fit.holdout_mae_raw : lf.holdout_mae_current);
+  const fc = num(fit.baseline_forecast_mae != null ? fit.baseline_forecast_mae : lf.holdout_mae_forecast);
+  const flat = num(fit.baseline_flat_mae);
+  let miss = 'Held-out miss: live J6 ' + (bc != null ? one(bc) : one(raw) + ' (before bias correction)');
+  if (fc != null) miss += ', Forecast ' + one(fc);
+  if (flat != null) miss += ', flat ' + one(flat);
+  const n = num(lf.holdout_n);
+  const dd = num(fit.holdout_distinct_dates);
+  const hs = dayET(fit.holdout_start || lf.holdout_from_target);
+  const he = dayET(fit.holdout_end);
+  if (n != null) {
+    miss += ' (' + n + ' rows' + (dd != null ? ' across ' + dd + ' dates' : '')
+      + (hs ? ', ' + hs + (he ? ' to ' + he : ' onward') : '') + ')';
   }
-
-  // This number is |predicted_score − realized_score|. It measures AGREEMENT with
-  // the flow score, not price skill. The card sold it as a "back-tester" for five
-  html += `<div style="margin-bottom:8px;font-size:0.85em;">
-    <div style="font-size:0.7em;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;">
-      graded weeks-ahead error <span style="text-transform:none;">(held-out weeks)</span></div>
-    Error <b style="color:var(--red)">${fit.error_before}</b> → <b style="color:var(--green)">${fit.error_after}</b>
-    <span style="color:var(--muted)">(${impr} tighter, ${fit.samples} samples)</span></div>`;
-
-  const dir = fit.directional || {};
-  if (dir.hit_rate_after != null || dir.hit_rate != null) {
-    const hb = dir.hit_rate_before, ha = (dir.hit_rate_after != null ? dir.hit_rate_after : dir.hit_rate);
-    const nul = dir.null_hit_rate != null ? dir.null_hit_rate : dir.best_null;
-    const bn = dir.beats_null;
-    html += `<div style="margin-bottom:8px;font-size:0.85em;padding:7px;
-                  background:rgba(0,229,160,0.05);border-left:2px solid #00e5a0;">
-      <div style="font-size:0.7em;color:#00e5a0;letter-spacing:0.06em;text-transform:uppercase;">
-        12h BTC direction <span style="text-transform:none;"> - the objective that pays</span></div>
-      ${hb != null ? `<b style="color:var(--muted)">${hb}%</b> → ` : ''}<b style="color:${bn ? 'var(--green)' : 'var(--muted)'}">${ha}%</b>
-      ${nul != null ? `<span style="color:var(--muted)"> vs null ${nul}%</span>` : ''}
-      ${bn === false ? '<span style="color:#ff4d6a"> - does NOT beat the null</span>' : ''}
-      ${dir.samples_per_parameter != null ? `<div style="font-size:0.72em;color:var(--muted);margin-top:2px;">
-        ${dir.samples} samples / ${dir.free_parameters} params = ${dir.samples_per_parameter} per param
-        ${dir.overfit_risk ? ` · ${_escapeHtml(dir.overfit_risk)} risk` : ''}</div>` : ''}
-    </div>`;
-  }
-
-  // ── #3: THE DISAGREEMENT IS THE FINDING ────────────────────────────────
-  const dis = fit.disagreement || {};
-  if ((dis.pairs || []).length) {
-    html += `<div style="margin-bottom:8px;padding:7px;border-radius:4px;
-                  background:rgba(245,197,24,0.08);border-left:2px solid #f5c518;font-size:0.78em;">
-      <b style="color:#f5c518">⚠ THE TWO FITTERS DISAGREE ON ${dis.count} FACTOR(S)</b>
-      ${dis.pairs.slice(0, 4).map(p => `<div style="margin-top:2px;color:var(--muted);">
-        ${_escapeHtml(p.factor)}: residual wants <b>${p.residual_says}</b>, direction wants <b>${p.directional_says}</b></div>`).join('')}
-      <div style="margin-top:3px;color:var(--muted);font-style:italic;">
-        They optimise different things. Accepting either set is choosing an objective, not just a number.</div>
-    </div>`;
-  }
-
-  const bits6 = [];
-  if (fit.last_fit_at) {
-    const ageD = (serverNow() - Date.parse(fit.last_fit_at)) / 86400000;
-    bits6.push(`fitted ${ageD.toFixed(1)}d ago`);
-    if (ageD > 12) bits6.push('<span style="color:#f5c518">Suggestion is stale</span>');
-  }
-  if (fit.next_due_at) bits6.push(`next due ${_escapeHtml(String(fit.next_due_at).slice(0, 10))}`);
-  if (fit.accept_is_noop) bits6.push('<span style="color:#f5c518">Accepting this would change nothing - every weight already matches live</span>');
-  else if (fit.would_change != null) bits6.push(`${fit.would_change} weight(s) would actually change`);
-  if (bits6.length)
-    html += `<div style="font-size:0.72em;color:var(--muted);margin-bottom:6px;">${bits6.join(' · ')}</div>`;
-  html += `<div style="font-size:0.8em;color:var(--muted);margin-bottom:4px;">Biggest suggested adjustments:</div>`;
-  diffs.slice(0, 6).forEach(d => {
-    const arrow = d.delta > 0 ? '↑' : '↓';
-    const ac = d.delta > 0 ? 'var(--green)' : 'var(--red)';
-    html += `<div class="etf-row" style="font-size:0.82em;margin-bottom:3px;">
-      <span class="etf-name" style="color:var(--muted)">${d.factor}</span>
-      <span><span style="color:var(--muted)">${d.from}</span> <span style="color:${ac}">${arrow} ${d.to}</span></span>
-    </div>`;
-  });
-  // ── #5/#9: say HOW a decision is made, not just that one is awaited ────
-  const tail = (diffs.length > 6 ? `+${diffs.length - 6} smaller · ` : '');
-  html += `<div style="font-size:0.75em;color:var(--muted);margin-top:6px;">
-    ${tail}awaiting a yes/no - dropped as <code>weight_fit_decision.json</code>
-    (<code>{"decision":"yes"|"no"}</code>, optional <code>modified_weights</code>).
-    <span style="color:#f5c518">"modified" alone is not a valid decision</span> - a partial is
-    <code>yes</code> + <code>modified_weights</code>. Nothing here is ever auto-applied.
-  </div>`;
-  card.innerHTML = html;
+  miss += '.';
+  const small = 'font-size:0.72em;color:var(--muted);margin-top:3px;line-height:1.45;';
+  let det = '<div style="' + small + '">' + _escapeHtml(miss) + '</div>';
+  det += '<div style="' + small + '">Updates apply automatically when a new setting beats live.</div>';
+  const post = num(fit.post_v524_samples);
+  if (post != null) det += '<div style="' + small + '">Post-Dec-15 grades so far: ' + post + '</div>';
+  card.innerHTML = '<div style="font-size:0.85em;color:var(--text);">' + _escapeHtml(line1) + '</div>'
+    + '<div style="font-size:0.76em;' + muted + ';margin-top:2px;">' + _escapeHtml(line2) + '</div>'
+    + '<details class="wf-details" style="margin-top:6px;"><summary style="cursor:pointer;font-size:0.66rem;color:var(--muted);letter-spacing:0.04em;">Details</summary>'
+    + '<div style="margin-top:4px;">' + det + '</div></details>';
+  if (wasOpen) { const d = card.querySelector('details.wf-details'); if (d) d.open = true; }
 }
 
 async function fetchForecastCurve() {

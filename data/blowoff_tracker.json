@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-23T21:40:13.467213",
+  "_updated": "2026-12-23T21:48:22.240330",
   "anchor_date": "2026-12-23",
   "current_btc_price": 46904,
   "signatures": {
@@ -29,7 +29,7 @@
       }
     },
     "retail": {
-      "score": 3.8,
+      "score": 3.9,
       "status": "fear_dominant",
       "metrics": {
         "fg_current": 13,
@@ -37,24 +37,24 @@
         "fg_max_30d": 19,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.0063,
-        "funding_score": 12.6,
+        "btc_funding": 0.0065,
+        "funding_score": 13.0,
         "legs_used": [
           "fear_greed",
           "funding"
         ],
         "_funding_missing_note": null,
-        "funding_raw": 0.0063,
+        "funding_raw": 0.0065,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
       }
     },
     "macro": {
-      "score": 18.1,
+      "score": 18.0,
       "status": "risk_off",
       "metrics": {
-        "dxy_score": 5.3,
+        "dxy_score": 4.9,
         "stablecoin_score": 0,
         "stablecoin_available": true,
         "legs_used": [
@@ -73,19 +73,18 @@
       }
     },
     "breadth": {
-      "score": 62.6,
-      "status": "alts_outperforming",
+      "score": 71.0,
+      "status": "ALT_SEASON_dom_missing",
       "metrics": {
         "eth_btc_score": 90,
         "sol_btc_score": 49.3,
-        "btc_dom_score": 37.4,
-        "btc_dom_available": true,
+        "btc_dom_score": null,
+        "btc_dom_available": false,
         "legs_used": [
           "eth_btc",
-          "sol_btc",
-          "btc_dom"
+          "sol_btc"
         ],
-        "_dom_note": null,
+        "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
         "eth_btc_chg_30d": 15.13,
         "sol_btc_chg_30d": 7.5
       }
@@ -102,15 +101,15 @@
     }
   },
   "composite": {
-    "composite": 12.9,
+    "composite": 14.1,
     "alert": "quiet",
     "strict_fire": false,
-    "signatures_above_70": 0,
+    "signatures_above_70": 1,
     "strict_conditions": {
       "required_above_70": 4,
-      "current_above_70": 0,
+      "current_above_70": 1,
       "required_composite": 80,
-      "current_composite": 12.9,
+      "current_composite": 14.1,
       "all_conditions_met": false
     }
   },
@@ -127,7 +126,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-23T21:40:13.464213",
+    "_checked_at": "2026-12-23T21:48:22.237331",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -327,7 +326,7 @@
   },
   "trend": {
     "composite_7_sweeps_ago": 1.1,
-    "delta_7": 11.8,
+    "delta_7": 13.0,
     "direction": "rising",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,
