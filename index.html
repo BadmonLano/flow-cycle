@@ -1562,9 +1562,6 @@
       <div id="mechVsJordanBody">
         <div style="color:var(--muted)">Scoreboard builds as calls resolve (24h horizon).</div>
       </div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        THE BATTLE: the coin calls. Every sweep, the mechanical confluence makes its read; the editorial committed/override direction makes his. Both get graded against what price actually did 24h later (FLAT counts - correct if price stayed range-bound, ±1.5%). Receipts below. When they diverge and one side keeps winning, that's the reweight signal. Observational - changes nothing about execution.
-      </div>
     </div>
 
 
@@ -2955,200 +2952,177 @@ async function fetchPiCycle() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+// FC-118 (Dec 23 2026): compact Mechanical vs Editorial card. Cycle-based scoreboard; the face
+// shows one line per coin, the live round and a Details toggle for records, head-to-head and receipts.
 async function fetchMechVsJordan() {
+  const body = document.getElementById('mechVsJordanBody');
+  if (!body) return;
+  const TZ = 'America/New_York';
+  const esc = (s) => (typeof _escapeHtml === 'function') ? _escapeHtml(String(s)) : String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const paint = (html) => {
+    if (body.getAttribute('data-mve-html') === html) return;
+    const prevD = body.querySelector('details.mve-details');
+    const wasOpen = !!(prevD && prevD.open);
+    body.innerHTML = html;
+    body.setAttribute('data-mve-html', html);
+    if (wasOpen) { const d = body.querySelector('details.mve-details'); if (d) d.open = true; }
+  };
   try {
     const res = await fetch('data/mechanical_vs_editorial.json?t=' + Date.now());
     if (!res.ok) throw new Error('no file');
     const d = await res.json();
     const summary = (d && d.summary) || {};
-    const coins = ['BTC', 'ETH', 'SOL'].filter(c => summary[c]);
+    const tally = (d && d.tally) || {};
+    const coins = ['BTC', 'ETH', 'SOL'].filter(c => summary[c] || tally[c]);
     if (!coins.length) throw new Error('empty');
+    const resolved = Array.isArray(d.resolved) ? d.resolved : [];
+    const pct = (w) => (w == null || !isFinite(Number(w))) ? '-' : Math.round(Number(w)) + '%';
+    const dayLabel = (iso) => {
+      if (!iso) return '';
+      const s = String(iso);
+      const dt = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T12:00:00-05:00') : new Date(s);
+      return isNaN(dt) ? '' : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: TZ });
+    };
+    const timeLabel = (ms) => {
+      const dt = new Date(ms);
+      if (isNaN(dt)) return '';
+      return dt.toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: TZ }) + ' ET';
+    };
     let html = '';
-    // Jul 19 and the page kept rendering the stale tally as if it were live -
-    // a frozen meter that LOOKS fresh is the worst kind. Say it out loud.
+
+    // Health warnings only appear when something is wrong (kept short).
     try {
       const upd = d._updated ? Date.parse(d._updated) : null;
-      if (upd) {
+      if (upd && (serverNow() - upd) / 3600000 > 26) {
         const ageH = (serverNow() - upd) / 3600000;
-        if (ageH > 26) {
-          const ageTxt = ageH >= 48 ? `${Math.floor(ageH / 24)} days` : `${Math.floor(ageH)}h`;
-          html += `<div style="border:1px solid rgba(255,77,106,0.4); background:rgba(255,77,106,0.07); border-radius:6px; padding:6px 8px; margin-bottom:10px; font-size:0.78em; color:var(--red);">
-            ⚠ SCOREBOARD STALE - last updated ${ageTxt} ago. The rounds below are the last graded ones, not today's; treat this panel as history until it advances.
-          </div>`;
-        }
+        html += `<div style="font-size:0.74em;color:var(--red);margin-bottom:6px;">Scoreboard stale: last update ${ageH >= 48 ? Math.floor(ageH / 24) + ' days' : Math.floor(ageH) + 'h'} ago.</div>`;
       }
-    } catch (e) { /* staleness banner is best-effort */ }
-
-    // The stale banner above only watches _updated. The 7/19-7/27 freeze had a
-    // FRESH _updated the whole time while grading was structurally impossible -
-    // the queue was evicting snapshots before they could reach their horizon, so
-    // the file kept rewriting and the banner stayed green for eight days.
-    // the card. A failure the data already knows about should not be invisible.
-    try {
       const qh = d._queue_health || {};
-      if (qh.ok === false) {
-        html += `<div style="border:1px solid rgba(255,77,106,0.6); background:rgba(255,77,106,0.12); border-radius:6px; padding:7px 9px; margin-bottom:10px; font-size:0.78em; color:var(--red);">
-          🚨 QUEUE UNHEALTHY - ${_escapeHtml(qh.note || 'snapshots are being evicted before they can grade')}.
-          This is stronger than a stale banner: the board can keep updating while grading is impossible.
-        </div>`;
-      }
-      if (qh.open_count != null) {
-        html += `<div style="font-size:0.66em;color:var(--muted);margin-bottom:8px;">
-          queue: ${qh.open_count}${qh.cap ? '/' + qh.cap : ''} open
-          ${qh.oldest_open_h != null ? ` · oldest ${Number(qh.oldest_open_h).toFixed(1)}h` : ''}
-          ${qh.horizon_hours != null ? ` · horizon ${qh.horizon_hours}h` : ''}
-        </div>`;
-      }
-    } catch (e) { /* queue health is best-effort */ }
-
-    // The diverged line reads as a head-to-head. On the live board every single
-    // the "edge" is flat-in-chop collecting free wins. One line, so the headline
-    // cannot imply a fight that never happened.
-    try {
-      const t0 = (d.tally || {});
-      let pairs = {};
-      for (const k in t0) {
-        const dp = (t0[k] || {}).dir_pairs || {};
-        for (const p in dp) pairs[p] = (pairs[p] || 0) + dp[p];
-      }
-      const tot = Object.values(pairs).reduce((a, b) => a + b, 0);
-      if (tot > 0) {
-        const top = Object.entries(pairs).sort((a, b) => b[1] - a[1])[0];
-        const share = top[1] / tot;
-        if (share >= 0.8) {
-          html += `<div style="font-size:0.7em;color:#f5c518;margin-bottom:8px;padding:6px;
-                        background:rgba(245,197,24,0.06);border-left:2px solid #f5c518;">
-            battle shape: <b>${Math.round(share * 100)}%</b> of divergences are
-            <b>${_escapeHtml(top[0].replace(/-vs-/, ' vs '))}</b> - the edge here is mostly
-            flat-in-chop, not direction against direction.
-          </div>`;
-        }
-      }
+      if (qh.ok === false) html += `<div style="font-size:0.74em;color:var(--red);margin-bottom:6px;">Grading queue problem: rounds may not be grading.</div>`;
     } catch (e) {}
 
+    // Since: current cycle start (cycle-based board), else the oldest saved receipt.
+    const cyc = (d.cycle && typeof d.cycle === 'object') ? d.cycle : null;
+    let since = cyc && cyc.cycle_start ? cyc.cycle_start : null;
+    if (!since && resolved.length) {
+      since = resolved.map(r => String(r.opened_at || '')).filter(Boolean).sort()[0] || null;
+    }
+    html += `<div style="font-size:0.72em;color:var(--muted);margin-bottom:6px;">24h direction calls${since ? ' &middot; since ' + esc(dayLabel(since)) : ''}</div>`;
+
+    // Per-coin records: prefer the cycle tally, fall back to summary.
+    const rec = {};
     for (const c of coins) {
-      const s = summary[c];
-      const mWr = s.mechanical_wr, jWr = s.editorial_wr;
-      const wd = s.when_diverged || {};
-      // color the leader green
-      const mColor = (mWr != null && jWr != null && mWr > jWr) ? 'var(--green)' : 'var(--text)';
-      const jColor = (mWr != null && jWr != null && jWr > mWr) ? 'var(--green)' : 'var(--text)';
-      let divTxt = '';
-      if (wd.total) {
-        const edge = wd.mechanical_edge_pct;
-        const edgeColor = edge > 15 ? 'var(--red)' : edge <= 0 ? 'var(--green)' : 'var(--muted)';
-        // diverged wins are FLAT-in-chop against a mech SCRATCH. The percentage was
-        // measuring an accounting asymmetry, not skill. Decided/scratch split now
-        // comes from the backend; the flat-chop count is stated outright.
-        const dDec = wd.decided, dScr = wd.scratch_rounds, dFlat = wd.flat_chop_wins;
-        divTxt = `<div style="font-size:0.78em;color:var(--muted);margin-top:2px;">
-          diverged ${wd.total}× · mech won ${wd.mechanical_won}, editorial won ${wd.editorial_won}
-          ${edge != null ? `<span style="color:${edgeColor}"> (${edge > 0 ? '+' : ''}${edge}% mech edge)</span>` : ''}
-        </div>
-        ${dDec != null ? `<div style="font-size:0.72em;color:var(--muted);margin-top:1px;">
-          of those: <b>${dDec}</b> decided · ${dScr || 0} scratched
-          ${dFlat ? ` · <b style="color:#f5c518">${dFlat}</b> of editorial wins are FLAT-in-chop against a mech scratch` : ''}
-        </div>` : ''}
-        ${dFlat && wd.editorial_won && (dFlat / wd.editorial_won) >= 0.8 ? `<div style="font-size:0.72em;color:#f5c518;margin-top:1px;font-style:italic;">
-          ${Math.round(dFlat / wd.editorial_won * 100)}% of the diverged edge is "he stood still in a quiet tape while the formula stayed long" - not a directional win.
-        </div>` : ''}`;
-      }
-      html += `<div style="margin-bottom:10px;">
-        <div style="font-weight:600;color:var(--text)">${c}</div>
-        <div style="font-size:0.85em;display:flex;justify-content:space-between;">
-          <span style="color:${mColor}">mechanical ${s.mechanical_record} · ${mWr != null ? mWr + '%' : '-'}</span>
-          <span style="color:${jColor}">editorial ${s.editorial_record} · ${jWr != null ? jWr + '%' : '-'}</span>
-        </div>
-        ${divTxt}
+      const t = tally[c] || {};
+      const s = summary[c] || {};
+      const mw = t.mech ? t.mech.win : null, mt = t.mech ? t.mech.total : null;
+      const ew = t.editorial ? t.editorial.win : null, et = t.editorial ? t.editorial.total : null;
+      const mWr = (mt != null && mt > 0) ? mw / mt * 100 : s.mechanical_wr;
+      const eWr = (et != null && et > 0) ? ew / et * 100 : s.editorial_wr;
+      rec[c] = { mw, mt, ew, et, mWr: (mWr == null ? null : Number(mWr)), eWr: (eWr == null ? null : Number(eWr)), s };
+      const R = rec[c];
+      const mLead = R.mWr != null && R.eWr != null && R.mWr > R.eWr;
+      const eLead = R.mWr != null && R.eWr != null && R.eWr > R.mWr;
+      html += `<div style="display:flex;gap:10px;font-size:0.86em;margin-top:3px;">
+        <span style="min-width:34px;font-weight:600;color:var(--text);">${c}</span>
+        <span style="color:${mLead ? 'var(--green)' : 'var(--text)'};">Mechanical ${pct(R.mWr)}</span>
+        <span style="color:var(--muted);">&middot;</span>
+        <span style="color:${eLead ? 'var(--green)' : 'var(--text)'};">Editorial ${pct(R.eWr)}</span>
       </div>`;
     }
-    // take its word for it. idk what the battle is"): THE BATTLE, named - this
-    // committed/override direction, both scored against what price actually did
-    // The card showed lifetime win rates and nine finished receipts, and nothing
-    // still act on.
-    try {
-      const openRows = (d.open || []);
-      const byCoin = {};
-      for (const o of openRows) {
-        const a = o.asset;
-        if (!a) continue;
-        if (!byCoin[a] || (o.opened_at || '') > (byCoin[a].opened_at || '')) byCoin[a] = o;
-      }
-      const live = ['BTC', 'ETH', 'SOL'].map(k => byCoin[k]).filter(Boolean);
-      if (live.length) {
-        html += `<div style="margin:8px 0;padding:7px;background:rgba(79,158,255,0.05);border-left:2px solid #4f9eff;">
-          <div style="font-size:0.6em;color:#4f9eff;letter-spacing:0.08em;text-transform:uppercase;">Live round</div>`;
-        for (const o of live) {
-          const agreed = String(o.mechanical_direction) === String(o.editorial_direction);
-          const ageH = o.opened_at ? (serverNow() - Date.parse(o.opened_at)) / 3600000 : null;
-          const left = ageH != null ? Math.max(0, 24 - ageH) : null;
-          const voice = o.editorial_voice === 'explicit_probe' ? 'probe'
-                      : o.editorial_voice === 'committed_echo' ? 'committed'
-                      : o.editorial_voice === 'absent_no_call' ? '<span style="color:#f5c518">No call</span>' : '';
-          html += `<div style="font-size:0.8em;margin-top:3px;">
-            <b>${_escapeHtml(o.asset)}</b>
-            <span style="color:var(--muted)">mech</span> ${_escapeHtml(o.mechanical_direction || '?')}
-            <span style="color:var(--muted)">Vs. editorial</span> ${_escapeHtml(o.editorial_direction || '?')}
-            ${voice ? `<span style="color:var(--muted);font-size:0.85em"> (${voice})</span>` : ''}
-            ${agreed ? '<span style="color:var(--muted);font-size:0.85em"> · agree</span>'
-                     : '<span style="color:#f5c518;font-size:0.85em"> · DIVERGED</span>'}
-            ${left != null ? `<span style="float:right;color:var(--muted)">${left.toFixed(1)}h to grade</span>` : ''}
-          </div>`;
-        }
-        html += `</div>`;
-      }
-    } catch (e) {}
-
-    // ── pack 3 #15: is the opponent two-sided at all ────────────────────────
-    try {
-      const mp = d.mech_pressure || {};
-      if (mp.monotone && mp.note) {
-        html += `<div style="font-size:0.72em;color:#f5c518;margin-bottom:8px;padding:6px;
-                      background:rgba(245,197,24,0.06);border-left:2px solid #f5c518;">
-          ⚠ ${_escapeHtml(mp.note)}</div>`;
-      }
-    } catch (e) {}
-
-    // ── pack 1 #10: three clocks, three questions ──────────────────────────
-    // "graded" appears on this card, on Coin Calls and on Track Record, and they
-    // answer different questions. One line so nobody cites the wrong board.
-    html += `<div style="font-size:0.66em;color:var(--muted);margin-bottom:8px;font-style:italic;">
-      this card is <b>24h direction only</b> · 72h TP/SL tickets → Coin Calls · 12h stance → Track Record ·
-      7d price-target race → Price Accuracy · score residuals → Horse Race
-    </div>`;
-
-    // 24h later. And the receipts: the last 9 resolved rounds, row by row.
-    const recentRounds = (d.resolved || []).slice(-9).reverse();
-    if (recentRounds.length) {
-      html += `<div style="margin-top:10px;font-size:0.72em;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">Recent rounds - the receipts</div>`;
-      recentRounds.forEach(g => {
-        const dt = g.opened_at ? new Date(g.opened_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
-        const mv = (g.moved_pct != null) ? `${g.moved_pct > 0 ? '+' : ''}${g.moved_pct}%` : '-';
-        // A round where the tape never moved rendered as a mute "neither", which
-        // reads as "both were wrong". It is not - nothing was proven, and those
-        // rounds are the MAJORITY here (209 of 300 moved under 1.5%). The word
-        // matters because the scratch economy is what drives the headline edge.
-        const mOk = g.mechanical_result === 'win', jOk = g.editorial_result === 'win';
-        const bothScratch = g.mechanical_result === 'scratch' && g.editorial_result === 'scratch';
-        const anyScratch = g.mechanical_result === 'scratch' || g.editorial_result === 'scratch';
-        const winner = bothScratch ? 'scratch'
-                     : (mOk && !jOk) ? 'mech' : (jOk && !mOk) ? 'editorial'
-                     : (mOk && jOk) ? 'both' : 'neither';
-        const wc = winner === 'editorial' ? 'var(--green)' : winner === 'mech' ? '#4f9eff'
-                 : winner === 'scratch' ? '#6b7a90' : 'var(--muted)';
-        html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.76em;">
-          <span style="color:var(--muted);min-width:44px;">${dt}</span>
-          <span style="color:var(--muted);min-width:30px;">${g.asset || ''}</span>
-          <span style="color:var(--text);flex:1;">Mechanical <b>${g.mechanical_direction || '?'}</b> · Editorial <b>${g.editorial_direction || '?'}</b> · Price ${mv}
-            ${(anyScratch && !bothScratch) ? `<span style="color:#6b7a90;font-size:0.9em"> · ${g.mechanical_result === 'scratch' ? 'Mechanical' : 'Editorial'} scratched</span>` : ''}
-            ${g.regime === 'chop' ? '<span style="color:#6b7a90;font-size:0.9em"> · Chop</span>' : ''}</span>
-          <span style="color:${wc};font-weight:700;min-width:52px;text-align:right;">${({mech:'Mechanical'})[winner] || (winner.charAt(0).toUpperCase() + winner.slice(1))}</span>
-        </div>`;
-      });
+    if (!resolved.length) {
+      html += `<div style="font-size:0.74em;color:var(--muted);margin-top:5px;">No graded calls yet this cycle.</div>`;
     }
-    document.getElementById('mechVsJordanBody').innerHTML = html;
+
+    // Live round, from open rows (newest per coin).
+    const dirWord = (x) => { const u = String(x || 'FLAT').toUpperCase(); return u === 'LONG' ? 'UP' : u === 'SHORT' ? 'DOWN' : u; };
+    const byCoin = {};
+    for (const o of (d.open || [])) {
+      if (!o || !o.asset) continue;
+      if (!byCoin[o.asset] || String(o.opened_at || '') > String(byCoin[o.asset].opened_at || '')) byCoin[o.asset] = o;
+    }
+    const live = ['BTC', 'ETH', 'SOL'].map(k => byCoin[k]).filter(Boolean);
+    if (live.length) {
+      const grades = live.map(o => o.opened_at ? Date.parse(o.opened_at) + 24 * 3600000 : null).filter(x => x && !isNaN(x));
+      const gTxt = grades.length ? ' &middot; grades ' + esc(timeLabel(Math.min(...grades))) : '';
+      const allSame = live.every(o => String(o.mechanical_direction) === String(o.editorial_direction));
+      const allFlat = live.every(o => String(o.mechanical_direction) === 'FLAT' && String(o.editorial_direction) === 'FLAT');
+      let line;
+      if (allFlat && live.length === 3) line = 'Now: both FLAT on all 3' + gTxt;
+      else if (allSame && live.every(o => String(o.mechanical_direction) === String(live[0].mechanical_direction))) line = `Now: both ${esc(dirWord(live[0].mechanical_direction))} on all ${live.length}` + gTxt;
+      else line = 'Now: ' + live.map(o => `${esc(o.asset)} Mechanical ${esc(dirWord(o.mechanical_direction))}, Editorial ${esc(dirWord(o.editorial_direction))}${o.editorial_voice === 'explicit_probe' ? ' (probe)' : ''}`).join(' &middot; ') + gTxt;
+      html += `<div style="font-size:0.76em;color:var(--text);margin-top:8px;line-height:1.45;">${line}</div>`;
+    }
+
+    // Details (collapsed): records, head-to-head, scratch rule, queue, receipts, pointer.
+    let det = '';
+    const small = 'font-size:0.72em;color:var(--muted);margin-top:3px;line-height:1.45;';
+    for (const c of coins) {
+      const R = rec[c];
+      const mRec = (R.mt != null) ? `${R.mw}/${R.mt}` : (R.s.mechanical_record || '-');
+      const eRec = (R.et != null) ? `${R.ew}/${R.et}` : (R.s.editorial_record || '-');
+      det += `<div style="${small}"><b style="color:var(--text)">${c}</b> Mechanical ${esc(mRec)} &middot; Editorial ${esc(eRec)}</div>`;
+      const wd = R.s.when_diverged || (tally[c] && tally[c].diverged ? {
+        total: tally[c].diverged.total, mechanical_won: tally[c].diverged.mech_win,
+        editorial_won: tally[c].diverged.editorial_win, decided: tally[c].diverged.decided,
+        scratch_rounds: tally[c].diverged.scratch_rounds,
+        decided_mech_win: tally[c].diverged.decided_mech_win,
+        decided_editorial_win: tally[c].diverged.decided_editorial_win } : null);
+      if (wd && wd.total) {
+        let h2h = `${c} disagreed on ${wd.total}`;
+        if (wd.decided != null) {
+          const dm = wd.decided_mech_win, de = wd.decided_editorial_win;
+          h2h += ` &middot; ${wd.decided} decided`;
+          if (dm != null && de != null) {
+            const dn = wd.decided_neither != null ? wd.decided_neither : Math.max(0, wd.decided - dm - de);
+            h2h += `: Mechanical won ${dm}, Editorial won ${de}, neither ${dn}`;
+          }
+          if (wd.scratch_rounds) h2h += ` &middot; ${wd.scratch_rounds} scratched`;
+        } else {
+          h2h += ` &middot; Mechanical won ${wd.mechanical_won}, Editorial won ${wd.editorial_won}`;
+        }
+        const edge = (wd.decided != null && wd.decided_mechanical_edge_pct != null) ? wd.decided_mechanical_edge_pct : wd.mechanical_edge_pct;
+        if (edge != null) {
+          const lead = edge > 0 ? 'Mechanical ahead' : edge < 0 ? 'Editorial ahead' : 'even';
+          const col = edge > 0 ? '#4f9eff' : edge < 0 ? 'var(--green)' : 'var(--muted)';
+          h2h += ` &middot; <span style="color:${col}">${lead}${edge !== 0 ? ' by ' + Math.abs(edge) + '%' : ''}</span>`;
+        }
+        det += `<div style="${small}padding-left:10px;">${h2h}</div>`;
+      }
+    }
+    det += `<div style="${small}margin-top:6px;">LONG/SHORT inside &plusmn;1.5% is a scratch; FLAT wins inside &plusmn;1.5%.</div>`;
+    const qh = d._queue_health || {};
+    if (qh.open_count != null) {
+      det += `<div style="${small}">Waiting to grade: ${qh.open_count}${qh.cap ? '/' + qh.cap : ''} open${qh.oldest_open_h != null ? ' &middot; oldest ' + Number(qh.oldest_open_h).toFixed(1) + 'h' : ''}</div>`;
+    }
+    if (live.length) {
+      det += `<div style="${small}margin-top:6px;text-transform:uppercase;letter-spacing:0.06em;">Live round</div>`;
+      for (const o of live) {
+        const probe = o.editorial_voice === 'explicit_probe' ? ' (probe)' : '';
+        const agree = String(o.mechanical_direction) === String(o.editorial_direction);
+        det += `<div style="${small}"><b style="color:var(--text)">${esc(o.asset)}</b> Mechanical ${esc(o.mechanical_direction || '?')} &middot; Editorial ${esc(o.editorial_direction || '?')}${probe} &middot; ${agree ? 'agree' : 'disagree'}</div>`;
+      }
+    }
+    const recent = resolved.slice(-9).reverse();
+    if (recent.length) {
+      det += `<div style="${small}margin-top:6px;text-transform:uppercase;letter-spacing:0.06em;">Recent rounds</div>`;
+      for (const g of recent) {
+        const dt = g.opened_at ? dayLabel(g.opened_at) : '';
+        const mv = (g.moved_pct != null && isFinite(Number(g.moved_pct))) ? `${Number(g.moved_pct) > 0 ? '+' : ''}${Number(g.moved_pct).toFixed(2)}%` : '-';
+        const mOk = g.mechanical_result === 'win', eOk = g.editorial_result === 'win';
+        const bothScratch = g.mechanical_result === 'scratch' && g.editorial_result === 'scratch';
+        const winner = g.mechanical_result === 'stale' ? 'not graded'
+                     : bothScratch ? 'scratch'
+                     : (mOk && !eOk) ? 'Mechanical' : (eOk && !mOk) ? 'Editorial'
+                     : (mOk && eOk) ? 'both' : 'neither';
+        const probe = g.editorial_voice === 'explicit_probe' ? ' (probe)' : '';
+        det += `<div style="${small}">${esc(dt)} <span style="color:var(--text)">${esc(g.asset || '')}</span> Mechanical ${esc(g.mechanical_direction || '?')} &middot; Editorial ${esc(g.editorial_direction || '?')}${probe} &middot; price ${mv} &middot; ${winner}</div>`;
+      }
+    }
+    det += `<div style="${small}margin-top:6px;">24h direction only. 7d price targets: Price Accuracy. Score accuracy: The Race.</div>`;
+    html += `<details class="mve-details" style="margin-top:6px;"><summary style="cursor:pointer;font-size:0.66rem;color:var(--muted);letter-spacing:0.04em;">Details</summary><div style="margin-top:4px;">${det}</div></details>`;
+    paint(html);
   } catch (e) {
-    document.getElementById('mechVsJordanBody').innerHTML = '<span style="color:var(--muted)">Scoreboard builds as calls resolve (24h horizon).</span>';
+    paint('<span style="color:var(--muted)">Scoreboard builds as calls resolve (24h).</span>');
   }
 }
 
