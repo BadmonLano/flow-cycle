@@ -1,20 +1,20 @@
 {
-  "updated_at": "2026-12-24T01:11:16.677400-05:00",
-  "current_actual": 35,
-  "forecast_today": 35.0,
-  "devils_today": 35.0,
+  "updated_at": "2026-12-24T01:55:12.737984-05:00",
+  "current_actual": 34,
+  "forecast_today": 34.0,
+  "devils_today": 34.0,
   "forecast_residual_now": 0.0,
   "devils_residual_now": 0.0,
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
   "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 3.5,
+  "avg_j6_residual_recent": 3.2,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
   "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 41.9,
-  "j6_today": 35.5,
-  "j6_residual_now": 0.5,
+  "cumulative_j6_residual": 38.0,
+  "j6_today": 39.5,
+  "j6_residual_now": 5.5,
   "state": "convergence",
   "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
@@ -34,35 +34,35 @@
   "cycle_started": "2026-12-21",
   "days_tracked": 3,
   "today_off_pct": {
-    "forecast": 0.1,
-    "j6": 0.8,
-    "devils": 0.2
+    "forecast": 1.1,
+    "j6": 0.2,
+    "devils": 1.2
   },
   "cycle_avg_off_pct": {
-    "forecast": 0.4,
-    "j6": 2.1,
-    "devils": 0.5
+    "forecast": 0.7,
+    "j6": 1.9,
+    "devils": 0.8
   },
   "daily_wins": {
-    "forecast": 2,
-    "j6": 1,
+    "forecast": 1,
+    "j6": 2,
     "devils": 0,
     "ties": 0
   },
   "h2h_daily_wins": {
-    "forecast": 2,
-    "j6": 1,
+    "forecast": 1,
+    "j6": 2,
     "ties": 0
   },
-  "today_winner": "forecast",
-  "today_h2h_winner": "forecast",
+  "today_winner": "j6",
+  "today_h2h_winner": "j6",
   "cycle_leader": "forecast",
   "last_cycle_winner": null,
   "completed_cycles_count": 0,
   "cycle_winner_rule": "Cycle winner is called at the cycle peak, then the Race resets for the next cycle.",
-  "forecast_off_pct": 0.1,
-  "j6_off_pct": 0.8,
-  "devils_off_pct": 0.2,
+  "forecast_off_pct": 1.1,
+  "j6_off_pct": 0.2,
+  "devils_off_pct": 1.2,
   "race_basis": "yesterday_1day_ahead",
   "pending_targets_next": {
     "2026-12-22": {
@@ -543,11 +543,11 @@
       }
     },
     "2026-12-25": {
-      "forecast": 35.06,
-      "j6": 34.89,
-      "devils": 35.19,
+      "forecast": 34.1,
+      "j6": 38.91,
+      "devils": 34.2,
       "from_date": "2026-12-24",
-      "saved_at": "2026-12-24T01:11:16.672400-05:00",
+      "saved_at": "2026-12-24T01:55:12.731984-05:00",
       "j6_factor_drivers": {
         "fed_liquidity": {
           "val": 100.0,
@@ -573,23 +573,47 @@
           "weight": 7.5,
           "contrib": -240.0
         },
+        "btc_drawdown_ath": {
+          "val": 23.0,
+          "signal": -27.0,
+          "weight": 7.71,
+          "contrib": -208.17
+        },
+        "eth_btc_ratio": {
+          "val": 88.0,
+          "signal": 38.0,
+          "weight": 5.371,
+          "contrib": 204.1
+        },
         "vix": {
           "val": 68.0,
           "signal": 18.0,
           "weight": 7.0,
           "contrib": 126.0
         },
-        "btc_chg": {
-          "val": 84.3,
-          "signal": 34.3,
-          "weight": 2.685,
-          "contrib": 92.1
+        "mayer_multiple": {
+          "val": 39.0,
+          "signal": -11.0,
+          "weight": 6.657,
+          "contrib": -73.23
         },
         "us02y": {
           "val": 98.8,
           "signal": 48.8,
           "weight": 1.5,
           "contrib": 73.2
+        },
+        "gold_chg": {
+          "val": 88.2,
+          "signal": 38.2,
+          "weight": 1.891,
+          "contrib": 72.24
+        },
+        "btc_chg": {
+          "val": 75.7,
+          "signal": 25.7,
+          "weight": 2.685,
+          "contrib": 69.0
         },
         "ma_200w_factor": {
           "val": 95.0,
@@ -603,23 +627,11 @@
           "weight": 3.778,
           "contrib": 63.09
         },
-        "gold_chg": {
-          "val": 83.3,
-          "signal": 33.3,
-          "weight": 1.891,
-          "contrib": 62.97
-        },
         "global_m2": {
           "val": 72.0,
           "signal": 22.0,
           "weight": 2.5,
           "contrib": 55.0
-        },
-        "retail_brokerage_strength": {
-          "val": 76.0,
-          "signal": 26.0,
-          "weight": 2.0,
-          "contrib": 52.0
         },
         "mstr_btc_ratio": {
           "val": 42.0,
@@ -627,17 +639,35 @@
           "weight": 6.295,
           "contrib": -50.36
         },
+        "copper_chg": {
+          "val": 87.3,
+          "signal": 37.3,
+          "weight": 1.31,
+          "contrib": 48.86
+        },
         "btc_futures_basis": {
           "val": 65.0,
           "signal": 15.0,
           "weight": 3.0,
           "contrib": 45.0
         },
-        "eth_funding": {
-          "val": 79.4,
-          "signal": 29.4,
-          "weight": 1.5,
-          "contrib": 44.1
+        "silver_chg": {
+          "val": 87.3,
+          "signal": 37.3,
+          "weight": 1.19,
+          "contrib": 44.39
+        },
+        "lth_supply": {
+          "val": 58.0,
+          "signal": 8.0,
+          "weight": 5.5,
+          "contrib": 44.0
+        },
+        "realized_price_factor": {
+          "val": 85.3,
+          "signal": 35.3,
+          "weight": 1.2,
+          "contrib": 42.36
         },
         "russell": {
           "val": 22.9,
@@ -645,29 +675,17 @@
           "weight": 1.5,
           "contrib": -40.65
         },
-        "copper_chg": {
-          "val": 80.4,
-          "signal": 30.4,
-          "weight": 1.31,
-          "contrib": 39.82
-        },
-        "silver_chg": {
-          "val": 83.3,
-          "signal": 33.3,
-          "weight": 1.19,
-          "contrib": 39.63
-        },
         "copper_gold_ratio": {
           "val": 30.4,
           "signal": -19.6,
           "weight": 2.0,
           "contrib": -39.2
         },
-        "lth_supply": {
-          "val": 57.0,
-          "signal": 7.0,
-          "weight": 5.5,
-          "contrib": 38.5
+        "eth_funding": {
+          "val": 73.5,
+          "signal": 23.5,
+          "weight": 1.5,
+          "contrib": 35.25
         },
         "btc_oi_total": {
           "val": 79.4,
@@ -680,39 +698,21 @@
           "signal": -5.0,
           "weight": 5.5,
           "contrib": -27.5
-        },
-        "baltic_dry": {
-          "val": 84.6,
-          "signal": 34.6,
-          "weight": 0.581,
-          "contrib": 20.1
-        },
-        "oil": {
-          "val": 10.2,
-          "signal": -39.8,
-          "weight": 0.5,
-          "contrib": -19.9
-        },
-        "fed_balance": {
-          "val": 67.9,
-          "signal": 17.9,
-          "weight": 1.0,
-          "contrib": 17.9
         }
       }
     }
   },
   "day0": false,
-  "forecast_avg_residual": 0.4,
-  "j6_avg_residual": 2.1,
-  "devils_avg_residual": 0.5,
+  "forecast_avg_residual": 0.7,
+  "j6_avg_residual": 1.9,
+  "devils_avg_residual": 0.8,
   "week0_pinned": false,
   "ratio_suppressed": false,
   "da_role": "devils_advocate",
   "da_role_note": "Devil's Advocate (v5.53.0): sentiment/positioning/crowd factors inverted, structural and macro factors aligned with Forecast, plus a 3-week lagged reversal mirror. Scored daily by % off zero like Forecast and J6.",
   "leverage_recommendation": "info_only",
   "race_leader": "forecast",
-  "race_note": "Forecast leads this cycle (avg off 0.4% vs the field: Forecast 0.4%, J6 2.1%, Devil's Advocate 0.5%). Today's winner: Forecast.",
+  "race_note": "Forecast leads this cycle (avg off 0.7% vs the field: Forecast 0.7%, J6 1.9%, Devil's Advocate 0.8%). Today's winner: J6.",
   "state_leverage_before_info_only": "high",
   "lev_context": "mechanical state 'info_only' - read the numbers, not the label",
   "lev_context_note": "This describes what the MECHANICAL layer can see, not what you should do. 'No mechanical edge' means this layer has nothing to offer right now - it is a statement about the layer, not a ban on trading. Your read is a separate input and it outranks this.",
