@@ -1644,7 +1644,7 @@
 
     <div class="card" id="editorCallsCard" style="display:none;">
       <div class="card-label">Editor's Calls · Live</div>
-      <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Everything Editorial has personally called this cycle, newest first. His call overrides the auto-compute. Amber ⚠ = call is getting old.</div>
+      <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Editorial calls stay untouched. Mechanical edits update only when the read changes.</div>
       <div id="editorCallsList"></div>
     </div>
 
@@ -3864,14 +3864,14 @@ async function fetchMacro() {
     // "Winning Line · forecast · 1d ago" stands out as needing a refresh).
     fetch('data/editorial_calls.json?t=' + Date.now()).then(r => r.json()).then(ec => {
       const calls = (ec && ec.calls) || {};
-      const items = Object.keys(calls);
+      const mechEdits = (ec && ec.mechanical_edits) || {};
+      const allKeys = Array.from(new Set([...Object.keys(calls), ...Object.keys(mechEdits)]));
       const card = document.getElementById('editorCallsCard');
       const list = document.getElementById('editorCallsList');
       if (!card || !list) return;
-      if (!items.length) { card.style.display = 'none'; return; }
+      if (!allKeys.length) { card.style.display = 'none'; return; }
       card.style.display = '';
 
-      // Clean labels for the raw item keys (no underscores on the public face).
       const LABELS = {
         phase: 'Phase', the_read: 'The Read', voice: 'Voice', winning_line: 'Winning Line',
         horse_race_read: 'Race Read', j6_line: 'J6 Line', pattern_match: 'Pattern Match',
@@ -3879,42 +3879,85 @@ async function fetchMacro() {
         leverage_bias: 'Leverage Bias', falsification: 'What Would Make Us Wrong',
         invariants_firing: 'Invariants Firing', exit_priority_signal: 'Exit Trigger',
         detections: 'Detections', data_gaps: 'Data Gaps', surprise_index: 'Surprise Index',
+        daily_call: 'Daily Call', btc_call: 'BTC Call', eth_call: 'ETH Call', sol_call: 'SOL Call',
       };
       const pretty = k => LABELS[k] || k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
-      // "x ago" from an ISO timestamp; flags stale calls (>18h) in amber.
       const ago = iso => {
-        if (!iso) return { txt: '', stale: false };
-        const mins = Math.floor((serverNow() - new Date(iso).getTime()) / 60000);
-        if (isNaN(mins)) return { txt: '', stale: false };
-        let txt;
-        if (mins < 60) txt = `${mins}m ago`;
-        else if (mins < 1440) txt = `${Math.floor(mins/60)}h ago`;
-        else txt = `${Math.floor(mins/1440)}d ago`;
-        return { txt, stale: mins > 1080 };  // >18h = stale flag
+        if (!iso) return '';
+        const mins = Math.max(0, Math.floor((serverNow() - new Date(iso).getTime()) / 60000));
+        if (isNaN(mins)) return '';
+        if (mins < 60) return `${mins}m ago`;
+        if (mins < 1440) return `${Math.floor(mins/60)}h ago`;
+        return `${Math.floor(mins/1440)}d ago`;
       };
 
-      // Sort newest-call first so fresh decisions are up top, stale ones sink.
-      const sorted = items.slice().sort((a, b) =>
-        new Date(calls[b].called_at || 0) - new Date(calls[a].called_at || 0));
+      const rows = allKeys.map(k => {
+        const ed = calls[k] || null;
+        const me = mechEdits[k] || null;
+        const edTs = ed && ed.called_at ? Date.parse(ed.called_at) : 0;
+        const meTs = me && me.changed_at ? Date.parse(me.changed_at) : 0;
+        const primary = (me && (!ed || meTs > edTs)) ? 'mechanical' : 'editorial';
+        const active = primary === 'mechanical' ? me : ed;
+        const activeIso = primary === 'mechanical' ? (me && me.changed_at) : (ed && ed.called_at);
+        const valRaw = fmtEditorialValue(k, active || {});
+        const safeVal = (valRaw === '[object Object]' || !valRaw) ? 'Awaiting' : String(valRaw);
+        const edVal = ed ? fmtEditorialValue(k, ed) : null;
+        const meVal = me ? fmtEditorialValue(k, me) : null;
+        return {
+          k, label: pretty(k), primary, activeIso, sortTs: activeIso ? (Date.parse(activeIso) || 0) : 0,
+          safeVal, ed, me,
+          edSafe: (edVal && edVal !== '[object Object]') ? String(edVal) : null,
+          meSafe: (meVal && meVal !== '[object Object]') ? String(meVal) : null,
+        };
+      }).sort((a, b) => b.sortTs - a.sortTs);
 
-      list.innerHTML = sorted.map(k => {
-        const c = calls[k] || {};
-        const val = fmtEditorialValue(k, c);
-        const safeVal = (val === '[object Object]') ? 'Awaiting' : val;
-        const shortVal = safeVal.length > 48 ? safeVal.slice(0, 48) + '…' : (safeVal || '-');
-        const label = (k === 'daily_call') ? 'Editorial Daily Call' : pretty(k);
-        const a = ago(c.called_at);
-        const timeStyle = a.stale
-          ? 'color:var(--yellow); font-weight:600;'
-          : 'color:var(--muted);';
+      const pill = kind => kind === 'mechanical'
+        ? '<span style="font-size:0.62em; padding:1px 6px; border-radius:999px; background:rgba(148,163,184,0.16); color:#94a3b8; border:1px solid rgba(148,163,184,0.3); flex-shrink:0;">Mechanical</span>'
+        : '<span style="font-size:0.62em; padding:1px 6px; border-radius:999px; background:rgba(79,158,255,0.14); color:#7cb7ff; border:1px solid rgba(79,158,255,0.35); flex-shrink:0;">Editorial</span>';
+
+      const mainHtml = rows.map(r => {
+        const escFull = _escapeHtml(r.safeVal);
         return `
-          <div style="display:flex; align-items:baseline; gap:10px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.04);">
-            <span style="color:#4f9eff; font-size:0.82em; flex-shrink:0; min-width:120px;">${label}</span>
-            <span style="color:#cbd5e0; font-size:0.82em; flex:1;">${shortVal}</span>
-            <span style="font-size:0.7em; ${timeStyle} flex-shrink:0;">${a.txt}${a.stale ? ' ⚠' : ''}</span>
+          <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.04); min-width:0;">
+            <span style="color:#4f9eff; font-size:0.8em; flex-shrink:0; min-width:110px;">${_escapeHtml(r.label)}</span>
+            ${pill(r.primary)}
+            <span title="${escFull}" style="color:#cbd5e0; font-size:0.8em; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escFull}</span>
+            <span style="font-size:0.68em; color:var(--muted); flex-shrink:0;">${ago(r.activeIso)}</span>
           </div>`;
       }).join('');
+
+      const detailsRows = rows.map(r => {
+        const both = r.edSafe && r.meSafe;
+        if (both) {
+          return `<div style="padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
+            <div style="font-size:0.74em; color:#4f9eff; margin-bottom:4px;">${_escapeHtml(r.label)}</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.74em;">
+              <div style="padding:6px; border-radius:4px; background:rgba(79,158,255,0.06); border:1px solid rgba(79,158,255,0.18);">
+                <div style="color:#7cb7ff; font-size:0.88em; margin-bottom:2px;">Editorial (${ago(r.ed.called_at) || 'held'})</div>
+                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(r.edSafe)}</div>
+              </div>
+              <div style="padding:6px; border-radius:4px; background:rgba(148,163,184,0.06); border:1px solid rgba(148,163,184,0.2);">
+                <div style="color:#94a3b8; font-size:0.88em; margin-bottom:2px;">Mechanical (${ago(r.me.changed_at) || 'read'})</div>
+                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(r.meSafe)}</div>
+              </div>
+            </div>
+          </div>`;
+        }
+        return `<div style="padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.74em;">
+          <span style="color:#4f9eff;">${_escapeHtml(r.label)}</span> ${pill(r.primary)}
+          <div style="color:#cbd5e0; margin-top:2px; white-space:normal; word-break:break-word;">${_escapeHtml(r.safeVal)}</div>
+        </div>`;
+      }).join('');
+
+      const isOpen = !!window._edCallsDetailsOpen;
+      list.innerHTML = mainHtml + `
+        <details id="editorCallsDetails" ${isOpen ? 'open' : ''} style="margin-top:8px;">
+          <summary style="cursor:pointer; font-size:0.72em; color:var(--muted); user-select:none;">Details</summary>
+          <div style="margin-top:6px;">${detailsRows}</div>
+        </details>`;
+      const detEl = document.getElementById('editorCallsDetails');
+      if (detEl) detEl.addEventListener('toggle', () => { window._edCallsDetailsOpen = detEl.open; });
     }).catch(() => { const c=document.getElementById('editorCallsCard'); if(c) c.style.display='none'; });
 
     // Blow-off meter with NEW factors (stablecoin supply, funding)
@@ -4585,10 +4628,12 @@ async function renderMarkersFeed() {
   if (!list) return;
   try {
     let call = null;
+    let mechDet = null;
     const res = await fetch('data/editorial_calls.json?t=' + Date.now());
     if (res.ok) {
       const ec = await res.json();
       call = (ec && ec.calls && ec.calls.detections) || null;
+      mechDet = (ec && ec.mechanical_edits && ec.mechanical_edits.detections) || null;
     }
     // The card claims "the system flags moments when current conditions strongly
     // resemble a specific historical top or bottom" - and then renders ONLY
@@ -4629,20 +4674,17 @@ async function renderMarkersFeed() {
 
     let jAge = null;
     if (call && call.called_at) jAge = (serverNow() - Date.parse(call.called_at)) / 3600000;
-    const jStale = (jAge != null && jAge >= 36);
-    const jAmber = (jAge != null && jAge >= 18 && !jStale);
+    const hasNewerMechDet = !!(mechDet && mechDet.value && mechDet.changed_at && (!call || !call.called_at || Date.parse(mechDet.changed_at) > Date.parse(call.called_at)));
 
     if (!call || !call.value || !String(call.value).trim()) {
       list.innerHTML = strip + '<div style="color: var(--muted); font-size: 0.72em; text-align: center; padding: 10px;">Awaiting the editorial read on the detection above.</div>';
       return;
     }
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
-    const jHdr = `<div style="font-size:0.6em;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:3px;">
-        the editorial read${jAge != null ? ` · ${jAge < 24 ? jAge.toFixed(0) + 'h' : (jAge / 24).toFixed(1) + 'd'} ago` : ''}</div>`
-      + (jStale ? `<div style="border:1px solid rgba(255,77,106,0.6);background:rgba(255,77,106,0.12);
-             border-radius:4px;padding:6px;margin-bottom:6px;font-size:0.74em;color:var(--red);">
-           ⚠ <b>READ IS STALE</b> - ${(jAge / 24).toFixed(1)}d old. The engine above has kept stamping the whole time.</div>`
-         : jAmber ? `<div style="font-size:0.72em;color:#f5c518;margin-bottom:5px;">read is ${jAge.toFixed(0)}h old</div>` : '');
+    const jHdr = `<div style="display:flex;align-items:center;gap:6px;font-size:0.6em;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:4px;">
+        <span>Editorial read${jAge != null ? ` · ${jAge < 24 ? jAge.toFixed(0) + 'h' : (jAge / 24).toFixed(1) + 'd'} ago` : ''}</span>`
+      + (hasNewerMechDet ? `<span title="${_escapeHtml(String(mechDet.display || mechDet.value))}" style="padding:1px 6px;border-radius:999px;background:rgba(148,163,184,0.16);color:#94a3b8;border:1px solid rgba(148,163,184,0.3);text-transform:none;letter-spacing:0;">Mechanical edit available</span>` : '')
+      + `</div>`;
     list.innerHTML = strip + jHdr + lines.map(line =>
       `<div class="marker-item" style="${jStale ? 'opacity:0.65;' : ''}"><div class="mt-headline" style="line-height:1.5;">${line}</div></div>`
     ).join('');
@@ -5738,18 +5780,21 @@ async function fetchFalsificationChecklist() {
   if (!listEl) return;
   try {
     let call = null;
+    let mechEdit = null;
     const res = await fetch('data/editorial_calls.json?t=' + Date.now());
     if (res.ok) {
       const ec = await res.json();
       call = (ec && ec.calls && ec.calls.falsification) || null;
+      mechEdit = (ec && ec.mechanical_edits && ec.mechanical_edits.falsification) || null;
     }
     if (!call || !call.value || !String(call.value).trim()) {
       listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call - this panel is his to write.</div>';
       return;
     }
-    // His note - split on blank lines / newlines into distinct conditions.
+    const newerMech = !!(mechEdit && mechEdit.value && mechEdit.changed_at && (!call.called_at || Date.parse(mechEdit.changed_at) > Date.parse(call.called_at)));
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
-    listEl.innerHTML = lines.map((line) => `
+    const pillHtml = newerMech ? `<div style="margin-bottom:8px;"><span title="${_escapeHtml(String(mechEdit.display || mechEdit.value))}" style="font-size:0.65em; padding:1px 6px; border-radius:999px; background:rgba(148,163,184,0.16); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">Mechanical edit available</span></div>` : '';
+    listEl.innerHTML = pillHtml + lines.map((line) => `
         <div style="margin-bottom:12px; padding:10px; background:rgba(255,77,106,0.04); border-left:2px solid #ff4d6a;">
           <div style="font-size:0.92em; color:#cbd5e0; line-height:1.5;">${line}</div>
         </div>
@@ -5762,17 +5807,21 @@ async function fetchConfirmation() {
   if (!listEl) return;
   try {
     let call = null;
+    let mechEdit = null;
     const res = await fetch('data/editorial_calls.json?t=' + Date.now());
     if (res.ok) {
       const ec = await res.json();
       call = (ec && ec.calls && ec.calls.confirmation) || null;
+      mechEdit = (ec && ec.mechanical_edits && ec.mechanical_edits.confirmation) || null;
     }
     if (!call || !call.value || !String(call.value).trim()) {
       listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call - this panel is his to write.</div>';
       return;
     }
+    const newerMech = !!(mechEdit && mechEdit.value && mechEdit.changed_at && (!call.called_at || Date.parse(mechEdit.changed_at) > Date.parse(call.called_at)));
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
-    listEl.innerHTML = lines.map((line) => `
+    const pillHtml = newerMech ? `<div style="margin-bottom:8px;"><span title="${_escapeHtml(String(mechEdit.display || mechEdit.value))}" style="font-size:0.65em; padding:1px 6px; border-radius:999px; background:rgba(148,163,184,0.16); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">Mechanical edit available</span></div>` : '';
+    listEl.innerHTML = pillHtml + lines.map((line) => `
         <div style="margin-bottom:12px; padding:10px; background:rgba(0,229,160,0.04); border-left:2px solid #00e5a0;">
           <div style="font-size:0.92em; color:#cbd5e0; line-height:1.5;">${line}</div>
         </div>
