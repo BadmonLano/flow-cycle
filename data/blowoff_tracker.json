@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-24T00:46:42.787197",
+  "_updated": "2026-12-24T01:11:08.459237",
   "anchor_date": "2026-12-24",
   "current_btc_price": null,
   "signatures": {
@@ -29,7 +29,7 @@
       }
     },
     "retail": {
-      "score": 3.8,
+      "score": 3.1,
       "status": "fear_dominant",
       "metrics": {
         "fg_current": 13,
@@ -37,24 +37,24 @@
         "fg_max_30d": 19,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.0064,
-        "funding_score": 12.8,
+        "btc_funding": 0.0052,
+        "funding_score": 10.4,
         "legs_used": [
           "fear_greed",
           "funding"
         ],
         "_funding_missing_note": null,
-        "funding_raw": 0.0064,
+        "funding_raw": 0.0052,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
       }
     },
     "macro": {
-      "score": 17.9,
+      "score": 18.0,
       "status": "risk_off",
       "metrics": {
-        "dxy_score": 4.5,
+        "dxy_score": 4.9,
         "stablecoin_score": 0,
         "stablecoin_available": true,
         "legs_used": [
@@ -63,7 +63,7 @@
           "vix",
           "sp500"
         ],
-        "stablecoin_level": 278190827334.0,
+        "stablecoin_level": 278185701217.0,
         "stablecoin_source": "defillama_all_pegged",
         "stablecoin_rows_same_source": 39,
         "stablecoin_level_note": "supply $278B, 60d change -3.3% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -73,18 +73,25 @@
       }
     },
     "breadth": {
-      "score": 70.9,
-      "status": "ALT_SEASON_dom_missing",
+      "score": 63.3,
+      "status": "alts_outperforming",
+      "partial": false,
+      "label": "Alt strength high, dominance 5d lag",
       "metrics": {
         "eth_btc_score": 90,
         "sol_btc_score": 49.0,
-        "btc_dom_score": null,
-        "btc_dom_available": false,
+        "btc_dom_score": 40.7,
+        "btc_dom_available": true,
+        "btc_dom_source": "carried",
+        "btc_dom_age_days": 5,
+        "btc_dom_value": 53.22,
+        "score_before_partial_cap": 63.3,
         "legs_used": [
           "eth_btc",
-          "sol_btc"
+          "sol_btc",
+          "btc_dom"
         ],
-        "_dom_note": "macro.btc_dom was null - the dominance leg was DROPPED and the remaining legs renormalised. It is not scored as 0; a missing feed is not evidence of btc dominance.",
+        "_dom_note": null,
         "eth_btc_chg_30d": 15.47,
         "sol_btc_chg_30d": 7.42
       }
@@ -101,15 +108,15 @@
     }
   },
   "composite": {
-    "composite": 14.1,
+    "composite": 12.8,
     "alert": "quiet",
     "strict_fire": false,
-    "signatures_above_70": 1,
+    "signatures_above_70": 0,
     "strict_conditions": {
       "required_above_70": 4,
-      "current_above_70": 1,
+      "current_above_70": 0,
       "required_composite": 80,
-      "current_composite": 14.1,
+      "current_composite": 12.8,
       "all_conditions_met": false
     }
   },
@@ -126,7 +133,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-24T00:46:42.782198",
+    "_checked_at": "2026-12-24T01:11:08.456239",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -151,6 +158,8 @@
   "signatures_available_n": 6,
   "signatures_total": 6,
   "signatures_missing": [],
+  "signatures_partial": [],
+  "signatures_full": "6/6",
   "cycle_tops": {
     "version": "ct1-structure-baseline",
     "as_of": "2026-12-23",
@@ -324,9 +333,396 @@
     },
     "_note": "separate from the composite and strict gate (both unchanged). Closes are calendar-daily from indicator_history btc_price, chart_history btc fills nulls, gaps up to 20 days interpolated. Backtest: flow-notes/blowoff_patch/BACKTEST.md."
   },
+  "cycle_peak_confirm": {
+    "version": "cpc1",
+    "as_of": "2026-12-23",
+    "btc": 46904.0,
+    "status": "quiet",
+    "heat_count": 0,
+    "heat_total": 6,
+    "heat_available": 6,
+    "checks": {
+      "near_90d_high": {
+        "value": 0.5421,
+        "need": 0.97,
+        "pass": false,
+        "available": true
+      },
+      "rsi14": {
+        "value": 42.5849,
+        "need": 65.0,
+        "pass": false,
+        "available": true
+      },
+      "ma50_ratio": {
+        "value": 0.8119,
+        "need": 1.12,
+        "pass": false,
+        "available": true
+      },
+      "ret30": {
+        "value": -23.4482,
+        "need": 10.0,
+        "pass": false,
+        "available": true
+      },
+      "leg_gain": {
+        "value": -0.2025,
+        "need": 0.25,
+        "pass": false,
+        "available": true
+      },
+      "mayer_pct": {
+        "value": 0.0438,
+        "need": 0.8,
+        "pass": false,
+        "available": true
+      }
+    },
+    "leg_low_source": "cycle_turns",
+    "armed_date": null,
+    "peak_date": "2026-09-21",
+    "peak_price": 86620.0,
+    "drawdown_pct": 45.9,
+    "confirm_date": "2026-10-29",
+    "is_major_top": false,
+    "last_confirmed_peak": {
+      "arm_date": "2026-08-21",
+      "peak_date": "2026-09-21",
+      "peak_price": 86620.0,
+      "confirm_date": "2026-10-29",
+      "heat_at_peak": 6,
+      "followed_peak_date": "2026-09-21",
+      "followed_peak_price": 86620.0,
+      "lock_gate": {
+        "lock_date": "2026-11-12",
+        "lock_drawdown_pct": 17.5
+      },
+      "is_major_top": false
+    },
+    "lock_gate": {
+      "rule": "fall from the confirmed peak >= 20%, or >= 15% when heat at the peak was 4+",
+      "fresh_days": 7,
+      "fresh_lock": null,
+      "last_lock": {
+        "peak_date": "2026-09-21",
+        "peak_price": 86620.0,
+        "confirm_date": "2026-10-29",
+        "lock_date": "2026-11-12",
+        "drawdown_pct": 17.5,
+        "heat_at_peak": 6,
+        "is_major_top": false
+      },
+      "locks": [
+        {
+          "peak_date": "2022-08-13",
+          "peak_price": 24424.07,
+          "confirm_date": "2022-08-19",
+          "lock_date": "2022-09-06",
+          "drawdown_pct": 22.9,
+          "heat_at_peak": 2,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2023-02-20",
+          "peak_price": 24829.15,
+          "confirm_date": "2023-03-07",
+          "lock_date": "2023-03-09",
+          "drawdown_pct": 18.0,
+          "heat_at_peak": 4,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2023-04-14",
+          "peak_price": 30485.7,
+          "confirm_date": "2023-04-21",
+          "lock_date": "2023-06-05",
+          "drawdown_pct": 15.5,
+          "heat_at_peak": 6,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2023-07-13",
+          "peak_price": 31476.05,
+          "confirm_date": "2023-08-17",
+          "lock_date": "2023-08-17",
+          "drawdown_pct": 15.3,
+          "heat_at_peak": 4,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2024-01-08",
+          "peak_price": 46970.5,
+          "confirm_date": "2024-01-14",
+          "lock_date": "2024-01-22",
+          "drawdown_pct": 15.9,
+          "heat_at_peak": 4,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2024-03-13",
+          "peak_price": 73083.5,
+          "confirm_date": "2024-03-16",
+          "lock_date": "2024-03-19",
+          "drawdown_pct": 15.3,
+          "heat_at_peak": 6,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2025-01-21",
+          "peak_price": 106146.27,
+          "confirm_date": "2024-12-22",
+          "lock_date": "2025-02-25",
+          "drawdown_pct": 16.4,
+          "heat_at_peak": 6,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2025-01-21",
+          "peak_price": 106146.27,
+          "confirm_date": "2025-02-24",
+          "lock_date": "2025-02-25",
+          "drawdown_pct": 16.4,
+          "heat_at_peak": 5,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2025-10-06",
+          "peak_price": 124752.53,
+          "confirm_date": "2025-08-25",
+          "lock_date": "2025-11-13",
+          "drawdown_pct": 20.1,
+          "heat_at_peak": 2,
+          "is_major_top": true
+        },
+        {
+          "peak_date": "2025-10-06",
+          "peak_price": 124752.53,
+          "confirm_date": "2025-10-11",
+          "lock_date": "2025-11-04",
+          "drawdown_pct": 18.6,
+          "heat_at_peak": 4,
+          "is_major_top": true
+        },
+        {
+          "peak_date": "2026-05-10",
+          "peak_price": 81728.64,
+          "confirm_date": "2026-05-29",
+          "lock_date": "2026-06-03",
+          "drawdown_pct": 18.4,
+          "heat_at_peak": 4,
+          "is_major_top": false
+        },
+        {
+          "peak_date": "2026-09-21",
+          "peak_price": 86620.0,
+          "confirm_date": "2026-10-29",
+          "lock_date": "2026-11-12",
+          "drawdown_pct": 17.5,
+          "heat_at_peak": 6,
+          "is_major_top": false
+        }
+      ]
+    },
+    "recent_events": [
+      {
+        "arm_date": "2023-10-22",
+        "peak_date": "2024-01-08",
+        "peak_price": 46970.5,
+        "confirm_date": "2024-01-14",
+        "heat_at_peak": 4,
+        "followed_peak_date": "2024-01-08",
+        "followed_peak_price": 46970.5,
+        "lock_gate": {
+          "lock_date": "2024-01-22",
+          "lock_drawdown_pct": 15.9
+        },
+        "is_major_top": false
+      },
+      {
+        "arm_date": "2024-02-07",
+        "peak_date": "2024-03-13",
+        "peak_price": 73083.5,
+        "confirm_date": "2024-03-16",
+        "heat_at_peak": 6,
+        "followed_peak_date": "2024-03-13",
+        "followed_peak_price": 73083.5,
+        "lock_gate": {
+          "lock_date": "2024-03-19",
+          "lock_drawdown_pct": 15.3
+        },
+        "is_major_top": false
+      },
+      {
+        "arm_date": "2024-10-16",
+        "peak_date": "2024-12-17",
+        "peak_price": 106140.6,
+        "confirm_date": "2024-12-22",
+        "heat_at_peak": 6,
+        "followed_peak_date": "2025-01-21",
+        "followed_peak_price": 106146.27,
+        "lock_gate": {
+          "lock_date": "2025-02-25",
+          "lock_drawdown_pct": 16.4
+        },
+        "is_major_top": false
+      },
+      {
+        "arm_date": "2025-01-18",
+        "peak_date": "2025-01-21",
+        "peak_price": 106146.27,
+        "confirm_date": "2025-02-24",
+        "heat_at_peak": 5,
+        "followed_peak_date": "2025-01-21",
+        "followed_peak_price": 106146.27,
+        "lock_gate": {
+          "lock_date": "2025-02-25",
+          "lock_drawdown_pct": 16.4
+        },
+        "is_major_top": false
+      },
+      {
+        "arm_date": "2025-07-11",
+        "peak_date": "2025-08-13",
+        "peak_price": 123344.06,
+        "confirm_date": "2025-08-25",
+        "heat_at_peak": 2,
+        "followed_peak_date": "2025-10-06",
+        "followed_peak_price": 124752.53,
+        "lock_gate": {
+          "lock_date": "2025-11-13",
+          "lock_drawdown_pct": 20.1
+        },
+        "is_major_top": true
+      },
+      {
+        "arm_date": "2025-10-05",
+        "peak_date": "2025-10-06",
+        "peak_price": 124752.53,
+        "confirm_date": "2025-10-11",
+        "heat_at_peak": 4,
+        "followed_peak_date": "2025-10-06",
+        "followed_peak_price": 124752.53,
+        "lock_gate": {
+          "lock_date": "2025-11-04",
+          "lock_drawdown_pct": 18.6
+        },
+        "is_major_top": true
+      },
+      {
+        "arm_date": "2026-05-02",
+        "peak_date": "2026-05-10",
+        "peak_price": 81728.64,
+        "confirm_date": "2026-05-29",
+        "heat_at_peak": 4,
+        "followed_peak_date": "2026-05-10",
+        "followed_peak_price": 81728.64,
+        "lock_gate": {
+          "lock_date": "2026-06-03",
+          "lock_drawdown_pct": 18.4
+        },
+        "is_major_top": false
+      },
+      {
+        "arm_date": "2026-08-21",
+        "peak_date": "2026-09-21",
+        "peak_price": 86620.0,
+        "confirm_date": "2026-10-29",
+        "heat_at_peak": 6,
+        "followed_peak_date": "2026-09-21",
+        "followed_peak_price": 86620.0,
+        "lock_gate": {
+          "lock_date": "2026-11-12",
+          "lock_drawdown_pct": 17.5
+        },
+        "is_major_top": false
+      }
+    ],
+    "events_total": 36,
+    "confirmed_peaks_15": [
+      {
+        "n": 1,
+        "peak": "2017-03-03",
+        "btc": 1275
+      },
+      {
+        "n": 2,
+        "peak": "2017-12-16",
+        "btc": 19497
+      },
+      {
+        "n": 3,
+        "peak": "2019-06-26",
+        "btc": 13016
+      },
+      {
+        "n": 4,
+        "peak": "2020-08-17",
+        "btc": 12254
+      },
+      {
+        "n": 5,
+        "peak": "2021-04-13",
+        "btc": 63503
+      },
+      {
+        "n": 6,
+        "peak": "2021-11-08",
+        "btc": 67567
+      },
+      {
+        "n": 7,
+        "peak": "2022-03-29",
+        "btc": 47466
+      },
+      {
+        "n": 8,
+        "peak": "2022-08-13",
+        "btc": 24424
+      },
+      {
+        "n": 9,
+        "peak": "2023-04-14",
+        "btc": 30486
+      },
+      {
+        "n": 10,
+        "peak": "2023-07-13",
+        "btc": 31476
+      },
+      {
+        "n": 11,
+        "peak": "2024-03-13",
+        "btc": 73084
+      },
+      {
+        "n": 12,
+        "peak": "2025-01-21",
+        "btc": 106146
+      },
+      {
+        "n": 13,
+        "peak": "2025-10-06",
+        "btc": 124753
+      },
+      {
+        "n": 14,
+        "peak": "2026-05-10",
+        "btc": 81729
+      },
+      {
+        "n": 15,
+        "peak": "2026-09-21",
+        "btc": 86620
+      }
+    ],
+    "in_sample_recall": "15/15",
+    "loo_recall": "13/15",
+    "_note": "price-only cycle peak confirm, beside the composite and strict gate (both unchanged). Confirms after the peak, on a 10% pullback from the post-arm high."
+  },
   "trend": {
     "composite_7_sweeps_ago": 11.9,
-    "delta_7": 2.2,
+    "delta_7": 0.9,
     "direction": "flat",
     "peak_composite_on_record": 28.1,
     "peak_gap_to_strict": 51.9,

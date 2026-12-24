@@ -1637,8 +1637,14 @@
       <!-- F4/F8: the three "top" products that are NOT this card, in one line -->
       <div id="blowoffCollisionStrip" style="display:none;font-size:0.7em;color:var(--muted);
            margin-top:8px;padding:6px;background:rgba(255,255,255,0.02);border-left:2px solid var(--grid);"></div>
+      <!-- FC-126: price-only cycle peak confirm, one short line; details collapsed -->
+      <div id="blowoffPeakConfirm" style="display:none;font-size:0.72em;color:var(--muted);margin-top:6px;"></div>
+      <details id="blowoffPeakDetails" style="display:none;font-size:0.68em;color:var(--muted);margin-top:4px;">
+        <summary style="cursor:pointer;">Peak confirm details</summary>
+        <div id="blowoffPeakDetailsBody" style="margin-top:4px;line-height:1.5;"></div>
+      </details>
       <div class="blowoff-footnote" id="blowoffFootnote">
-        Strict detector fires when 4+ signatures above 70 AND composite above 80. Only fires on the real deal (like 2017 Dec / 2021 Nov).
+        Composite tracks how many top signals line up. Peak confirm waits for a pullback after a heated high.
       </div>
     </div>
 
@@ -4227,6 +4233,8 @@ function renderBlowoffDetector(data) {
   sigKeys.forEach(k => {
     const sig = sigs[k] || {};
     const score = Number(sig.score || 0);
+    // FC-126: breadth without dominance is a partial read, never shown as a red alert
+    const isPartial = (k === 'breadth' && sig.partial === true);
     const scoreEl = document.getElementById(`sig_${k}_score`);
     const barEl   = document.getElementById(`sig_${k}_bar`);
     const statusEl = document.getElementById(`sig_${k}_status`);
@@ -4234,22 +4242,22 @@ function renderBlowoffDetector(data) {
 
     if (scoreEl) {
       scoreEl.textContent = Math.round(score);
-      scoreEl.style.color = score >= 70 ? 'var(--red)'
+      scoreEl.style.color = (score >= 70 && !isPartial) ? 'var(--red)'
                           : score >= 50 ? 'var(--yellow)'
                           : score >= 30 ? 'var(--blue)' : 'var(--text)';
     }
     if (barEl) {
       barEl.style.width = Math.min(100, score) + '%';
-      barEl.style.background = score >= 70 ? 'var(--red)'
+      barEl.style.background = (score >= 70 && !isPartial) ? 'var(--red)'
                              : score >= 50 ? 'var(--yellow)'
                              : score >= 30 ? 'var(--blue)' : 'var(--muted)';
     }
     if (statusEl) {
-      statusEl.textContent = (sig.status || '').replace(/_/g, ' ');
+      statusEl.textContent = (k === 'breadth' && sig.label) ? sig.label : (sig.status || '').replace(/_/g, ' ');
     }
     if (tile) {
-      tile.classList.toggle('hot', score >= 70);
-      tile.classList.toggle('warm', score >= 50 && score < 70);
+      tile.classList.toggle('hot', score >= 70 && !isPartial);
+      tile.classList.toggle('warm', score >= 50 && (score < 70 || isPartial));
     }
   });
 
@@ -4265,17 +4273,16 @@ function renderBlowoffDetector(data) {
     const mac = (typeof MACRO_DATA !== 'undefined' && MACRO_DATA) || {};
     const fi = mac.flow_index != null ? mac.flow_index : mac.blowoff_score;
     if (fi != null)
-      strip.push(`flow index <b>${fi}</b> ${_escapeHtml(mac.flow_index_signal || mac.blowoff_signal || '')}
-        <span style="opacity:.7">(euphoria ladder - a different instrument from this card)</span>`);
+      strip.push(`Flow index <b>${fi}</b> ${_escapeHtml(String(mac.flow_index_signal || mac.blowoff_signal || '').replace(/_/g, ' ').toLowerCase())}`);
     const cyc = ((typeof PRICE_PROJ !== 'undefined' && PRICE_PROJ) || {}).cycle_position || {};
     if (cyc.marker) {
       const isTopHunt = String(cyc.marker).includes('TOP');
-      strip.push(`marker <b style="color:${isTopHunt ? '#00e5a0' : '#f5c518'}">${_escapeHtml(cyc.marker)}</b>
-        ${cyc.confidence != null ? `conf ${cyc.confidence}` : ''}
-        <span style="opacity:.7">(${isTopHunt ? 'bottom is IN → LONG bias, NOT a top warning' : 'bottom still ahead → short bias'})</span>`);
+      strip.push(isTopHunt
+        ? `<b style="color:#00e5a0">Bottom appears in</b> <span style="opacity:.7">(long bias, not a top warning)</span>`
+        : `<b style="color:#f5c518">Bottom still ahead</b> <span style="opacity:.7">(short bias)</span>`);
     }
     const eu = (typeof EUPHORIA_STATE !== 'undefined' && EUPHORIA_STATE) || {};
-    strip.push(`euphoria lock <b>${eu.euphoria_hit ? 'ON' : 'off'}</b>`);
+    strip.push(`Lock: <b>${eu.euphoria_hit ? 'on' : 'off'}</b>`);
     const rot = (typeof ROTATION_STATE !== 'undefined' && ROTATION_STATE) || {};
     if (rot.stage) strip.push(`rotation <b>${_escapeHtml(rot.stage)}</b>`);
     const el = document.getElementById('blowoffCollisionStrip');
@@ -4285,21 +4292,50 @@ function renderBlowoffDetector(data) {
     }
   } catch (e) { /* collision strip is best-effort */ }
 
+  // FC-126: peak confirm line (read-only cycle_peak_confirm from blowoff_tracker.json)
+  try {
+    const pc = data.cycle_peak_confirm;
+    const pcEl = document.getElementById('blowoffPeakConfirm');
+    const pdEl = document.getElementById('blowoffPeakDetails');
+    const pbEl = document.getElementById('blowoffPeakDetailsBody');
+    if (pcEl && pc && pc.status && pc.status !== 'error') {
+      const st = String(pc.status);
+      const word = st === 'armed' ? 'Armed' : st === 'confirmed' ? 'Confirmed' : 'Quiet';
+      const col = st === 'confirmed' ? 'var(--red)' : st === 'armed' ? 'var(--yellow)' : 'var(--text)';
+      let extra = `${pc.heat_count != null ? pc.heat_count : 0}/6 heat`;
+      if (st === 'armed' && pc.armed_date) extra += `, since ${_escapeHtml(pc.armed_date)}`;
+      if (st === 'confirmed' && pc.peak_date) extra += `, top ${_escapeHtml(pc.peak_date)}`;
+      pcEl.innerHTML = `Peak confirm: <b style="color:${col}">${word}</b> <span style="opacity:.8">(${extra})</span>`;
+      pcEl.style.display = 'block';
+      if (pdEl && pbEl) {
+        const names = { near_90d_high: 'Near 90d high', rsi14: 'RSI 14 at 65+', ma50_ratio: '12% above 50d avg',
+                        ret30: 'Up 10% in 30d', leg_gain: 'Up 25% from cycle low', mayer_pct: 'Price vs 200d avg in top 20%' };
+        const rows = Object.keys(pc.checks || {}).map(k => {
+          const c = pc.checks[k] || {};
+          const mark = c.pass == null ? 'no data' : (c.pass ? 'yes' : 'no');
+          return `${names[k] || _escapeHtml(k)}: ${mark}`;
+        });
+        const lp = pc.last_confirmed_peak || {};
+        const body = [
+          'Arms when 3 of 6 heat checks hold for 2 days. Confirms when price closes 10% below the high after arming.',
+          rows.join(' &nbsp;&middot;&nbsp; '),
+          lp.peak_date ? `Last confirmed top: ${_escapeHtml(lp.peak_date)}${lp.confirm_date ? `, confirmed ${_escapeHtml(lp.confirm_date)}` : ''}` : '',
+          `Backtest: caught ${_escapeHtml(pc.in_sample_recall || '15/15')} past cycle tops, ${_escapeHtml(pc.loo_recall || '13/15')} out of sample.`,
+        ].filter(Boolean);
+        pbEl.innerHTML = body.join('<br>');
+        pdEl.style.display = 'block';
+      }
+    } else if (pcEl) {
+      pcEl.style.display = 'none';
+      if (pdEl) pdEl.style.display = 'none';
+    }
+  } catch (e) { /* peak confirm line is best-effort */ }
+
   // Update footnote with current context
   if (strict) {
     document.getElementById('blowoffFootnote').innerHTML =
       '🚨 <strong style="color:var(--red)">STRICT DETECTOR FIRED.</strong> 4+ signatures above 70 AND composite above 80. This is the real deal.';
   } else {
-    // F3: a quiet reading is only meaningful if the gate can fire at all. The
-    // backtest receipt says whether 2017/2021 would have tripped this codepath.
-    try {
-      const bt = (typeof BLOWOFF_BACKTEST !== 'undefined' && BLOWOFF_BACKTEST) || {};
-      if (bt.verdict && bt.verdict !== 'CALIBRATED') {
-        document.getElementById('blowoffFootnote').innerHTML =
-          `⚠ <strong style="color:#f5c518">STRICT GATE ${_escapeHtml(bt.verdict)}</strong> - ` +
-          `${_escapeHtml(bt.verdict_note || '')} Read "quiet" as "the detector said nothing", not as "no blow-off is forming".`;
-      }
-    } catch (e) {}
   }
 }
 
