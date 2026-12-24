@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-24T11:10:12.010609-05:00",
+  "_updated": "2026-12-24T11:22:54.483973-05:00",
   "calls": {
     "BTC": {
       "direction": "FLAT",
@@ -9,7 +9,7 @@
       "horizon": "24h",
       "note": "Prior SHORT stopped out at 46,000; BTC is coiling near $46,512 with 7-day model flat inside +/-0.5%.",
       "source": "editorial",
-      "opened_at": "2026-12-24T11:10:12.010609-05:00",
+      "opened_at": "2026-12-20T13:11:01.051541-05:00",
       "mechanical_confluence": {
         "direction": "FLAT",
         "conviction": "high",
@@ -23,9 +23,9 @@
       },
       "horizon_hours": 24.0,
       "probe_locked": true,
-      "probe_age_hours": 0.0,
+      "probe_age_hours": 94.2,
       "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 0.0h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
+      "probe_note": "explicit override, frozen 94.2h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
       "advisory": {
         "size_hint": null,
         "flags": [],
@@ -44,7 +44,7 @@
       "horizon": "24h",
       "note": "Prior SHORT hit 1,650 TP; ETH at $1,539 tracks BTC closely at 0.96x beta with no clean breakout.",
       "source": "editorial",
-      "opened_at": "2026-12-24T11:10:12.010609-05:00",
+      "opened_at": "2026-12-20T13:11:01.116134-05:00",
       "mechanical_confluence": {
         "direction": "FLAT",
         "conviction": "high",
@@ -58,9 +58,9 @@
       },
       "horizon_hours": 24.0,
       "probe_locked": true,
-      "probe_age_hours": 0.0,
+      "probe_age_hours": 94.2,
       "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 0.0h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
+      "probe_note": "explicit override, frozen 94.2h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
       "advisory": {
         "size_hint": null,
         "flags": [],
@@ -72,14 +72,15 @@
       }
     },
     "SOL": {
-      "direction": "SHORT",
-      "entry": 65,
-      "tp": 55,
-      "sl": 75,
-      "horizon": "24h",
-      "note": "Open SHORT from 65 remains live with SOL at $59.85, midway between 55 TP and 75 SL; 7-day projection leans slightly lower.",
-      "source": "editorial",
-      "opened_at": "2026-12-23T22:09:45.937676-05:00",
+      "direction": "FLAT",
+      "entry": 60.13,
+      "tp": null,
+      "sl": null,
+      "horizon": "3d",
+      "horizon_hours": 72.0,
+      "source": "awaiting_editorial",
+      "reason": "no committed stance live - awaiting editorial call; no formula substitutes for editorial voice",
+      "opened_at": "2026-12-24T11:22:54.483973-05:00",
       "mechanical_confluence": {
         "direction": "FLAT",
         "conviction": "high",
@@ -91,13 +92,8 @@
           "projection +0.3% \u2192 flat"
         ]
       },
-      "horizon_hours": 24.0,
-      "probe_locked": true,
-      "probe_age_hours": 13.0,
-      "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 13.0h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
       "advisory": {
-        "size_hint": 1.0,
+        "size_hint": null,
         "flags": [],
         "regime_24h": "strong",
         "phase": "Panic",
@@ -108,7 +104,7 @@
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-24T11:10:12.340302-05:00",
+    "_updated": "2026-12-24T11:22:54.483973-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
@@ -131,11 +127,14 @@
       ],
       "ETH": [
         "FLAT - a stance, not a ticket; there are no levels to ride"
+      ],
+      "SOL": [
+        "awaiting_editorial - no committed stance, this is a placeholder not a call",
+        "FLAT - a stance, not a ticket; there are no levels to ride",
+        "no TP/SL on the row"
       ]
     },
-    "safe_to_size": [
-      "SOL"
-    ],
+    "safe_to_size": [],
     "_rule": "Size only from a call that is locked, directional, carries both levels, and has hours_left > 0. A row existing is not a call being tradeable - awaiting_editorial and FLAT are honest states that must never be sized."
   }
 }
