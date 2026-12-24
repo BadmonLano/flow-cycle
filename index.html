@@ -871,16 +871,57 @@
     .gork-card {
       background: linear-gradient(135deg, #0d1a2e, #0d1219);
       border: 1px solid rgba(79,158,255,0.2);
+      container-type: inline-size;
     }
+
+    /* FC-127: logo sits in the header row; price scales to the card width */
+    .gork-logo {
+      width: 28px;
+      height: 28px;
+      flex: 0 0 28px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #05070b;
+      border: 1px solid rgba(79,158,255,0.25);
+    }
+    .gork-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gork-logo .gork-mono {
+      font-family: var(--font-head);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0;
+      color: var(--blue);
+    }
+    .gork-chain { opacity: .6; font-weight: 400; }
 
     .gork-price {
       font-family: var(--font-head);
-      font-size: 2em;
+      font-size: min(2rem, 7.6cqi);
       font-weight: 800;
       color: var(--blue);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
     .gork-meta { font-size: 0.72em; color: var(--muted); margin-top: 6px; line-height: 1.8; }
+    .gork-src { opacity: .75; font-size: 0.9em; }
+    .gork-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .gork-links:empty { display: none; }
+    .gork-link {
+      font-family: var(--font-mono);
+      font-size: 0.62em;
+      color: var(--blue);
+      text-decoration: none;
+      border: 1px solid rgba(79,158,255,0.25);
+      border-radius: 999px;
+      padding: 2px 9px;
+      line-height: 1.6;
+      white-space: nowrap;
+    }
+    .gork-link:hover { border-color: var(--blue); }
 
     /* blow-off meter (preserved, enhanced with dual signal) */
     .blowoff-meter { margin-top: 8px; }
@@ -1661,15 +1702,19 @@
   <div class="sidebar-col">
 
 
-    <!-- $GORK (preserved) -->
-    <div class="card gork-card">
-      <div class="card-label">$GORK &nbsp;<span style="opacity:.6;font-weight:400">SPL token on Solana</span></div>
+    <!-- Community pin (FC-127: content comes from data/community_pin.json + DexScreener) -->
+    <div class="card gork-card" id="communityPinCard">
+      <div class="card-label">
+        <span class="gork-logo" id="gorkLogoWrap" aria-hidden="true"><span class="gork-mono" id="gorkMono"></span></span>
+        <span id="gorkSymbol">Community pin</span>&nbsp;<span class="gork-chain" id="gorkChain"></span>
+      </div>
       <div style="font-size:0.62em;color:var(--muted);letter-spacing:0.04em;margin-top:-2px;">
-        community pin · not a flow factor ·
-        <span title="76EDL5qNcte2ZH29quTaFzagXjWAEY83CATEjyA6pump" style="font-family:monospace;">76ED…pump</span>
+        community pin &middot; not a flow factor &middot;
+        <span id="gorkShortCa" title="" style="font-family:monospace;"></span>
       </div>
       <div class="gork-price" id="gorkPrice">--</div>
       <div class="gork-meta" id="gorkMeta">Loading...</div>
+      <div class="gork-links" id="gorkLinks"></div>
     </div>
 
     <div class="card" id="invariantsCard">
@@ -1678,27 +1723,25 @@
         <span class="tier-badge" id="invariantsTopStrength" style="margin-left:auto; background:rgba(255,77,106,0.15); color:#ff4d6a;">TOP --</span>
         <span class="tier-badge" id="invariantsBotStrength" style="margin-left:6px; background:rgba(0,229,160,0.15); color:#00e5a0;">BOT --</span>
       </div>
-      <!-- #5: how the ticks were decided, and who consumes them -->
-      <div id="invariantsMethod" style="display:none;font-size:0.68em;color:var(--muted);
-           margin-top:8px;padding:6px;background:rgba(255,255,255,0.02);border-left:2px solid var(--grid);"></div>
+      <div id="invariantsSync" style="display:none; margin-top:8px; padding:7px 9px; background:rgba(255,255,255,0.03); border-left:2px solid var(--grid); font-size:0.74em; line-height:1.45;"></div>
       <div id="invariantsJordan" style="display:none;font-size:0.72em;color:var(--text);
            margin-top:8px;padding:7px;background:rgba(79,158,255,0.05);border-left:2px solid #4f9eff;"></div>
-      <div id="invariantsInterpretation" style="font-size:0.85em; color:#cbd5e0; line-height:1.5; margin-top:10px;">
+      <div id="invariantsInterpretation" style="font-size:0.84em; color:#cbd5e0; line-height:1.5; margin-top:10px;">
         Awaiting invariants...
       </div>
-      <div style="margin-top:14px;">
-        <div style="font-size:0.55em; color:#ff4d6a; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Top-Cycle Invariants</div>
+      <div style="margin-top:12px;">
+        <div style="font-size:0.58em; color:#ff4d6a; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Top Invariants</div>
         <div id="invariantsTopList"></div>
       </div>
-      <div style="margin-top:14px;">
-        <div style="font-size:0.55em; color:#00e5a0; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Bottom-Cycle Invariants</div>
+      <div style="margin-top:12px;">
+        <div style="font-size:0.58em; color:#00e5a0; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Bottom Invariants (Regime Mirror)</div>
         <div id="invariantsBotList"></div>
       </div>
-      <div style="font-size:0.55em; color:var(--muted); margin-top:10px; opacity:0.7;">
-        An invariant is a factor that fires identically across all fingerprinted tops (or bottoms). When current data matches, that's signal.
-      </div>
+      <details id="invariantsDetails" style="margin-top:10px; font-size:0.68em; color:var(--muted);">
+        <summary style="cursor:pointer; user-select:none; color:#94a3b8;">Method &amp; pool details</summary>
+        <div id="invariantsMethod" style="margin-top:6px; padding:7px 9px; background:rgba(255,255,255,0.02); border-left:2px solid var(--grid); line-height:1.55;"></div>
+      </details>
     </div>
-
     <div class="card" id="dataGapsCard">
       <div class="card-label">Data Gaps</div>
       <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
@@ -3527,62 +3570,322 @@ async function fetchFearGreed() {
   } catch(e) {}
 }
 
-async function fetchGork() {
-  // Pinned to the EXACT @gork contract (76ED…pump) via CoinGecko's on-chain
-  // token-price endpoint - immune to CoinGecko's gork / gork-2 id reassignment,
-  // which would otherwise silently swap in a $54k namesake for the real ~$2.4M token.
-  const CA = '76EDL5qNcte2ZH29quTaFzagXjWAEY83CATEjyA6pump';
+// FC-127 community pin: single source of truth is data/community_pin.json ("ca",
+// optional "chain"). Everything on the card (symbol, chain label, short CA, logo,
+// socials, links, price, MC, 24h vol, 24h change) comes from DexScreener for that
+// CA. Fallback order: DexScreener, CoinGecko by contract (Solana only), saved
+// last good for this same CA, then "Data unavailable". Informational only,
+// never a flow factor.
+const COMMUNITY_PIN_FALLBACK_CA = '76EDL5qNcte2ZH29quTaFzagXjWAEY83CATEjyA6pump';
+const _pinChainLabels = {
+  solana: 'SPL token on Solana',
+  base: 'ERC-20 on Base',
+  ethereum: 'ERC-20 on Ethereum',
+  bsc: 'BEP-20 on BNB Chain',
+  arbitrum: 'ERC-20 on Arbitrum',
+  polygon: 'ERC-20 on Polygon',
+  optimism: 'ERC-20 on Optimism',
+  avalanche: 'ERC-20 on Avalanche',
+};
+let _pinState = { ca: null, fetchedAt: null, cached: false, rateLimited: false, source: null, rendered: false };
+
+function _pinEsc(s) {
+  return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function _pinHttps(u) {
+  if (typeof u !== 'string') return null;
+  try { const x = new URL(u.trim()); return x.protocol === 'https:' ? x.href : null; } catch (e) { return null; }
+}
+function _pinShortCa(ca) {
+  ca = String(ca || '');
+  return ca.length > 10 ? ca.slice(0, 4) + '\u2026' + ca.slice(-4) : ca;
+}
+function _pinChainLabel(chainId) {
+  const c = String(chainId || '').toLowerCase();
+  if (!c) return '';
+  return _pinChainLabels[c] || (c.toUpperCase() + ' token');
+}
+function _pinNum(v) {
+  if (v === null || v === undefined || v === '') return null;
+  const n = Number(v);
+  return isFinite(n) ? n : null;
+}
+function _pinFmtPrice(p) {
+  p = _pinNum(p);
+  if (p == null) return '--';
+  if (p >= 1) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (p >= 0.001) return '$' + p.toFixed(6);
+  let s = (p < 0.00001 ? p.toFixed(10) : p.toFixed(8)).replace(/0+$/, '');
+  const dec = (s.split('.')[1] || '').length;
+  if (dec < 6) s = p.toFixed(6);
+  return '$' + s;
+}
+function _pinAgeText(ms) {
+  const mins = Math.max(0, ms) / 60000;
+  if (mins < 1) return 'just now';
+  if (mins < 60) return Math.round(mins) + 'm ago';
+  if (mins < 1440) return (mins / 60).toFixed(1) + 'h ago';
+  return Math.round(mins / 1440) + 'd ago';
+}
+function _pinCacheKey(ca) { return 'community_pin_cache_' + String(ca).toLowerCase(); }
+function _pinReadCache(ca) {
   try {
-    const _gorkUrl = 'https://api.coingecko.com/api/v3/simple/token_price/solana?contract_addresses=' + CA + '&vs_currencies=usd&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true';
-    const d = await cgFetch(_gorkUrl);
-    const g = d && (d[CA] || d[CA.toLowerCase()]);
-    const price = g && g.usd;
-    if (price == null) throw new Error('gork payload empty');
-    document.getElementById('gorkPrice').textContent = '$' + (price < 0.001 ? price.toFixed(8) : price.toFixed(6));
-    document.getElementById('gorkMeta').innerHTML = `
-      MC: ${fmt(g.usd_market_cap)}<br>
-      24h Vol: ${fmt(g.usd_24h_vol)} &nbsp; <span class="${(g.usd_24h_change ?? 0) >= 0 ? 'up' : 'down'}">${g.usd_24h_change != null ? g.usd_24h_change.toFixed(2) : '--'}%</span><br>
-      <a href="https://www.coingecko.com/en/coins/solana/contract/${CA}" target="_blank" style="color:var(--blue);text-decoration:none;font-size:0.85em;">↗ CoinGecko</a>
-    `;
-    // pack 0 #3: the fetch above can serve a LAST-GOOD payload on a 429 and the
-    // card would render it as live forever. Stamp the paint so a cached number
-    // cannot masquerade as a fresh one - same honesty class as every other panel,
-    // just lighter.
-    _gorkPaintedAt = Date.now();
-    // `__cached` was my invention - cgFetch returns the last-good OBJECT with no
-    // marker, so the payload cannot tell you. Read the side-channel it now sets.
-    _gorkWasCached = !!_cgServedStale[_gorkUrl];
-    _gorkRenderAge();
-  } catch(e) {
-    // keep the last good $GORK price if we ever had one - only show unavailable
-    // when the card has literally never loaded (never overwrite a good value).
-    if (document.getElementById('gorkPrice').textContent === '--')
-      document.getElementById('gorkMeta').innerHTML = '<span style="color:var(--muted)">Data unavailable</span>';
-    else
-      _gorkRenderAge();     // #3: a held value must show its age, not look live
+    const raw = localStorage.getItem(_pinCacheKey(ca));
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || String(o.ca || '').toLowerCase() !== String(ca).toLowerCase()) return null;
+    if (_pinNum(o.price) == null || _pinNum(o.fetchedAt) == null) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function _pinWriteCache(rec) {
+  try { localStorage.setItem(_pinCacheKey(rec.ca), JSON.stringify(rec)); } catch (e) {}
+}
+
+async function _pinLoadConfig() {
+  try {
+    const res = await fetch('data/community_pin.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('pin_cfg_' + res.status);
+    const cfg = await res.json();
+    const ca = cfg && typeof cfg.ca === 'string' ? cfg.ca.trim() : '';
+    if (!/^[A-Za-z0-9]{20,80}$/.test(ca)) throw new Error('pin_cfg_bad_ca');
+    const chain = cfg && typeof cfg.chain === 'string' && cfg.chain.trim() ? cfg.chain.trim().toLowerCase() : null;
+    return { ca: ca, chain: chain };
+  } catch (e) {
+    return { ca: COMMUNITY_PIN_FALLBACK_CA, chain: null };
   }
 }
 
-// cgFetch returns last-good JSON on failure and fetchGork deliberately keeps the
-// prior price - correct behaviour, but with no chip a stale number looks live
-// indefinitely. CoinGecko 429s often enough that this is a real state, not a
-// theoretical one.
-let _gorkPaintedAt = null, _gorkWasCached = false;
+async function _pinFetchDex(ca, chain) {
+  const res = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + encodeURIComponent(ca));
+  if (!res.ok) { const err = new Error('dex_http_' + res.status); err.status = res.status; throw err; }
+  const d = await res.json();
+  const want = ca.toLowerCase();
+  let pairs = ((d && d.pairs) || []).filter(p => p && p.baseToken && p.baseToken.address
+    && String(p.baseToken.address).toLowerCase() === want && _pinNum(p.priceUsd) != null);
+  if (chain) pairs = pairs.filter(p => String(p.chainId || '').toLowerCase() === chain);
+  if (!pairs.length) throw new Error('dex_no_pair');
+  const liq = p => { const l = p.liquidity && _pinNum(p.liquidity.usd); return l == null ? -1 : l; };
+  const vol = p => { const v = p.volume && _pinNum(p.volume.h24); return v == null ? -1 : v; };
+  pairs.sort((a, b) => (liq(b) - liq(a)) || (vol(b) - vol(a)));
+  const p = pairs[0];
+  let info = p.info || null;
+  if (!info) { const q = pairs.find(x => x.info); info = q ? q.info : null; }
+  info = info || {};
+  const links = [];
+  (Array.isArray(info.websites) ? info.websites : []).forEach(w => {
+    const u = _pinHttps(typeof w === 'string' ? w : (w && w.url));
+    if (u) links.push({ label: 'Website', url: u });
+  });
+  (Array.isArray(info.socials) ? info.socials : []).forEach(s => {
+    const u = _pinHttps(s && s.url);
+    if (!u) return;
+    const t = String((s && s.type) || '').toLowerCase();
+    const label = (t === 'twitter' || t === 'x') ? 'X' : t === 'telegram' ? 'Telegram' : t === 'discord' ? 'Discord'
+      : t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Social';
+    links.push({ label: label, url: u });
+  });
+  const dexUrl = _pinHttps(p.url);
+  if (dexUrl) links.push({ label: 'DexScreener', url: dexUrl });
+  const chainId = String(p.chainId || '').toLowerCase();
+  if (chainId === 'solana') links.push({ label: 'CoinGecko', url: 'https://www.coingecko.com/en/coins/solana/contract/' + encodeURIComponent(ca) });
+  return {
+    ca: ca,
+    chainId: chainId,
+    symbol: String(p.baseToken.symbol || '').trim(),
+    name: String(p.baseToken.name || '').trim(),
+    imageUrl: _pinHttps(info.imageUrl),
+    price: _pinNum(p.priceUsd),
+    mc: _pinNum(p.marketCap) != null ? _pinNum(p.marketCap) : _pinNum(p.fdv),
+    vol: vol(p) >= 0 ? vol(p) : null,
+    chg: p.priceChange ? _pinNum(p.priceChange.h24) : null,
+    links: links,
+    source: 'dexscreener',
+  };
+}
+
+async function _pinFetchCgMeta(ca) {
+  // Cold start with DexScreener down: recover symbol, name and logo from
+  // CoinGecko's contract lookup (Solana). Failure just leaves the neutral header.
+  try {
+    const res = await fetch('https://api.coingecko.com/api/v3/coins/solana/contract/' + encodeURIComponent(ca));
+    if (!res.ok) return null;
+    const c = await res.json();
+    if (!c || typeof c !== 'object') return null;
+    const img = c.image && (c.image.small || c.image.large || c.image.thumb);
+    return { symbol: typeof c.symbol === 'string' ? c.symbol.trim() : '', name: typeof c.name === 'string' ? c.name.trim() : '', imageUrl: _pinHttps(img) };
+  } catch (e) { return null; }
+}
+
+async function _pinFetchCoinGecko(ca) {
+  // Solana only. Light fetch (no cgFetch stale side-channel) so a cached answer
+  // can never pass as live here.
+  const url = 'https://api.coingecko.com/api/v3/simple/token_price/solana?contract_addresses=' + encodeURIComponent(ca)
+    + '&vs_currencies=usd&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true';
+  const res = await fetch(url);
+  if (!res.ok) { const err = new Error('cg_http_' + res.status); err.status = res.status; throw err; }
+  const d = await res.json();
+  const g = d && (d[ca] || d[ca.toLowerCase()]);
+  const price = g && _pinNum(g.usd);
+  if (price == null) throw new Error('cg_empty');
+  return {
+    price: price,
+    mc: _pinNum(g.usd_market_cap),
+    vol: _pinNum(g.usd_24h_vol),
+    chg: _pinNum(g.usd_24h_change),
+  };
+}
+
+function _pinSetLogo(rec) {
+  const wrap = document.getElementById('gorkLogoWrap');
+  const mono = document.getElementById('gorkMono');
+  if (!wrap || !mono) return;
+  const letter = (rec && rec.symbol ? String(rec.symbol).replace(/^[^A-Za-z0-9]+/, '').charAt(0) : '') || '?';
+  mono.textContent = letter.toUpperCase();
+  const old = wrap.querySelector('img');
+  if (old) old.remove();
+  mono.style.display = '';
+  const src = rec && _pinHttps(rec.imageUrl);
+  if (!src) return;
+  const img = document.createElement('img');
+  img.alt = '';
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.onload = () => { mono.style.display = 'none'; };
+  img.onerror = () => { img.remove(); mono.style.display = ''; };
+  img.src = src;
+  wrap.appendChild(img);
+}
+
+function _pinRender(rec) {
+  const symEl = document.getElementById('gorkSymbol');
+  const chainEl = document.getElementById('gorkChain');
+  const shortEl = document.getElementById('gorkShortCa');
+  const priceEl = document.getElementById('gorkPrice');
+  const metaEl = document.getElementById('gorkMeta');
+  const linksEl = document.getElementById('gorkLinks');
+  if (!symEl || !priceEl || !metaEl) return;
+  const sym = rec.symbol ? '$' + String(rec.symbol).replace(/^\$+/, '').toUpperCase() : 'Community pin';
+  symEl.textContent = sym;
+  symEl.title = rec.name || '';
+  if (chainEl) chainEl.textContent = _pinChainLabel(rec.chainId);
+  if (shortEl) { shortEl.textContent = _pinShortCa(rec.ca); shortEl.title = rec.ca; }
+  priceEl.textContent = _pinFmtPrice(rec.price);
+  const chg = _pinNum(rec.chg);
+  const srcNote = rec.source === 'coingecko' ? ' <span class="gork-src">via CoinGecko</span>' : '';
+  metaEl.innerHTML = 'MC: ' + _pinEsc(fmt(rec.mc)) + '<br>'
+    + '24h Vol: ' + _pinEsc(fmt(rec.vol)) + srcNote + ' &nbsp; <span class="' + ((chg ?? 0) >= 0 ? 'up' : 'down') + '">'
+    + (chg != null ? chg.toFixed(2) : '--') + '%</span>';
+  if (linksEl) {
+    const seen = new Set();
+    linksEl.innerHTML = (Array.isArray(rec.links) ? rec.links : []).map(l => {
+      const u = _pinHttps(l && l.url);
+      if (!u || seen.has(u)) return '';
+      seen.add(u);
+      return '<a class="gork-link" href="' + _pinEsc(u) + '" target="_blank" rel="noopener noreferrer">' + _pinEsc(l.label || 'Link') + '</a>';
+    }).join('');
+  }
+  _pinSetLogo(rec);
+  _pinState.rendered = true;
+  _gorkRenderAge();
+}
+
+function _pinShowIdentityOnly(ca) {
+  const shortEl = document.getElementById('gorkShortCa');
+  if (shortEl) { shortEl.textContent = _pinShortCa(ca); shortEl.title = ca; }
+}
+
+async function fetchGork() {
+  const cfg = await _pinLoadConfig();
+  const ca = cfg.ca;
+  if (_pinState.ca && _pinState.ca.toLowerCase() !== ca.toLowerCase()) {
+    // CA swapped: drop the previous token's paint so nothing old lingers.
+    _pinState = { ca: ca, fetchedAt: null, cached: false, rateLimited: false, source: null, rendered: false };
+    const pe = document.getElementById('gorkPrice'); if (pe) pe.textContent = '--';
+    const le = document.getElementById('gorkLinks'); if (le) le.innerHTML = '';
+  }
+  _pinState.ca = ca;
+  _pinShowIdentityOnly(ca);
+  let rateLimited = false;
+  let dexErr = null;
+  try {
+    const rec = await _pinFetchDex(ca, cfg.chain);
+    rec.fetchedAt = Date.now();
+    _pinWriteCache(rec);
+    _pinState.fetchedAt = rec.fetchedAt;
+    _pinState.cached = false;
+    _pinState.rateLimited = false;
+    _pinState.source = 'dexscreener';
+    _pinRender(rec);
+    return;
+  } catch (e) {
+    dexErr = e;
+    if (e && e.status === 429) rateLimited = true;
+  }
+  const isSol = !cfg.chain || cfg.chain === 'solana';
+  if (isSol) {
+    try {
+      const cg = await _pinFetchCoinGecko(ca);
+      const saved = _pinReadCache(ca) || {};
+      if (!saved.symbol) {
+        const m = await _pinFetchCgMeta(ca);
+        if (m) { saved.symbol = m.symbol || saved.symbol; saved.name = m.name || saved.name; saved.imageUrl = m.imageUrl || saved.imageUrl; }
+      }
+      const rec = Object.assign({}, saved, cg, {
+        ca: ca,
+        chainId: saved.chainId || 'solana',
+        links: (saved.links && saved.links.length) ? saved.links
+          : [{ label: 'CoinGecko', url: 'https://www.coingecko.com/en/coins/solana/contract/' + encodeURIComponent(ca) }],
+        source: 'coingecko',
+        fetchedAt: Date.now(),
+      });
+      _pinWriteCache(rec);
+      _pinState.fetchedAt = rec.fetchedAt;
+      _pinState.cached = false;
+      _pinState.rateLimited = false;
+      _pinState.source = 'coingecko';
+      _pinRender(rec);
+      return;
+    } catch (e) {
+      if (e && e.status === 429) rateLimited = true;
+    }
+  }
+  const saved = _pinReadCache(ca);
+  if (saved) {
+    _pinState.fetchedAt = saved.fetchedAt;   // real time of the last live response
+    _pinState.cached = true;
+    _pinState.rateLimited = rateLimited;
+    _pinState.source = saved.source || null;
+    _pinRender(saved);
+    return;
+  }
+  if (_pinState.rendered) {
+    _pinState.cached = true;
+    _pinState.rateLimited = rateLimited;
+    _gorkRenderAge();
+    return;
+  }
+  const metaEl = document.getElementById('gorkMeta');
+  if (metaEl) metaEl.innerHTML = '<span style="color:var(--muted)">Data unavailable</span>';
+}
+
 function _gorkRenderAge() {
   try {
-    const el = document.getElementById('gorkMeta');
-    if (!el || _gorkPaintedAt == null) return;
-    const mins = (Date.now() - _gorkPaintedAt) / 60000;
+    const metaEl = document.getElementById('gorkMeta');
+    if (!metaEl || _pinState.fetchedAt == null) return;
     const old = document.getElementById('gorkAgeChip');
     if (old) old.remove();
-    if (mins < 10 && !_gorkWasCached) return;      // fresh enough to say nothing
+    const age = Date.now() - _pinState.fetchedAt;
+    if (!_pinState.cached && age < 10 * 60000) return;   // live and fresh: say nothing
     const chip = document.createElement('div');
     chip.id = 'gorkAgeChip';
     chip.style.cssText = 'font-size:0.72em;color:#f5c518;margin-top:2px;';
-    chip.textContent = _gorkWasCached
-      ? `cached - CoinGecko rate-limited, showing last good${mins >= 1 ? ` (${mins < 60 ? Math.round(mins) + 'm' : (mins/60).toFixed(1) + 'h'} old)` : ''}`
-      : `${mins < 60 ? Math.round(mins) + 'm' : (mins/60).toFixed(1) + 'h'} old`;
-    el.appendChild(chip);
+    const when = 'updated ' + _pinAgeText(age);
+    chip.textContent = _pinState.cached
+      ? (_pinState.rateLimited ? 'cached, rate-limited, ' : 'cached, ') + when
+      : when;
+    metaEl.appendChild(chip);
   } catch (e) {}
 }
 setInterval(_gorkRenderAge, 60000);
@@ -5921,12 +6224,100 @@ async function fetchMarketDrivers() {
 // #5/#7: a factor 1 point outside the range is not the same as one 40 points
 // outside, and the card rendered both as a bare ✗. Near-miss is the interesting
 // state - live `funding` sits ONE point from firing with no UI for it at all.
+const _INV_LABELS = {
+  etf_flows: 'ETF Flows',
+  fear_greed: 'Fear & Greed',
+  funding: 'Funding Rate',
+  btc_dom_fade: 'BTC Dom Fade',
+  ma_200w_factor: '200W MA Floor',
+  ma_50w_factor: '50W MA Floor',
+  pi_cycle_factor: 'Pi Cycle',
+  gold_strength: 'Gold Strength',
+  fertilizer: 'Fertilizer',
+  vix: 'VIX',
+  dxy_weakness: 'DXY Weakness',
+  btc_momentum_30d: '30D Momentum',
+  stablecoin_growth: 'Stablecoin Growth',
+  mvrv_zscore: 'MVRV Z-Score',
+};
+
+function _invHumanName(key) {
+  if (!key) return '--';
+  if (_INV_LABELS[key]) return _INV_LABELS[key];
+  return String(key).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
 function _invDist(inv) {
+  if (inv.firing_now) return '<span style="color:#00e5a0;font-weight:600;">In range</span>';
   const d = inv.distance_from_range_edge;
-  if (inv.firing_now) return 'fire=✓';
-  if (d == null) return 'fire=✗';
-  if (d <= 5) return `<span style="color:#f5c518">✗ near-miss, ${d} outside</span>`;
-  return `✗ ${d} outside`;
+  if (d == null) return 'No data';
+  const rng = Array.isArray(inv.range) && inv.range.length === 2 ? inv.range : null;
+  let dir = 'away';
+  if (rng && typeof inv.current === 'number') {
+    if (inv.current < rng[0]) dir = 'below';
+    else if (inv.current > rng[1]) dir = 'above';
+  }
+  if (d <= 5) return '<span style="color:#f5c518">' + d + ' ' + dir + ' (close)</span>';
+  return d + ' ' + dir;
+}
+
+function _invRowHtml(inv, side, isProvisional) {
+  const accent = side === 'top' ? '#ff4d6a' : '#00e5a0';
+  const bg = inv.firing_now
+    ? (side === 'top' ? 'rgba(255,77,106,0.09)' : 'rgba(0,229,160,0.09)')
+    : 'rgba(255,255,255,0.02)';
+  const border = inv.firing_now ? accent : '#2d3748';
+  const labelColor = isProvisional ? '#94a3b8' : (inv.firing_now ? accent : '#cbd5e0');
+  const rngTxt = Array.isArray(inv.range) && inv.range.length === 2
+    ? (inv.range[0] + '-' + inv.range[1])
+    : (inv.mean != null ? String(inv.mean) : '--');
+  const curTxt = inv.current ?? '--';
+  const nCount = inv.sample_count || (inv.fingerprint_values || []).length;
+  const provTag = isProvisional ? ' <span style="font-size:0.82em;color:#94a3b8;opacity:0.85;">(provisional, n=' + nCount + ')</span>' : '';
+  return '<div class="inv-row" style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 8px; margin-bottom:4px; background:' + bg + '; border-left:2px solid ' + border + '; opacity:' + (isProvisional ? '0.78' : '1') + ';">'
+    + '<span style="font-family:\'Space Mono\',monospace; font-size:0.78em; color:' + labelColor + '; flex-shrink:0;">' + _escapeHtml(_invHumanName(inv.factor)) + provTag + '</span>'
+    + '<span style="font-size:0.74em; color:#cbd5e0; text-align:right; min-width:0; overflow-wrap:anywhere;">' + curTxt + ' &middot; range ' + rngTxt + ' &middot; ' + _invDist(inv) + '</span>'
+    + '</div>';
+}
+
+function _invBuildSync(data, cpc) {
+  if (data && data.sync_summary && data.sync_summary.combined_label) {
+    return data.sync_summary;
+  }
+  const firing = (data && data.currently_firing) || {};
+  const topPct = Number(firing.top_signal_strength_pct || 0);
+  const botPct = Number(firing.bottom_signal_strength_pct || 0);
+  const st = String((cpc && cpc.status) || 'quiet').toLowerCase();
+  const heat = Number((cpc && cpc.heat_count) || 0);
+  const total = Number((cpc && cpc.heat_total) || 6);
+  const priceActive = (st === 'armed' || st === 'confirmed');
+  let label = 'Monitoring';
+  let tone = 'muted';
+  let detail = 'No active peak trigger or bottom regime.';
+  if (priceActive && topPct >= 50) {
+    label = 'High-Conviction Bull Top'; tone = 'danger';
+    detail = 'Price peak trigger and top sentiment invariants align.';
+  } else if (priceActive && topPct < 50) {
+    label = 'Price-Only Relief Top'; tone = 'warn';
+    detail = 'Price peak trigger active without broad bull-top sentiment.';
+  } else if (botPct >= 50) {
+    label = 'Bottom Regime Active'; tone = 'bull';
+    detail = 'Price peak trigger quiet; clean bottom invariants firing.';
+  }
+  return {
+    combined_label: label,
+    combined_tone: tone,
+    combined_detail: detail,
+    price_trigger: { status: st, heat_count: heat, heat_total: total },
+    regime_conviction: {
+      top_firing: firing.top_invariants_firing || 0,
+      top_total: firing.top_invariants_total || 0,
+      top_pct: topPct,
+      bottom_firing: firing.bottom_invariants_firing || 0,
+      bottom_total: firing.bottom_invariants_total || 0,
+      bottom_pct: botPct,
+    },
+  };
 }
 
 async function fetchInvariants() {
@@ -5935,86 +6326,107 @@ async function fetchInvariants() {
     if (!res.ok) return;
     const data = await res.json();
     const firing = data.currently_firing || {};
-    
+
     document.getElementById('invariantsTopStrength').textContent =
-      `TOP ${firing.top_invariants_firing || 0}/${firing.top_invariants_total || 0} (${(firing.top_signal_strength_pct ?? 0).toFixed(0)}%)`;
+      'TOP ' + (firing.top_invariants_firing || 0) + '/' + (firing.top_invariants_total || 0) + ' (' + (firing.top_signal_strength_pct ?? 0).toFixed(0) + '%)';
     document.getElementById('invariantsBotStrength').textContent =
-      `BOT ${firing.bottom_invariants_firing || 0}/${firing.bottom_invariants_total || 0} (${(firing.bottom_signal_strength_pct ?? 0).toFixed(0)}%)`;
-    
-    // The card showed badges and a red/green list and nothing about HOW anything
-    // was decided: no rule, no tolerance, no distance, no pool composition, no
-    // near-miss, and no mention that the only consumer of this file is the
-    // forecast band. A tick that cannot be interrogated reads as authoritative
-    // when the underlying test is soft and thresholdy.
+      'BOT ' + (firing.bottom_invariants_firing || 0) + '/' + (firing.bottom_invariants_total || 0) + ' (' + (firing.bottom_signal_strength_pct ?? 0).toFixed(0) + '%)';
+
+    let cpcFallback = null;
+    if (!data.sync_summary) {
+      try {
+        const bRes = await fetch('data/blowoff_tracker.json?t=' + Date.now());
+        if (bRes.ok) {
+          const bData = await bRes.json();
+          cpcFallback = bData.cycle_peak_confirm || null;
+        }
+      } catch (e) {}
+    }
+    const syncEl = document.getElementById('invariantsSync');
+    if (syncEl) {
+      const sy = _invBuildSync(data, cpcFallback);
+      const toneColor = sy.combined_tone === 'danger' ? '#ff4d6a'
+                      : sy.combined_tone === 'warn'   ? '#f5c518'
+                      : sy.combined_tone === 'bull'   ? '#00e5a0'
+                      : '#94a3b8';
+      const pt = sy.price_trigger || {};
+      const stLabel = pt.status ? (pt.status.charAt(0).toUpperCase() + pt.status.slice(1)) : 'Quiet';
+      syncEl.style.borderLeftColor = toneColor;
+      syncEl.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">'
+        + '<span style="font-weight:700; color:' + toneColor + ';">' + _escapeHtml(sy.combined_label) + '</span>'
+        + '<span style="font-size:0.88em; color:var(--muted);">Peak Confirm: ' + _escapeHtml(stLabel) + ' (' + (pt.heat_count ?? 0) + '/' + (pt.heat_total ?? 6) + ' heat)</span>'
+        + '</div>'
+        + '<div style="margin-top:2px; font-size:0.9em; color:#cbd5e0; opacity:0.88;">' + _escapeHtml(sy.combined_detail || '') + '</div>';
+      syncEl.style.display = 'block';
+    }
+
+    // Single-factor caveat ONLY when total firing across BOTH sides === 1
     let _interp = data.interpretation || '--';
-    // #13: name the thin basis rather than letting one factor read as a pattern
-    const _bf = (data.currently_firing || {}).bottom_invariants_firing;
-    const _tf = (data.currently_firing || {}).top_invariants_firing;
-    if (_bf === 1 || _tf === 1) {
+    const _bf = Number(firing.bottom_invariants_firing || 0);
+    const _tf = Number(firing.top_invariants_firing || 0);
+    if ((_bf + _tf) === 1) {
       const _one = ((data.confirmed_bottom_invariants || []).find(i => i.firing_now)
                  || (data.confirmed_top_invariants || []).find(i => i.firing_now) || {});
-      if (_one.factor) _interp += ` (the entire signal is one factor: ${_one.factor})`;
+      if (_one.factor) _interp += ' (single factor firing: ' + _invHumanName(_one.factor) + ')';
     }
     document.getElementById('invariantsInterpretation').textContent = _interp;
 
-    // method strip: rule, pool mix, consumer effect, staleness
-    try {
+    const mEl = document.getElementById('invariantsMethod');
+    if (mEl) {
       const meth = [];
-      if (data.firing_rule) meth.push(`rule: ${_escapeHtml(data.firing_rule)}`);
+      if (data.firing_rule) meth.push('<div><b>Rule:</b> ' + _escapeHtml(data.firing_rule) + '</div>');
+      const tpb = data.top_pool_breakdown || {};
       const pm = data.pool_mix || {};
-      if (pm.top_total)
-        meth.push(`top pool: <b>${pm.cycle_top}</b> cycle_top of ${pm.top_total}
-          <span style="color:#f5c518">(the rest are intermediate tops - "Top-Cycle" oversells this)</span>`);
-      // the ONLY live consumer of this file
+      if (tpb.fingerprinted_top_total || pm.top_total) {
+        const maj = tpb.major_bull_tops ?? pm.cycle_top ?? 0;
+        const inter = tpb.intermediate_tops ?? pm.intermediate_top ?? 0;
+        const p15 = tpb.confirmed_cycle_peaks_15 ?? 15;
+        meth.push('<div><b>Top pool:</b> ' + maj + ' major bull tops, ' + inter + ' intermediate tops (' + p15 + ' confirmed cycle peaks tracked by Peak Confirm).</div>');
+      }
+      const exList = data.excluded_invariants || [];
+      if (exList.length) {
+        const exNames = [...new Set(exList.map(x => _invHumanName(x.factor)))].join(', ');
+        meth.push('<div><b>Filtered out (always-on / non-discriminating):</b> ' + _escapeHtml(exNames) + '</div>');
+      }
       const fc = (typeof FORECAST_CURVE !== 'undefined' && FORECAST_CURVE) || {};
-      if (fc.invariant_confidence_mult != null)
-        meth.push(`consumer: widens the forecast band <b>×${fc.invariant_confidence_mult}</b>
-          ${fc.amplitude_blend != null ? `· amplitude blend ${fc.amplitude_blend}` : ''}`);
+      if (fc.invariant_confidence_mult != null) {
+        meth.push('<div><b>Forecast band:</b> width x' + fc.invariant_confidence_mult + (fc.amplitude_blend != null ? ', blend ' + fc.amplitude_blend : '') + '</div>');
+      }
       if (data.updated_at || data._updated) {
         const ts = Date.parse(data.updated_at || data._updated);
         const ageH = (serverNow() - ts) / 3600000;
-        meth.push(`updated ${ageH.toFixed(1)}h ago` + (ageH > 3 ? ' <span style="color:#f5c518"> - writer may be stale</span>' : ''));
+        meth.push('<div><b>Updated:</b> ' + ageH.toFixed(1) + 'h ago' + (ageH > 3 ? ' <span style="color:#f5c518">(writer may be stale)</span>' : '') + '</div>');
       }
-      if ((data.rows_where_rules_disagree || []).length)
-        meth.push(`<span style="color:#f5c518">${data.rows_where_rules_disagree.length} factor(s) fire under the OLD mean-based rule but not the range rule</span>`);
-      const mEl = document.getElementById('invariantsMethod');
-      if (mEl && meth.length) { mEl.innerHTML = meth.join(' &nbsp;·&nbsp; '); mEl.style.display = 'block'; }
-    } catch (e) {}
+      mEl.innerHTML = meth.join('');
+    }
 
-    try {
-      const jEl = document.getElementById('invariantsJordan');
-      if (jEl && data.editorial_read) {
-        jEl.innerHTML = `<div style="font-size:0.6em;color:#4f9eff;letter-spacing:0.08em;text-transform:uppercase;">Editorial read</div>
-          <div style="margin-top:2px;">${_escapeHtml(data.editorial_read)}</div>
-          <div style="font-size:0.9em;opacity:.7;margin-top:2px;">
-            ${data.editorial_read_age_hours != null ? `${data.editorial_read_age_hours}h ago` : ''}
-            ${data.editorial_read_stale ? ' <span style="color:#f5c518"> - stale</span>' : ''}
-            · he answers a different question from the mechanical list below</div>`;
-        jEl.style.display = 'block';
-      }
-    } catch (e) {}
-    
+    const jEl = document.getElementById('invariantsJordan');
+    if (jEl && data.editorial_read) {
+      jEl.innerHTML = '<div style="font-size:0.6em;color:#4f9eff;letter-spacing:0.08em;text-transform:uppercase;">Editorial read</div>'
+        + '<div style="margin-top:2px;">' + _escapeHtml(data.editorial_read) + '</div>'
+        + '<div style="font-size:0.88em;opacity:.7;margin-top:2px;">'
+        + (data.editorial_read_age_hours != null ? (data.editorial_read_age_hours + 'h ago') : '')
+        + (data.editorial_read_stale ? ' <span style="color:#f5c518"> - stale</span>' : '')
+        + ' &middot; Editorial note (separate from the live checks below)</div>';
+      jEl.style.display = 'block';
+    }
+
     const topInvs = data.confirmed_top_invariants || [];
+    const provTop = data.provisional_top_invariants || [];
     const botInvs = data.confirmed_bottom_invariants || [];
-    
-    document.getElementById('invariantsTopList').innerHTML = topInvs.length === 0
-      ? '<div style="font-size:0.8em; color:#a0aec0; padding:6px;">No top invariants detected yet.</div>'
-      : topInvs.map(inv => `
-          <div style="display:flex; justify-content:space-between; padding:6px 8px; margin-bottom:4px; background:${inv.firing_now ? 'rgba(255,77,106,0.08)' : 'rgba(255,255,255,0.02)'}; border-left:2px solid ${inv.firing_now ? '#ff4d6a' : '#2d3748'};">
-            <span style="font-family:'Space Mono',monospace; font-size:0.8em; color:${inv.firing_now ? '#ff4d6a' : '#a0aec0'};">${inv.factor}</span>
-            <span style="font-size:0.75em; color:#cbd5e0;">cur=${inv.current ?? '?'} | range=${inv.range ? inv.range.join('–') : inv.mean} | ${_invDist(inv)}</span>
-          </div>`).join('');
-    
-    document.getElementById('invariantsBotList').innerHTML = botInvs.length === 0
-      ? '<div style="font-size:0.8em; color:#a0aec0; padding:6px;">No bottom invariants detected yet.</div>'
-      : botInvs.map(inv => `
-          <div style="display:flex; justify-content:space-between; padding:6px 8px; margin-bottom:4px; background:${inv.firing_now ? 'rgba(0,229,160,0.08)' : 'rgba(255,255,255,0.02)'}; border-left:2px solid ${inv.firing_now ? '#00e5a0' : '#2d3748'};">
-            <span style="font-family:'Space Mono',monospace; font-size:0.8em; color:${inv.firing_now ? '#00e5a0' : '#a0aec0'};">${inv.factor}</span>
-            <span style="font-size:0.75em; color:#cbd5e0;">cur=${inv.current ?? '?'} | range=${inv.range ? inv.range.join('–') : inv.mean} | ${_invDist(inv)}</span>
-          </div>`).join('');
+    const provBot = data.provisional_bottom_invariants || [];
+
+    document.getElementById('invariantsTopList').innerHTML = (topInvs.length === 0 && provTop.length === 0)
+      ? '<div style="font-size:0.78em; color:#a0aec0; padding:6px;">No confirmed top invariants yet.</div>'
+      : topInvs.map(inv => _invRowHtml(inv, 'top', false)).join('')
+        + provTop.map(inv => _invRowHtml(inv, 'top', true)).join('');
+
+    document.getElementById('invariantsBotList').innerHTML = (botInvs.length === 0 && provBot.length === 0)
+      ? '<div style="font-size:0.78em; color:#a0aec0; padding:6px;">No confirmed bottom invariants yet.</div>'
+      : botInvs.map(inv => _invRowHtml(inv, 'bottom', false)).join('')
+        + provBot.map(inv => _invRowHtml(inv, 'bottom', true)).join('');
   } catch(e) { console.log('invariants fetch failed', e); }
 }
-
 async function fetchDataGaps() {
   try {
     const res = await fetch('data/data_gaps.json?t=' + Date.now());
