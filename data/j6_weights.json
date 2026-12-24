@@ -1,7 +1,7 @@
 {
   "version": 2,
   "schema_version": "unified_v2_2026-05-26",
-  "updated_at": "2026-12-23T23:32:52.070510-05:00",
+  "updated_at": "2026-12-24T17:39:10.217897-05:00",
   "updated_by": "editorial_via_j6_action",
   "calibration_source": "Claude + Doc1 + Grok + Doc3 + Doc4 + Doc5 - 6-model arithmetic mean",
   "reasoning": "Unified weight file governing all 4 chart lines. base_weights = 6-model averaged calibration (Claude + 5 others, arithmetic mean). Forecast uses these weights with envelopes off. J6 uses these weights + j6_overrides + envelopes weighted 1.5x. DA inverts forecast. History is realized data. All four lines, one file.",
@@ -574,107 +574,109 @@
         "lth_supply": -0.101,
         "gold_chg": 0.091
       }
+    },
+    {
+      "at": "2026-12-24T17:39:10.217897-05:00",
+      "source": "j6_adaptive_v553_daily",
+      "reasoning": "Bounded per-factor adaptive update (+/-10% cap) from J6 daily % off zero across 2 days (2 daily rows)",
+      "n_weights": 11,
+      "target": "j6_adaptive.factor_weights",
+      "deltas": {
+        "ma_50w_factor": -0.437,
+        "eth_btc_ratio": -0.292,
+        "btc_drawdown_ath": 0.313,
+        "btc_chg": -0.246,
+        "realized_vol_7d": -0.111,
+        "mayer_multiple": 0.098,
+        "gold_chg": 0.043,
+        "mstr_btc_ratio": 0.053,
+        "baltic_dry": -0.056,
+        "silver_chg": -0.026,
+        "copper_chg": -0.025
+      }
     }
   ],
   "j6_bias_28d": 9.32,
   "j6_bias_28d_n": 71,
   "j6_bias_28d_applied": true,
-  "j6_bias_28d_updated_at": "2026-12-23T17:35:30.948847-05:00",
+  "j6_bias_28d_updated_at": "2026-12-24T17:39:10.216926-05:00",
   "weight_fit_interval_days": 1,
   "j6_adaptive": {
     "enabled": true,
-    "updated_at": "2026-12-23T17:35:30.948847-05:00",
+    "updated_at": "2026-12-24T17:39:10.217897-05:00",
     "step_cap_pct": 10,
     "min_weight": 0.0,
     "max_weight": 10.0,
     "last_deltas": {
       "ma_50w_factor": {
-        "from": 6.97,
-        "to": 6.339,
-        "delta": -0.631,
-        "pct": -9.05
+        "from": 6.339,
+        "to": 5.902,
+        "delta": -0.437,
+        "pct": -6.89
       },
       "eth_btc_ratio": {
-        "from": 5.78,
-        "to": 5.371,
-        "delta": -0.409,
-        "pct": -7.07
+        "from": 5.371,
+        "to": 5.079,
+        "delta": -0.292,
+        "pct": -5.44
       },
       "btc_drawdown_ath": {
-        "from": 7.32,
-        "to": 7.71,
-        "delta": 0.39,
-        "pct": 5.33
-      },
-      "global_m2": {
-        "from": 8.27,
-        "to": 7.928,
-        "delta": -0.342,
-        "pct": -4.13
-      },
-      "retail_brokerage_strength": {
-        "from": 5.0,
-        "to": 4.753,
-        "delta": -0.247,
-        "pct": -4.95
+        "from": 7.71,
+        "to": 8.023,
+        "delta": 0.313,
+        "pct": 4.06
       },
       "btc_chg": {
-        "from": 2.9,
-        "to": 2.685,
-        "delta": -0.215,
-        "pct": -7.42
-      },
-      "btc_futures_basis": {
-        "from": 7.43,
-        "to": 7.228,
-        "delta": -0.202,
-        "pct": -2.71
+        "from": 2.685,
+        "to": 2.439,
+        "delta": -0.246,
+        "pct": -9.18
       },
       "realized_vol_7d": {
-        "from": 3.94,
-        "to": 3.778,
-        "delta": -0.162,
-        "pct": -4.11
-      },
-      "usdjpy": {
-        "from": 5.08,
-        "to": 5.234,
-        "delta": 0.154,
-        "pct": 3.03
+        "from": 3.778,
+        "to": 3.667,
+        "delta": -0.111,
+        "pct": -2.93
       },
       "mayer_multiple": {
-        "from": 6.53,
-        "to": 6.657,
-        "delta": 0.127,
-        "pct": 1.95
-      },
-      "lth_supply": {
-        "from": 8.19,
-        "to": 8.089,
-        "delta": -0.101,
-        "pct": -1.23
+        "from": 6.657,
+        "to": 6.755,
+        "delta": 0.098,
+        "pct": 1.48
       },
       "gold_chg": {
-        "from": 1.8,
-        "to": 1.891,
-        "delta": 0.091,
-        "pct": 5.07
+        "from": 1.891,
+        "to": 1.934,
+        "delta": 0.043,
+        "pct": 2.25
       },
       "mstr_btc_ratio": {
-        "from": 6.23,
-        "to": 6.295,
-        "delta": 0.065,
-        "pct": 1.04
+        "from": 6.295,
+        "to": 6.348,
+        "delta": 0.053,
+        "pct": 0.84
       },
       "baltic_dry": {
-        "from": 0.63,
-        "to": 0.581,
-        "delta": -0.049,
-        "pct": -7.85
+        "from": 0.581,
+        "to": 0.525,
+        "delta": -0.056,
+        "pct": -9.7
+      },
+      "silver_chg": {
+        "from": 1.19,
+        "to": 1.164,
+        "delta": -0.026,
+        "pct": -2.18
+      },
+      "copper_chg": {
+        "from": 1.31,
+        "to": 1.285,
+        "delta": -0.025,
+        "pct": -1.94
       }
     },
-    "last_run_vintages": 1,
-    "last_run_points": 1,
+    "last_run_vintages": 2,
+    "last_run_points": 2,
     "factor_weights": {
       "mvrv_zscore": 8.93,
       "lth_supply": 8.089,
@@ -694,7 +696,7 @@
       "fear_greed": 6.06,
       "pvp_ratio": 0.0,
       "avg_hold_mins": 0.0,
-      "btc_chg": 2.685,
+      "btc_chg": 2.439,
       "sp500": 5.11,
       "nasdaq": 6.73,
       "russell": 5.03,
@@ -706,29 +708,29 @@
       "uranium": 0.66,
       "lumber": 0.27,
       "fertilizer": 0.17,
-      "baltic_dry": 0.581,
-      "gold_chg": 1.891,
-      "silver_chg": 1.19,
-      "copper_chg": 1.31,
+      "baltic_dry": 0.525,
+      "gold_chg": 1.934,
+      "silver_chg": 1.164,
+      "copper_chg": 1.285,
       "oil_chg": 1.53,
       "eth_etf_flows": 6.26,
       "sol_etf_flows": 5.06,
       "fed_liquidity": 8.61,
-      "realized_vol_7d": 3.778,
+      "realized_vol_7d": 3.667,
       "copper_gold_ratio": 3.93,
       "ma_200w_factor": 7.6,
       "pi_cycle_factor": 4.51,
       "realized_price_factor": 8.21,
       "funding_reset_factor": 7.49,
       "usdjpy": 5.234,
-      "mstr_btc_ratio": 6.295,
+      "mstr_btc_ratio": 6.348,
       "btc_futures_basis": 7.228,
       "global_m2": 7.928,
-      "ma_50w_factor": 6.339,
-      "mayer_multiple": 6.657,
+      "ma_50w_factor": 5.902,
+      "mayer_multiple": 6.755,
       "yield_curve_2s10s": 5.08,
-      "btc_drawdown_ath": 7.71,
-      "eth_btc_ratio": 5.371,
+      "btc_drawdown_ath": 8.023,
+      "eth_btc_ratio": 5.079,
       "dex_volume_total": 5.5,
       "retail_brokerage_strength": 4.753
     }
