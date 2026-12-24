@@ -1,7 +1,7 @@
 {
-  "_updated": "2026-12-24T12:29:09.367014-05:00",
+  "_updated": "2026-12-24T13:30:26.491353-05:00",
   "current_state": {
-    "score": 36,
+    "score": 35,
     "trend": "flat",
     "phase": "Panic",
     "phase_source": "editorial",
@@ -9,12 +9,12 @@
     "next_move": {
       "predicted_phase": "Panic",
       "direction": "HOLD",
-      "conviction": "medium",
-      "confidence_pct": 88.0,
-      "reasoning": "The score is in the Panic band and shows no clear movement, so HOLD is the statistically honest default.",
-      "reads_agree": "No",
-      "confirmed_if": "BTC price remains below the 50-week moving average with no significant rally in the next 7 days",
-      "invalidated_if": "BTC price surges above the 50-week moving average with a sharp increase in fear/greed index and a drop in VIX",
+      "conviction": "low",
+      "confidence_pct": 79.0,
+      "reasoning": "Only 14 of 139 (10%) 12h windows moved +/-2+ score points over the last 7 days, so despite active FLAT rule on short-term coin calls (OPEX 16h out, BTC +2.33% 24h), CVD jumping to 85, and long_short_pct_30d hitting 2, the cycle score stays a low-conviction HOLD in Panic with 0 proven/thin pattern triggers firing.",
+      "reads_agree": "Partial: fresh Analyst calls Panic/HOLD/low (confidence 0.50), while Narrative stub provides no forward call (measured-only, confidence 0.30).",
+      "confirmed_if": "Score holds within 2 points of 36 over the next 12h while Fear and Greed stays under 20, BTC remains below the 50w MA ($70,373), and OPEX drives two-way chop without breaking band edges.",
+      "invalidated_if": "OPEX unwind squeezes near-max crowded shorts (long_short_pct_30d 2) and lifts score into Anxiety (39+) with F&G reclaiming 20+ and ETF flows holding strong, or fades maxed retail noise (100/90) and drops score to 34 or lower (or breaks 32) with VIX jumping above 15.0.",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 13.5,
+      "composite": 13.8,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 13.5,
+        "current_composite": 13.8,
         "all_conditions_met": false
       }
     },
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 5.2,
+        "score": 3.4,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 13,
@@ -91,24 +91,24 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0087,
-          "funding_score": 17.4,
+          "btc_funding": 0.0056,
+          "funding_score": 11.2,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0087,
+          "funding_raw": 0.0056,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
         }
       },
       "macro": {
-        "score": 20.0,
-        "status": "weak_alignment",
+        "score": 24.0,
+        "status": "mixed",
         "metrics": {
-          "dxy_score": 7.9,
+          "dxy_score": 8.3,
           "stablecoin_score": 0,
           "stablecoin_available": true,
           "legs_used": [
@@ -117,13 +117,13 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 278221472762.0,
+          "stablecoin_level": 278244121780.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 39,
           "stablecoin_level_note": "supply $278B, 60d change -3.3% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
-          "vix_score": 50,
-          "sp500_score": 50.9,
-          "aligned_count": 1
+          "vix_score": 70,
+          "sp500_score": 50.4,
+          "aligned_count": 2
         }
       },
       "breadth": {
@@ -167,22 +167,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 15.5
+        "hours_until": 14.5
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 356.0
+        "hours_until": 355.0
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 476.0
+        "hours_until": 475.0
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 817.5
+        "hours_until": 816.5
       }
     }
   },
