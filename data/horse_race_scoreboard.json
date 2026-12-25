@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T09:38:31.057795-05:00",
+  "updated_at": "2026-12-25T10:39:49.436778-05:00",
   "current_actual": 34,
   "forecast_today": 34.0,
   "devils_today": 34.0,
@@ -8,13 +8,13 @@
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
   "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 8.7,
+  "avg_j6_residual_recent": 8.9,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
   "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 104.5,
-  "j6_today": 44.2,
-  "j6_residual_now": 10.2,
+  "cumulative_j6_residual": 106.7,
+  "j6_today": 43.6,
+  "j6_residual_now": 9.6,
   "state": "convergence",
   "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
@@ -703,10 +703,10 @@
     },
     "2026-12-26": {
       "forecast": 34.1,
-      "j6": 43.6,
+      "j6": 43.0,
       "devils": 34.17,
       "from_date": "2026-12-25",
-      "saved_at": "2026-12-25T09:38:31.050793-05:00",
+      "saved_at": "2026-12-25T10:39:49.430775-05:00",
       "j6_factor_drivers": {
         "fed_liquidity": {
           "val": 100.0,
@@ -804,17 +804,17 @@
           "weight": 2.0,
           "contrib": -48.0
         },
-        "btc_chg": {
-          "val": 69.4,
-          "signal": 19.4,
-          "weight": 2.439,
-          "contrib": 47.32
-        },
         "realized_vol_7d": {
           "val": 62.5,
           "signal": 12.5,
           "weight": 3.667,
           "contrib": 45.84
+        },
+        "btc_futures_basis": {
+          "val": 65.0,
+          "signal": 15.0,
+          "weight": 3.0,
+          "contrib": 45.0
         },
         "lth_supply": {
           "val": 58.0,
@@ -822,23 +822,11 @@
           "weight": 5.5,
           "contrib": 44.0
         },
-        "btc_futures_basis": {
-          "val": 64.0,
-          "signal": 14.0,
-          "weight": 3.0,
-          "contrib": 42.0
-        },
         "realized_price_factor": {
           "val": 84.6,
           "signal": 34.6,
           "weight": 1.2,
           "contrib": 41.52
-        },
-        "eth_funding": {
-          "val": 24.0,
-          "signal": -26.0,
-          "weight": 1.5,
-          "contrib": -39.0
         },
         "russell": {
           "val": 25.3,
@@ -852,11 +840,23 @@
           "weight": 1.164,
           "contrib": 36.9
         },
+        "eth_funding": {
+          "val": 34.6,
+          "signal": -15.4,
+          "weight": 1.5,
+          "contrib": -23.1
+        },
         "btc_funding": {
           "val": 37.5,
           "signal": -12.5,
           "weight": 1.5,
           "contrib": -18.75
+        },
+        "oil": {
+          "val": 13.3,
+          "signal": -36.7,
+          "weight": 0.5,
+          "contrib": -18.35
         }
       }
     }
