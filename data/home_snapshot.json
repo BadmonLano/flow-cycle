@@ -1,7 +1,7 @@
 {
-  "_updated": "2026-12-25T04:33:07.465627-05:00",
+  "_updated": "2026-12-25T05:34:26.375772-05:00",
   "current_state": {
-    "score": 33,
+    "score": 34,
     "trend": "flat",
     "phase": "Panic",
     "phase_source": "editorial",
@@ -10,11 +10,11 @@
       "predicted_phase": "Panic",
       "direction": "HOLD",
       "conviction": "low",
-      "confidence_pct": 88.0,
-      "reasoning": "Score 33 is coiled (86% flat 12h base rate, 20/139 windows moved 2+ pts) 3h ahead of Deribit monthly OPEX with FLAT rule active, so conflicting negative-funding squeeze fuel and rising exchange_netflow warrant HOLD at Panic until spot feed recovery and expiry clearing prove a breaker.",
-      "reads_agree": "Split on framing and confidence (Analyst 0.46 APPROACHING/Panic/HOLD/low on fresh relay; Narrative 0.30 measured-only Panic with no forward call), while embedded stale snippet still points at Depression/HOLD/medium.",
-      "confirmed_if": "Score stays within 2 pts of 33 over the next 12h once BTC spot feed restores, Fear and Greed holds under 20, BTC remains below the 50w MA ($70,397), and OPEX clears as two-way chop.",
-      "invalidated_if": "Post-OPEX selling pushes score 2+ pts down to 31 or lower into Panic with VIX above 15.5 and exchange_netflow holding above 60, or a short squeeze (long_short_pct_30d 2, negative funding) lifts score 2+ pts to 35+ with Fear and Greed above 20 and exchange_netflow back under 45.",
+      "confidence_pct": 79.0,
+      "reasoning": "Score 33 stayed coiled across 5 sweeps (86% flat 12h base rate, 20/140 windows moved 2+ pts) immediately after OPEX cleared, so conflicting post-expiry squeeze fuel (CVD 98, short rank 2, ETH funding -0.0047%) and lingering fear (F&G 15, retail sentiment 92) justify HOLD at Panic until a confirmed score break.",
+      "reads_agree": "Split on framing and confidence (Analyst 0.48 APPROACHING/Panic/HOLD/low on fresh relay; Narrative 0.30 measured-only Panic with no forward call), while embedded stale snippet still lists Depression/HOLD/medium.",
+      "confirmed_if": "Score stays within 2 pts of 33 over the next 12h while post-OPEX volatility calms, Fear and Greed holds under 20, and BTC remains below the 50w MA ($70,406).",
+      "invalidated_if": "Post-OPEX squeeze momentum (CVD 98, short rank 2) sustains BTC above $50,000 and lifts score 2+ pts to 35+ with Fear and Greed above 20, or rejection flips BTC funding negative again and drives score 2+ pts down to 31 or lower into Panic with VIX above 15.5.",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 13.6,
+      "composite": 13.8,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 13.6,
+        "current_composite": 13.8,
         "all_conditions_met": false
       }
     },
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 0.4,
+        "score": 1.7,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 15,
@@ -91,14 +91,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0007,
-          "funding_score": 1.4,
+          "btc_funding": 0.0029,
+          "funding_score": 5.8,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0007,
+          "funding_raw": 0.0029,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -117,7 +117,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 278778945212.0,
+          "stablecoin_level": 278784332311.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 40,
           "stablecoin_level_note": "supply $279B, 60d change -3.1% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -166,22 +166,22 @@
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 340.0
+        "hours_until": 338.9
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 460.0
+        "hours_until": 458.9
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 801.5
+        "hours_until": 800.4
       },
       "OPEX": {
         "when_et": "Fri Jan 29 04:00 AM ET",
         "iso": "2027-01-29T04:00:00-05:00",
-        "hours_until": 839.5
+        "hours_until": 838.4
       }
     }
   },
