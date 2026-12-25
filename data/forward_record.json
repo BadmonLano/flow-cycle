@@ -1,26 +1,26 @@
 {
-  "_updated": "2026-12-25T08:37:07.781203-05:00",
+  "_updated": "2026-12-25T09:38:31.135752-05:00",
   "_doctrine": "Read forward-prediction record. DIRECTION = did up/down/hold call match the 12h score move (2pt noise band). TRANSITION = when a rung CHANGE was predicted, did that exact rung get reached (harder, graded separately). Misses carry an autopsy naming which live signal misled. The SITE shows the 7-day rolling rate (what to trust now); full history is stored + all-time rates kept. Rides into the trading packets so editorial reasons against the reads' actual forward track record.",
   "open": [
     {
-      "made_at": "2026-12-24T21:18:15.008329-05:00",
+      "made_at": "2026-12-25T09:38:31.151727-05:00",
       "score_at_call": 34,
       "phase_at_call": "Denial",
       "phase_source_at_call": "score_band_fallback",
       "predicted_phase": "Panic",
       "direction": "HOLD",
       "conviction": "low",
-      "reasoning": "Only 16 of 140 (11%) 12h windows moved +/-2+ score points over the last 7 days, so even at score 33 (2 pts above Panic) with velocity collapsing to 6 and funding cooling to 0.0018%, offsetting squeeze cushions (CVD 81, short rank 4, VIX 14.82) keep the cycle score a low-conviction HOLD in Panic into a size-only OPEX (9h out).",
-      "confirmed_if": "Score holds within 2 points of 33 over the next 12h while Fear and Greed remains below 20, BTC stays under the 50w MA ($70,373), and OPEX resolves as two-way chop.",
-      "invalidated_if": "OPEX unwind pushes score to 31 or lower (into Panic) with negative funding spreading beyond SOL (-0.0010%) and VIX jumping above 15.5, or squeezes crowded shorts (rank 4) to lift score to 35+ with F&G clearing 20 and exchange_netflow dropping below 45.",
+      "reasoning": "Score 34 stayed flat across 3 sweeps since 5:33 AM ET inside an 86% coiled 12h base rate (20/141 windows moved 2+ pts) with 0 PROVEN and 0 THIN flags, so HOLD at Panic remains the honest call until the +$281.71M ETF surge either breaks the score up to 36+ or post-OPEX fade pulls it down to 31 or lower.",
+      "confirmed_if": "Score stays within 2 points of 34 over the next 12h as post-OPEX range volatility calms toward 0.6x normal, Fear and Greed holds under 20, and BTC remains below the 200d MA ($68,239) and 50w MA ($70,416).",
+      "invalidated_if": "Squeeze follow-through from +$281.71M ETF inflows, long_short_pct_30d 1, and CVD 98 lifts the score 2+ points to 36+ (toward Anxiety 39+) with Fear and Greed above 20 and exchange_netflow below 45, or post-OPEX rejection flips BTC funding negative and drives score 2+ points down to 31 or lower (into Panic) with VIX above 15.5.",
       "signals_at_call": {
         "fear_greed": 15,
-        "btc_funding": 0.0027,
+        "btc_funding": 0.0023,
         "mvrv_zscore": -0.1304,
         "net_liquidity_chg_4w": 75163.0,
-        "btc_dom": 54.45516448854346,
-        "etf_net_total_musd": 19.82,
-        "etf_flows_score": 44,
+        "btc_dom": null,
+        "etf_net_total_musd": 281.71,
+        "etf_flows_score": 55,
         "vix": 14.82
       }
     }
@@ -630,12 +630,52 @@
       "forward_path_class": "clean_hit",
       "score_travel": 2.0,
       "honest_coil": false
+    },
+    {
+      "made_at": "2026-12-24T21:18:15.008329-05:00",
+      "score_at_call": 34,
+      "phase_at_call": "Denial",
+      "phase_source_at_call": "score_band_fallback",
+      "predicted_phase": "Panic",
+      "direction": "HOLD",
+      "conviction": "low",
+      "reasoning": "Only 16 of 140 (11%) 12h windows moved +/-2+ score points over the last 7 days, so even at score 33 (2 pts above Panic) with velocity collapsing to 6 and funding cooling to 0.0018%, offsetting squeeze cushions (CVD 81, short rank 4, VIX 14.82) keep the cycle score a low-conviction HOLD in Panic into a size-only OPEX (9h out).",
+      "confirmed_if": "Score holds within 2 points of 33 over the next 12h while Fear and Greed remains below 20, BTC stays under the 50w MA ($70,373), and OPEX resolves as two-way chop.",
+      "invalidated_if": "OPEX unwind pushes score to 31 or lower (into Panic) with negative funding spreading beyond SOL (-0.0010%) and VIX jumping above 15.5, or squeezes crowded shorts (rank 4) to lift score to 35+ with F&G clearing 20 and exchange_netflow dropping below 45.",
+      "signals_at_call": {
+        "fear_greed": 15,
+        "btc_funding": 0.0027,
+        "mvrv_zscore": -0.1304,
+        "net_liquidity_chg_4w": 75163.0,
+        "btc_dom": 54.45516448854346,
+        "etf_net_total_musd": 19.82,
+        "etf_flows_score": 44,
+        "vix": 14.82
+      },
+      "graded_at": "2026-12-25T09:38:31.135752-05:00",
+      "score_at_horizon": 34.0,
+      "score_at_grade": 34,
+      "score_delta": 0.0,
+      "score_at_call_robust": 34.0,
+      "factor_moves": [],
+      "realized_dir": "HOLD",
+      "realized_phase": "Denial",
+      "realized_phase_source": "score_band_fallback",
+      "direction_hit": true,
+      "contradicted_by_prose": false,
+      "contradiction_note": null,
+      "transition_predicted": false,
+      "transition_hit": null,
+      "autopsy": "",
+      "forward_path_class": "clean_hit",
+      "score_travel": 0.0,
+      "honest_coil": false
     }
   ],
   "tally": {
     "direction": {
-      "hit": 15,
-      "total": 15
+      "hit": 16,
+      "total": 16
     },
     "transition": {
       "hit": 0,
@@ -643,20 +683,20 @@
     }
   },
   "direction_hit_rate_pct": 100.0,
-  "direction_record": "15/15",
+  "direction_record": "16/16",
   "transition_hit_rate_pct": null,
   "transition_record": "0/0",
   "direction_hit_rate_7d_pct": 100.0,
-  "direction_record_7d": "13/13",
+  "direction_record_7d": "14/14",
   "transition_hit_rate_7d_pct": null,
   "transition_record_7d": "0/0",
   "splits_7d": {
-    "hold_record": "13/13",
+    "hold_record": "14/14",
     "move_record": "0/0",
     "when_they_said_move_it_moved_pct": null,
     "mover_windows_7d": 0,
-    "windows_7d": 13,
-    "regime_note": "score actually moved in 0 of 13 graded windows this week - a coil; HOLD is the honest default and a directional call is a breaker claim"
+    "windows_7d": 14,
+    "regime_note": "score actually moved in 0 of 14 graded windows this week - a coil; HOLD is the honest default and a directional call is a breaker claim"
   },
   "superseded": [],
   "superseded_tally": {
