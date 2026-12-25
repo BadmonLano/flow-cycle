@@ -1,7 +1,7 @@
 {
-  "_updated": "2026-12-24T22:19:45.656778-05:00",
+  "_updated": "2026-12-24T23:20:47.842341-05:00",
   "current_state": {
-    "score": 34,
+    "score": 33,
     "trend": "flat",
     "phase": "Panic",
     "phase_source": "editorial",
@@ -9,12 +9,12 @@
     "next_move": {
       "predicted_phase": "Panic",
       "direction": "HOLD",
-      "conviction": "medium",
-      "confidence_pct": 88.0,
-      "reasoning": "The market remains in a coil with no clear directional breakout, and the score is stable within the Panic band.",
-      "reads_agree": "No",
-      "confirmed_if": "Sustained stablecoin growth and VIX decline",
-      "invalidated_if": "Sharp increase in DXY weakness and fear/greed index",
+      "conviction": "low",
+      "confidence_pct": 79.0,
+      "reasoning": "Over the last 7 days 18 of 139 (13%) 12h windows moved +/-2+ score points (87% coil rate), and score 34 stayed flat across 5 sweeps despite BTC jumping to $49,266, so colliding squeeze fuel and 4 THIN high-vol flags into a size-only OPEX (6h out) keep the cycle score a low-conviction HOLD in Panic.",
+      "reads_agree": "Partial: fresh Analyst calls Panic/HOLD/low (confidence 0.48), while Narrative stub provides no forward call (measured-only, confidence 0.30).",
+      "confirmed_if": "Score stays within 2 points of 34 over the next 12h while Fear and Greed remains below 20, BTC holds under the 50w MA ($70,397), and OPEX clears as two-way volatility.",
+      "invalidated_if": "Post-OPEX unwind fades the $49.3k jump and retail noise (98/95) to push score to 31 or lower (into Panic) with VIX above 15.5 and negative funding, or squeezes crowded shorts (rank 2) to lift score to 36+ with F&G above 20 and exchange_netflow under 45.",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 12.4,
+      "composite": 12.6,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 12.4,
+        "current_composite": 12.6,
         "all_conditions_met": false
       }
     },
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 1.3,
+        "score": 0.7,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 15,
@@ -91,14 +91,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0022,
-          "funding_score": 4.4,
+          "btc_funding": 0.0011,
+          "funding_score": 2.2,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0022,
+          "funding_raw": 0.0011,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -117,7 +117,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 278786024661.0,
+          "stablecoin_level": 278796576970.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 39,
           "stablecoin_level_note": "supply $279B, 60d change -3.1% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -127,19 +127,19 @@
         }
       },
       "breadth": {
-        "score": 57.1,
+        "score": 59.0,
         "status": "alts_outperforming",
         "partial": false,
-        "label": null,
+        "label": "Alt strength high, dominance 5d lag",
         "metrics": {
           "eth_btc_score": 81.9,
           "sol_btc_score": 45.9,
-          "btc_dom_score": 33.3,
+          "btc_dom_score": 40.7,
           "btc_dom_available": true,
-          "btc_dom_source": "live",
-          "btc_dom_age_days": 0,
-          "btc_dom_value": 54.46,
-          "score_before_partial_cap": 57.1,
+          "btc_dom_source": "carried",
+          "btc_dom_age_days": 5,
+          "btc_dom_value": 53.22,
+          "score_before_partial_cap": 59.0,
           "legs_used": [
             "eth_btc",
             "sol_btc",
@@ -167,22 +167,22 @@
       "OPEX": {
         "when_et": "Fri Dec 25 04:00 AM ET",
         "iso": "2026-12-25T04:00:00-05:00",
-        "hours_until": 5.7
+        "hours_until": 4.7
       },
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 346.2
+        "hours_until": 345.2
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 466.2
+        "hours_until": 465.2
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 807.7
+        "hours_until": 806.7
       }
     }
   },
