@@ -1,31 +1,31 @@
 {
-  "_updated": "2026-12-25T07:36:01.555037-05:00",
+  "_updated": "2026-12-25T08:36:55.388445-05:00",
   "upcoming": {
     "NFP": {
       "when_et": "Fri Jan 08 08:30 AM ET",
       "iso": "2027-01-08T08:30:00-05:00",
-      "hours_until": 336.9
+      "hours_until": 335.9
     },
     "CPI": {
       "when_et": "Wed Jan 13 08:30 AM ET",
       "iso": "2027-01-13T08:30:00-05:00",
-      "hours_until": 456.9
+      "hours_until": 455.9
     },
     "FOMC": {
       "when_et": "Wed Jan 27 02:00 PM ET",
       "iso": "2027-01-27T14:00:00-05:00",
-      "hours_until": 798.4
+      "hours_until": 797.4
     },
     "OPEX": {
       "when_et": "Fri Jan 29 04:00 AM ET",
       "iso": "2027-01-29T04:00:00-05:00",
-      "hours_until": 836.4
+      "hours_until": 835.4
     }
   },
   "recent_24h": {
     "OPEX": {
       "when_et": "Fri Dec 25 04:00 AM ET",
-      "hours_since": 3.6
+      "hours_since": 4.6
     }
   },
   "btc_24h_move_pct": 4.55,
@@ -222,7 +222,7 @@
       "name": "BTC monthly options expiry (Deribit)",
       "iso": "2026-12-25T04:00:00-05:00",
       "released_et": "Fri Dec 25 04:00 AM ET",
-      "hours_since": 3.6,
+      "hours_since": 4.6,
       "backtest": "Size only (2019-2026, n=94): the next 4h range is about 1.3x normal, then calmer than normal over 3 days (0.6x). No direction claim: the up rate flipped between 2019-2022 and 2023-2026.",
       "range_vs_normal": null,
       "status": "released",
@@ -240,59 +240,12 @@
       "btc_at_release": 50040.47,
       "btc_reaction_pct": {
         "1h": 0.6,
-        "4h": null,
+        "4h": 0.41,
         "24h": null
       },
       "source": "Deribit expiry rule",
       "source_url": null,
       "text": "BTC monthly options expiry passed (Fri Dec 25 2026 04:00 AM ET). No number; BTC reaction tracked.",
-      "lean_tag": null
-    },
-    {
-      "id": "GDP_2026-12-23",
-      "kind": "GDP",
-      "name": "GDP",
-      "iso": "2026-12-23T08:30:00-05:00",
-      "released_et": "Wed Dec 23 08:30 AM ET",
-      "hours_since": 47.1,
-      "backtest": "Size flag (2019-2026, n=66): quieter than a normal morning (0.7x at 4h). No size or direction signal.",
-      "range_vs_normal": null,
-      "status": "awaiting_number",
-      "text": "GDP was due Wed Dec 23 08:30 AM ET; the number is not recorded yet (retrying)."
-    },
-    {
-      "id": "PCE_2026-12-23",
-      "kind": "PCE",
-      "name": "PCE inflation (personal income & outlays)",
-      "iso": "2026-12-23T08:30:00-05:00",
-      "released_et": "Wed Dec 23 08:30 AM ET",
-      "hours_since": 47.1,
-      "backtest": "Size flag (2019-2026, n=77): about normal size (1.1x at 4h, 1.2x at 24h). No size or direction signal.",
-      "range_vs_normal": null,
-      "status": "released",
-      "period": "November 2026",
-      "actual": 0.1,
-      "unit": "% m/m",
-      "prior": 0.5,
-      "prior_revised": null,
-      "change": -0.4,
-      "change_vs_revised_prior": null,
-      "surprise_vs_prior": "cooler",
-      "surprise_vs_revised_prior": null,
-      "consensus": null,
-      "extra": {
-        "core_mom": 0.2,
-        "yoy": 3.8
-      },
-      "btc_at_release": 47252.32,
-      "btc_reaction_pct": {
-        "1h": -1.2,
-        "4h": -0.81,
-        "24h": 2.83
-      },
-      "source": "BEA",
-      "source_url": "https://www.bea.gov/news/2026/personal-income-and-outlays-november-2026",
-      "text": "PCE inflation (personal income & outlays) for November 2026: 0.1% m/m, prior 0.5% as printed. Cooler than the prior print.",
       "lean_tag": null
     }
   ],
@@ -304,7 +257,7 @@
     "dynamic": true,
     "last_success_iso": "2026-12-25T07:35:26.201620-05:00",
     "last_attempt_iso": "2026-12-25T07:35:26.201620-05:00",
-    "age_h": 0.0,
+    "age_h": 1.0,
     "stale": false,
     "sources": {
       "fed_fomc": {
@@ -376,7 +329,25 @@
       }
     }
   },
-  "upcoming_events": [],
+  "upcoming_events": [
+    {
+      "kind": "NFP",
+      "name": "Jobs report (NFP)",
+      "tier": "high",
+      "iso": "2027-01-08T08:30:00-05:00",
+      "date_et": "2027-01-08",
+      "time_et": "8:30 AM ET",
+      "when_et": "Fri Jan 08 08:30 AM ET",
+      "hours_until": 335.9,
+      "source": "official",
+      "source_name": "BLS",
+      "detail": "Reference month December 2026",
+      "backtest": "Size flag (2019-2026, n=91): expect a bigger first hour, about 1.84x a normal hour, direction unknown. Normal size by 4h.",
+      "range_vs_normal": {
+        "1h": 1.84
+      }
+    }
+  ],
   "upcoming_events_days": 14,
   "packet_window_h": 48.0,
   "_rule": "Signal only - never sizes, opens or closes a trade"
