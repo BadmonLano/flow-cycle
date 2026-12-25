@@ -6623,9 +6623,9 @@ async function fetchDataGaps() {
                             g.priority === 'MEDIUM' ? '#f5c518' : '#a0aec0';
       return `
         <div style="margin-bottom:10px; padding:8px 10px; background:rgba(255,255,255,0.02); border-left:2px solid ${priorityColor};">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-            <span style="font-family:'Space Mono',monospace; font-size:0.85em; color:${priorityColor};">${g.name}</span>
-            <span style="font-size:0.6em; color:${priorityColor}; letter-spacing:0.1em;">${g.priority}</span>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:4px;">
+            <span style="font-family:'Space Mono',monospace; font-size:0.85em; color:${priorityColor}; min-width:0; overflow-wrap:anywhere; word-break:break-word;">${g.name}</span>
+            <span style="font-size:0.6em; color:${priorityColor}; letter-spacing:0.1em; flex-shrink:0; white-space:nowrap;">${g.priority}</span>
           </div>
           <div style="font-size:0.78em; color:#cbd5e0; line-height:1.4; margin-bottom:4px;">${g.description}</div>
           <div style="font-size:0.7em; color:#a0aec0; font-style:italic;">need: ${g.data_source_needed}</div>
