@@ -1730,15 +1730,15 @@
         Awaiting invariants...
       </div>
       <div style="margin-top:12px;">
-        <div style="font-size:0.58em; color:#ff4d6a; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Top Invariants</div>
+        <div style="font-size:0.58em; color:#ff4d6a; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Major Bull Tops (3/4)</div>
         <div id="invariantsTopList"></div>
       </div>
       <div style="margin-top:12px;">
-        <div style="font-size:0.58em; color:#00e5a0; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Bottom Invariants (Regime Mirror)</div>
+        <div style="font-size:0.58em; color:#00e5a0; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px;">Bottoms (3/4)</div>
         <div id="invariantsBotList"></div>
       </div>
       <details id="invariantsDetails" style="margin-top:10px; font-size:0.68em; color:var(--muted);">
-        <summary style="cursor:pointer; user-select:none; color:#94a3b8;">Method &amp; pool details</summary>
+        <summary style="cursor:pointer; user-select:none; color:#94a3b8;">Calibration &amp; method details</summary>
         <div id="invariantsMethod" style="margin-top:6px; padding:7px 9px; background:rgba(255,255,255,0.02); border-left:2px solid var(--grid); line-height:1.55;"></div>
       </details>
     </div>
@@ -6228,8 +6228,14 @@ const _INV_LABELS = {
   etf_flows: 'ETF Flows',
   fear_greed: 'Fear & Greed',
   funding: 'Funding Rate',
+  btc_funding: 'BTC Funding',
   btc_dom_fade: 'BTC Dom Fade',
   ma_200w_factor: '200W MA Floor',
+  ma200w_ratio: '200W MA Ratio',
+  ma50r: '50D MA Ratio',
+  mayer_multiple: 'Mayer Multiple',
+  rsi14: 'RSI-14',
+  pct_hi90: '90D High Ratio',
   ma_50w_factor: '50W MA Floor',
   pi_cycle_factor: 'Pi Cycle',
   gold_strength: 'Gold Strength',
@@ -6247,7 +6253,17 @@ function _invHumanName(key) {
   return String(key).replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 }
 
-function _invDist(inv) {
+function _invDist(inv, side) {
+  const fireColor = side === 'top' ? '#ff4d6a' : '#00e5a0';
+  if (inv.rule_type === 'one_sided') {
+    if (inv.firing_now) return '<span style="color:' + fireColor + ';font-weight:600;">Firing</span>';
+    if (inv.current == null) return 'No data';
+    const d = inv.distance_from_threshold;
+    if (d == null) return 'Quiet';
+    const dir = inv.operator === '<=' ? 'above' : 'below';
+    const unit = inv.unit || '';
+    return d + unit + ' ' + dir;
+  }
   if (inv.firing_now) return '<span style="color:#00e5a0;font-weight:600;">In range</span>';
   const d = inv.distance_from_range_edge;
   if (d == null) return 'No data';
@@ -6268,15 +6284,22 @@ function _invRowHtml(inv, side, isProvisional) {
     : 'rgba(255,255,255,0.02)';
   const border = inv.firing_now ? accent : '#2d3748';
   const labelColor = isProvisional ? '#94a3b8' : (inv.firing_now ? accent : '#cbd5e0');
-  const rngTxt = Array.isArray(inv.range) && inv.range.length === 2
-    ? (inv.range[0] + '-' + inv.range[1])
-    : (inv.mean != null ? String(inv.mean) : '--');
-  const curTxt = inv.current ?? '--';
+  const unit = inv.unit || '';
+  const curTxt = inv.current != null ? (inv.current + unit) : '--';
+  let ruleTxt = '';
+  if (inv.rule_type === 'one_sided' && inv.operator && inv.threshold != null) {
+    ruleTxt = _escapeHtml(inv.operator + ' ' + inv.threshold + unit);
+  } else {
+    const rngTxt = Array.isArray(inv.range) && inv.range.length === 2
+      ? (inv.range[0] + '-' + inv.range[1])
+      : (inv.mean != null ? String(inv.mean) : '--');
+    ruleTxt = 'range ' + _escapeHtml(rngTxt);
+  }
   const nCount = inv.sample_count || (inv.fingerprint_values || []).length;
   const provTag = isProvisional ? ' <span style="font-size:0.82em;color:#94a3b8;opacity:0.85;">(provisional, n=' + nCount + ')</span>' : '';
   return '<div class="inv-row" style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 8px; margin-bottom:4px; background:' + bg + '; border-left:2px solid ' + border + '; opacity:' + (isProvisional ? '0.78' : '1') + ';">'
-    + '<span style="font-family:\'Space Mono\',monospace; font-size:0.78em; color:' + labelColor + '; flex-shrink:0;">' + _escapeHtml(_invHumanName(inv.factor)) + provTag + '</span>'
-    + '<span style="font-size:0.74em; color:#cbd5e0; text-align:right; min-width:0; overflow-wrap:anywhere;">' + curTxt + ' &middot; range ' + rngTxt + ' &middot; ' + _invDist(inv) + '</span>'
+    + '<span style="font-family:\'Space Mono\',monospace; font-size:0.78em; color:' + labelColor + '; flex-shrink:0;">' + _escapeHtml(inv.label || _invHumanName(inv.factor)) + provTag + '</span>'
+    + '<span style="font-size:0.74em; color:#cbd5e0; text-align:right; min-width:0; overflow-wrap:anywhere;">' + _escapeHtml(curTxt) + ' &middot; ' + ruleTxt + ' &middot; ' + _invDist(inv, side) + '</span>'
     + '</div>';
 }
 
@@ -6352,11 +6375,22 @@ async function fetchInvariants() {
       const pt = sy.price_trigger || {};
       const stLabel = pt.status ? (pt.status.charAt(0).toUpperCase() + pt.status.slice(1)) : 'Quiet';
       syncEl.style.borderLeftColor = toneColor;
+      const calBot = (data.calibrated_one_sided && data.calibrated_one_sided.bottom) || null;
+      const tags = [];
+      if (calBot) {
+        tags.push('<span style="padding:1px 6px; border-radius:3px; font-size:0.84em; background:'
+          + (calBot.floor_gate_active ? 'rgba(0,229,160,0.14); color:#00e5a0;' : 'rgba(255,255,255,0.05); color:#94a3b8;')
+          + '">Floor gate ' + (calBot.floor_gate_count ?? 0) + '/' + (calBot.floor_gate_total ?? 2) + '</span>');
+        tags.push('<span style="padding:1px 6px; border-radius:3px; font-size:0.84em; background:'
+          + (calBot.capitulation_4of4 ? 'rgba(0,229,160,0.22); color:#00e5a0; font-weight:600;' : 'rgba(255,255,255,0.05); color:#94a3b8;')
+          + '">Capitulation 4/4: ' + (calBot.capitulation_4of4 ? 'ON' : 'off') + '</span>');
+      }
       syncEl.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">'
         + '<span style="font-weight:700; color:' + toneColor + ';">' + _escapeHtml(sy.combined_label) + '</span>'
         + '<span style="font-size:0.88em; color:var(--muted);">Peak Confirm: ' + _escapeHtml(stLabel) + ' (' + (pt.heat_count ?? 0) + '/' + (pt.heat_total ?? 6) + ' heat)</span>'
         + '</div>'
-        + '<div style="margin-top:2px; font-size:0.9em; color:#cbd5e0; opacity:0.88;">' + _escapeHtml(sy.combined_detail || '') + '</div>';
+        + '<div style="margin-top:2px; font-size:0.9em; color:#cbd5e0; opacity:0.88;">' + _escapeHtml(sy.combined_detail || '') + '</div>'
+        + (tags.length ? '<div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;">' + tags.join('') + '</div>' : '');
       syncEl.style.display = 'block';
     }
 
@@ -6371,22 +6405,25 @@ async function fetchInvariants() {
     }
     document.getElementById('invariantsInterpretation').textContent = _interp;
 
+    const cal = data.calibrated_one_sided || null;
     const mEl = document.getElementById('invariantsMethod');
     if (mEl) {
       const meth = [];
-      if (data.firing_rule) meth.push('<div><b>Rule:</b> ' + _escapeHtml(data.firing_rule) + '</div>');
-      const tpb = data.top_pool_breakdown || {};
-      const pm = data.pool_mix || {};
-      if (tpb.fingerprinted_top_total || pm.top_total) {
-        const maj = tpb.major_bull_tops ?? pm.cycle_top ?? 0;
-        const inter = tpb.intermediate_tops ?? pm.intermediate_top ?? 0;
-        const p15 = tpb.confirmed_cycle_peaks_15 ?? 15;
-        meth.push('<div><b>Top pool:</b> ' + maj + ' major bull tops, ' + inter + ' intermediate tops (' + p15 + ' confirmed cycle peaks tracked by Peak Confirm).</div>');
-      }
-      const exList = data.excluded_invariants || [];
-      if (exList.length) {
-        const exNames = [...new Set(exList.map(x => _invHumanName(x.factor)))].join(', ');
-        meth.push('<div><b>Filtered out (always-on / non-discriminating):</b> ' + _escapeHtml(exNames) + '</div>');
+      if (cal && cal.bottom && cal.top) {
+        const cb = cal.bottom;
+        const ct = cal.top;
+        meth.push('<div><b>Bottoms (3/4):</b> ' + _escapeHtml(cb.loo_recall) + ' LOO &middot; ' + cb.day_fp_pct + '% day FP &middot; ' + cb.ep_per_yr + '/yr &middot; +' + cb.median_lead_days + 'd median lead</div>');
+        if (cb.floor_gate_stats && cb.capitulation_stats) {
+          meth.push('<div><b>Bottom sub-gates:</b> Floor gate 2/2 (' + cb.floor_gate_stats.loo_recall + ' LOO, ' + cb.floor_gate_stats.day_fp_pct + '% FP) &middot; Capitulation 4/4 (' + cb.capitulation_stats.day_fp_pct + '% FP)</div>');
+        }
+        meth.push('<div><b>Major Bull Tops (3/4):</b> ' + _escapeHtml(ct.loo_recall) + ' LOO &middot; ' + ct.day_fp_pct + '% day FP &middot; ' + ct.ep_per_yr + '/yr &middot; +' + ct.median_lead_days + 'd median lead &middot; Peak Confirm covers all 15 peaks</div>');
+        const sh = cal.short_history_excluded || [];
+        if (sh.length) {
+          const shTxt = sh.map(x => _escapeHtml(x.label || _invHumanName(x.factor)) + ' (' + _escapeHtml(x.coverage || 'short') + (x.current != null ? ', live ' + x.current : '') + ')').join(', ');
+          meth.push('<div><b>Short history (excluded from LOO):</b> ' + shTxt + '</div>');
+        }
+      } else if (data.firing_rule) {
+        meth.push('<div><b>Rule:</b> ' + _escapeHtml(data.firing_rule) + '</div>');
       }
       const fc = (typeof FORECAST_CURVE !== 'undefined' && FORECAST_CURVE) || {};
       if (fc.invariant_confidence_mult != null) {
@@ -6411,18 +6448,18 @@ async function fetchInvariants() {
       jEl.style.display = 'block';
     }
 
-    const topInvs = data.confirmed_top_invariants || [];
-    const provTop = data.provisional_top_invariants || [];
-    const botInvs = data.confirmed_bottom_invariants || [];
-    const provBot = data.provisional_bottom_invariants || [];
+    const topInvs = (cal && cal.top && cal.top.factors) || data.confirmed_top_invariants || [];
+    const provTop = cal ? [] : (data.provisional_top_invariants || []);
+    const botInvs = (cal && cal.bottom && cal.bottom.factors) || data.confirmed_bottom_invariants || [];
+    const provBot = cal ? [] : (data.provisional_bottom_invariants || []);
 
     document.getElementById('invariantsTopList').innerHTML = (topInvs.length === 0 && provTop.length === 0)
-      ? '<div style="font-size:0.78em; color:#a0aec0; padding:6px;">No confirmed top invariants yet.</div>'
+      ? '<div style="font-size:0.78em; color:#a0aec0; padding:6px;">No top thresholds loaded.</div>'
       : topInvs.map(inv => _invRowHtml(inv, 'top', false)).join('')
         + provTop.map(inv => _invRowHtml(inv, 'top', true)).join('');
 
     document.getElementById('invariantsBotList').innerHTML = (botInvs.length === 0 && provBot.length === 0)
-      ? '<div style="font-size:0.78em; color:#a0aec0; padding:6px;">No confirmed bottom invariants yet.</div>'
+      ? '<div style="font-size:0.78em; color:#a0aec0; padding:6px;">No bottom thresholds loaded.</div>'
       : botInvs.map(inv => _invRowHtml(inv, 'bottom', false)).join('')
         + provBot.map(inv => _invRowHtml(inv, 'bottom', true)).join('');
   } catch(e) { console.log('invariants fetch failed', e); }
