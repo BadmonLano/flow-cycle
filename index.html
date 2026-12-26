@@ -1789,23 +1789,26 @@
       </div>
     </div>
 
-    <!-- FED NET LIQUIDITY (WALCL − TGA − RRP) - regime tilt, signal = 4w change -->
+    <!-- FED NET LIQUIDITY (Wed-aligned WALCL - WDTGAL - RRPONTSYD) -->
     <div class="card">
-      <div class="card-label">Fed Net Liquidity · WALCL − TGA − RRP</div>
-      <div style="display:flex;align-items:baseline;gap:12px;margin:4px 0 10px;">
-        <div id="netLiqRegime" style="font-size:1.4rem;font-weight:700;letter-spacing:1px;">--</div>
-        <div id="netLiqChg" style="font-size:1rem;font-weight:600;">--</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+        <div class="card-label" style="margin:0;">Fed Net Liquidity</div>
+        <span id="netLiqAsOf" style="font-size:0.7rem;color:var(--muted);background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap;">--</span>
+      </div>
+      <div style="display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:4px 0 10px;">
+        <div id="netLiqRegime" style="font-size:1.4rem;font-weight:700;letter-spacing:1px;white-space:nowrap;">--</div>
+        <div id="netLiqChg" style="font-size:0.95rem;font-weight:600;white-space:nowrap;">--</div>
       </div>
       <div class="indicators-grid">
         <div class="ind-tile"><div class="ind-label">Net Liquidity</div><div class="ind-val" id="netLiq">--</div><div class="ind-sub">Trillions</div></div>
-        <div class="ind-tile"><div class="ind-label">4-Week Δ</div><div class="ind-val" id="netLiq4w">--</div><div class="ind-sub">The signal</div></div>
-        <div class="ind-tile"><div class="ind-label">Fed Sheet</div><div class="ind-val" id="walclBn">--</div><div class="ind-sub">WALCL</div></div>
-        <div class="ind-tile"><div class="ind-label">TGA</div><div class="ind-val" id="tgaBn">--</div><div class="ind-sub">Treasury cash</div></div>
-        <div class="ind-tile"><div class="ind-label">Reverse Repo</div><div class="ind-val" id="rrpBn">--</div><div class="ind-sub">RRP drain</div></div>
-        <div class="ind-tile"><div class="ind-label">J6 Factor</div><div class="ind-val" id="fedLiqFactor">--</div><div class="ind-sub">0–100</div></div>
+        <div class="ind-tile"><div class="ind-label">4-Week Change</div><div class="ind-val" id="netLiq4w">--</div><div class="ind-sub">The signal</div></div>
+        <div class="ind-tile"><div class="ind-label">Fed Balance Sheet</div><div class="ind-val" id="walclBn">--</div><div class="ind-sub">Assets</div></div>
+        <div class="ind-tile"><div class="ind-label">Treasury Cash (TGA)</div><div class="ind-val" id="tgaBn">--</div><div class="ind-sub">Wed level</div></div>
+        <div class="ind-tile"><div class="ind-label">Reverse Repo</div><div class="ind-val" id="rrpBn">--</div><div class="ind-sub">Overnight RRP</div></div>
+        <div class="ind-tile"><div class="ind-label">Liquidity Score</div><div class="ind-val" id="fedLiqFactor">--</div><div class="ind-sub">0-100</div></div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Expanding = risk-on tailwind · Draining = headwind. The level is huge and slow; the <b>4-week change</b> is what tilts the regime. Updates weekly (Thu, Fed H.4.1).
+        Expanding adds tailwind; draining adds headwind. Updated weekly from Thursday Fed H.4.1 data.
       </div>
     </div>
 
@@ -4090,9 +4093,25 @@ async function fetchMacro() {
         }
       }
       const c = data.net_liquidity_components || {};
+      const asOf = data.net_liquidity_as_of || c.as_of;
+      const asOfEl = document.getElementById('netLiqAsOf');
+      if (asOfEl) {
+        if (asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
+          const dt = new Date(asOf + 'T12:00:00Z');
+          const fmtDate = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '');
+          asOfEl.textContent = 'As of ' + fmtDate;
+          asOfEl.style.display = '';
+        } else {
+          asOfEl.style.display = 'none';
+        }
+      }
       if (c.walcl_bn != null) document.getElementById('walclBn').textContent = '$' + (c.walcl_bn / 1000).toFixed(2) + 'T';
       if (c.tga_bn != null)   document.getElementById('tgaBn').textContent   = '$' + c.tga_bn.toFixed(0) + 'B';
-      if (c.rrp_bn != null)   document.getElementById('rrpBn').textContent   = '$' + c.rrp_bn.toFixed(0) + 'B';
+      if (c.rrp_bn != null) {
+        const rrpVal = Number(c.rrp_bn);
+        const rrpFmt = Math.abs(rrpVal) < 10 ? rrpVal.toFixed(2) : (Math.abs(rrpVal) < 100 ? rrpVal.toFixed(1) : rrpVal.toFixed(0));
+        document.getElementById('rrpBn').textContent = '$' + rrpFmt + 'B';
+      }
       if (data.fed_liquidity_factor != null) document.getElementById('fedLiqFactor').textContent = data.fed_liquidity_factor;
     })();
 
@@ -4319,7 +4338,8 @@ async function fetchMacro() {
         const me = mechEdits[k] || null;
         const edTs = ed && ed.called_at ? Date.parse(ed.called_at) : 0;
         const meTs = me && me.changed_at ? Date.parse(me.changed_at) : 0;
-        const primary = (me && (!ed || meTs > edTs)) ? 'mechanical' : 'editorial';
+        const edStale72 = !ed || !ed.called_at || ((serverNow() - edTs) >= 72 * 3600 * 1000);
+        const primary = (me && (!ed || !ed.called_at || (meTs > edTs && edStale72))) ? 'mechanical' : 'editorial';
         const active = primary === 'mechanical' ? me : ed;
         const activeIso = primary === 'mechanical' ? (me && me.changed_at) : (ed && ed.called_at);
         const valRaw = fmtEditorialValue(k, active || {});
@@ -5126,7 +5146,9 @@ async function renderMarkersFeed() {
 
     let jAge = null;
     if (call && call.called_at) jAge = (serverNow() - Date.parse(call.called_at)) / 3600000;
-    const hasNewerMechDet = !!(mechDet && mechDet.value && mechDet.changed_at && (!call || !call.called_at || Date.parse(mechDet.changed_at) > Date.parse(call.called_at)));
+    const detEdTs = call && call.called_at ? Date.parse(call.called_at) : 0;
+    const detEdStale72 = !call || !call.called_at || ((serverNow() - detEdTs) >= 72 * 3600 * 1000);
+    const hasNewerMechDet = !!(mechDet && mechDet.value && mechDet.changed_at && (!call || !call.called_at || (Date.parse(mechDet.changed_at) > detEdTs && detEdStale72)));
 
     if (!call || !call.value || !String(call.value).trim()) {
       list.innerHTML = strip + '<div style="color: var(--muted); font-size: 0.72em; text-align: center; padding: 10px;">Awaiting the editorial read on the detection above.</div>';
@@ -6246,7 +6268,8 @@ async function fetchFalsificationChecklist() {
       listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call - this panel is his to write.</div>';
       return;
     }
-    const newerMech = !!(mechEdit && mechEdit.value && mechEdit.changed_at && (!call.called_at || Date.parse(mechEdit.changed_at) > Date.parse(call.called_at)));
+    const wrongEdTs = call.called_at ? Date.parse(call.called_at) : 0;
+    const newerMech = !!(mechEdit && mechEdit.value && mechEdit.changed_at && (!call.called_at || (Date.parse(mechEdit.changed_at) > wrongEdTs && (serverNow() - wrongEdTs) >= 72 * 3600 * 1000)));
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
     const pillHtml = newerMech ? `<div style="margin-bottom:8px;"><span title="${_escapeHtml(String(mechEdit.display || mechEdit.value))}" style="font-size:0.65em; padding:1px 6px; border-radius:999px; background:rgba(148,163,184,0.16); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">Mechanical edit available</span></div>` : '';
     listEl.innerHTML = pillHtml + lines.map((line) => `
@@ -6273,7 +6296,8 @@ async function fetchConfirmation() {
       listEl.innerHTML = '<div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call - this panel is his to write.</div>';
       return;
     }
-    const newerMech = !!(mechEdit && mechEdit.value && mechEdit.changed_at && (!call.called_at || Date.parse(mechEdit.changed_at) > Date.parse(call.called_at)));
+    const confEdTs = call.called_at ? Date.parse(call.called_at) : 0;
+    const newerMech = !!(mechEdit && mechEdit.value && mechEdit.changed_at && (!call.called_at || (Date.parse(mechEdit.changed_at) > confEdTs && (serverNow() - confEdTs) >= 72 * 3600 * 1000)));
     const lines = String(call.value).split(/\n+/).map(s => s.trim()).filter(Boolean);
     const pillHtml = newerMech ? `<div style="margin-bottom:8px;"><span title="${_escapeHtml(String(mechEdit.display || mechEdit.value))}" style="font-size:0.65em; padding:1px 6px; border-radius:999px; background:rgba(148,163,184,0.16); color:#94a3b8; border:1px solid rgba(148,163,184,0.3);">Mechanical edit available</span></div>` : '';
     listEl.innerHTML = pillHtml + lines.map((line) => `
