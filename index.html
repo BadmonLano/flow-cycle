@@ -3425,8 +3425,13 @@ async function fetchMa200w() {
       // FC-152: zones follow _ma_200w_zone: below 1.0x BELOW FLOOR, 1.0x to 1.15x AT FLOOR.
       const z200 = r < 1.0 ? 'BELOW FLOOR' : r <= 1.15 ? 'AT FLOOR' : String(c.zone || '').replace(/_/g, ' ').toUpperCase();
       const lg = c.last_good ? ' <span style="font-size:0.68em;color:#f5c518">last good</span>' : '';
+      // FC-153: plain-English MA Regime tag. Cycle Floor first (below 200W), then Bear Regime (below 50W), else Bull Trend.
+      let reg = c.ma_regime_label || ({ CYCLE_FLOOR: 'Cycle Floor', BEAR_REGIME: 'Bear Regime', BULL_TREND: 'Bull Trend' })[c.ma_regime] || '';
+      if (!reg) reg = r < 1.0 ? 'Cycle Floor' : (has50 && Number(c.ma_50w_ratio) < 1.0 ? 'Bear Regime' : 'Bull Trend');
+      const regColor = reg === 'Cycle Floor' ? 'var(--green)' : reg === 'Bear Regime' ? 'var(--gold, #d9a441)' : 'var(--muted)';
+      const regTag = `<span style="display:inline-block;margin-top:2px;padding:0 5px;border:1px solid rgba(255,255,255,0.12);border-radius:8px;font-size:0.66em;font-weight:500;color:${regColor}">${reg}</span>`;
       rows += `<div style="${grid}margin-bottom:7px;">`
-        + `<span style="font-weight:600">${sym}${lg}</span>`
+        + `<span style="font-weight:600">${sym}${lg}<span style="display:block">${regTag}</span></span>`
         + `<span><span style="color:${color};font-weight:600">${r}x</span> <span style="font-size:0.72em;color:var(--muted)">${z200}</span><span style="display:block;font-size:0.78em;color:var(--muted)">${c.ma_200w != null ? usd(c.ma_200w) : ''}</span></span>`
         + `<span>${has50 ? `<span style="color:${color50};font-weight:600">${c.ma_50w_ratio}x</span>${st50}<span style="display:block;font-size:0.78em;color:var(--muted)">${usd(c.ma_50w)}</span>` : `<span style="color:var(--muted)">--</span>`}</span>`
         + `</div>`;
