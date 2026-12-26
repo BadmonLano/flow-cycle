@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-25T23:01:50.686289-05:00",
+  "_updated": "2026-12-25T23:15:39.117268-05:00",
   "current_state": {
     "score": 33,
     "trend": "flat",
@@ -11,10 +11,10 @@
       "direction": "HOLD",
       "conviction": "medium",
       "confidence_pct": 88.0,
-      "reasoning": "The score remains in the Panic band, and no strong evidence suggests a directional breakout is imminent.",
-      "reads_agree": false,
-      "confirmed_if": "btc_exchange_reserves_pct_30d increases by 10+ points and fear_greed rises above 30",
-      "invalidated_if": "fear_greed drops below 10 and DXY Weakness rises above 50",
+      "reasoning": "The market is still in a state of fear and uncertainty, with no clear signs of a phase shift yet.",
+      "reads_agree": "No",
+      "confirmed_if": "btc_exchange_reserves_pct_30d increases and fear_greed rises above 30",
+      "invalidated_if": "btc_momentum_30d drops below 20 and dxy_weakness worsens",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -172,7 +172,7 @@
       "carried": false,
       "fade_sensor": {
         "fires": false,
-        "status": "insufficient_data",
+        "status": "watching",
         "_unvalidated": true,
         "validated": false,
         "testing": true,
@@ -191,14 +191,41 @@
           "flip_micro_total": 14,
           "flip_micro_avg_pct": 0.51,
           "line": "Fade warning (13 of 14 in testing): when it fired the call missed 13 of 14 out of sample (7.1% hit vs a 56.9% base rate when quiet); flipping the micro lean on the remainder won 10 of 14 (+0.51% avg). Advisory until n reaches 30 across 2+ regimes."
+        },
+        "peak_pct_so_far": 0.0,
+        "favoured_pct": 0.0,
+        "gave_back_pp": 0.0,
+        "peak_at_hour": 0.43,
+        "elapsed_hours": 0.66,
+        "reading": "nothing decisive yet (+0.00% your way at 0.66h).",
+        "_caveat": "Fade warning (13 of 14 in testing): out of sample, when it fired the call missed 13 of 14 (7.1% hit vs a 56.9% base rate when quiet), and flipping the micro lean on the remainder won 10 of 14 (+0.51% avg). n is 14, so it stays advisory until 30+ across 2+ regimes. It is a reading for editorial; nothing auto-revises and the revision lever stays his.",
+        "_thresholds": {
+          "peak_before_h": 3.0,
+          "giveback_at_least_pp": 0.5
         }
       },
       "bank_sensor": {
         "fires": false,
-        "status": "insufficient_data",
+        "status": "watching",
         "suggestion": "held",
         "_unvalidated": true,
-        "reason": null
+        "reason": null,
+        "peak_pct_so_far": 0.0,
+        "favoured_pct": 0.0,
+        "gave_back_pp": 0.0,
+        "peak_at_hour": 0.43,
+        "elapsed_hours": 0.66,
+        "net_pct_so_far": 0.0,
+        "stalled": false,
+        "time_left_min": 680,
+        "reading": "no first wave yet (+0.00% your way at 0.66h). nothing to bank.",
+        "_thresholds": {
+          "fav_min_pct": 0.25,
+          "giveback_min_pp": 0.35,
+          "stall_hours": 1.5,
+          "min_left_min": 30
+        },
+        "_caveat": "BANK SENSOR. advisory only. never auto-restamps. unused bullet at the boundary is the miss of the lever, not discipline."
       },
       "live_bullet_last_check_iso": "2026-12-25T22:35:42.092296-05:00",
       "live_bullet_drift_vs_call_pct": -0.0
@@ -207,10 +234,10 @@
       "next_boundary_iso": "2026-12-26T10:35:41.996297-05:00",
       "slot_id": "2026-12-25-PM",
       "stamped_at": "2026-12-25T22:35:41.880293-05:00",
-      "stamped_ago_min": 25,
-      "seconds_left": 41663,
-      "minutes_left": 694,
-      "hours_left": 11.6,
+      "stamped_ago_min": 39,
+      "seconds_left": 40836,
+      "minutes_left": 680,
+      "hours_left": 11.3,
       "as_of": "2026-12-25T22:35:41.880293-05:00",
       "invalidate_if": [
         "UP_MICRO flips if the cap-weighted big-3 move over the 12 hours from the stamp is flat, inside plus or minus 0.1%, or down by 0.1% or more",
@@ -221,7 +248,7 @@
       "live_bullet_last_check_iso": "2026-12-25T22:35:42.092296-05:00",
       "live_bullet_drift_vs_call_pct": -0.0,
       "carried": false,
-      "note": "11.6h left in this 12h window (anchored to the call stamp). Your 1 re-stamp is still available. restamp grades this call NOW and rides the remainder of stamp+12h (never a fresh 12h, never an AM/PM line). unused reset is a miss of the lever."
+      "note": "11.3h left in this 12h window (anchored to the call stamp). Your 1 re-stamp is still available. restamp grades this call NOW and rides the remainder of stamp+12h (never a fresh 12h, never an AM/PM line). unused reset is a miss of the lever."
     },
     "live_bullet": {
       "last_check_iso": "2026-12-25T22:35:42.092296-05:00",
@@ -233,7 +260,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 12.3,
+      "composite": 12.2,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -241,7 +268,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 12.3,
+        "current_composite": 12.2,
         "all_conditions_met": false
       }
     },
@@ -250,10 +277,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": 4.32,
-          "gain_30d": -19.01,
-          "gain_60d": -38.63,
-          "gain_90d": -42.01,
+          "gain_7d": 4.18,
+          "gain_30d": -19.11,
+          "gain_60d": -38.7,
+          "gain_90d": -42.08,
           "acceleration": 0
         }
       },
@@ -267,12 +294,12 @@
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
           "current_multiple": 1.14,
-          "pct_of_ath": 39.3,
+          "pct_of_ath": 39.2,
           "all_time_high": 124752.53125
         }
       },
       "retail": {
-        "score": 0.8,
+        "score": 0.5,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 15,
@@ -280,14 +307,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0013,
-          "funding_score": 2.6,
+          "btc_funding": 0.0008,
+          "funding_score": 1.6,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0013,
+          "funding_raw": 0.0008,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -306,7 +333,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 278971447891.0,
+          "stablecoin_level": 278950917643.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 40,
           "stablecoin_level_note": "supply $279B, 60d change -3.1% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -316,27 +343,27 @@
         }
       },
       "breadth": {
-        "score": 57.3,
+        "score": 57.0,
         "status": "alts_outperforming",
         "partial": false,
         "label": null,
         "metrics": {
           "eth_btc_score": 86.8,
-          "sol_btc_score": 40.4,
-          "btc_dom_score": 33.6,
+          "sol_btc_score": 39.3,
+          "btc_dom_score": 34.0,
           "btc_dom_available": true,
           "btc_dom_source": "live",
           "btc_dom_age_days": 0,
-          "btc_dom_value": 54.39,
-          "score_before_partial_cap": 57.3,
+          "btc_dom_value": 54.33,
+          "score_before_partial_cap": 57.0,
           "legs_used": [
             "eth_btc",
             "sol_btc",
             "btc_dom"
           ],
           "_dom_note": null,
-          "eth_btc_chg_30d": 14.27,
-          "sol_btc_chg_30d": 5.43
+          "eth_btc_chg_30d": 14.25,
+          "sol_btc_chg_30d": 5.18
         }
       },
       "shape": {
@@ -356,22 +383,22 @@
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 321.5
+        "hours_until": 321.3
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 441.5
+        "hours_until": 441.3
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 783.0
+        "hours_until": 782.8
       },
       "OPEX": {
         "when_et": "Fri Jan 29 04:00 AM ET",
         "iso": "2027-01-29T04:00:00-05:00",
-        "hours_until": 821.0
+        "hours_until": 820.8
       }
     }
   },
