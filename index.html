@@ -1833,7 +1833,7 @@
 
     <!-- 200-week MA cycle floor (NEW) -->
     <div class="card" id="ma200wCard">
-      <div class="card-label">200-Week MA · Cycle Floor</div>
+      <div class="card-label">200W &amp; 50W MA · Cycle Floor</div>
       <div id="ma200wBody" style="font-size:0.85em;color:var(--muted)">Loading...</div>
     </div>
 
@@ -3406,7 +3406,9 @@ async function fetchMa200w() {
     const d = await res.json();
     const coins = (d && d.coins) || {};
     const order = ['BTC', 'ETH', 'SOL'];
-    let html = '';
+    const usd = (v) => '$' + Number(v).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    const grid = 'display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:baseline;';
+    let rows = '';
     for (const sym of order) {
       const c = coins[sym];
       if (!c || c.ratio == null) continue;
@@ -3415,21 +3417,30 @@ async function fetchMa200w() {
       if (r <= 1.15) color = 'var(--green)';
       else if (r >= 3.0) color = 'var(--red)';
       else if (r >= 2.0) color = 'var(--gold, #d9a441)';
-      const zone = (c.zone || '').replace(/_/g, ' ');
-      html += `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;gap:8px;">
-        <span style="font-weight:600">${sym}</span>
-        <span style="color:${color};font-weight:600">${r}x</span>
-        <span style="font-size:0.8em;color:var(--muted)">${zone}</span>
-      </div>`;
+      const has50 = c.ma_50w_ratio != null && c.ma_50w != null;
+      let color50 = 'var(--muted)';
+      if (has50) color50 = Number(c.ma_50w_ratio) <= 1.0 ? 'var(--green)' : 'var(--gold, #d9a441)';
+      const st50 = has50 && c.ma_50w_status ? `<span style="font-size:0.72em;color:var(--muted);font-weight:500"> ${c.ma_50w_status}</span>` : '';
+      const z200 = (c.zone || '').replace(/_/g, ' ');
+      rows += `<div style="${grid}margin-bottom:7px;">`
+        + `<span style="font-weight:600">${sym}</span>`
+        + `<span><span style="color:${color};font-weight:600">${r}x</span> <span style="font-size:0.72em;color:var(--muted)">${z200}</span><span style="display:block;font-size:0.78em;color:var(--muted)">${c.ma_200w != null ? usd(c.ma_200w) : ''}</span></span>`
+        + `<span>${has50 ? `<span style="color:${color50};font-weight:600">${c.ma_50w_ratio}x</span>${st50}<span style="display:block;font-size:0.78em;color:var(--muted)">${usd(c.ma_50w)}</span>` : `<span style="color:var(--muted)">--</span>`}</span>`
+        + `</div>`;
+    }
+    let html = '';
+    if (rows) {
+      html = `<div style="${grid}margin-bottom:6px;font-size:0.72em;letter-spacing:0.04em;color:var(--muted)"><span></span><span>200W MA</span><span>50W MA</span></div>` + rows;
     }
     const btc = coins.BTC || {};
     if (btc.ma_200w) {
       const read = btc.ratio <= 1.05 ? 'AT/BELOW the 4-year floor - generational bottom zone'
                  : btc.ratio >= 3 ? 'well above floor - late cycle'
                  : 'above floor - mid cycle';
-      html += `<div style="margin-top:8px;font-size:0.75em;color:var(--muted);border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">
-        BTC 200wk MA: $${Number(btc.ma_200w).toLocaleString()} · price ${read}
-      </div>`;
+      const p50 = btc.ma_50w != null ? ` · 50W: ${usd(btc.ma_50w)}` : '';
+      html += `<div style="margin-top:8px;font-size:0.75em;color:var(--muted);border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">`
+        + `BTC 200W: ${usd(btc.ma_200w)}${p50} · price ${read}`
+        + `</div>`;
     }
     document.getElementById('ma200wBody').innerHTML = html || '<span style="color:var(--muted)">Computing 200wk MA...</span>';
   } catch (e) {
