@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-25T23:54:08.654318-05:00",
+  "_updated": "2026-12-26T00:50:35.051312-05:00",
   "schema": 1,
   "note": "FC-51. One row per ET day, appended and never trimmed. A sweep agrees when Forecast and J6 name the same top (or bottom) within 7 days and neither is a path-edge pin (week 0 or >= 100); agreed_date = median of the agreeing sweeps' midpoints; days_out is counted from that row's date. Past days are final; today's row is rebuilt each sweep. missing lists what has no real data (never filled in).",
   "rules": {
@@ -1507,31 +1507,68 @@
     },
     {
       "date": "2026-12-25",
-      "final": false,
+      "final": true,
       "source": "called_dates_log",
       "sweeps_total": 32,
       "sweeps_top_agree": 32,
       "top": {
-        "agreed_date": "2027-09-10",
+        "agreed_date": "2027-03-30",
         "date_min": "2027-03-26",
         "date_max": "2027-09-17",
-        "days_out": 259,
+        "days_out": 95,
         "first_agree_at": "2026-12-25T00:23:20.321249-05:00",
-        "last_agree_at": "2026-12-25T23:54:08.581319-05:00"
+        "last_agree_at": "2026-12-25T23:54:08.581319-05:00",
+        "jumped": true,
+        "median_agreed_date": "2027-09-10",
+        "basis": "last agreed sweep of the day (call jumped)"
       },
+      "jumped": true,
       "sweeps_bottom_agree": 16,
       "bottom": {
-        "agreed_date": "2027-11-19",
+        "agreed_date": "2027-06-18",
         "date_min": "2027-06-18",
         "date_max": "2027-12-03",
-        "days_out": 329,
+        "days_out": 175,
         "first_agree_at": "2026-12-25T00:23:20.321249-05:00",
-        "last_agree_at": "2026-12-25T23:54:08.581319-05:00"
+        "last_agree_at": "2026-12-25T23:54:08.581319-05:00",
+        "jumped": true,
+        "median_agreed_date": "2027-11-19",
+        "basis": "last agreed sweep of the day (call jumped)"
       },
       "btc_close": 48917,
       "index_score": 32,
       "btc_close_basis": "chart_history.json daily row (last value written that ET day)",
       "last_sweep_btc": 48917.0,
+      "last_sweep_score": 32.0,
+      "missing": []
+    },
+    {
+      "date": "2026-12-26",
+      "final": false,
+      "source": "called_dates_log",
+      "sweeps_total": 1,
+      "sweeps_top_agree": 1,
+      "top": {
+        "agreed_date": "2027-03-30",
+        "date_min": "2027-03-30",
+        "date_max": "2027-03-30",
+        "days_out": 94,
+        "first_agree_at": "2026-12-26T00:50:34.950298-05:00",
+        "last_agree_at": "2026-12-26T00:50:34.950298-05:00"
+      },
+      "sweeps_bottom_agree": 1,
+      "bottom": {
+        "agreed_date": "2027-06-19",
+        "date_min": "2027-06-19",
+        "date_max": "2027-06-19",
+        "days_out": 175,
+        "first_agree_at": "2026-12-26T00:50:34.950298-05:00",
+        "last_agree_at": "2026-12-26T00:50:34.950298-05:00"
+      },
+      "btc_close": 48979,
+      "index_score": 32,
+      "btc_close_basis": "chart_history.json daily row (last value written that ET day)",
+      "last_sweep_btc": 48979.0,
       "last_sweep_score": 32.0,
       "missing": []
     }
