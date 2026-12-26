@@ -3338,60 +3338,204 @@ async function fetchCalledDates() {
     if (!res.ok) throw new Error('no file');
     const d = await res.json();
     const s = (d && d.stats) || {};
-    const fmtD = (iso) => { try { return new Date(iso+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } catch { return iso; } };
-    const rows = [
-      ['J6 top', s.j6_top], ['J6 bottom', s.j6_bottom],
-      ['Forecast top', s.forecast_top], ['Forecast bottom', s.forecast_bottom],
-    ];
+    const logRows = Array.isArray(d && d.log) ? d.log : [];
+    const fmtD = (iso) => { try { return new Date(String(iso).slice(0,10)+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } catch { return iso; } };
+    const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const JUMP_DAYS = 21;
+    const dayNum = (iso) => { const p = String(iso).slice(0,10).split('-').map(Number); return Math.round(Date.UTC(p[0], p[1]-1, p[2]) / 86400000); };
+    const clusterLabel = (iso) => { try { const p = String(iso).slice(0,10).split('-').map(Number); const part = p[2] <= 10 ? 'early' : (p[2] <= 20 ? 'mid' : 'late'); return part + ' ' + MON[p[1]-1]; } catch { return null; } };
+    const isoWeek = (iso) => { try { const p = String(iso).slice(0,10).split('-').map(Number); const dt = new Date(Date.UTC(p[0], p[1]-1, p[2])); const dn = (dt.getUTCDay() + 6) % 7; dt.setUTCDate(dt.getUTCDate() - dn + 3); const y = dt.getUTCFullYear(); const jan4 = new Date(Date.UTC(y, 0, 4)); const w = 1 + Math.round(((dt - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7); return y + '-W' + String(w).padStart(2, '0'); } catch { return null; } };
+    const tsLabel = (ts) => { try { const m = String(ts).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); if (!m) return null; let h = Number(m[4]); const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return MON[Number(m[2])-1] + ' ' + Number(m[3]) + ', ' + h + ':' + m[5] + ' ' + ap + ' ET'; } catch { return null; } };
+    const seasonOf = (iso) => { const mo = Number(String(iso).slice(5,7)); return (mo >= 3 && mo <= 5) ? 'spring' : (mo >= 6 && mo <= 8) ? 'summer' : (mo >= 9 && mo <= 11) ? 'fall' : 'winter'; };
+    const confirmedTurns = (arr, swing) => {
+      const pts = [];
+      (arr || []).forEach((v, i) => { if (v != null && !isNaN(v)) pts.push([i, Number(v)]); });
+      const out = [];
+      if (pts.length < 3) return out;
+      let hi = 0, lo = 0, dir = 0;
+      for (let j = 1; j < pts.length; j++) {
+        const v = pts[j][1];
+        if (dir === 0) {
+          if (v > pts[lo][1] + swing) { dir = 1; hi = j; }
+          else if (v < pts[hi][1] - swing) { dir = -1; lo = j; }
+          else { if (v > pts[hi][1]) hi = j; if (v < pts[lo][1]) lo = j; }
+        } else if (dir === 1) {
+          if (v > pts[hi][1]) hi = j;
+          else if (v < pts[hi][1] - swing) { out.push(['top', pts[hi][0], pts[hi][1]]); dir = -1; lo = j; }
+        } else {
+          if (v < pts[lo][1]) lo = j;
+          else if (v > pts[lo][1] + swing) { out.push(['bottom', pts[lo][0], pts[lo][1]]); dir = 1; hi = j; }
+        }
+      }
+      return out;
+    };
+    const ruleRows = (() => { const r = logRows.filter(e => e && ['forecast','j6'].some(k => e[k] && e[k].turn_rule === 'forward_walk_6pt')); return r.length ? r : logRows; })();
+
+    // Fallback: same daily-vote / hold / jump math as the engine, from d.log (pre-sweep file).
+    const lineStats = (statKey, lineKey, turnKey) => {
+      const st = Object.assign({}, s[statKey] || {});
+      const pts = [];
+      for (const e of ruleRows) { const b = e && e[lineKey]; if (b && b[turnKey] && e.ts) pts.push([String(e.ts), String(b[turnKey]).slice(0,10)]); }
+      if (!pts.length) return st.latest ? st : null;
+      if (!st.latest) st.latest = pts[pts.length - 1][1];
+      if (st.day_mode_week !== undefined && st.current_hold_sweeps !== undefined) return st;
+      const byDay = {};
+      for (const [ts, dt] of pts) (byDay[ts.slice(0,10)] = byDay[ts.slice(0,10)] || []).push(dt);
+      const votes = [];
+      for (const day of Object.keys(byDay).sort()) {
+        const weeks = byDay[day].map(isoWeek);
+        const c = {}; weeks.forEach(w => { if (w) c[w] = (c[w] || 0) + 1; });
+        const top = Math.max(...Object.values(c));
+        let pick = null;
+        for (let i = weeks.length - 1; i >= 0; i--) { if (c[weeks[i]] === top) { pick = weeks[i]; break; } }
+        let rep = null;
+        for (let i = byDay[day].length - 1; i >= 0; i--) { if (isoWeek(byDay[day][i]) === pick) { rep = byDay[day][i]; break; } }
+        votes.push({ day, week: pick, date: rep });
+      }
+      st.unique_days = Object.keys(byDay).length;
+      const cnt = {}; votes.forEach(v => { cnt[v.week] = (cnt[v.week] || 0) + 1; });
+      let best = 0; Object.values(cnt).forEach(n => { if (n > best) best = n; });
+      let modeW = null;
+      for (let i = votes.length - 1; i >= 0; i--) { if (cnt[votes[i].week] === best) { modeW = votes[i].week; break; } }
+      st.day_mode_week = modeW; st.day_mode_days = best;
+      const modeRep = [...votes].reverse().find(v => v.week === modeW);
+      st.day_mode_label = modeRep ? clusterLabel(modeRep.date) : null;
+      const curW = isoWeek(pts[pts.length - 1][1]);
+      st.current_week = curW;
+      let hold = 0;
+      for (let i = pts.length - 1; i >= 0; i--) { if (isoWeek(pts[i][1]) === curW) hold++; else break; }
+      st.current_hold_sweeps = hold;
+      st.last_jump_ts_et = null;
+      for (let i = pts.length - 1; i >= 1; i--) {
+        if (Math.abs(dayNum(pts[i][1]) - dayNum(pts[i-1][1])) >= JUMP_DAYS) {
+          st.last_jump_ts_et = tsLabel(pts[i][0]);
+          st.last_jump_from_date = pts[i-1][1];
+          st.last_jump_from_label = clusterLabel(pts[i-1][1]);
+          st.last_jump_to_date = pts[i][1];
+          break;
+        }
+      }
+      return st;
+    };
+
+    const lines = {
+      ft: lineStats('forecast_top', 'forecast', 'top_date'),
+      jt: lineStats('j6_top', 'j6', 'top_date'),
+      fb: lineStats('forecast_bottom', 'forecast', 'bottom_date'),
+      jb: lineStats('j6_bottom', 'j6', 'bottom_date'),
+    };
+
+    const spread = (a, b) => (a && b) ? Math.abs(dayNum(a) - dayNum(b)) : null;
+    const agreeOf = (kind, f, j) => {
+      const ag = d.agreement;
+      if (ag && typeof ag[kind + '_agree_7d'] === 'boolean') return { agree: ag[kind + '_agree_7d'], spread: ag[kind + '_spread_days'] };
+      const sp = spread(f && f.latest, j && j.latest);
+      const pinned = (f && f.geometry_pin) || (j && j.geometry_pin);
+      return { agree: sp != null && sp <= 7 && !pinned, spread: sp };
+    };
+
+    const pinBadge = (st) => {
+      if (!st) return '';
+      if (st.geometry_pin === 'path_extreme_at_start') return ' <span style="color:#f5c518;font-size:0.82em">(path edge, not a dated call)</span>';
+      if (st.geometry_pin === 'horizon_pin') return ' <span style="color:#f5c518;font-size:0.82em">(far end of curve, not a dated call)</span>';
+      return '';
+    };
+
+    const rowHtml = (title, f, j, kind) => {
+      if (!f && !j) return '';
+      const ag = agreeOf(kind, f, j);
+      const badge = (f && j && ag.spread != null)
+        ? (ag.agree
+            ? '<span style="color:var(--green);font-size:0.82em">Agree' + (ag.spread > 0 ? ' within 7d' : '') + '</span>'
+            : '<span style="color:#f5c518;font-size:0.82em">' + ag.spread + 'd apart</span>')
+        : '';
+      let h = '<div style="margin-bottom:10px;">';
+      h += '<div style="font-weight:600;color:var(--text)">' + title + (badge ? ' <span style="font-weight:400">· ' + badge + ' <span style="color:var(--muted);font-size:0.9em">J6 builds on Forecast</span></span>' : '') + '</div>';
+      const calls = [];
+      if (f && f.latest) calls.push('Forecast <b>' + fmtD(f.latest) + '</b>' + pinBadge(f));
+      if (j && j.latest) calls.push('J6 <b>' + fmtD(j.latest) + '</b>' + pinBadge(j));
+      h += '<div style="font-size:0.85em;">' + calls.join(' · ') + '</div>';
+      // Daily conviction, only shown apart from the current call when they differ.
+      const bits = [];
+      if (f && f.day_mode_week && f.unique_days) {
+        if (f.current_week && f.day_mode_week !== f.current_week)
+          bits.push('Most days called ' + (f.day_mode_label || ('wk ' + f.day_mode_week.split('-W')[1])) + ' (' + f.day_mode_days + ' of ' + f.unique_days + ' days)');
+        else
+          bits.push('Called on ' + f.day_mode_days + ' of ' + f.unique_days + ' days');
+      }
+      if (f && f.current_hold_sweeps) bits.push('Held ' + f.current_hold_sweeps + ' sweeps');
+      if (bits.length) h += '<div style="font-size:0.78em;color:var(--muted)">' + bits.join(' · ') + '</div>';
+      if (f && f.last_jump_ts_et && f.current_week && isoWeek(f.last_jump_to_date) === f.current_week)
+        h += '<div style="font-size:0.78em;color:#f5c518">Changed ' + f.last_jump_ts_et + ', from ' + (f.last_jump_from_label || fmtD(f.last_jump_from_date)) + '</div>';
+      h += '</div>';
+      return h;
+    };
+
     let html = '';
-    for (const [label, st] of rows) {
-      if (!st || !st.mode_week) continue;
-      // The old row read `drift_days_per_day` - an endpoint measure over the whole
-      // log. But start_date is TODAY on both curve writers, so a frozen shape
-      // still walks its called date +1d every day. That printed as ~5d/day and the
-      // 0.15 "stable" threshold could never fire, so the card said "slipping" on
-      // calls that had not moved at all.
-      const drift = (st.drift_7d != null) ? st.drift_7d
-                  : (st.drift_shape != null) ? st.drift_shape
-                  : st.drift_days_per_day;
-      const driftIsClean = (st.drift_7d != null || st.drift_shape != null);
-      const driftTxt = (drift == null) ? '' :
-        Math.abs(drift) < 0.5 ? 'stable' :
-        `${drift > 0 ? 'slipping later' : 'pulling earlier'} ${Math.abs(drift).toFixed(1)}d/day`;
-      const driftColor = (drift == null || Math.abs(drift) < 0.5) ? 'var(--green)' : '#f5c518';
+    html += rowHtml('Top', lines.ft, lines.jt, 'top');
+    html += rowHtml('Bottom', lines.fb, lines.jb, 'bottom');
 
-      // ── #1: CONVICTION IS THE MODE, NOT THE MEAN ─────────────────────────
-      // vs mode 2027-W13 - three different dates under one label, and the mean of
-      // a bimodal distribution can name a week no sweep ever called.
-      const wk = st.mode_week ? st.mode_week.split('-W')[1] : '?';
-      // #4: mode_count against UNIQUE DAYS, not against 500 hourly clones
-      const denom = st.unique_days ? `${st.unique_days} days` : `${st.sample} sweeps`;
-
-      // ── #3: geometry badges - not every extremum is a dated call ──────────
-      let badge = '';
-      if (st.geometry_pin === 'path_extreme_at_start')
-        badge = `<span style="color:#f5c518;font-size:0.82em"> · path low/high AT THE START - geometry, not a dated call</span>`;
-      else if (st.geometry_pin === 'horizon_pin')
-        badge = `<span style="color:#f5c518;font-size:0.82em"> · pinned at the far end of the 104w horizon</span>`;
-
-      html += `<div style="margin-bottom:10px;">
-        <div style="font-weight:600;color:var(--text)">${label}${badge}</div>
-        <div style="font-size:0.85em;">Calling <b>${fmtD(st.latest)}</b>
-          <span style="color:var(--muted)">· conviction wk ${wk} (${st.mode_count} of ${denom})</span></div>
-        <div style="font-size:0.78em;color:var(--muted)">
-          mean ${fmtD(st.avg)} <span style="opacity:.7">(mean of a bimodal set - not the call)</span>
-        </div>
-        <div style="font-size:0.8em;color:${driftColor}">${driftTxt}${driftIsClean ? '' : ' <span style="opacity:.7">(endpoint measure - includes the +1d/day calendar walk)</span>'}</div>
-      </div>`;
+    // Devil's Advocate: real DA projection only, never the legacy mirror (da_top / da_bottom).
+    let da = d.da_real_summary || null;
+    if (!da) {
+      try {
+        const fr = await fetch('data/forecast_curve.json?t=' + Date.now());
+        if (fr.ok) {
+          const fcd = await fr.json();
+          const proj = (fcd.devils_advocate_projection || []).map(v => v == null ? null : Number(v));
+          const vals = proj.filter(v => v != null);
+          if (vals.length >= 4) {
+            const turns = confirmedTurns(proj, 6.0);
+            const top = turns.find(t => t[0] === 'top');
+            const bot = turns.find(t => t[0] === 'bottom');
+            const startIso = fcd.start_date;
+            const addW = (i) => { if (i == null || !startIso) return null; const p = startIso.slice(0,10).split('-').map(Number); const dt = new Date(Date.UTC(p[0], p[1]-1, p[2] + 7*i)); return dt.toISOString().slice(0,10); };
+            const ti = lines.ft && lines.ft.top_i != null ? lines.ft.top_i : ((ruleRows[ruleRows.length-1] || {}).forecast || {}).top_i;
+            const fcScore = lines.ft ? lines.ft.top_score : null;
+            const fcTopScore = fcScore != null ? fcScore : (((ruleRows[ruleRows.length-1] || {}).forecast || {}).top_score);
+            da = {
+              has_turn: !!(top || bot), top_date: top ? addW(top[1]) : null, bottom_date: bot ? addW(bot[1]) : null,
+              score_min: Math.min(...vals), score_max: Math.max(...vals),
+              gap_at_fc_top: (ti != null && proj[ti] != null && fcTopScore != null) ? (fcTopScore - proj[ti]) : null,
+            };
+          }
+        }
+      } catch (e) { da = null; }
     }
-    // #6 / #13: this product has no realization ledger and no staleness banner.
-    // Say so once rather than letting four confident dates imply a graded record.
+    if (html && da) {
+      let txt;
+      if (da.has_turn) {
+        const parts = [];
+        if (da.top_date) parts.push('Top <b>' + fmtD(da.top_date) + '</b>');
+        if (da.bottom_date) parts.push('Bottom <b>' + fmtD(da.bottom_date) + '</b>');
+        txt = parts.join(' · ');
+      } else {
+        const rng = (da.score_min != null && da.score_max != null) ? 'flat near ' + Math.round(da.score_min) + ' to ' + Math.round(da.score_max) : 'flat';
+        const fcTop = lines.ft && lines.ft.latest;
+        const gap = (da.gap_at_fc_top != null && fcTop) ? ', ~' + Math.round(Math.abs(da.gap_at_fc_top)) + ' pts ' + (da.gap_at_fc_top >= 0 ? 'below' : 'above') + " Forecast's " + seasonOf(fcTop) + ' top' : '';
+        txt = 'No dated turn (' + rng + gap + ')';
+      }
+      html += '<div style="margin-bottom:10px;"><div style="font-weight:600;color:var(--text)">Devil\'s Advocate</div><div style="font-size:0.85em;">' + txt + '</div></div>';
+    }
+
     if (html) {
+      let g = (d.agreement && d.agreement.grading) || null;
+      if (!g || g.total_rows == null) {
+        try {
+          const ar = await fetch('data/aligned_dates.json?t=' + Date.now());
+          if (ar.ok) {
+            const ad = await ar.json();
+            const rows = Array.isArray(ad.rows) ? ad.rows : [];
+            g = { total_rows: rows.length, graded_rows: rows.filter(r => r && r.outcome).length };
+          }
+        } catch (e) { g = null; }
+      }
       const age = d._updated ? ((serverNow() - Date.parse(d._updated)) / 3600000) : null;
-      html += `<div style="font-size:0.68em;color:var(--muted);margin-top:8px;border-top:1px solid var(--grid);padding-top:5px;">
-        these are turn dates on the SCORE curve, not price targets - and nothing grades them when they pass.
-        ${age != null ? `Updated ${age.toFixed(1)}h ago.${age > 3 ? ' <span style="color:#f5c518">Writer may be stale.</span>' : ''}` : ''}
-      </div>`;
+      html += '<div style="font-size:0.68em;color:var(--muted);margin-top:8px;border-top:1px solid var(--grid);padding-top:5px;">' +
+        'Turn dates from the score curve, graded against real BTC price turns 90 days after each date passes' +
+        (g && g.total_rows != null ? ' (' + g.total_rows + ' tracked, ' + g.graded_rows + ' graded)' : '') + '. ' +
+        (age != null ? 'Updated ' + age.toFixed(1) + 'h ago.' + (age > 3 ? ' <span style="color:#f5c518">Writer may be stale.</span>' : '') : '') +
+        '</div>';
     }
     document.getElementById('calledDatesBody').innerHTML = html || '<span style="color:var(--muted)">Building history - needs a few sweeps.</span>';
   } catch (e) {
