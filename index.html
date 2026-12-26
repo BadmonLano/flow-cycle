@@ -1802,10 +1802,16 @@
       <div class="indicators-grid">
         <div class="ind-tile"><div class="ind-label">Net Liquidity</div><div class="ind-val" id="netLiq">--</div><div class="ind-sub">Trillions</div></div>
         <div class="ind-tile"><div class="ind-label">4-Week Change</div><div class="ind-val" id="netLiq4w">--</div><div class="ind-sub">The signal</div></div>
+        <div class="ind-tile" id="netLiq12wTile"><div class="ind-label">12-Week Change</div><div class="ind-val" id="netLiq12w">--</div><div class="ind-sub" id="netLiq12wSub">12-week trend</div></div>
         <div class="ind-tile"><div class="ind-label">Fed Balance Sheet</div><div class="ind-val" id="walclBn">--</div><div class="ind-sub">Assets</div></div>
         <div class="ind-tile"><div class="ind-label">Treasury Cash (TGA)</div><div class="ind-val" id="tgaBn">--</div><div class="ind-sub">Wed level</div></div>
         <div class="ind-tile"><div class="ind-label">Reverse Repo</div><div class="ind-val" id="rrpBn">--</div><div class="ind-sub">Overnight RRP</div></div>
         <div class="ind-tile"><div class="ind-label">Liquidity Score</div><div class="ind-val" id="fedLiqFactor">--</div><div class="ind-sub">0-100</div></div>
+      </div>
+      <div id="netLiqDipRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+        <span style="font-size:0.75rem;color:var(--muted);">Dip Filter</span>
+        <span id="netLiqDip" style="font-size:0.75rem;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap;">--</span>
+        <span id="netLiqDipSub" style="font-size:0.72rem;color:var(--muted);"></span>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
         Expanding adds tailwind; draining adds headwind. Updated weekly from Thursday Fed H.4.1 data.
@@ -4091,6 +4097,40 @@ async function fetchMacro() {
           chgEl.textContent = txt + ' / 4w' + (data.net_liquidity_chg_4w_pct != null ? ' (' + (data.net_liquidity_chg_4w_pct >= 0 ? '+' : '') + data.net_liquidity_chg_4w_pct.toFixed(2) + '%)' : '');
           chgEl.style.color = bn >= 0 ? 'var(--green)' : 'var(--red)';
         }
+      }
+      const el12 = document.getElementById('netLiq12w');
+      if (el12 && data.net_liquidity_delta_12w_bn != null) {
+        const bn12 = Number(data.net_liquidity_delta_12w_bn);
+        el12.textContent = (bn12 >= 0 ? '+' : '-') + '$' + Math.abs(bn12).toFixed(1) + 'B';
+        const tr12 = String(data.net_liquidity_trend_12w || '').toUpperCase();
+        el12.style.color = tr12 === 'EXPANDING' ? 'var(--green)' : (tr12 === 'DRAINING' ? 'var(--red)' : 'var(--yellow)');
+        const sub12 = document.getElementById('netLiq12wSub');
+        if (sub12) {
+          const p12 = data.net_liquidity_delta_12w_pct;
+          const word = tr12 === 'EXPANDING' ? 'Expanding' : (tr12 === 'DRAINING' ? 'Draining' : (tr12 === 'NEUTRAL' ? 'Neutral' : ''));
+          const parts = [];
+          if (p12 != null) parts.push((Number(p12) >= 0 ? '+' : '') + Number(p12).toFixed(2) + '%');
+          if (word) parts.push(word);
+          sub12.textContent = parts.length ? parts.join(' · ') : '12-week trend';
+        }
+      }
+      const dip = data.liquidity_dip_filter;
+      const dipRow = document.getElementById('netLiqDipRow');
+      const dipEl = document.getElementById('netLiqDip');
+      if (dipRow && dipEl && dip && typeof dip === 'object' && dip.state) {
+        const st = String(dip.state).toUpperCase();
+        let txt = dip.label || '';
+        if (st === 'LIQUIDITY_BACKED') txt = 'Liquidity-Backed';
+        else if (st === 'LIQUIDITY_DRAINING') txt = 'Draining Dip';
+        else if (st === 'NO_DIP') txt = 'Not in 12w Dip';
+        else if (st === 'UNAVAILABLE') txt = 'Unavailable';
+        dipEl.textContent = txt || '--';
+        if (st === 'LIQUIDITY_BACKED') { dipEl.style.color = 'var(--green)'; dipEl.style.borderColor = 'rgba(0,229,160,0.45)'; }
+        else if (st === 'LIQUIDITY_DRAINING') { dipEl.style.color = 'var(--yellow)'; dipEl.style.borderColor = 'rgba(245,197,24,0.45)'; }
+        else { dipEl.style.color = 'var(--muted)'; dipEl.style.borderColor = 'var(--border)'; }
+        const dipSub = document.getElementById('netLiqDipSub');
+        if (dipSub) dipSub.textContent = dip.btc_12w_pct != null ? ('BTC ' + (Number(dip.btc_12w_pct) >= 0 ? '+' : '') + Number(dip.btc_12w_pct).toFixed(1) + '% over 12w') : '';
+        dipRow.style.display = 'flex';
       }
       const c = data.net_liquidity_components || {};
       const asOf = data.net_liquidity_as_of || c.as_of;
