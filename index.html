@@ -1385,8 +1385,8 @@
         padding: 10px 12px;
         margin-bottom: 14px;
       ">
-        <div style="font-size: 0.7em; color: #ff4d6a; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px;">
-          ⚠ ABORT CONDITIONS ACTIVE
+        <div id="empireReadAbortTitle" style="font-size: 0.7em; color: #ff4d6a; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px;">
+          WATCH RULES
         </div>
         <div id="empireReadAbortList" style="font-size: 0.72em; color: var(--text); line-height: 1.5;">
           <!-- Filled by JS -->
@@ -7737,22 +7737,18 @@ function renderEmpireReadPanel(data) {
     headlineEl.style.display = 'block';
   }
 
-  // 3. Abort banner
-  const abortBanner = document.getElementById('empireReadAbortBanner');
-  const abortList = document.getElementById('empireReadAbortList');
-  const aborts = tr.abort_conditions || [];
-  if (abortBanner && abortList) {
-    if (aborts.length > 0 || data.regime_break_signal) {
-      const items = [...aborts];
-      if (data.regime_break_signal && !aborts.some(a => a.toLowerCase().includes('regime'))) {
-        items.unshift('horse race regime break detected');
-      }
-      abortList.innerHTML = items.map(a => `<div style="margin: 2px 0;">• ${_escapeHtml(humanize(a))}</div>`).join('');
-      abortBanner.style.display = 'block';
-    } else {
-      abortBanner.style.display = 'none';
-    }
-  }
+  // 3. Abort banner (FC-157: side-aware). Rendered now from the model direction, then
+  // again once the editorial committed call is known, so it follows the displayed call.
+  _fc157AbortData = data;
+  _renderEmpireAbortBanner(data, null);
+  (async () => {
+    let jCall = null;
+    try {
+      const ccRes = await fetch('data/call_cycle.json?t=' + Date.now());
+      if (ccRes.ok) { const cc = await ccRes.json(); jCall = cc.live_call; }
+    } catch(e) {}
+    if (_fc157AbortData === data) _renderEmpireAbortBanner(data, jCall);
+  })();
 
   // 4. Context grid: phase + cliff + forecast targets + horse race
   const ctxEl = document.getElementById('empireReadContext');
@@ -7791,7 +7787,7 @@ function renderEmpireReadPanel(data) {
         </div>`;
     }
     ctxEl.innerHTML = `
-      ${_ctxBox('Phase', `${data.current_phase || '?'} (${data.phase_leg || '?'})`)}
+      ${_ctxBox('Phase', _fc157PhaseTile(data))}
       ${_ctxBox('Next turn', _formatCliff(data.cliff_proximity, data))}
       ${_ctxBox('7-Day Outlook', _outlookHtml(fc))}
       ${_ctxBox('The Race', _formatHorseRace(hr))}
@@ -7880,6 +7876,103 @@ function _renderExitBlock(data, jCall) {
   }
   el.innerHTML = html;
   el.style.display = 'block';
+}
+
+// FC-157: Empire Read abort banner and Phase tile helpers.
+var _fc157AbortData = null;
+function _fc157AbortKind(data, items) {
+  const tr = (data && data.trade_recommendation) || {};
+  const pol = tr.abort_policy || {};
+  const cls = String(pol.class || '').toLowerCase();
+  const joined = items.join(' | ').toLowerCase();
+  if (data.regime_break_signal || cls === 'regime_break' || cls === 'model_untrusted' ||
+      /both_wrong|regime change|regime_break|regime break/.test(joined)) return 'halt';
+  if (cls === 'short_squeeze_risk') return 'short_watch';
+  if (cls === 'long_blowoff_risk') return 'long_watch';
+  if (cls === 'unclean_two_sided') return 'both_watch';
+  const shortProt = /squeeze|short cover|everyone shorting|trim short|crowded short|shorts crowded/.test(joined);
+  const longProt = /blowoff|blow-off|distribution|bull trap|bull-trap|everyone long|trim long|crowded long|euphoria/.test(joined);
+  if (shortProt && !longProt) return 'short_watch';
+  if (longProt && !shortProt) return 'long_watch';
+  return 'both_watch';
+}
+function _fc157ActiveSide(data, jCall) {
+  const tr = (data && data.trade_recommendation) || {};
+  if (jCall && jCall.direction) return _leverageSide(tr.perps, jCall);
+  const ed = String(tr.empire_read_direction || '').toLowerCase();
+  if (ed) return _leverageSide(tr.perps, { direction: ed });
+  return _leverageSide(tr.perps, null);
+}
+function _fc157RuleText(a) {
+  return String(a || '').replace(/any 5\+ point bounce in 24h/gi, 'any 5+ Cycle Score point bounce in 24h');
+}
+// Standing watch rules are amber, never a red alarm. Red is kept for a real halt
+// (both_wrong regime change, model untrusted). A watch rule written for the other
+// side shows as a quiet muted one-line note.
+function _renderEmpireAbortBanner(data, jCall) {
+  const abortBanner = document.getElementById('empireReadAbortBanner');
+  const abortList = document.getElementById('empireReadAbortList');
+  const titleEl = document.getElementById('empireReadAbortTitle');
+  if (!abortBanner || !abortList) return;
+  data = data || {};
+  const tr = data.trade_recommendation || {};
+  const aborts = tr.abort_conditions || [];
+  const items = [...aborts];
+  if (data.regime_break_signal && !aborts.some(a => String(a).toLowerCase().includes('regime'))) {
+    items.unshift('horse race regime break detected');
+  }
+  if (!items.length) {
+    abortBanner.style.display = 'none';
+    abortList.innerHTML = '';
+    return;
+  }
+  const kind = _fc157AbortKind(data, items);
+  const side = _fc157ActiveSide(data, jCall);
+  const txt = items.map(a => _escapeHtml(humanize(_fc157RuleText(a))));
+  const rows = txt.map(t => '<div style="margin: 2px 0;">&bull; ' + t + '</div>').join('');
+  const setTitle = (t, color) => { if (titleEl) { titleEl.textContent = t; titleEl.style.color = color; titleEl.style.marginBottom = t ? '6px' : '0'; } };
+  const otherSide = (kind === 'short_watch' && side === 'long') || (kind === 'long_watch' && side === 'short');
+  if (kind === 'halt') {
+    abortBanner.style.background = 'rgba(255,77,106,0.08)';
+    abortBanner.style.border = '1px solid rgba(255,77,106,0.4)';
+    abortBanner.style.padding = '10px 12px';
+    setTitle('HALT / ABORT ACTIVE', '#ff4d6a');
+    abortList.style.color = 'var(--text)';
+    abortList.innerHTML = rows;
+  } else if (otherSide) {
+    const label = kind === 'short_watch' ? 'Short-side watch rule (does not block longs)' : 'Long-side watch rule (does not block shorts)';
+    abortBanner.style.background = 'transparent';
+    abortBanner.style.border = '1px solid var(--border)';
+    abortBanner.style.padding = '6px 10px';
+    setTitle('', 'var(--muted)');
+    abortList.style.color = 'var(--muted)';
+    abortList.innerHTML = '<div style="margin: 0;"><span style="text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700;">' + label + ':</span> ' + txt.join('; ') + '</div>';
+  } else {
+    let label = 'Watch rules (both sides)';
+    if (kind === 'short_watch') label = 'Watch rules (short side)';
+    else if (kind === 'long_watch') label = 'Watch rules (long side)';
+    abortBanner.style.background = 'rgba(245,197,24,0.06)';
+    abortBanner.style.border = '1px solid rgba(245,197,24,0.35)';
+    abortBanner.style.padding = '10px 12px';
+    setTitle(label, 'var(--yellow)');
+    abortList.style.color = 'var(--text)';
+    abortList.innerHTML = rows + '<div style="color: var(--muted); margin-top: 4px;">Standing watch rule, not a triggered abort.</div>';
+  }
+  abortBanner.style.display = 'block';
+}
+// Phase tile: editorial phase and the live score band, labeled when they differ.
+function _fc157PhaseTile(data) {
+  data = data || {};
+  const ed = data.current_phase || '?';
+  const leg = data.phase_leg ? ' (' + _escapeHtml(data.phase_leg) + ')' : '';
+  const band = data.phase_suggestion || data.mechanical_rung || '';
+  const src = String(data.phase_source || '').toLowerCase();
+  const editorial = src === 'editorial' || src === 'jordan';
+  if (band && String(band) !== String(ed)) {
+    const head = editorial ? 'Editorial' : 'Phase';
+    return head + ': ' + _escapeHtml(ed) + leg + ' &middot; Score band: ' + _escapeHtml(band);
+  }
+  return _escapeHtml(ed) + leg;
 }
 
 // Helpers for the Empire Read panel
