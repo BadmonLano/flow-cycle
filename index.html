@@ -3441,39 +3441,65 @@ async function fetchCalledDates() {
       return '';
     };
 
-    const rowHtml = (title, f, j, kind) => {
-      if (!f && !j) return '';
-      const ag = agreeOf(kind, f, j);
-      const badge = (f && j && ag.spread != null)
-        ? (ag.agree
-            ? '<span style="color:var(--green);font-size:0.82em">Agree' + (ag.spread > 0 ? ' within 7d' : '') + '</span>'
-            : '<span style="color:#f5c518;font-size:0.82em">' + ag.spread + 'd apart</span>')
-        : '';
-      let h = '<div style="margin-bottom:10px;">';
-      h += '<div style="font-weight:600;color:var(--text)">' + title + (badge ? ' <span style="font-weight:400">· ' + badge + ' <span style="color:var(--muted);font-size:0.9em">J6 builds on Forecast</span></span>' : '') + '</div>';
-      const calls = [];
-      if (f && f.latest) calls.push('Forecast <b>' + fmtD(f.latest) + '</b>' + pinBadge(f));
-      if (j && j.latest) calls.push('J6 <b>' + fmtD(j.latest) + '</b>' + pinBadge(j));
-      h += '<div style="font-size:0.85em;">' + calls.join(' · ') + '</div>';
-      // Daily conviction, only shown apart from the current call when they differ.
-      const bits = [];
-      if (f && f.day_mode_week && f.unique_days) {
-        if (f.current_week && f.day_mode_week !== f.current_week)
-          bits.push('Most days called ' + (f.day_mode_label || ('wk ' + f.day_mode_week.split('-W')[1])) + ' (' + f.day_mode_days + ' of ' + f.unique_days + ' days)');
+    const escH = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmtShort = (iso) => { try { return new Date(String(iso).slice(0,10)+'T00:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}); } catch { return iso; } };
+
+    // FC-158: Per-line Top & Bottom breakdown (Forecast, J6, Devil's Advocate, Flow's Call)
+    const modelLineHtml = (name, topSt, botSt, headerNote) => {
+      if (!topSt && !botSt) return '';
+      let h = '<div style="margin-bottom:9px;">';
+      h += '<div style="font-weight:600;color:var(--text)">' + name + (headerNote || '') + '</div>';
+      const dates = [];
+      if (topSt && topSt.latest) dates.push('Top <b>' + fmtD(topSt.latest) + '</b>' + pinBadge(topSt));
+      if (botSt && botSt.latest) dates.push('Bottom <b>' + fmtD(botSt.latest) + '</b>' + pinBadge(botSt));
+      h += '<div style="font-size:0.85em;">' + (dates.length ? dates.join(' · ') : '<span style="color:var(--muted)">No dated turn</span>') + '</div>';
+      const meta = [];
+      const convBits = [];
+      if (topSt && topSt.day_mode_week && topSt.unique_days) {
+        if (topSt.current_week && topSt.day_mode_week !== topSt.current_week)
+          convBits.push((topSt.day_mode_label || ('wk ' + topSt.day_mode_week.split('-W')[1])) + ' top (' + topSt.day_mode_days + '/' + topSt.unique_days + 'd)');
         else
-          bits.push('Called on ' + f.day_mode_days + ' of ' + f.unique_days + ' days');
+          convBits.push('top ' + topSt.day_mode_days + '/' + topSt.unique_days + 'd');
       }
-      if (f && f.current_hold_sweeps) bits.push('Held ' + f.current_hold_sweeps + ' sweeps');
-      if (bits.length) h += '<div style="font-size:0.78em;color:var(--muted)">' + bits.join(' · ') + '</div>';
-      if (f && f.last_jump_ts_et && f.current_week && isoWeek(f.last_jump_to_date) === f.current_week)
-        h += '<div style="font-size:0.78em;color:#f5c518">Changed ' + f.last_jump_ts_et + ', from ' + (f.last_jump_from_label || fmtD(f.last_jump_from_date)) + '</div>';
+      if (botSt && botSt.day_mode_week && botSt.unique_days) {
+        if (botSt.current_week && botSt.day_mode_week !== botSt.current_week)
+          convBits.push((botSt.day_mode_label || ('wk ' + botSt.day_mode_week.split('-W')[1])) + ' bottom (' + botSt.day_mode_days + '/' + botSt.unique_days + 'd)');
+        else
+          convBits.push('bottom ' + botSt.day_mode_days + '/' + botSt.unique_days + 'd');
+      }
+      if (convBits.length) meta.push('Most days: ' + convBits.join(', '));
+      const hTop = topSt && topSt.current_hold_sweeps;
+      const hBot = botSt && botSt.current_hold_sweeps;
+      if (hTop && hBot) meta.push(hTop === hBot ? ('Held ' + hTop + ' sweeps') : ('Held ' + hTop + 't / ' + hBot + 'b sweeps'));
+      else if (hTop || hBot) meta.push('Held ' + (hTop || hBot) + ' sweeps');
+      if (meta.length) h += '<div style="font-size:0.76em;color:var(--muted)">' + meta.join(' · ') + '</div>';
+      const topJ = topSt && topSt.last_jump_ts_et && topSt.current_week && isoWeek(topSt.last_jump_to_date) === topSt.current_week;
+      const botJ = botSt && botSt.last_jump_ts_et && botSt.current_week && isoWeek(botSt.last_jump_to_date) === botSt.current_week;
+      if (topJ || botJ) {
+        const jTs = topJ ? topSt.last_jump_ts_et : botSt.last_jump_ts_et;
+        const froms = [];
+        if (topJ) froms.push((topSt.last_jump_from_label || fmtD(topSt.last_jump_from_date)) + ' top');
+        if (botJ) froms.push((botSt.last_jump_from_label || fmtD(botSt.last_jump_from_date)) + ' bottom');
+        h += '<div style="font-size:0.76em;color:#f5c518">Changed ' + jTs + ', from ' + froms.join(' / ') + '</div>';
+      }
       h += '</div>';
       return h;
     };
 
+    const j6Note = (() => {
+      if (!lines.ft && !lines.fb) return '';
+      const agT = agreeOf('top', lines.ft, lines.jt);
+      const agB = agreeOf('bottom', lines.fb, lines.jb);
+      const bothAgree = agT.agree && agB.agree;
+      const badge = bothAgree
+        ? '<span style="color:var(--green);font-size:0.82em">Agree within 7d</span>'
+        : '<span style="color:#f5c518;font-size:0.82em">' + (agT.spread != null ? ('Top ' + agT.spread + 'd') : '') + (agB.spread != null ? (', Bottom ' + agB.spread + 'd') : '') + '</span>';
+      return ' <span style="font-weight:400">· ' + badge + ' <span style="color:var(--muted);font-size:0.88em">builds on Forecast</span></span>';
+    })();
+
     let html = '';
-    html += rowHtml('Top', lines.ft, lines.jt, 'top');
-    html += rowHtml('Bottom', lines.fb, lines.jb, 'bottom');
+    html += modelLineHtml('Forecast', lines.ft, lines.fb, '');
+    html += modelLineHtml('J6', lines.jt, lines.jb, j6Note);
 
     // Devil's Advocate: real DA projection only, never the legacy mirror (da_top / da_bottom).
     let da = d.da_real_summary || null;
@@ -3506,8 +3532,8 @@ async function fetchCalledDates() {
       let txt;
       if (da.has_turn) {
         const parts = [];
-        if (da.top_date) parts.push('Top <b>' + fmtD(da.top_date) + '</b>');
-        if (da.bottom_date) parts.push('Bottom <b>' + fmtD(da.bottom_date) + '</b>');
+        parts.push('Top <b>' + (da.top_date ? fmtD(da.top_date) : 'None') + '</b>');
+        parts.push('Bottom <b>' + (da.bottom_date ? fmtD(da.bottom_date) : 'None') + '</b>');
         txt = parts.join(' · ');
       } else {
         const rng = (da.score_min != null && da.score_max != null) ? 'flat near ' + Math.round(da.score_min) + ' to ' + Math.round(da.score_max) : 'flat';
@@ -3515,7 +3541,30 @@ async function fetchCalledDates() {
         const gap = (da.gap_at_fc_top != null && fcTop) ? ', ~' + Math.round(Math.abs(da.gap_at_fc_top)) + ' pts ' + (da.gap_at_fc_top >= 0 ? 'below' : 'above') + " Forecast's " + seasonOf(fcTop) + ' top' : '';
         txt = 'No dated turn (' + rng + gap + ')';
       }
-      html += '<div style="margin-bottom:10px;"><div style="font-weight:600;color:var(--text)">Devil\'s Advocate</div><div style="font-size:0.85em;">' + txt + '</div></div>';
+      html += '<div style="margin-bottom:9px;"><div style="font-weight:600;color:var(--text)">Devil\'s Advocate</div><div style="font-size:0.85em;">' + txt + '</div></div>';
+    }
+
+    // FC-158: Flow's Call (Reasoned Educated Guess for Top & Bottom)
+    const ftc = d.flow_top_call || null;
+    if (html) {
+      if (ftc && ftc.called_top_date) {
+        const confPill = ftc.confidence_pct != null
+          ? ' <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(79,158,255,0.14);color:#4f9eff;font-size:0.78em;font-weight:600">Educated Guess · ' + Math.round(ftc.confidence_pct) + '% conf</span>'
+          : ' <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(79,158,255,0.14);color:#4f9eff;font-size:0.78em;font-weight:600">Educated Guess</span>';
+        const tWin = (ftc.top_window_start && ftc.top_window_end) ? ' <span style="color:var(--muted);font-size:0.88em">(' + fmtShort(ftc.top_window_start) + ' to ' + fmtShort(ftc.top_window_end) + ')</span>' : '';
+        const bWin = (ftc.bottom_window_start && ftc.bottom_window_end) ? ' <span style="color:var(--muted);font-size:0.88em">(' + fmtShort(ftc.bottom_window_start) + ' to ' + fmtShort(ftc.bottom_window_end) + ')</span>' : '';
+        const callParts = ['Top <b>' + fmtD(ftc.called_top_date) + '</b>' + tWin];
+        if (ftc.called_bottom_date) callParts.push('Bottom <b>' + fmtD(ftc.called_bottom_date) + '</b>' + bWin);
+        const loggedN = ftc.total_logged || 1;
+        html += '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--grid);">' +
+          '<div style="font-weight:700;color:var(--text);letter-spacing:0.02em;font-size:0.88em;">FLOW\'S CALL' + confPill + '</div>' +
+          '<div style="font-size:0.85em;margin-top:2px;">' + callParts.join(' · ') + '</div>' +
+          (ftc.thesis ? '<div style="font-size:0.79em;color:var(--text);margin-top:4px;line-height:1.35;">' + escH(ftc.thesis) + '</div>' : '') +
+          '<div style="font-size:0.72em;color:var(--muted);margin-top:3px;">' + loggedN + ' ' + (loggedN === 1 ? 'call' : 'calls') + ' logged · grades vs BTC top &amp; bottom</div>' +
+          '</div>';
+      } else {
+        html += '<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--grid);font-size:0.76em;color:var(--muted);">Flow\'s Call: pending next sweep</div>';
+      }
     }
 
     if (html) {
