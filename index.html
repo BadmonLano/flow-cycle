@@ -1215,6 +1215,44 @@
       0% { background-position: 200% 0; }
       100% { background-position: -200% 0; }
     }
+
+    /* FC-161: Called Dates card mobile layout, high-contrast muted text, timeline, details */
+    #calledDatesCard { --cd-muted: #9aa8be; --cd-dim: #8b9bb4; --cd-grid: rgba(255,255,255,0.09); }
+    #calledDatesBody { color: var(--cd-muted); }
+    .cd-source { margin-bottom: 10px; }
+    .cd-head { font-weight: 600; color: var(--text); font-size: 0.92em; line-height: 1.35; }
+    .cd-tb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin-top: 3px; }
+    .cd-tb-cell { min-width: 0; }
+    .cd-tb-lbl { font-size: 0.76em; color: var(--cd-dim); text-transform: uppercase; letter-spacing: 0.04em; display: block; }
+    .cd-date { white-space: nowrap; font-weight: 700; color: var(--text); font-size: 0.95em; }
+    .cd-meta { font-size: 0.78em; color: var(--cd-muted); margin-top: 3px; line-height: 1.35; }
+    .cd-jump { font-size: 0.78em; color: #f5c518; margin-top: 2px; line-height: 1.35; }
+    .cd-flow-box { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--cd-grid); }
+    .cd-summary { font-size: 0.86em; color: var(--text); margin-top: 5px; line-height: 1.38; }
+    .cd-pill { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 0.76em; font-weight: 600; vertical-align: middle; margin-left: 5px; }
+    .cd-pill-blue { background: rgba(79,158,255,0.16); color: #6eb0ff; }
+    .cd-pill-amber { background: rgba(245,197,24,0.16); color: #f5c518; }
+    .cd-details { margin-top: 6px; border: 1px solid var(--cd-grid); border-radius: 6px; padding: 5px 8px; background: rgba(255,255,255,0.02); }
+    .cd-details > summary { cursor: pointer; font-size: 0.78em; color: #8ec5ff; font-weight: 600; list-style: none; user-select: none; }
+    .cd-details > summary::-webkit-details-marker { display: none; }
+    .cd-details > summary::before { content: '+ '; color: var(--cd-dim); }
+    .cd-details[open] > summary::before { content: '- '; }
+    .cd-details-body { margin-top: 6px; font-size: 0.79em; color: var(--cd-muted); line-height: 1.45; }
+    .cd-details-body p { margin: 0 0 6px; }
+    .cd-tl-wrap { margin: 10px 0; padding: 8px 8px 6px; border: 1px solid var(--cd-grid); border-radius: 6px; background: rgba(255,255,255,0.015); overflow: hidden; }
+    .cd-tl-title { font-size: 0.73em; color: var(--cd-dim); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 6px; }
+    .cd-tl-row { display: grid; grid-template-columns: 54px 1fr; gap: 6px; align-items: center; margin-bottom: 5px; }
+    .cd-tl-lbl { font-size: 0.72em; color: var(--cd-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cd-tl-track { position: relative; height: 14px; background: rgba(255,255,255,0.04); border-radius: 4px; overflow: hidden; }
+    .cd-tl-band { position: absolute; top: 2px; height: 10px; border-radius: 3px; }
+    .cd-tl-dot { position: absolute; top: 3px; width: 8px; height: 8px; border-radius: 50%; transform: translateX(-50%); border: 1px solid #0d1219; }
+    .cd-tl-axis { display: flex; justify-content: space-between; font-size: 0.70em; color: var(--cd-dim); margin-top: 2px; padding-left: 60px; }
+    .cd-tl-legend { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.70em; color: var(--cd-muted); margin-top: 4px; }
+    .cd-score-row { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-top: 1px solid rgba(255,255,255,0.05); font-size: 0.94em; }
+    .cd-score-row:first-child { border-top: none; }
+    .cd-rev-item { padding: 3px 0; border-top: 1px solid rgba(255,255,255,0.05); }
+    .cd-rev-item:first-child { border-top: none; }
+    .cd-foot { font-size: 0.72em; color: var(--cd-dim); margin-top: 9px; border-top: 1px solid var(--cd-grid); padding-top: 6px; line-height: 1.4; }
   </style>
 </head>
 <body>
@@ -3333,20 +3371,73 @@ async function fetchBrainForward() {
 
 // ═══════════════════════════════════════════════════════════════════════════
 async function fetchCalledDates() {
+  const bodyEl = document.getElementById('calledDatesBody');
+  if (!bodyEl) return;
   try {
-    const res = await fetch('data/called_dates.json?t=' + Date.now());
-    if (!res.ok) throw new Error('no file');
-    const d = await res.json();
+    // FC-161: load lightweight called_dates_summary.json first, fall back to full called_dates.json
+    let d = null;
+    let loadErr = null;
+    for (const url of ['data/called_dates_summary.json?t=' + Date.now(), 'data/called_dates.json?t=' + Date.now()]) {
+      try {
+        const res = await fetch(url);
+        if (res.ok) {
+          d = await res.json();
+          if (d && typeof d === 'object') { loadErr = null; break; }
+        } else {
+          loadErr = new Error('HTTP ' + res.status);
+        }
+      } catch (fe) {
+        loadErr = fe;
+      }
+    }
+    if (!d) {
+      if (loadErr) throw loadErr;
+      bodyEl.innerHTML = '<span style="color:var(--cd-muted)">Called-date history builds over sweeps.</span>';
+      return;
+    }
+
     const s = (d && d.stats) || {};
     const logRows = Array.isArray(d && d.log) ? d.log : [];
-    const fmtD = (iso) => { try { return new Date(String(iso).slice(0,10)+'T00:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}); } catch { return iso; } };
     const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
     const JUMP_DAYS = 21;
+    const escH = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    const fmtD = (iso) => {
+      if (!iso) return 'None';
+      try {
+        const p = String(iso).slice(0,10).split('-').map(Number);
+        if (p.length !== 3 || isNaN(p[0])) return String(iso);
+        return MON[p[1]-1] + ' ' + p[2] + ', ' + p[0];
+      } catch { return String(iso); }
+    };
+    const fmtWin = (a, b) => {
+      if (!a || !b) return '';
+      const pa = String(a).slice(0,10).split('-').map(Number);
+      const pb = String(b).slice(0,10).split('-').map(Number);
+      if (pa.length !== 3 || pb.length !== 3) return escH(a) + ' to ' + escH(b);
+      if (pa[0] === pb[0]) return MON[pa[1]-1] + ' ' + pa[2] + ' to ' + MON[pb[1]-1] + ' ' + pb[2] + ', ' + pb[0];
+      return fmtD(a) + ' to ' + fmtD(b);
+    };
+    const fmtMonthYr = (iso) => {
+      if (!iso) return '';
+      const p = String(iso).slice(0,10).split('-').map(Number);
+      if (p.length !== 3 || isNaN(p[0])) return String(iso);
+      return MON[p[1]-1] + " '" + String(p[0]).slice(2);
+    };
     const dayNum = (iso) => { const p = String(iso).slice(0,10).split('-').map(Number); return Math.round(Date.UTC(p[0], p[1]-1, p[2]) / 86400000); };
     const clusterLabel = (iso) => { try { const p = String(iso).slice(0,10).split('-').map(Number); const part = p[2] <= 10 ? 'early' : (p[2] <= 20 ? 'mid' : 'late'); return part + ' ' + MON[p[1]-1]; } catch { return null; } };
     const isoWeek = (iso) => { try { const p = String(iso).slice(0,10).split('-').map(Number); const dt = new Date(Date.UTC(p[0], p[1]-1, p[2])); const dn = (dt.getUTCDay() + 6) % 7; dt.setUTCDate(dt.getUTCDate() - dn + 3); const y = dt.getUTCFullYear(); const jan4 = new Date(Date.UTC(y, 0, 4)); const w = 1 + Math.round(((dt - jan4) / 86400000 - 3 + ((jan4.getUTCDay() + 6) % 7)) / 7); return y + '-W' + String(w).padStart(2, '0'); } catch { return null; } };
     const tsLabel = (ts) => { try { const m = String(ts).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); if (!m) return null; let h = Number(m[4]); const ap = h < 12 ? 'AM' : 'PM'; h = h % 12 || 12; return MON[Number(m[2])-1] + ' ' + Number(m[3]) + ', ' + h + ':' + m[5] + ' ' + ap + ' ET'; } catch { return null; } };
     const seasonOf = (iso) => { const mo = Number(String(iso).slice(5,7)); return (mo >= 3 && mo <= 5) ? 'spring' : (mo >= 6 && mo <= 8) ? 'summer' : (mo >= 9 && mo <= 11) ? 'fall' : 'winter'; };
+    const pluralSw = (n) => n === 1 ? '1 sweep' : (n + ' sweeps');
+    const shortSummary = (txt) => {
+      if (!txt) return '';
+      let s1 = String(txt).trim();
+      for (const sep of ['. ', '; ', '\n']) { if (s1.includes(sep)) { s1 = s1.split(sep)[0].trim(); break; } }
+      const words = s1.split(/\s+/);
+      if (words.length > 14) s1 = words.slice(0, 12).join(' ').replace(/[,;:]+$/, '') + '.';
+      else if (s1 && !s1.endsWith('.')) s1 += '.';
+      return s1;
+    };
     const confirmedTurns = (arr, swing) => {
       const pts = [];
       (arr || []).forEach((v, i) => { if (v != null && !isNaN(v)) pts.push([i, Number(v)]); });
@@ -3371,14 +3462,14 @@ async function fetchCalledDates() {
     };
     const ruleRows = (() => { const r = logRows.filter(e => e && ['forecast','j6'].some(k => e[k] && e[k].turn_rule === 'forward_walk_6pt')); return r.length ? r : logRows; })();
 
-    // Fallback: same daily-vote / hold / jump math as the engine, from d.log (pre-sweep file).
     const lineStats = (statKey, lineKey, turnKey) => {
       const st = Object.assign({}, s[statKey] || {});
+      if (st.has_current_date === false) return st;
+      if (st.latest && st.day_mode_week !== undefined && st.current_hold_sweeps !== undefined) return st;
       const pts = [];
       for (const e of ruleRows) { const b = e && e[lineKey]; if (b && b[turnKey] && e.ts) pts.push([String(e.ts), String(b[turnKey]).slice(0,10)]); }
       if (!pts.length) return st.latest ? st : null;
       if (!st.latest) st.latest = pts[pts.length - 1][1];
-      if (st.day_mode_week !== undefined && st.current_hold_sweeps !== undefined) return st;
       const byDay = {};
       for (const [ts, dt] of pts) (byDay[ts.slice(0,10)] = byDay[ts.slice(0,10)] || []).push(dt);
       const votes = [];
@@ -3400,10 +3491,15 @@ async function fetchCalledDates() {
       st.day_mode_week = modeW; st.day_mode_days = best;
       const modeRep = [...votes].reverse().find(v => v.week === modeW);
       st.day_mode_label = modeRep ? clusterLabel(modeRep.date) : null;
-      const curW = isoWeek(pts[pts.length - 1][1]);
+      const curIso = pts[pts.length - 1][1];
+      const curW = isoWeek(curIso);
+      const curN = dayNum(curIso);
       st.current_week = curW;
       let hold = 0;
-      for (let i = pts.length - 1; i >= 0; i--) { if (isoWeek(pts[i][1]) === curW) hold++; else break; }
+      for (let i = pts.length - 1; i >= 0; i--) {
+        if (Math.abs(dayNum(pts[i][1]) - curN) <= 7 || isoWeek(pts[i][1]) === curW) hold++;
+        else break;
+      }
       st.current_hold_sweeps = hold;
       st.last_jump_ts_et = null;
       for (let i = pts.length - 1; i >= 1; i--) {
@@ -3412,6 +3508,7 @@ async function fetchCalledDates() {
           st.last_jump_from_date = pts[i-1][1];
           st.last_jump_from_label = clusterLabel(pts[i-1][1]);
           st.last_jump_to_date = pts[i][1];
+          st.last_jump_recent = true;
           break;
         }
       }
@@ -3435,24 +3532,26 @@ async function fetchCalledDates() {
     };
 
     const pinBadge = (st) => {
-      if (!st) return '';
-      if (st.geometry_pin === 'path_extreme_at_start') return ' <span style="color:#f5c518;font-size:0.82em">(path edge, not a dated call)</span>';
-      if (st.geometry_pin === 'horizon_pin') return ' <span style="color:#f5c518;font-size:0.82em">(far end of curve, not a dated call)</span>';
+      if (!st || !st.latest) return '';
+      if (st.geometry_pin === 'path_extreme_at_start') return '<div style="color:#f5c518;font-size:0.74em">(path edge, not dated)</div>';
+      if (st.geometry_pin === 'horizon_pin') return '<div style="color:#f5c518;font-size:0.74em">(horizon edge, not dated)</div>';
       return '';
     };
 
-    const escH = (v) => String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    const fmtShort = (iso) => { try { return new Date(String(iso).slice(0,10)+'T00:00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}); } catch { return iso; } };
-
-    // FC-158: Per-line Top & Bottom breakdown (Forecast, J6, Devil's Advocate, Flow's Call)
     const modelLineHtml = (name, topSt, botSt, headerNote) => {
       if (!topSt && !botSt) return '';
-      let h = '<div style="margin-bottom:9px;">';
-      h += '<div style="font-weight:600;color:var(--text)">' + name + (headerNote || '') + '</div>';
-      const dates = [];
-      if (topSt && topSt.latest) dates.push('Top <b>' + fmtD(topSt.latest) + '</b>' + pinBadge(topSt));
-      if (botSt && botSt.latest) dates.push('Bottom <b>' + fmtD(botSt.latest) + '</b>' + pinBadge(botSt));
-      h += '<div style="font-size:0.85em;">' + (dates.length ? dates.join(' · ') : '<span style="color:var(--muted)">No dated turn</span>') + '</div>';
+      const hasTop = !!(topSt && topSt.latest);
+      const hasBot = !!(botSt && botSt.latest);
+      let h = '<div class="cd-source">';
+      h += '<div class="cd-head">' + escH(name) + (headerNote || '') + '</div>';
+      if (hasTop || hasBot) {
+        h += '<div class="cd-tb-grid">';
+        h += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Top</span><span class="cd-date">' + (hasTop ? escH(fmtD(topSt.latest)) : 'None') + '</span>' + pinBadge(topSt) + '</div>';
+        h += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Bottom</span><span class="cd-date">' + (hasBot ? escH(fmtD(botSt.latest)) : 'None') + '</span>' + pinBadge(botSt) + '</div>';
+        h += '</div>';
+      } else {
+        h += '<div class="cd-meta">No dated turn</div>';
+      }
       const meta = [];
       const convBits = [];
       if (topSt && topSt.day_mode_week && topSt.unique_days) {
@@ -3470,17 +3569,20 @@ async function fetchCalledDates() {
       if (convBits.length) meta.push('Most days: ' + convBits.join(', '));
       const hTop = topSt && topSt.current_hold_sweeps;
       const hBot = botSt && botSt.current_hold_sweeps;
-      if (hTop && hBot) meta.push(hTop === hBot ? ('Held ' + hTop + ' sweeps') : ('Held ' + hTop + 't / ' + hBot + 'b sweeps'));
-      else if (hTop || hBot) meta.push('Held ' + (hTop || hBot) + ' sweeps');
-      if (meta.length) h += '<div style="font-size:0.76em;color:var(--muted)">' + meta.join(' · ') + '</div>';
-      const topJ = topSt && topSt.last_jump_ts_et && topSt.current_week && isoWeek(topSt.last_jump_to_date) === topSt.current_week;
-      const botJ = botSt && botSt.last_jump_ts_et && botSt.current_week && isoWeek(botSt.last_jump_to_date) === botSt.current_week;
+      if (hTop && hBot) {
+        meta.push(hTop === hBot ? ('Held ' + pluralSw(hTop)) : ('Held ' + pluralSw(hTop) + ' top · ' + pluralSw(hBot) + ' bottom'));
+      } else if (hTop || hBot) {
+        meta.push('Held ' + pluralSw(hTop || hBot));
+      }
+      if (meta.length) h += '<div class="cd-meta">' + escH(meta.join(' · ')) + '</div>';
+      const topJ = topSt && topSt.last_jump_ts_et && (topSt.last_jump_recent || (topSt.current_week && isoWeek(topSt.last_jump_to_date) === topSt.current_week));
+      const botJ = botSt && botSt.last_jump_ts_et && (botSt.last_jump_recent || (botSt.current_week && isoWeek(botSt.last_jump_to_date) === botSt.current_week));
       if (topJ || botJ) {
         const jTs = topJ ? topSt.last_jump_ts_et : botSt.last_jump_ts_et;
         const froms = [];
         if (topJ) froms.push((topSt.last_jump_from_label || fmtD(topSt.last_jump_from_date)) + ' top');
         if (botJ) froms.push((botSt.last_jump_from_label || fmtD(botSt.last_jump_from_date)) + ' bottom');
-        h += '<div style="font-size:0.76em;color:#f5c518">Changed ' + jTs + ', from ' + froms.join(' / ') + '</div>';
+        h += '<div class="cd-jump">Changed ' + escH(jTs) + ', from ' + escH(froms.join(' / ')) + '</div>';
       }
       h += '</div>';
       return h;
@@ -3491,17 +3593,16 @@ async function fetchCalledDates() {
       const agT = agreeOf('top', lines.ft, lines.jt);
       const agB = agreeOf('bottom', lines.fb, lines.jb);
       const bothAgree = agT.agree && agB.agree;
+      const gapParts = [];
+      if (agT.spread != null) gapParts.push('Top ' + agT.spread + 'd apart');
+      if (agB.spread != null) gapParts.push('Bottom ' + agB.spread + 'd apart');
       const badge = bothAgree
-        ? '<span style="color:var(--green);font-size:0.82em">Agree within 7d</span>'
-        : '<span style="color:#f5c518;font-size:0.82em">' + (agT.spread != null ? ('Top ' + agT.spread + 'd') : '') + (agB.spread != null ? (', Bottom ' + agB.spread + 'd') : '') + '</span>';
-      return ' <span style="font-weight:400">· ' + badge + ' <span style="color:var(--muted);font-size:0.88em">builds on Forecast</span></span>';
+        ? '<span style="color:var(--green);font-size:0.86em">Matches Forecast within 7 days</span>'
+        : '<span style="color:#f5c518;font-size:0.86em">' + escH(gapParts.join(', ') || 'Diverges from Forecast') + '</span>';
+      return ' <span style="font-weight:400">· ' + badge + ' · <span style="color:var(--cd-dim);font-size:0.86em">based on Forecast</span></span>';
     })();
 
-    let html = '';
-    html += modelLineHtml('Forecast', lines.ft, lines.fb, '');
-    html += modelLineHtml('J6', lines.jt, lines.jb, j6Note);
-
-    // Devil's Advocate: real DA projection only, never the legacy mirror (da_top / da_bottom).
+    // Devil's Advocate: real DA projection only (never hidden even if Forecast/J6 are empty)
     let da = d.da_real_summary || null;
     if (!da) {
       try {
@@ -3519,76 +3620,228 @@ async function fetchCalledDates() {
             const ti = lines.ft && lines.ft.top_i != null ? lines.ft.top_i : ((ruleRows[ruleRows.length-1] || {}).forecast || {}).top_i;
             const fcScore = lines.ft ? lines.ft.top_score : null;
             const fcTopScore = fcScore != null ? fcScore : (((ruleRows[ruleRows.length-1] || {}).forecast || {}).top_score);
+            let runHi = vals[0], maxDrop = 0;
+            for (let i = 1; i < vals.length; i++) {
+              if (vals[i] > runHi) runHi = vals[i];
+              else if (runHi - vals[i] > maxDrop) maxDrop = runHi - vals[i];
+            }
             da = {
               has_turn: !!(top || bot), top_date: top ? addW(top[1]) : null, bottom_date: bot ? addW(bot[1]) : null,
-              score_min: Math.min(...vals), score_max: Math.max(...vals),
+              score_min: Math.round(Math.min(...vals) * 10) / 10, score_max: Math.round(Math.max(...vals) * 10) / 10,
+              max_drop_pts: Math.round(maxDrop * 10) / 10, reversal_threshold_pts: 6.0,
               gap_at_fc_top: (ti != null && proj[ti] != null && fcTopScore != null) ? (fcTopScore - proj[ti]) : null,
             };
           }
         }
       } catch (e) { da = null; }
     }
-    if (html && da) {
-      let txt;
-      if (da.has_turn) {
-        const parts = [];
-        parts.push('Top <b>' + (da.top_date ? fmtD(da.top_date) : 'None') + '</b>');
-        parts.push('Bottom <b>' + (da.bottom_date ? fmtD(da.bottom_date) : 'None') + '</b>');
-        txt = parts.join(' · ');
-      } else {
-        const rng = (da.score_min != null && da.score_max != null) ? 'flat near ' + Math.round(da.score_min) + ' to ' + Math.round(da.score_max) : 'flat';
-        const fcTop = lines.ft && lines.ft.latest;
-        const gap = (da.gap_at_fc_top != null && fcTop) ? ', ~' + Math.round(Math.abs(da.gap_at_fc_top)) + ' pts ' + (da.gap_at_fc_top >= 0 ? 'below' : 'above') + " Forecast's " + seasonOf(fcTop) + ' top' : '';
-        txt = 'No dated turn (' + rng + gap + ')';
-      }
-      html += '<div style="margin-bottom:9px;"><div style="font-weight:600;color:var(--text)">Devil\'s Advocate</div><div style="font-size:0.85em;">' + txt + '</div></div>';
-    }
 
-    // FC-158: Flow's Call (Reasoned Educated Guess for Top & Bottom)
     const ftc = d.flow_top_call || null;
-    if (html) {
+
+    // Mini shared horizontal timeline strip (Forecast, J6, DA when dated, Flow's Call + shaded windows)
+    const buildTimelineHtml = () => {
+      const allDates = [];
+      const pushD = (iso) => { if (iso && /^\d{4}-\d{2}-\d{2}/.test(String(iso))) allDates.push(dayNum(iso)); };
+      pushD(lines.ft && lines.ft.latest); pushD(lines.fb && lines.fb.latest);
+      pushD(lines.jt && lines.jt.latest); pushD(lines.jb && lines.jb.latest);
+      if (da && da.has_turn) { pushD(da.top_date); pushD(da.bottom_date); }
       if (ftc && ftc.called_top_date) {
-        const confPill = ftc.confidence_pct != null
-          ? ' <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(79,158,255,0.14);color:#4f9eff;font-size:0.78em;font-weight:600">Educated Guess · ' + Math.round(ftc.confidence_pct) + '% conf</span>'
-          : ' <span style="display:inline-block;padding:1px 6px;border-radius:10px;background:rgba(79,158,255,0.14);color:#4f9eff;font-size:0.78em;font-weight:600">Educated Guess</span>';
-        const tWin = (ftc.top_window_start && ftc.top_window_end) ? ' <span style="color:var(--muted);font-size:0.88em">(' + fmtShort(ftc.top_window_start) + ' to ' + fmtShort(ftc.top_window_end) + ')</span>' : '';
-        const bWin = (ftc.bottom_window_start && ftc.bottom_window_end) ? ' <span style="color:var(--muted);font-size:0.88em">(' + fmtShort(ftc.bottom_window_start) + ' to ' + fmtShort(ftc.bottom_window_end) + ')</span>' : '';
-        const callParts = ['Top <b>' + fmtD(ftc.called_top_date) + '</b>' + tWin];
-        if (ftc.called_bottom_date) callParts.push('Bottom <b>' + fmtD(ftc.called_bottom_date) + '</b>' + bWin);
-        const loggedN = ftc.total_logged || 1;
-        html += '<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--grid);">' +
-          '<div style="font-weight:700;color:var(--text);letter-spacing:0.02em;font-size:0.88em;">FLOW\'S CALL' + confPill + '</div>' +
-          '<div style="font-size:0.85em;margin-top:2px;">' + callParts.join(' · ') + '</div>' +
-          (ftc.thesis ? '<div style="font-size:0.79em;color:var(--text);margin-top:4px;line-height:1.35;">' + escH(ftc.thesis) + '</div>' : '') +
-          '<div style="font-size:0.72em;color:var(--muted);margin-top:3px;">' + loggedN + ' ' + (loggedN === 1 ? 'call' : 'calls') + ' logged · grades vs BTC top &amp; bottom</div>' +
-          '</div>';
-      } else {
-        html += '<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--grid);font-size:0.76em;color:var(--muted);">Flow\'s Call: pending next sweep</div>';
+        pushD(ftc.called_top_date); pushD(ftc.called_bottom_date);
+        pushD(ftc.top_window_start); pushD(ftc.top_window_end);
+        pushD(ftc.bottom_window_start); pushD(ftc.bottom_window_end);
       }
+      if (allDates.length < 2) return '';
+      const minD = Math.min(...allDates) - 10;
+      const maxD = Math.max(...allDates) + 10;
+      const span = Math.max(1, maxD - minD);
+      const pct = (iso) => {
+        if (!iso) return null;
+        const p = ((dayNum(iso) - minD) / span) * 100;
+        return Math.max(2, Math.min(98, p));
+      };
+      const isoFromNum = (n) => new Date(n * 86400000).toISOString().slice(0, 10);
+      const midIso = isoFromNum(Math.round((minD + maxD) / 2));
+
+      const rows = [];
+      if ((lines.ft && lines.ft.latest) || (lines.fb && lines.fb.latest)) {
+        rows.push({ lbl: 'Forecast', top: lines.ft && lines.ft.latest, bot: lines.fb && lines.fb.latest });
+      }
+      if ((lines.jt && lines.jt.latest) || (lines.jb && lines.jb.latest)) {
+        rows.push({ lbl: 'J6', top: lines.jt && lines.jt.latest, bot: lines.jb && lines.jb.latest });
+      }
+      if (da && da.has_turn) {
+        rows.push({ lbl: "Devil's", top: da.top_date, bot: da.bottom_date });
+      }
+      if (ftc && ftc.called_top_date) {
+        rows.push({
+          lbl: "Flow's",
+          top: ftc.called_top_date,
+          bot: ftc.called_bottom_date,
+          tw: (ftc.top_window_start && ftc.top_window_end) ? [ftc.top_window_start, ftc.top_window_end] : null,
+          bw: (ftc.bottom_window_start && ftc.bottom_window_end) ? [ftc.bottom_window_start, ftc.bottom_window_end] : null,
+        });
+      }
+      if (!rows.length) return '';
+
+      let t = '<div class="cd-tl-wrap">';
+      t += '<div class="cd-tl-title"><span>Shared Timeline</span><span>Top &amp; Bottom turns</span></div>';
+      for (const r of rows) {
+        t += '<div class="cd-tl-row"><span class="cd-tl-lbl">' + escH(r.lbl) + '</span><div class="cd-tl-track">';
+        if (r.tw) {
+          const l = pct(r.tw[0]), r2 = pct(r.tw[1]);
+          if (l != null && r2 != null && r2 > l) t += '<span class="cd-tl-band" style="left:' + l.toFixed(1) + '%;width:' + (r2 - l).toFixed(1) + '%;background:rgba(0,229,160,0.22)" title="Flow top window"></span>';
+        }
+        if (r.bw) {
+          const l = pct(r.bw[0]), r2 = pct(r.bw[1]);
+          if (l != null && r2 != null && r2 > l) t += '<span class="cd-tl-band" style="left:' + l.toFixed(1) + '%;width:' + (r2 - l).toFixed(1) + '%;background:rgba(255,77,106,0.22)" title="Flow bottom window"></span>';
+        }
+        if (r.top) {
+          const p = pct(r.top);
+          if (p != null) t += '<span class="cd-tl-dot" style="left:' + p.toFixed(1) + '%;background:#00e5a0" title="' + escH(r.lbl + ' Top: ' + fmtD(r.top)) + '"></span>';
+        }
+        if (r.bot) {
+          const p = pct(r.bot);
+          if (p != null) t += '<span class="cd-tl-dot" style="left:' + p.toFixed(1) + '%;background:#ff4d6a" title="' + escH(r.lbl + ' Bottom: ' + fmtD(r.bot)) + '"></span>';
+        }
+        t += '</div></div>';
+      }
+      t += '<div class="cd-tl-axis"><span>' + escH(fmtMonthYr(isoFromNum(minD))) + '</span><span>' + escH(fmtMonthYr(midIso)) + '</span><span>' + escH(fmtMonthYr(isoFromNum(maxD))) + '</span></div>';
+      t += '<div class="cd-tl-legend"><span><b style="color:#00e5a0">●</b> Top</span><span><b style="color:#ff4d6a">●</b> Bottom</span><span><b style="color:#6eb0ff">▬</b> Flow windows</span></div>';
+      t += '</div>';
+      return t;
+    };
+
+    let html = '';
+    html += modelLineHtml('Forecast', lines.ft, lines.fb, '');
+    html += modelLineHtml('J6', lines.jt, lines.jb, j6Note);
+
+    // Devil's Advocate (always renders when da exists, even if Forecast/J6 are empty)
+    if (da) {
+      html += '<div class="cd-source"><div class="cd-head">Devil\'s Advocate</div>';
+      if (da.has_turn) {
+        html += '<div class="cd-tb-grid">';
+        html += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Top</span><span class="cd-date">' + escH(da.top_date ? fmtD(da.top_date) : 'None') + '</span></div>';
+        html += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Bottom</span><span class="cd-date">' + escH(da.bottom_date ? fmtD(da.bottom_date) : 'None') + '</span></div>';
+        html += '</div>';
+      } else {
+        const rngShort = (da.score_min != null && da.score_max != null) ? ('flat ' + Math.round(da.score_min) + ' to ' + Math.round(da.score_max)) : 'flat';
+        html += '<div class="cd-meta" style="color:var(--text);font-size:0.86em;">No clear turn <span style="color:var(--cd-muted)">(' + escH(rngShort) + ')</span></div>';
+        const fcTop = lines.ft && lines.ft.latest;
+        const gapTxt = (da.gap_at_fc_top != null && fcTop) ? ('~' + Math.round(Math.abs(da.gap_at_fc_top)) + ' pts ' + (da.gap_at_fc_top >= 0 ? 'below' : 'above') + " Forecast's " + seasonOf(fcTop) + ' top') : null;
+        const ruleBits = [];
+        ruleBits.push('Needs a >' + (da.reversal_threshold_pts != null ? da.reversal_threshold_pts : 6) + ' pt reversal to stamp a turn');
+        if (da.score_min != null && da.score_max != null) ruleBits.push('range ' + da.score_min + ' to ' + da.score_max);
+        if (da.max_drop_pts != null) ruleBits.push('max drop ' + da.max_drop_pts + ' pts');
+        if (gapTxt) ruleBits.push(gapTxt);
+        html += '<details class="cd-details"><summary>Why flat</summary><div class="cd-details-body">' + escH(ruleBits.join(' · ')) + '.</div></details>';
+      }
+      html += '</div>';
     }
 
-    if (html) {
-      let g = (d.agreement && d.agreement.grading) || null;
-      if (!g || g.total_rows == null) {
-        try {
-          const ar = await fetch('data/aligned_dates.json?t=' + Date.now());
-          if (ar.ok) {
-            const ad = await ar.json();
-            const rows = Array.isArray(ad.rows) ? ad.rows : [];
-            g = { total_rows: rows.length, graded_rows: rows.filter(r => r && r.outcome).length };
-          }
-        } catch (e) { g = null; }
+    // Shared timeline strip
+    html += buildTimelineHtml();
+
+    // FLOW'S CALL (always renders, even if Forecast/J6 are empty)
+    const sc = d.scorecard || null;
+    if (ftc && ftc.called_top_date) {
+      const confPill = ftc.confidence_pct != null
+        ? '<span class="cd-pill cd-pill-blue">Educated Guess · ' + Math.round(ftc.confidence_pct) + '% conf</span>'
+        : '<span class="cd-pill cd-pill-blue">Educated Guess</span>';
+      const revPill = ftc.needs_review ? '<span class="cd-pill cd-pill-amber">Review suggested</span>' : '';
+      const faceSummary = ftc.summary || shortSummary(ftc.thesis);
+      const driftTxt = (ftc.drift_since_call && ftc.drift_since_call.summary) ? ftc.drift_since_call.summary : (ftc.called_at_et ? ('Called ' + (tsLabel(ftc.called_at_et) || ftc.called_at_et.slice(0,10))) : '');
+      const nextTop = ftc.next_check_top_date || (sc && sc.flow && sc.flow.next_check_top_date);
+      const nextBot = ftc.next_check_bottom_date || (sc && sc.flow && sc.flow.next_check_bottom_date);
+      const gradeStatus = ftc.top_graded
+        ? ('Top graded (' + (ftc.top_error_days != null ? ((ftc.top_error_days >= 0 ? '+' : '') + ftc.top_error_days + 'd') : 'done') + ')')
+        : (nextTop ? ('Pending · first check ' + fmtD(nextTop)) : 'Pending BTC turn');
+
+      html += '<div class="cd-flow-box">';
+      html += '<div class="cd-head" style="letter-spacing:0.02em;">FLOW\'S CALL' + confPill + revPill + '</div>';
+      html += '<div class="cd-tb-grid">';
+      html += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Top</span><span class="cd-date">' + escH(fmtD(ftc.called_top_date)) + '</span></div>';
+      html += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Bottom</span><span class="cd-date">' + escH(ftc.called_bottom_date ? fmtD(ftc.called_bottom_date) : 'None') + '</span></div>';
+      html += '</div>';
+      if (faceSummary) html += '<div class="cd-summary">' + escH(faceSummary) + '</div>';
+      const statusBits = [driftTxt, gradeStatus].filter(Boolean);
+      if (statusBits.length) html += '<div class="cd-meta">' + escH(statusBits.join(' · ')) + '</div>';
+
+      // Collapsed "Why & history" toggle with thesis, exact timestamp, windows, vs_data, revisions, and per-source scorecard
+      html += '<details class="cd-details"><summary>Why &amp; history</summary><div class="cd-details-body">';
+      if (ftc.thesis) html += '<p style="color:var(--text)">' + escH(ftc.thesis) + '</p>';
+      const winLines = [];
+      if (ftc.top_window_start && ftc.top_window_end) winLines.push('Top window: ' + fmtWin(ftc.top_window_start, ftc.top_window_end));
+      if (ftc.bottom_window_start && ftc.bottom_window_end) winLines.push('Bottom window: ' + fmtWin(ftc.bottom_window_start, ftc.bottom_window_end));
+      if (winLines.length) html += '<p>' + escH(winLines.join(' · ')) + '</p>';
+      if (ftc.called_at_et) {
+        const atTxt = tsLabel(ftc.called_at_et) || ftc.called_at_et;
+        const anchorBits = ['Called ' + atTxt];
+        if (ftc.btc_price_at_call != null) anchorBits.push('BTC $' + Math.round(Number(ftc.btc_price_at_call)).toLocaleString());
+        if (ftc.score_at_call != null) anchorBits.push('score ' + ftc.score_at_call);
+        if (nextBot) anchorBits.push('bottom check ' + fmtD(nextBot));
+        html += '<p>' + escH(anchorBits.join(' · ')) + '</p>';
       }
-      const age = d._updated ? ((serverNow() - Date.parse(d._updated)) / 3600000) : null;
-      html += '<div style="font-size:0.68em;color:var(--muted);margin-top:8px;border-top:1px solid var(--grid);padding-top:5px;">' +
-        'Turn dates from the score curve, graded against real BTC price turns 90 days after each date passes' +
-        (g && g.total_rows != null ? ' (' + g.total_rows + ' tracked, ' + g.graded_rows + ' graded)' : '') + '. ' +
-        (age != null ? 'Updated ' + age.toFixed(1) + 'h ago.' + (age > 3 ? ' <span style="color:#f5c518">Writer may be stale.</span>' : '') : '') +
-        '</div>';
+      if (ftc.vs_data) html += '<p><b>Vs models:</b> ' + escH(ftc.vs_data) + '</p>';
+
+      const revs = Array.isArray(d.flow_top_call_revisions) ? d.flow_top_call_revisions : [];
+      if (revs.length) {
+        html += '<div style="margin-top:6px;"><div style="font-weight:600;color:var(--text);margin-bottom:2px;">Revision log (' + revs.length + ')</div>';
+        for (const rv of revs) {
+          const rAt = tsLabel(rv.called_at_et) || String(rv.called_at_et || '').slice(0,10);
+          html += '<div class="cd-rev-item">' + escH(rAt) + ': Top <b>' + escH(fmtD(rv.called_top_date)) + '</b>' +
+            (rv.called_bottom_date ? (' · Bottom <b>' + escH(fmtD(rv.called_bottom_date)) + '</b>') : '') +
+            (rv.confidence_pct != null ? (' (' + Math.round(rv.confidence_pct) + '%)') : '') + '</div>';
+        }
+        html += '</div>';
+      }
+
+      if (sc && typeof sc === 'object') {
+        const fmtSc = (src) => {
+          if (!src) return 'Pending';
+          if (src.graded > 0) {
+            const parts = [src.hits + '/' + src.graded + ' hits'];
+            if (src.median_error_days != null) parts.push('med ' + (src.median_error_days >= 0 ? '+' : '') + src.median_error_days + 'd');
+            if (src.window_hit_rate != null) parts.push(src.window_hit_rate + '% in window');
+            return parts.join(' · ');
+          }
+          if (src.next_check_top_date) return 'Pending · first check ' + fmtD(src.next_check_top_date);
+          if (src.next_check_bottom_date) return 'Pending · check ' + fmtD(src.next_check_bottom_date);
+          return src.logged ? (src.logged + ' logged · pending') : 'No dated turns';
+        };
+        html += '<div style="margin-top:6px;"><div style="font-weight:600;color:var(--text);margin-bottom:2px;">Per-source scorecard (90d BTC turn rule)</div>';
+        for (const [k, label] of [['flow', "Flow's Call"], ['forecast', 'Forecast'], ['j6', 'J6'], ['devils_advocate', "Devil's Advocate"]]) {
+          html += '<div class="cd-score-row"><span>' + escH(label) + '</span><span>' + escH(fmtSc(sc[k])) + '</span></div>';
+        }
+        html += '</div>';
+      }
+      html += '</div></details>';
+      html += '</div>';
+    } else {
+      html += '<div class="cd-flow-box"><div class="cd-meta">Flow\'s Call: pending next sweep</div></div>';
     }
-    document.getElementById('calledDatesBody').innerHTML = html || '<span style="color:var(--muted)">Building history - needs a few sweeps.</span>';
+
+    // Footer
+    let g = (d.agreement && d.agreement.grading) || null;
+    if (!g || g.total_rows == null) {
+      try {
+        const ar = await fetch('data/aligned_dates.json?t=' + Date.now());
+        if (ar.ok) {
+          const ad = await ar.json();
+          const rows = Array.isArray(ad.rows) ? ad.rows : [];
+          g = { total_rows: rows.length, graded_rows: rows.filter(r => r && r.outcome && r.outcome.verdict !== 'data_gap').length };
+        }
+      } catch (e) { g = null; }
+    }
+    const age = d._updated ? ((serverNow() - Date.parse(d._updated)) / 3600000) : null;
+    html += '<div class="cd-foot">' +
+      'Turn dates from the score curve, graded against real BTC price turns 90 days after each date passes' +
+      (g && g.total_rows != null ? ' (' + g.total_rows + ' tracked, ' + g.graded_rows + ' graded)' : '') + '. ' +
+      (age != null && !isNaN(age) ? 'Updated ' + age.toFixed(1) + 'h ago.' + (age > 3 ? ' <span style="color:#f5c518">Writer may be stale.</span>' : '') : '') +
+      '</div>';
+
+    bodyEl.innerHTML = html || '<span style="color:var(--cd-muted)">Called-date history builds over sweeps.</span>';
   } catch (e) {
-    document.getElementById('calledDatesBody').innerHTML = '<span style="color:var(--muted)">Called-date history builds over sweeps.</span>';
+    bodyEl.innerHTML = '<span style="color:#f5c518">Could not load called dates right now.</span>';
   }
 }
 
@@ -9463,6 +9716,7 @@ setInterval(_chartGuard(fetchForecastCurve), 300000);           // 5 min (curve 
 setInterval(_chartGuard(fetchJ6Curve), 300000);
 setInterval(fetchCurrentState, 60000);             // 1 min (fresher highlight as sweeps complete)
 setInterval(fetchDailyRead, 300000);               // 5 min (synthesizes alongside forecast)
+setInterval(fetchCalledDates, 300000);             // 5 min (lightweight called_dates_summary.json)
 
 // ── Upcoming market events (official-source dates from data/event_calendar.json) ──
 // Times are shown in Eastern as published; the countdown ticks client-side from each event's ISO time.
