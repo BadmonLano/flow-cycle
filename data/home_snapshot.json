@@ -1,7 +1,7 @@
 {
-  "_updated": "2026-12-27T04:39:34.038204-05:00",
+  "_updated": "2026-12-27T05:40:54.944089-05:00",
   "current_state": {
-    "score": 33,
+    "score": 32,
     "trend": "flat",
     "phase": "Panic",
     "phase_source": "editorial",
@@ -9,12 +9,12 @@
     "next_move": {
       "predicted_phase": "Panic",
       "direction": "HOLD",
-      "conviction": "medium",
-      "confidence_pct": 88.0,
-      "reasoning": "The score is in a coil with no clear directional move, so HOLD is the statistically honest default.",
-      "reads_agree": "No, the reads disagree on the forward call and confidence level",
-      "confirmed_if": "btc_price_surges_above_50wk_ma",
-      "invalidated_if": "btc_price_plummets_below_200wk_ma",
+      "conviction": "low",
+      "confidence_pct": 79.0,
+      "reasoning": "Score sits at 33 inside a 76% coiled 12h base rate (29/120 windows moved 2+ pts) with 0 PROVEN triggers and 3 lightly weighted THIN upside watches, so HOLD at Panic stays honest until BTC either clears 50k cleanly or rejects back under 48.6k.",
+      "reads_agree": "No: fallback Analyst (0.85) carries an illegal Disbelief forward call and inverted factor diffs (fresh 043936 Analyst pending); Narrative (0.30) is measured-only Panic with no forward call and a stale 52% analog string.",
+      "confirmed_if": "Score holds within 2 points of 33 over the next 12h as 7d realized vol stays compressed (37.46, vol ratio 0.45), Fear and Greed stays under 20, and BTC remains below the 200w MA ($68,845) and 50w MA ($70,510).",
+      "invalidated_if": "A breakout above 50,000 backed by exchange_netflow 35, CVD above 60, and broad ETF inflows lifts score 2+ points to 35+ with Fear and Greed clearing 20, or crowded retail chatter (87/94/90) and all-positive funding trigger another 50k rejection breaking 48,627.70 and score 31 or lower.",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 11.5,
+      "composite": 11.3,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 11.5,
+        "current_composite": 11.3,
         "all_conditions_met": false
       }
     },
@@ -61,10 +61,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": 9.09,
-          "gain_30d": -17.05,
-          "gain_60d": -37.7,
-          "gain_90d": -40.47,
+          "gain_7d": 9.24,
+          "gain_30d": -16.94,
+          "gain_60d": -37.62,
+          "gain_90d": -40.39,
           "acceleration": 0
         }
       },
@@ -77,13 +77,13 @@
           "bottom_source": "zigzag20_cycle_low",
           "zigzag_state": "down",
           "bottom_source_note": "FALLBACK: causal 20% zig-zag cycle low (last confirmed low in an up-leg, running min in a down-leg). History could not bracket the ATH with a prior peak, so the multiple is measured off THIS leg's low, not a decade low.",
-          "current_multiple": 1.15,
-          "pct_of_ath": 39.8,
+          "current_multiple": 1.16,
+          "pct_of_ath": 39.9,
           "all_time_high": 124752.53125
         }
       },
       "retail": {
-        "score": 1.4,
+        "score": 0.5,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 16,
@@ -91,14 +91,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0023,
-          "funding_score": 4.6,
+          "btc_funding": 0.0008,
+          "funding_score": 1.6,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0023,
+          "funding_raw": 0.0008,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -117,7 +117,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 279058546521.0,
+          "stablecoin_level": 279063205142.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 42,
           "stablecoin_level_note": "supply $279B, 60d change -3.0% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -127,27 +127,27 @@
         }
       },
       "breadth": {
-        "score": 50.8,
+        "score": 50.5,
         "status": "alts_outperforming",
         "partial": false,
         "label": null,
         "metrics": {
           "eth_btc_score": 90,
-          "sol_btc_score": 22.1,
-          "btc_dom_score": 28.4,
+          "sol_btc_score": 21.2,
+          "btc_dom_score": 28.2,
           "btc_dom_available": true,
           "btc_dom_source": "live",
           "btc_dom_age_days": 0,
-          "btc_dom_value": 55.4,
-          "score_before_partial_cap": 50.8,
+          "btc_dom_value": 55.44,
+          "score_before_partial_cap": 50.5,
           "legs_used": [
             "eth_btc",
             "sol_btc",
             "btc_dom"
           ],
           "_dom_note": null,
-          "eth_btc_chg_30d": 15.54,
-          "sol_btc_chg_30d": 2.21
+          "eth_btc_chg_30d": 15.4,
+          "sol_btc_chg_30d": 2.12
         }
       },
       "shape": {
@@ -167,22 +167,22 @@
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 291.9
+        "hours_until": 290.8
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 411.9
+        "hours_until": 410.8
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 753.4
+        "hours_until": 752.3
       },
       "OPEX": {
         "when_et": "Fri Jan 29 04:00 AM ET",
         "iso": "2027-01-29T04:00:00-05:00",
-        "hours_until": 791.4
+        "hours_until": 790.3
       }
     }
   },
