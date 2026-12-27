@@ -1,7 +1,7 @@
 {
-  "_updated": "2026-12-27T13:54:39.419592-05:00",
+  "_updated": "2026-12-27T14:55:55.499609-05:00",
   "current_state": {
-    "score": 33,
+    "score": 34,
     "trend": "flat",
     "phase": "Panic",
     "phase_source": "editorial",
@@ -9,12 +9,12 @@
     "next_move": {
       "predicted_phase": "Panic",
       "direction": "HOLD",
-      "conviction": "medium",
-      "confidence_pct": 88.0,
-      "reasoning": "The market is in a low-confidence panic phase with no clear directional bias emerging.",
-      "reads_agree": "No",
-      "confirmed_if": "BTC price stabilizes above $52,000 with rising retail noise volume and improved fear/greed index",
-      "invalidated_if": "BTC breaks below $48,000 with a sharp increase in VIX and a drop in stablecoin growth",
+      "conviction": "low",
+      "confidence_pct": 79.0,
+      "reasoning": "Even though the 12h base rate rose to 32% (38/120 windows moved 2+ pts) as BTC broke 50k and score recovered to 33, maxed-out retail chatter (100/98/90), +0.0071% SOL funding, and +4.33% BTC basis on thin weekend volume offset breakout momentum, keeping HOLD at Panic honest.",
+      "reads_agree": "No: fallback Analyst (0.75) carries RISK_ON, an illegal Disbelief forward call, and inverted factor diffs (fresh 135442 Analyst pending); Narrative (0.30) is measured-only Panic with no forward call and a stale 53% analog string.",
+      "confirmed_if": "Score holds within 2 points of 33 over the next 12h as 7d realized vol stays compressed (37.29, vol ratio 0.45), Fear and Greed stays under 20, and BTC consolidates near 50k below the 200w MA ($68,848) and 50w MA ($70,519).",
+      "invalidated_if": "Post-50k follow-through above 50,355.50 backed by CVD above 60, exchange_netflow under 38, and broad ETF inflows lifts score 2+ points to 35+ with Fear and Greed clearing 20, or overheated retail chatter (100/98/90) and +4.33% basis trigger a failed-breakout flush back under 49,200 dragging score to 31 or lower.",
       "breaker_was_token": false,
       "source": "read_consensus"
     }
@@ -44,7 +44,7 @@
   },
   "blowoff_tracker": {
     "composite": {
-      "composite": 11.6,
+      "composite": 11.9,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
@@ -52,7 +52,7 @@
         "required_above_70": 4,
         "current_above_70": 0,
         "required_composite": 80,
-        "current_composite": 11.6,
+        "current_composite": 11.9,
         "all_conditions_met": false
       }
     },
@@ -61,10 +61,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": 10.13,
-          "gain_30d": -16.26,
-          "gain_60d": -37.11,
-          "gain_90d": -39.91,
+          "gain_7d": 10.14,
+          "gain_30d": -16.25,
+          "gain_60d": -37.1,
+          "gain_90d": -39.9,
           "acceleration": 0
         }
       },
@@ -83,7 +83,7 @@
         }
       },
       "retail": {
-        "score": 1.1,
+        "score": 2.5,
         "status": "fear_dominant",
         "metrics": {
           "fg_current": 16,
@@ -91,14 +91,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0018,
-          "funding_score": 3.6,
+          "btc_funding": 0.0042,
+          "funding_score": 8.4,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0018,
+          "funding_raw": 0.0042,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -117,7 +117,7 @@
             "vix",
             "sp500"
           ],
-          "stablecoin_level": 279076966833.0,
+          "stablecoin_level": 279081142867.0,
           "stablecoin_source": "defillama_all_pegged",
           "stablecoin_rows_same_source": 42,
           "stablecoin_level_note": "supply $279B, 60d change -3.0% - LEVEL is high but CHANGE is cold: dry powder that stopped growing, which is not the same as no fuel",
@@ -127,27 +127,27 @@
         }
       },
       "breadth": {
-        "score": 51.7,
+        "score": 51.9,
         "status": "alts_outperforming",
         "partial": false,
         "label": null,
         "metrics": {
           "eth_btc_score": 90,
-          "sol_btc_score": 24.9,
+          "sol_btc_score": 25.4,
           "btc_dom_score": 27.9,
           "btc_dom_available": true,
           "btc_dom_source": "live",
           "btc_dom_age_days": 0,
           "btc_dom_value": 55.51,
-          "score_before_partial_cap": 51.7,
+          "score_before_partial_cap": 51.9,
           "legs_used": [
             "eth_btc",
             "sol_btc",
             "btc_dom"
           ],
           "_dom_note": null,
-          "eth_btc_chg_30d": 15.44,
-          "sol_btc_chg_30d": 2.49
+          "eth_btc_chg_30d": 15.47,
+          "sol_btc_chg_30d": 2.54
         }
       },
       "shape": {
@@ -167,22 +167,22 @@
       "NFP": {
         "when_et": "Fri Jan 08 08:30 AM ET",
         "iso": "2027-01-08T08:30:00-05:00",
-        "hours_until": 282.6
+        "hours_until": 281.6
       },
       "CPI": {
         "when_et": "Wed Jan 13 08:30 AM ET",
         "iso": "2027-01-13T08:30:00-05:00",
-        "hours_until": 402.6
+        "hours_until": 401.6
       },
       "FOMC": {
         "when_et": "Wed Jan 27 02:00 PM ET",
         "iso": "2027-01-27T14:00:00-05:00",
-        "hours_until": 744.1
+        "hours_until": 743.1
       },
       "OPEX": {
         "when_et": "Fri Jan 29 04:00 AM ET",
         "iso": "2027-01-29T04:00:00-05:00",
-        "hours_until": 782.1
+        "hours_until": 781.1
       }
     }
   },
