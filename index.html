@@ -1282,6 +1282,8 @@
     #newsCard .news-chip-regulation { background: rgba(245,197,24,0.15); color: #f5c518; }
     #newsCard .news-chip-fed { background: rgba(167,139,250,0.16); color: #c4b5fd; }
     #newsCard .news-chip-macro { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+    #newsCard .news-chip-agree { background: rgba(104,211,145,0.14); color: #68d391; }
+    #newsCard .news-chip-disagree { background: rgba(226,192,125,0.16); color: #e2c07d; }
     #newsCard .news-chip-world { background: rgba(248,113,113,0.15); color: #fca5a5; }
     #newsCard .news-chip-markets { background: rgba(104,211,145,0.14); color: #68d391; }
     #newsCard .news-meta-line { font-size: 12px; color: #8b9bb4; margin-top: 3px; line-height: 1.35; }
@@ -3087,11 +3089,18 @@ async function fetchNews() {
       const rows = draft.items.slice(0, 3).map(item => {
         const stripped = _stripNewsPrefix(item.headline || '');
         const chip = _newsCategoryChip(item.category, stripped.tag, stripped.text);
+        const fa = item.flow_alignment;
+        const faTitle = item.flow_note ? (' title="' + _escapeHtml(item.flow_note) + '"') : '';
+        const faChip = (fa === 'Flows disagree')
+          ? ('<span class="news-chip news-chip-disagree"' + faTitle + '>Flows disagree</span>')
+          : ((fa === 'Flows agree')
+            ? ('<span class="news-chip news-chip-agree"' + faTitle + '>Flows agree</span>')
+            : '');
         const hlHtml = renderHeadlineLink(stripped.text, item.url);
         const pubTime = _formatNewsAgo(item.published_at || item.emitted_at);
         const metaParts = [item.publisher ? _escapeHtml(item.publisher) : '', pubTime].filter(Boolean);
         return '<div class="news-auto-item">'
-          + '<div class="news-auto-hl">' + chip + hlHtml + '</div>'
+          + '<div class="news-auto-hl">' + chip + faChip + hlHtml + '</div>'
           + (metaParts.length ? '<div class="news-meta-line">' + metaParts.join(' · ') + '</div>' : '')
           + '</div>';
       }).join('');
