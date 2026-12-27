@@ -1,30 +1,28 @@
 {
-  "_updated": "2026-12-26T03:58:36.387763-05:00",
+  "_updated": "2026-12-26T19:05:40.327851-05:00",
   "_doctrine": "Read forward-prediction record. DIRECTION = did up/down/hold call match the 12h score move (2pt noise band). TRANSITION = when a rung CHANGE was predicted, did that exact rung get reached (harder, graded separately). Misses carry an autopsy naming which live signal misled. The SITE shows the 7-day rolling rate (what to trust now); full history is stored + all-time rates kept. Rides into the trading packets so editorial reasons against the reads' actual forward track record.",
   "open": [
     {
-      "made_at": "2026-12-25T22:03:32.303724-05:00",
-      "score_at_call": 34,
+      "made_at": "2026-12-26T19:05:40.341852-05:00",
+      "score_at_call": 33,
       "phase_at_call": "Denial",
       "phase_source_at_call": "score_band_fallback",
       "predicted_phase": "Panic",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Score nudged +1 to 35 inside an 85% coiled 12h base rate (21/141 windows moved 2+ pts) with 0 PROVEN and 0 THIN triggers, so HOLD at Panic remains honest until a clean 50k breakout lifts score to 37+ or rejection pulls it back toward 33.",
-      "confirmed_if": "Score holds within 2 points of 35 over the next 12h as post-OPEX range volatility calms toward 0.6x normal, Fear and Greed stays under 20, and BTC remains below the 200d MA ($68,237) and 50w MA ($70,409).",
-      "invalidated_if": "A squeeze breakout above 50k on exchange_netflow 42, CVD 95, long_short_pct_30d 3, and +$281.71M ETF inflows lifts score 2+ points to 37+ (approaching Anxiety 39+) with Fear and Greed above 20, or rejection at 50k drags score 2+ points down to 33 or lower toward Panic (31) with BTC funding flipping negative and VIX above 15.5.",
+      "conviction": "medium",
+      "reasoning": "The score is firmly in the Panic band, and there is no strong evidence to move it up or down immediately.",
+      "confirmed_if": "btc_exchange_reserves_pct_30d increases and fear_greed rises above 30",
+      "invalidated_if": "btc_momentum_30d turns sharply negative and gold_strength declines below 40",
       "signals_at_call": {
-        "fear_greed": 15,
-        "btc_funding": 0.0018,
-        "mvrv_zscore": -0.0877,
-        "net_liquidity_chg_4w": 75163.0,
-        "btc_dom": 54.46662754200864,
+        "fear_greed": 16,
+        "btc_funding": 0.0022,
+        "mvrv_zscore": -0.1101,
+        "net_liquidity_chg_4w": -33402.0,
+        "btc_dom": 55.296062663568875,
         "etf_net_total_musd": 281.71,
         "etf_flows_score": 55,
         "vix": 14.82
-      },
-      "phase_flicker_count": 2,
-      "last_phase_flicker_at": "2026-12-25T23:54:09.128318-05:00"
+      }
     }
   ],
   "resolved": [
@@ -712,12 +710,54 @@
       "forward_path_class": "clean_hit",
       "score_travel": 0.0,
       "honest_coil": false
+    },
+    {
+      "made_at": "2026-12-25T22:03:32.303724-05:00",
+      "score_at_call": 34,
+      "phase_at_call": "Denial",
+      "phase_source_at_call": "score_band_fallback",
+      "predicted_phase": "Panic",
+      "direction": "HOLD",
+      "conviction": "low",
+      "reasoning": "Score nudged +1 to 35 inside an 85% coiled 12h base rate (21/141 windows moved 2+ pts) with 0 PROVEN and 0 THIN triggers, so HOLD at Panic remains honest until a clean 50k breakout lifts score to 37+ or rejection pulls it back toward 33.",
+      "confirmed_if": "Score holds within 2 points of 35 over the next 12h as post-OPEX range volatility calms toward 0.6x normal, Fear and Greed stays under 20, and BTC remains below the 200d MA ($68,237) and 50w MA ($70,409).",
+      "invalidated_if": "A squeeze breakout above 50k on exchange_netflow 42, CVD 95, long_short_pct_30d 3, and +$281.71M ETF inflows lifts score 2+ points to 37+ (approaching Anxiety 39+) with Fear and Greed above 20, or rejection at 50k drags score 2+ points down to 33 or lower toward Panic (31) with BTC funding flipping negative and VIX above 15.5.",
+      "signals_at_call": {
+        "fear_greed": 15,
+        "btc_funding": 0.0018,
+        "mvrv_zscore": -0.0877,
+        "net_liquidity_chg_4w": 75163.0,
+        "btc_dom": 54.46662754200864,
+        "etf_net_total_musd": 281.71,
+        "etf_flows_score": 55,
+        "vix": 14.82
+      },
+      "phase_flicker_count": 2,
+      "last_phase_flicker_at": "2026-12-25T23:54:09.128318-05:00",
+      "graded_at": "2026-12-26T19:05:40.327851-05:00",
+      "score_at_horizon": 33,
+      "score_at_grade": 33,
+      "score_delta": -1.0,
+      "score_at_call_robust": 34.0,
+      "factor_moves": [],
+      "realized_dir": "HOLD",
+      "realized_phase": "Denial",
+      "realized_phase_source": "score_band_fallback",
+      "direction_hit": true,
+      "contradicted_by_prose": false,
+      "contradiction_note": null,
+      "transition_predicted": false,
+      "transition_hit": null,
+      "autopsy": "",
+      "forward_path_class": "clean_hit",
+      "score_travel": 1.0,
+      "honest_coil": false
     }
   ],
   "tally": {
     "direction": {
-      "hit": 17,
-      "total": 17
+      "hit": 18,
+      "total": 18
     },
     "transition": {
       "hit": 0,
@@ -725,7 +765,7 @@
     }
   },
   "direction_hit_rate_pct": 100.0,
-  "direction_record": "17/17",
+  "direction_record": "18/18",
   "transition_hit_rate_pct": null,
   "transition_record": "0/0",
   "direction_hit_rate_7d_pct": 100.0,
