@@ -1253,6 +1253,40 @@
     .cd-rev-item { padding: 3px 0; border-top: 1px solid rgba(255,255,255,0.05); }
     .cd-rev-item:first-child { border-top: none; }
     .cd-foot { font-size: 0.72em; color: var(--cd-dim); margin-top: 9px; border-top: 1px solid var(--cd-grid); padding-top: 6px; line-height: 1.4; }
+    /* News card (FC-163): high-contrast mobile-first typography and collapsed drawers */
+    #newsCard #newsBody { font-size: 14px; line-height: 1.45; color: #e2e8f0; }
+    #newsCard .news-meta-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    #newsCard .news-updated-tag { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,0.06); color: #cbd5e1; font-size: 12px; font-weight: 500; }
+    #newsCard .news-stale-note { margin-bottom: 10px; padding: 7px 10px; border-radius: 6px; border: 1px solid rgba(245,197,24,0.34); background: rgba(245,197,24,0.09); color: #e2c07d; font-size: 13px; line-height: 1.4; }
+    #newsCard .news-item { margin-bottom: 11px; padding-bottom: 9px; border-bottom: 1px solid rgba(255,255,255,0.07); }
+    #newsCard .news-item:last-of-type { margin-bottom: 6px; padding-bottom: 2px; border-bottom: none; }
+    #newsCard .news-headline { font-weight: 600; font-size: 14px; color: #f1f5f9; line-height: 1.38; }
+    #newsCard .news-headline a, #newsCard .news-auto-hl a { color: #f1f5f9; text-decoration: none; border-bottom: 1px solid rgba(142,197,255,0.42); }
+    #newsCard .news-headline a:hover, #newsCard .news-auto-hl a:hover { color: #8ec5ff; border-bottom-color: #8ec5ff; }
+    #newsCard .news-effect { font-size: 13px; line-height: 1.42; margin-top: 4px; }
+    #newsCard .news-effect-pos { color: #68d391; }
+    #newsCard .news-effect-caution { color: #e2c07d; }
+    #newsCard .news-effect-neutral { color: #cbd5e1; }
+    #newsCard .news-empty, #newsCard .news-error { font-size: 13px; color: #a0aec0; line-height: 1.45; }
+    #newsCard .news-error { color: #e2c07d; }
+    #newsCard .news-details { margin-top: 9px; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 7px 10px; background: rgba(255,255,255,0.02); }
+    #newsCard .news-details > summary { cursor: pointer; font-size: 13px; color: #8ec5ff; font-weight: 600; list-style: none; user-select: none; }
+    #newsCard .news-details > summary::-webkit-details-marker { display: none; }
+    #newsCard .news-details > summary::before { content: '+ '; color: #8b9bb4; }
+    #newsCard .news-details[open] > summary::before { content: '- '; }
+    #newsCard .news-details-body { margin-top: 8px; }
+    #newsCard .news-auto-item { padding: 7px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    #newsCard .news-auto-item:first-child { padding-top: 2px; border-top: none; }
+    #newsCard .news-auto-hl { font-size: 13px; font-weight: 500; color: #e2e8f0; line-height: 1.4; }
+    #newsCard .news-chip { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-right: 6px; vertical-align: middle; background: rgba(142,197,255,0.14); color: #8ec5ff; }
+    #newsCard .news-chip-regulation { background: rgba(245,197,24,0.15); color: #f5c518; }
+    #newsCard .news-chip-fed { background: rgba(167,139,250,0.16); color: #c4b5fd; }
+    #newsCard .news-chip-macro { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+    #newsCard .news-chip-world { background: rgba(248,113,113,0.15); color: #fca5a5; }
+    #newsCard .news-chip-markets { background: rgba(104,211,145,0.14); color: #68d391; }
+    #newsCard .news-meta-line { font-size: 12px; color: #8b9bb4; margin-top: 3px; line-height: 1.35; }
+    #newsCard .news-feed-details > summary { color: #a0aec0; font-size: 12px; font-weight: 500; }
+    #newsCard .news-feed-line { font-size: 12px; color: #a0aec0; line-height: 1.45; }
   </style>
 </head>
 <body>
@@ -1890,7 +1924,7 @@
 
     <div class="card" id="newsCard">
       <div class="card-label">News · What Moved The Market</div>
-      <div id="newsBody" style="font-size:0.85em;color:var(--muted)">Loading...</div>
+      <div id="newsBody">Loading...</div>
     </div>
 
     <!-- AI Markers feed (NEW v2) -->
@@ -2926,103 +2960,208 @@ function publicCardText(text, fallback) {
 // ═══════════════════════════════════════════════════════════════════════════
 // DATA FETCHERS - Direct from CoinGecko / alternative.me for realtime prices
 // ═══════════════════════════════════════════════════════════════════════════
+function _safeNewsUrl(u) {
+  if (!u || typeof u !== 'string') return '';
+  const s = u.trim();
+  if (!/^https?:\/\//i.test(s)) return '';
+  return s;
+}
+
+function _stripNewsPrefix(text) {
+  let s = String(text || '').trim();
+  let tag = '';
+  while (/^\s*\[([a-z0-9_\-]+)\]\s*/i.test(s)) {
+    const m = s.match(/^\s*\[([a-z0-9_\-]+)\]\s*/i);
+    if (!tag && m && m[1]) tag = m[1].toLowerCase();
+    s = s.slice(m[0].length).trim();
+  }
+  return { text: s, tag };
+}
+
+function _newsCategoryChip(cat, tag, headline) {
+  const raw = String(cat || tag || '').trim().toLowerCase();
+  const map = {
+    crypto_regulatory: 'Regulation',
+    regulatory: 'Regulation',
+    regulation: 'Regulation',
+    crypto_bearish: 'Crypto',
+    crypto_bullish: 'Crypto',
+    crypto_market: 'Crypto',
+    crypto: 'Crypto',
+    macro_fed: 'Fed',
+    fed: 'Fed',
+    central_bank: 'Fed',
+    macro: 'Macro',
+    macro_econ: 'Macro',
+    markets: 'Markets',
+    equities: 'Markets',
+    geo_conflict: 'World',
+    geopolitics: 'World',
+    world: 'World',
+  };
+  let label = map[raw] || '';
+  if (!label) {
+    const hl = String(headline || '').toLowerCase();
+    if (/\b(btc|bitcoin|eth|ethereum|sol|solana|crypto|etf|coinbase|binance|stablecoin|defi)\b/i.test(hl)) label = 'Crypto';
+    else if (/\b(fed|fomc|powell|rate hike|rate cut)\b/i.test(hl)) label = 'Fed';
+    else if (/\b(cpi|inflation|yield|treasury|gdp|dxy|oil|gold)\b/i.test(hl)) label = 'Macro';
+    else label = 'Markets';
+  }
+  const cls = 'news-chip news-chip-' + label.toLowerCase();
+  return '<span class="' + cls + '">' + _escapeHtml(label) + '</span>';
+}
+
+function _newsEffectClass(effectText) {
+  const t = String(effectText || '');
+  if (/\b(caution|hack|hacked|steal|stole|stolen|bug|risk|drop|dropped|drops|outflow|outflows|sell|selling|selloff|fear|pressure|warn|warning|liquidat\w*|slump|fell|fall|drag|fade|faded|hawkish|tariff|conflict|attack|drain|crash|dump|weak|bearish|downside)\b/i.test(t)) {
+    return 'news-effect-caution';
+  }
+  if (/\b(inflow|inflows|bid|support|supporting|lifted|lift|climb|climbed|rebound|rally|rallied|bullish|buying|accumulat\w*|breakout|surge|surged|strong|upside|easing|dovish|tailwind)\b/i.test(t)) {
+    return 'news-effect-pos';
+  }
+  return 'news-effect-neutral';
+}
+
+function _formatNewsAgo(ts) {
+  if (!ts) return '';
+  const ms = Date.parse(ts);
+  if (isNaN(ms)) return '';
+  const diffMin = Math.max(0, Math.floor((serverNow() - ms) / 60000));
+  if (diffMin < 1) return 'just now';
+  if (diffMin < 60) return diffMin + 'm ago';
+  const h = Math.floor(diffMin / 60);
+  if (h < 24) return h + 'h ago';
+  return Math.floor(h / 24) + 'd ago';
+}
+
+function _formatUpdatedTag(ageH) {
+  if (ageH == null || isNaN(ageH)) return '';
+  const h = Math.max(0, ageH);
+  if (h < 1) return 'Updated ' + Math.max(1, Math.round(h * 60)) + 'm ago';
+  if (h < 36) return 'Updated ' + Math.round(h) + 'h ago';
+  return 'Updated ' + Math.round(h / 24) + 'd ago';
+}
+
 async function fetchNews() {
+  const el = document.getElementById('newsBody');
   try {
     const res = await fetch('data/editorial_calls.json?t=' + Date.now());
-    if (!res.ok) throw new Error('no file');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
-    const calls = (d && d.calls) || {};
+    if (!d || typeof d !== 'object') throw new Error('invalid payload');
+    const calls = d.calls || {};
     const nr = calls.news_read;
-    const items = nr && (nr.value || nr);
-    // When curation is cleared or absent the rail said "awaiting" and showed
-    // nothing, which is honest but useless - and it made clearing feel worse than
-    // leaving stale lines up. The mechanical draft (built from signal_contracts,
-    // the venue of record) fills that space as a CLEARLY LABELLED backstop.
-    //
-    // label, and no cause→effect framing, because the effect line IS the curation.
+    const rawItems = nr && (nr.value || nr);
+    const items = Array.isArray(rawItems) ? rawItems : [];
+    const publicItems = items.filter(it => it && !isInternalNotPublic((it.headline || it.driver) || ''));
     const draft = d.mechanical_draft;
-    const drawDraft = (why) => {
-      if (!draft || !(draft.items || []).length) return '';
-      return `<div style="margin-top:8px;padding:7px;border-radius:4px;
-                  background:rgba(107,122,144,0.10);border-left:2px solid #6b7a90;">
-        <div style="font-size:0.62em;color:#6b7a90;letter-spacing:0.08em;text-transform:uppercase;">
-          machine draft · not the editorial read${why ? ' · ' + why : ''}</div>
-        ${draft.items.map(i => `<div style="font-size:0.8em;margin-top:3px;color:var(--muted);">
-          <span style="color:${i.severity === 'critical' ? '#ff4d6a' : i.severity === 'high' ? '#f5c518' : 'var(--muted)'};
-                       font-size:0.85em;">[${_escapeHtml(i.severity || '?')}]</span>
-          ${_escapeHtml(i.headline)}</div>`).join('')}
-        <div style="font-size:0.68em;color:var(--muted);margin-top:4px;opacity:.8;">
-          top ${draft.items.length} of ${draft.candidates} live catalyst envelopes - what the pipe is seeing,
-          not what he says it means.</div>
-      </div>`;
+
+    // Live client-side age from called_at (or item ts), falling back to stored age only if absent.
+    let ageH = null;
+    const stamps = [nr && nr.called_at, ...publicItems.map(i => i && i.ts)]
+      .filter(Boolean)
+      .map(t => Date.parse(t))
+      .filter(n => !isNaN(n));
+    if (stamps.length) {
+      ageH = Math.max(0, (serverNow() - Math.max(...stamps)) / 3600000);
+    } else if (d.news_read_age_hours != null && !isNaN(Number(d.news_read_age_hours))) {
+      ageH = Number(d.news_read_age_hours);
+    }
+
+    // Dec 25 standing rule: automatic fallback headlines only kick in at >= 72h (or when Editorial is empty).
+    const MECH_MIN_H = (d.news_read_mechanical_min_age_hours != null && !isNaN(Number(d.news_read_mechanical_min_age_hours)))
+      ? Number(d.news_read_mechanical_min_age_hours)
+      : 72;
+
+    const renderHeadlineLink = (headline, url) => {
+      const cleaned = _stripNewsPrefix(headline).text;
+      const safeU = _safeNewsUrl(url);
+      if (safeU) {
+        return '<a href="' + _escapeHtml(safeU) + '" target="_blank" rel="noopener noreferrer">' + _escapeHtml(cleaned) + '</a>';
+      }
+      return _escapeHtml(cleaned);
     };
 
-    if (!Array.isArray(items) || !items.length) {
-      document.getElementById('newsBody').innerHTML =
-        '<span style="color:var(--muted)">Awaiting the editorial read - surfaces when news actually moves the tape.</span>'
-        + drawDraft('curated rail is empty');
+    const drawAutoDrawer = () => {
+      if (!draft || !Array.isArray(draft.items) || !draft.items.length) return '';
+      const rows = draft.items.slice(0, 3).map(item => {
+        const stripped = _stripNewsPrefix(item.headline || '');
+        const chip = _newsCategoryChip(item.category, stripped.tag, stripped.text);
+        const hlHtml = renderHeadlineLink(stripped.text, item.url);
+        const pubTime = _formatNewsAgo(item.published_at || item.emitted_at);
+        const metaParts = [item.publisher ? _escapeHtml(item.publisher) : '', pubTime].filter(Boolean);
+        return '<div class="news-auto-item">'
+          + '<div class="news-auto-hl">' + chip + hlHtml + '</div>'
+          + (metaParts.length ? '<div class="news-meta-line">' + metaParts.join(' · ') + '</div>' : '')
+          + '</div>';
+      }).join('');
+      return '<details class="news-details">'
+        + '<summary>Latest headlines (auto)</summary>'
+        + '<div class="news-details-body">' + rows + '</div>'
+        + '</details>';
+    };
+
+    const drawFeedDetails = () => {
+      const ls = d.live_scan;
+      if (!ls || typeof ls !== 'object') return '';
+      const scanMs = ls.at ? Date.parse(ls.at) : NaN;
+      const scanAgeMin = !isNaN(scanMs) ? (serverNow() - scanMs) / 60000 : null;
+      const isFresh = (scanAgeMin != null && scanAgeMin >= -5 && scanAgeMin <= 90);
+      const count = (ls.active_count != null) ? Number(ls.active_count) : ((draft && draft.active_count != null) ? Number(draft.active_count) : null);
+      const scanAgo = ls.at ? _formatNewsAgo(ls.at) : '';
+      const statusLabel = isFresh ? 'Feed active' : 'Feed idle';
+      const parts = [statusLabel];
+      if (count != null && !isNaN(count)) {
+        parts.push(count + ' ' + (isFresh ? 'active' : 'recent') + ' headlines');
+      }
+      if (scanAgo) parts.push('Last scan ' + scanAgo);
+      const latestClean = ls.title ? _stripNewsPrefix(ls.title).text : '';
+      const latestHtml = latestClean ? renderHeadlineLink(latestClean, ls.url) : '';
+      return '<details class="news-details news-feed-details">'
+        + '<summary>Feed details</summary>'
+        + '<div class="news-details-body">'
+        + '<div class="news-feed-line">' + parts.join(' · ') + '</div>'
+        + (latestHtml ? '<div class="news-meta-line" style="margin-top:5px;">Latest: ' + latestHtml + '</div>' : '')
+        + '</div></details>';
+    };
+
+    if (!publicItems.length) {
+      el.innerHTML = '<div class="news-empty">Market news updates as Editorial curates.</div>'
+        + drawAutoDrawer()
+        + drawFeedDetails();
       return;
     }
-    const ago = (ts) => {
-      try { const m = Math.floor((serverNow() - Date.parse(ts)) / 60000);
-        if (m < 60) return m + 'm ago'; const h = Math.floor(m/60);
-        if (h < 24) return h + 'h ago'; return Math.floor(h/24) + 'd ago'; } catch { return ''; }
-    };
+
     let html = '';
-
-    // The card had no age gate at all - only a muted "2d ago" beside a headline,
-    // so 48-hour-old curation rendered as a normal, current card. MVJ got a stale
-    // banner after its 6-day freeze; this one never did.
-    //
-    // Age comes from the CONTENT clock (called_at / item ts), never from the file.
-    // 08-11 07:45 while news_read.called_at was still 08-09 15:18 - a file-mtime
-    // check answers "is the news fresh?" confidently and wrongly.
-    const FLOOR_H = (d.news_read_floor_hours != null) ? d.news_read_floor_hours : 24;
-    let ageH = d.news_read_age_hours;
-    if (ageH == null) {
-      const stamps = [nr && nr.called_at, ...items.map(i => i.ts)].filter(Boolean)
-        .map(t => Date.parse(t)).filter(n => !isNaN(n));
-      if (stamps.length) ageH = (serverNow() - Math.max(...stamps)) / 3600000;
+    const updatedTag = _formatUpdatedTag(ageH);
+    if (updatedTag) {
+      html += '<div class="news-meta-bar"><span class="news-updated-tag">' + _escapeHtml(updatedTag) + '</span></div>';
     }
-    if (ageH != null && ageH >= FLOOR_H) {
-      const days = (ageH / 24).toFixed(1);
-      html += `<div style="border:1px solid rgba(255,77,106,0.6); background:rgba(255,77,106,0.12);
-                    border-radius:6px; padding:7px 9px; margin-bottom:10px; font-size:0.78em; color:var(--red);">
-        ⚠ <b>NEWS READ STALE</b> - last curated <b>${ageH.toFixed(0)}h</b> ago (${days}d).
-        The lines below are <b>history, not today's tape</b>. The floor is ${FLOOR_H}h.
-      </div>`;
+    if (ageH != null && ageH >= MECH_MIN_H) {
+      const days = Math.max(3, Math.floor(ageH / 24));
+      html += '<div class="news-stale-note">Editorial is ' + days + 'd old. Recent headlines are available below.</div>';
     }
 
-    const publicItems = items.filter(it => !isInternalNotPublic((it && (it.headline || it.driver)) || ''));
     for (const it of publicItems.slice(0, 3)) {
-      const when = it.ts ? `<span style="color:var(--muted);font-size:0.75em"> · ${ago(it.ts)}</span>` : '';
-      html += `<div style="margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,0.05);
-                    ${(ageH != null && ageH >= FLOOR_H) ? 'opacity:0.65;' : ''}">
-        <div style="font-weight:600;color:var(--text);line-height:1.3">${it.headline || ''}${when}</div>
-        ${it.effect ? `<div style="font-size:0.85em;color:var(--green);margin-top:2px;">→ ${it.effect}</div>` : ''}
-      </div>`;
+      const hlHtml = renderHeadlineLink(it.headline || '', it.url);
+      const eff = String(it.effect || '').trim();
+      const effCls = _newsEffectClass(eff);
+      html += '<div class="news-item">'
+        + '<div class="news-headline">' + hlHtml + '</div>'
+        + (eff ? '<div class="news-effect ' + effCls + '">' + _escapeHtml(eff) + '</div>' : '')
+        + '</div>';
     }
 
-    // ── #1/#5/#6: KILL THE BRAND COLLISION ─────────────────────────────────
-    // goes stale the natural read is "the news pipeline broke". It has not: the
-    // producer wrote 198 envelopes on the day the card sat at 48h. One read-only
-    // line separates a stale curation from a dead pipe.
-    html += `<div style="font-size:0.68em;color:var(--muted);margin-top:4px;border-top:1px solid var(--grid);padding-top:5px;">
-      Editorial-curated - <b>not</b> the live news_catalyst feed.
-      ${ageH != null ? ` Last curated ${ageH < 24 ? ageH.toFixed(0) + 'h' : (ageH/24).toFixed(1) + 'd'} ago.` : ''}`;
-    if (d.live_scan && d.live_scan.title) {
-      html += `<div style="margin-top:3px;color:var(--muted);">
-        live scan: <span style="color:var(--text)">${_escapeHtml(d.live_scan.title)}</span>
-        ${d.live_scan.active_count ? ` <span style="opacity:.7">(${d.live_scan.active_count} active catalysts - the pipe is running)</span>` : ''}
-      </div>`;
+    if (ageH != null && ageH >= MECH_MIN_H) {
+      html += drawAutoDrawer();
     }
-    html += `</div>`;
-    // when the curated rail is past its floor, the draft rides underneath it
-    if (ageH != null && ageH >= FLOOR_H) html += drawDraft('curated rail is stale');
+    html += drawFeedDetails();
 
-    document.getElementById('newsBody').innerHTML = html;
+    el.innerHTML = html;
   } catch (e) {
-    document.getElementById('newsBody').innerHTML = '<span style="color:var(--muted)">News read builds as Editorial curates.</span>';
+    if (el) {
+      el.innerHTML = '<div class="news-error">Could not load market news right now.</div>';
+    }
   }
 }
 
