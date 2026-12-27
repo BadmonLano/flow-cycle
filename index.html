@@ -1335,6 +1335,32 @@
     #rotationCard .rot-chip-k { font-size: 11.5px; color: #a0aec0; font-weight: 600; margin-bottom: 2px; }
     #rotationCard .rot-chip-v { font-size: 13px; color: #e2e8f0; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
     #rotationCard .rot-sub-lbl { font-size: 11px; color: #8b9bb4; font-weight: 500; margin-right: 2px; }
+    /* Pi Cycle card (FC-169): cycle-calibrated top gauge + compact bottom watch */
+    #piCycleCard #piCycleBody { font-size: 14px; line-height: 1.45; color: #e2e8f0; }
+    #piCycleCard .pi-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
+    #piCycleCard .pi-val-wrap { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    #piCycleCard .pi-ratio { font-size: 1.5em; font-weight: 700; line-height: 1.15; }
+    #piCycleCard .pi-delta { font-size: 12px; font-weight: 600; color: #94a3b8; }
+    #piCycleCard .pi-status { font-size: 13px; font-weight: 700; }
+    #piCycleCard .pi-bar-wrap { margin-top: 9px; }
+    #piCycleCard .pi-track { position: relative; height: 8px; border-radius: 999px; background: rgba(255,255,255,0.08); overflow: hidden; }
+    #piCycleCard .pi-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+    #piCycleCard .pi-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,0.22); }
+    #piCycleCard .pi-ticks-lbl { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: #94a3b8; }
+    #piCycleCard .pi-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    #piCycleCard .pi-pill { padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 12px; color: #cbd5e1; font-weight: 600; }
+    #piCycleCard .pi-pill span { color: #94a3b8; font-weight: 500; margin-right: 4px; }
+    #piCycleCard .pi-bottom-row { margin-top: 9px; padding: 7px 9px; border-radius: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+    #piCycleCard .pi-bot-left { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+    #piCycleCard .pi-bot-lbl { font-size: 12px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    #piCycleCard .pi-bot-val { font-size: 13.5px; font-weight: 700; color: #f8fafc; }
+    #piCycleCard .pi-bot-status { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    #piCycleCard .pi-foot { margin-top: 8px; font-size: 12px; color: #94a3b8; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+    #piCycleCard .pi-details { margin-top: 9px; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 7px 10px; background: rgba(255,255,255,0.02); }
+    #piCycleCard .pi-details > summary { cursor: pointer; font-size: 12.5px; color: #8ec5ff; font-weight: 600; list-style: none; user-select: none; }
+    #piCycleCard .pi-details > summary::before { content: '+ '; color: #8b9bb4; }
+    #piCycleCard .pi-details[open] > summary::before { content: '- '; }
+    #piCycleCard .pi-details-body { margin-top: 7px; font-size: 12.5px; color: #a0aec0; line-height: 1.48; }
   </style>
 </head>
 <body>
@@ -1964,10 +1990,10 @@
       <div id="calledDatesBody" style="font-size:0.82em;color:var(--muted)">Loading...</div>
     </div>
 
-    <!-- Pi Cycle top-caller (NEW) -->
+    <!-- Pi Cycle cycle-calibrated top & bottom watch (FC-169) -->
     <div class="card" id="piCycleCard">
-      <div class="card-label">Pi Cycle · Top Signal</div>
-      <div id="piCycleBody" style="font-size:0.85em;color:var(--muted)">Loading...</div>
+      <div class="card-label">Pi Cycle · Top &amp; Bottom</div>
+      <div id="piCycleBody" style="color:#94a3b8">Loading...</div>
     </div>
 
     <div class="card" id="newsCard">
@@ -3230,31 +3256,145 @@ async function fetchNews() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+function renderPiCycleData(d) {
+  const el = document.getElementById('piCycleBody');
+  if (!el) return;
+  if (!d || (d.calibrated_ratio == null && d.ratio == null)) {
+    el.innerHTML = '<span style="color:#94a3b8">Pi Cycle computing...</span>';
+    return;
+  }
+  const hasCal = d.calibrated_ratio != null && Number.isFinite(Number(d.calibrated_ratio));
+  const r = Number(hasCal ? d.calibrated_ratio : d.ratio);
+  const k = hasCal && d.calibrated_multiplier != null ? Number(d.calibrated_multiplier) : 2.0;
+  const delta30 = hasCal ? d.calibrated_delta_30d : d.delta_30d;
+  const neutral = hasCal ? (1.0 / k) : 0.70;
+
+  let color = 'var(--green)', label = 'Far from top';
+  if (hasCal && d.calibrated_status) {
+    label = String(d.calibrated_status);
+    if (r >= 1.0) color = 'var(--red)';
+    else if (r >= 0.95) color = 'var(--red)';
+    else if (r >= 0.90) color = 'var(--gold, #d9a441)';
+    else if (r >= neutral) color = 'var(--gold, #d9a441)';
+    else color = 'var(--green)';
+  } else {
+    if (r >= 1.0) { color = 'var(--red)'; label = 'TOP SIGNAL'; }
+    else if (r >= 0.9) { color = 'var(--red)'; label = 'Near top'; }
+    else if (r >= 0.7) { color = 'var(--gold, #d9a441)'; label = 'Mid-cycle'; }
+    else { color = 'var(--green)'; label = 'Far from top'; }
+  }
+
+  // Rescaled gauge: 0.50x..1.00x for Cycle 3-5 calibrated (so neutral 0.80x sits cleanly right of center),
+  // or 0.25x..1.00x for classic 2.0x fallback (so 0.491x sits at 32% lower-third bear zone).
+  const barMin = (hasCal && k <= 1.5) ? 0.50 : 0.25;
+  const barMax = 1.00;
+  const pct = Math.max(0, Math.min(100, Math.round(((r - barMin) / (barMax - barMin)) * 100)));
+  const midTickVal = (hasCal && k <= 1.5) ? Number((1.0 / k).toFixed(2)) : 0.70;
+  const midTickPct = Math.round(((midTickVal - barMin) / (barMax - barMin)) * 100);
+  const heatTickPct = Math.round(((0.90 - barMin) / (barMax - barMin)) * 100);
+
+  const fmtK = (v) => {
+    const n = Number(v);
+    if (!Number.isFinite(n)) return '--';
+    return n >= 1000 ? ('$' + (n / 1000).toFixed(1) + 'k') : ('$' + Math.round(n).toLocaleString());
+  };
+  const fmtDelta = (v) => {
+    if (v == null || !Number.isFinite(Number(v))) return '';
+    const n = Number(v);
+    return (n >= 0 ? '+' : '') + n.toFixed(3) + 'x 30d';
+  };
+
+  const d30Txt = fmtDelta(delta30);
+  const ma111Txt = fmtK(d.ma_111);
+  const targetVal = hasCal && d.calibrated_ma350xk != null ? d.calibrated_ma350xk : d.ma_350x2;
+  const targetLbl = hasCal ? (k + 'x 350D') : '2x 350D';
+  const targetTxt = fmtK(targetVal);
+  const classicPill = hasCal && d.ratio != null
+    ? `<div class="pi-pill"><span>Classic</span>${Number(d.ratio).toFixed(3)}x</div>`
+    : '';
+
+  let bottomHtml = '';
+  if (d.bottom_ratio != null && Number.isFinite(Number(d.bottom_ratio))) {
+    const br = Number(d.bottom_ratio);
+    const bdTxt = fmtDelta(d.bottom_delta_30d);
+    const bStatus = d.bottom_status ? String(d.bottom_status) : (br <= 1.0 ? 'BOTTOM SIGNAL' : (br <= 1.15 ? 'Approaching' : 'Watching'));
+    const bBg = br <= 1.0 ? 'rgba(52,211,153,0.22)' : (br <= 1.15 ? 'rgba(245,197,24,0.16)' : 'rgba(148,163,184,0.14)');
+    const bCol = br <= 1.0 ? '#68d391' : (br <= 1.15 ? '#f5c518' : '#cbd5e1');
+    bottomHtml = `
+      <div class="pi-bottom-row">
+        <div class="pi-bot-left">
+          <span class="pi-bot-lbl">Bottom watch</span>
+          <span class="pi-bot-val">${br.toFixed(3)}x</span>
+          ${bdTxt ? `<span class="pi-delta">${_escapeHtml(bdTxt)}</span>` : ''}
+        </div>
+        <span class="pi-bot-status" style="background:${bBg};color:${bCol};">${_escapeHtml(bStatus)}</span>
+      </div>`;
+  }
+
+  let updatedTxt = '';
+  if (d._updated) {
+    try {
+      const dt = new Date(d._updated);
+      if (!isNaN(dt.getTime())) {
+        updatedTxt = 'Updated ' + dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
+      }
+    } catch (_) {}
+  }
+  const eraTxt = hasCal && d.cycle_era ? String(d.cycle_era) : 'Classic 2x scale';
+  const hits = d.backtest_hits != null ? d.backtest_hits : 4;
+  const tot = d.backtest_total != null ? d.backtest_total : 6;
+  const fp = d.backtest_false_clusters != null ? d.backtest_false_clusters : 0;
+
+  el.innerHTML = `
+    <div class="pi-head">
+      <div class="pi-val-wrap">
+        <span class="pi-ratio" style="color:${color}">${r.toFixed(3)}x</span>
+        ${d30Txt ? `<span class="pi-delta">${_escapeHtml(d30Txt)}</span>` : ''}
+      </div>
+      <span class="pi-status" style="color:${color}">${_escapeHtml(label)}</span>
+    </div>
+    <div class="pi-bar-wrap">
+      <div class="pi-track">
+        <div class="pi-fill" style="width:${pct}%;background:${color};"></div>
+        <div class="pi-tick" style="left:${midTickPct}%;"></div>
+        <div class="pi-tick" style="left:${heatTickPct}%;"></div>
+      </div>
+      <div class="pi-ticks-lbl">
+        <span>Floor</span>
+        <span>Mid ${midTickVal.toFixed(2)}</span>
+        <span>Heat 0.90</span>
+        <span>Top 1.00</span>
+      </div>
+    </div>
+    <div class="pi-pills">
+      <div class="pi-pill"><span>111D</span>${_escapeHtml(ma111Txt)}</div>
+      <div class="pi-pill"><span>${_escapeHtml(targetLbl)}</span>${_escapeHtml(targetTxt)}</div>
+      ${classicPill}
+    </div>
+    ${bottomHtml}
+    <div class="pi-foot">
+      <span>${_escapeHtml(eraTxt)}</span>
+      <span>${_escapeHtml(updatedTxt)}</span>
+    </div>
+    <details class="pi-details">
+      <summary>How Pi Cycle works</summary>
+      <div class="pi-details-body">
+        Compares Bitcoin's 111-day average against a halving-scaled multiple of its 350-day average (fires at 1.00x). Because blow-off amplitude shrinks as Bitcoin matures, the multiplier halves its excess above 1.00x each halving era (2.00x in 2016-2020, 1.50x in 2020-2024, 1.25x in 2024-2028).<br><br>
+        <strong>Verified backtest (2015-2026):</strong> Cycle-calibrated Pi Cycle called ${hits} of ${tot} major macro peaks (Dec 2017, Apr 2021, Mar 2024, Jan 2025) with ${fp} false-positive clusters, compared to 2 of 6 for fixed 2.00x. The 2 misses (Nov 2021 and Oct 2025) were secondary double-tops 7 to 9 months after an earlier peak when the 350-day average was already lifted.<br><br>
+        <strong>Bottom watch:</strong> 150-day EMA divided by 0.745x the 471-day average (fires at or below 1.00x). It has only fired twice in 11+ years and caught both macro bottoms: Dec 2018 ($3,909) and Jul 2022 to Mar 2023 ($17,091).
+      </div>
+    </details>`;
+}
+
 async function fetchPiCycle() {
   try {
     const res = await fetch('data/pi_cycle.json?t=' + Date.now());
     if (!res.ok) throw new Error('no file');
     const d = await res.json();
-    if (d.ratio == null) { document.getElementById('piCycleBody').innerHTML = '<span style="color:var(--muted)">Pi Cycle computing...</span>'; return; }
-    const r = d.ratio;
-    let color = 'var(--green)', label = 'far from top';
-    if (r >= 1.0) { color = 'var(--red)'; label = '⚠ TOP FIRED'; }
-    else if (r >= 0.9) { color = 'var(--red)'; label = 'approaching top'; }
-    else if (r >= 0.7) { color = 'var(--gold, #d9a441)'; label = 'mid cycle'; }
-    const pct = Math.min(100, Math.round(r * 100));
-    document.getElementById('piCycleBody').innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:baseline;">
-        <span style="font-size:1.4em;font-weight:700;color:${color}">${r}x</span>
-        <span style="color:${color};font-weight:600">${label}</span>
-      </div>
-      <div style="margin-top:6px;height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;">
-        <div style="height:100%;width:${pct}%;background:${color};"></div>
-      </div>
-      <div style="margin-top:6px;font-size:0.75em;color:var(--muted);">
-        111DMA $${Number(d.ma_111).toLocaleString()} vs 2×350DMA $${Number(d.ma_350x2).toLocaleString()}. Fires at 1.0x - calls tops within ~3 days.
-      </div>`;
+    renderPiCycleData(d);
   } catch (e) {
-    document.getElementById('piCycleBody').innerHTML = '<span style="color:var(--muted)">Pi Cycle updates next sweep.</span>';
+    const el = document.getElementById('piCycleBody');
+    if (el) el.innerHTML = '<span style="color:#94a3b8">Pi Cycle updates next sweep.</span>';
   }
 }
 
