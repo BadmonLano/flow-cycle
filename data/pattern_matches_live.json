@@ -1,53 +1,1481 @@
 {
-  "_updated": "2026-12-27T20:26:10.427742-05:00",
-  "_doctrine": "Patterns FIRING right now (today's factor bins match a mined pattern). firing[] = PROVEN patterns (>=5 separate historical turns) - real confirmation signals to weigh. watching[] = THIN patterns (3-4 turns) that also match today but haven't earned a live voice yet. Observational; never auto-gates.",
-  "firing": [],
-  "watching": [],
-  "firing_count": 0,
-  "watching_count": 0,
-  "mined_count": 11,
+  "_updated": "2026-12-27T20:45:44.976575-05:00",
+  "_doctrine": "Patterns matching today's macro bins using frozen thresholds from pattern_discoveries_MINED.json. firing[] = patterns with 5+ separate historical turns (tier='5+ past turns', observational, not forward-validated). watching[] = thin patterns (3-4 separate turns). Never alters live cycle score.",
+  "firing": [
+    {
+      "description": "When etf_net_total = high AND oil = high, a BTC top followed within 30 days (65% precision, 5 separate turns, 54 total days, 3.1x lift)",
+      "precedes": "BTC top",
+      "precision": 0.648,
+      "lift": 3.12,
+      "distinct_events": 5,
+      "support": 54,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            242238213.36,
+            null
+          ]
+        },
+        {
+          "factor": "oil",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            51.06,
+            64.0,
+            76.93
+          ],
+          "range": [
+            76.93,
+            null
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": 281710000.0,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            242238213.36,
+            null
+          ],
+          "matched": true
+        },
+        {
+          "factor": "oil",
+          "method": "level",
+          "current_value": 80.2,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            76.93,
+            null
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "tier": "5+ past turns",
+      "proven": true,
+      "last_fired_date": "2026-12-24",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 6,
+        "hits": 3,
+        "hit_rate": 50.0,
+        "major_hits": 0
+      },
+      "matched_today": true
+    }
+  ],
+  "watching": [
+    {
+      "description": "When russell (180d % chg) = low AND stablecoin_total (180d % chg) = mid low, a BTC bottom followed within 30 days (79% precision, 4 separate turns, 56 total days, 3.6x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.786,
+      "lift": 3.56,
+      "distinct_events": 4,
+      "support": 56,
+      "conditions": [
+        {
+          "factor": "russell",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -3.233,
+            4.506,
+            12.485
+          ],
+          "range": [
+            null,
+            -3.233
+          ]
+        },
+        {
+          "factor": "stablecoin_total",
+          "bin": "mid low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -0.184,
+            27.412,
+            164.34
+          ],
+          "range": [
+            -0.184,
+            27.412
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "russell",
+          "method": "pct_chg_180d",
+          "current_value": -10.679,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -3.233
+          ],
+          "matched": true
+        },
+        {
+          "factor": "stablecoin_total",
+          "method": "pct_chg_180d",
+          "current_value": 5.85,
+          "current_bin": "mid low",
+          "needed_bin": "mid low",
+          "needed_range": [
+            -0.184,
+            27.412
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-27",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 4,
+        "hits": 1,
+        "hit_rate": 25.0,
+        "major_hits": 0
+      },
+      "matched_today": true
+    },
+    {
+      "description": "When russell (180d % chg) = low AND uranium = high, a BTC bottom followed within 30 days (86% precision, 3 separate turns, 29 total days, 3.9x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.862,
+      "lift": 3.91,
+      "distinct_events": 3,
+      "support": 29,
+      "conditions": [
+        {
+          "factor": "russell",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -3.233,
+            4.506,
+            12.485
+          ],
+          "range": [
+            null,
+            -3.233
+          ]
+        },
+        {
+          "factor": "uranium",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            12.9,
+            20.39,
+            28.71
+          ],
+          "range": [
+            28.71,
+            null
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "russell",
+          "method": "pct_chg_180d",
+          "current_value": -10.679,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -3.233
+          ],
+          "matched": true
+        },
+        {
+          "factor": "uranium",
+          "method": "level",
+          "current_value": 30.71,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            28.71,
+            null
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-27",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 3,
+        "hits": 0,
+        "hit_rate": 0.0,
+        "major_hits": 0
+      },
+      "matched_today": true
+    }
+  ],
+  "firing_count": 1,
+  "watching_count": 2,
+  "mined_count": 15,
+  "active_count": 14,
   "proven_count": 4,
+  "solid_count": 4,
+  "top_and_bottom_conflict": true,
   "bin_sources": {
-    "net_liquidity_bn": "all_data",
-    "us10y": "all_data",
     "lumber": "all_data",
+    "russell": "all_data",
+    "etf_net_total": "all_data",
+    "oil": "all_data",
     "fear_greed": "all_data",
-    "yield_spread_10_2": "all_data",
-    "dxy": "all_data",
-    "us_m2": "all_data",
-    "silver": "all_data",
     "stablecoin_total": "all_data",
-    "natgas": "all_data",
-    "fed_balance": "all_data"
+    "uranium": "all_data",
+    "copper": "all_data",
+    "us_m2": "all_data",
+    "yield_spread_10_2": "all_data",
+    "sp500": "all_data",
+    "nasdaq": "all_data",
+    "fed_balance": "all_data",
+    "us02y": "all_data"
   },
   "threshold_drift": {},
   "threshold_drift_count": 0,
-  "mine_ran_at": "2026-12-22T12:11:35.869253",
-  "spurious_rule_note": "resolved 2026-10-28: spurious_risk means distinct_events < 5 (separate turns), in both pattern_miner.py and its _doctrine. THIN (watching) patterns are now passed to the reads and editorial labelled as weak evidence.",
+  "mine_ran_at": "2026-12-27T20:32:02.734393-05:00",
+  "mine_age_days": 0.0,
   "unresolved_factors": [],
   "today_bins": {
-    "dxy": "high",
+    "copper": "high",
+    "etf_net_total": "high",
     "fear_greed": "low",
     "fed_balance": "mid high",
     "lumber": "mid low",
-    "natgas": "mid high",
-    "net_liquidity_bn": "mid low",
-    "silver": "high",
-    "stablecoin_total": "high",
-    "us10y": "high",
-    "us_m2": "high",
+    "nasdaq": "low",
+    "oil": "high",
+    "russell": "low",
+    "sp500": "low",
+    "stablecoin_total": "mid low",
+    "uranium": "high",
+    "us02y": "high",
+    "us_m2": "mid high",
     "yield_spread_10_2": "mid high"
   },
-  "mine_age_days": null,
   "nearest_miss": {
-    "pattern": null,
-    "outcome": null,
+    "pattern": "When lumber = high AND russell (180d % chg) = low, a BTC bottom followed within 30 days (72% precision, 5 separate turns, 79 total days, 3.3x lift)",
+    "outcome": "BTC bottom",
+    "tier": "5+ past turns",
     "proven": true,
+    "conditions_met": 1,
+    "conditions_total": 2,
+    "details": [
+      {
+        "factor": "lumber",
+        "method": "level",
+        "current_value": 525.5,
+        "current_bin": "mid low",
+        "needed_bin": "high",
+        "needed_range": [
+          594.0,
+          null
+        ],
+        "matched": false
+      },
+      {
+        "factor": "russell",
+        "method": "pct_chg_180d",
+        "current_value": -10.679,
+        "current_bin": "low",
+        "needed_bin": "low",
+        "needed_range": [
+          null,
+          -3.233
+        ],
+        "matched": true
+      }
+    ],
+    "last_fired_date": "2025-08-05",
     "unreadable_factors": [],
     "wrong_bins": [
-      "us_m2 is high, needs mid low"
+      "lumber is mid low, needs high"
     ],
     "distance": 1
   },
-  "why_quiet": "genuinely quiet: every mined factor read cleanly and no pattern's bins match today. This is the engine working."
+  "library": [
+    {
+      "description": "When etf_net_total = high AND oil = high, a BTC top followed within 30 days (65% precision, 5 separate turns, 54 total days, 3.1x lift)",
+      "precedes": "BTC top",
+      "precision": 0.648,
+      "lift": 3.12,
+      "distinct_events": 5,
+      "support": 54,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            242238213.36,
+            null
+          ]
+        },
+        {
+          "factor": "oil",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            51.06,
+            64.0,
+            76.93
+          ],
+          "range": [
+            76.93,
+            null
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": 281710000.0,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            242238213.36,
+            null
+          ],
+          "matched": true
+        },
+        {
+          "factor": "oil",
+          "method": "level",
+          "current_value": 80.2,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            76.93,
+            null
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "tier": "5+ past turns",
+      "proven": true,
+      "last_fired_date": "2026-12-24",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 6,
+        "hits": 3,
+        "hit_rate": 50.0,
+        "major_hits": 0
+      },
+      "matched_today": true
+    },
+    {
+      "description": "When russell (180d % chg) = low AND uranium = high, a BTC bottom followed within 30 days (86% precision, 3 separate turns, 29 total days, 3.9x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.862,
+      "lift": 3.91,
+      "distinct_events": 3,
+      "support": 29,
+      "conditions": [
+        {
+          "factor": "russell",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -3.233,
+            4.506,
+            12.485
+          ],
+          "range": [
+            null,
+            -3.233
+          ]
+        },
+        {
+          "factor": "uranium",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            12.9,
+            20.39,
+            28.71
+          ],
+          "range": [
+            28.71,
+            null
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "russell",
+          "method": "pct_chg_180d",
+          "current_value": -10.679,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -3.233
+          ],
+          "matched": true
+        },
+        {
+          "factor": "uranium",
+          "method": "level",
+          "current_value": 30.71,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            28.71,
+            null
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-27",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 3,
+        "hits": 0,
+        "hit_rate": 0.0,
+        "major_hits": 0
+      },
+      "matched_today": true
+    },
+    {
+      "description": "When russell (180d % chg) = low AND stablecoin_total (180d % chg) = mid low, a BTC bottom followed within 30 days (79% precision, 4 separate turns, 56 total days, 3.6x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.786,
+      "lift": 3.56,
+      "distinct_events": 4,
+      "support": 56,
+      "conditions": [
+        {
+          "factor": "russell",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -3.233,
+            4.506,
+            12.485
+          ],
+          "range": [
+            null,
+            -3.233
+          ]
+        },
+        {
+          "factor": "stablecoin_total",
+          "bin": "mid low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -0.184,
+            27.412,
+            164.34
+          ],
+          "range": [
+            -0.184,
+            27.412
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "russell",
+          "method": "pct_chg_180d",
+          "current_value": -10.679,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -3.233
+          ],
+          "matched": true
+        },
+        {
+          "factor": "stablecoin_total",
+          "method": "pct_chg_180d",
+          "current_value": 5.85,
+          "current_bin": "mid low",
+          "needed_bin": "mid low",
+          "needed_range": [
+            -0.184,
+            27.412
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 2,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-27",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 4,
+        "hits": 1,
+        "hit_rate": 25.0,
+        "major_hits": 0
+      },
+      "matched_today": true
+    },
+    {
+      "description": "When lumber = high AND russell (180d % chg) = low, a BTC bottom followed within 30 days (72% precision, 5 separate turns, 79 total days, 3.3x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.722,
+      "lift": 3.27,
+      "distinct_events": 5,
+      "support": 79,
+      "conditions": [
+        {
+          "factor": "lumber",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            518.0,
+            552.5,
+            594.0
+          ],
+          "range": [
+            594.0,
+            null
+          ]
+        },
+        {
+          "factor": "russell",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -3.233,
+            4.506,
+            12.485
+          ],
+          "range": [
+            null,
+            -3.233
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "lumber",
+          "method": "level",
+          "current_value": 525.5,
+          "current_bin": "mid low",
+          "needed_bin": "high",
+          "needed_range": [
+            594.0,
+            null
+          ],
+          "matched": false
+        },
+        {
+          "factor": "russell",
+          "method": "pct_chg_180d",
+          "current_value": -10.679,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -3.233
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "5+ past turns",
+      "proven": true,
+      "last_fired_date": "2025-08-05",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 4,
+        "hits": 1,
+        "hit_rate": 25.0,
+        "major_hits": 0
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When fear_greed = mid low AND lumber = mid low, a BTC bottom followed within 30 days (61% precision, 5 separate turns, 41 total days, 2.8x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.61,
+      "lift": 2.76,
+      "distinct_events": 5,
+      "support": 41,
+      "conditions": [
+        {
+          "factor": "fear_greed",
+          "bin": "mid low",
+          "method": "level",
+          "thresholds": [
+            26.0,
+            44.0,
+            65.0
+          ],
+          "range": [
+            26.0,
+            44.0
+          ]
+        },
+        {
+          "factor": "lumber",
+          "bin": "mid low",
+          "method": "level",
+          "thresholds": [
+            518.0,
+            552.5,
+            594.0
+          ],
+          "range": [
+            518.0,
+            552.5
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "fear_greed",
+          "method": "level",
+          "current_value": 13.0,
+          "current_bin": "low",
+          "needed_bin": "mid low",
+          "needed_range": [
+            26.0,
+            44.0
+          ],
+          "matched": false
+        },
+        {
+          "factor": "lumber",
+          "method": "level",
+          "current_value": 525.5,
+          "current_bin": "mid low",
+          "needed_bin": "mid low",
+          "needed_range": [
+            518.0,
+            552.5
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "5+ past turns",
+      "proven": true,
+      "last_fired_date": "2026-11-04",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 7,
+        "hits": 4,
+        "hit_rate": 57.1,
+        "major_hits": 1
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When etf_net_total = low AND russell (180d % chg) = low, a BTC bottom followed within 30 days (83% precision, 4 separate turns, 23 total days, 3.7x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.826,
+      "lift": 3.74,
+      "distinct_events": 4,
+      "support": 23,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "low",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            null,
+            -131400000.0
+          ]
+        },
+        {
+          "factor": "russell",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -3.233,
+            4.506,
+            12.485
+          ],
+          "range": [
+            null,
+            -3.233
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": 281710000.0,
+          "current_bin": "high",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -131400000.0
+          ],
+          "matched": false
+        },
+        {
+          "factor": "russell",
+          "method": "pct_chg_180d",
+          "current_value": -10.679,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -3.233
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-21",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 4,
+        "hits": 1,
+        "hit_rate": 25.0,
+        "major_hits": 0
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When copper = mid high AND us_m2 (180d % chg) = mid high, a BTC top followed within 30 days (74% precision, 3 separate turns, 19 total days, 3.6x lift)",
+      "precedes": "BTC top",
+      "precision": 0.737,
+      "lift": 3.55,
+      "distinct_events": 3,
+      "support": 19,
+      "conditions": [
+        {
+          "factor": "copper",
+          "bin": "mid high",
+          "method": "level",
+          "thresholds": [
+            2.6735,
+            3.57,
+            4.3845
+          ],
+          "range": [
+            3.57,
+            4.3845
+          ]
+        },
+        {
+          "factor": "us_m2",
+          "bin": "mid high",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            1.395,
+            2.084,
+            3.629
+          ],
+          "range": [
+            2.084,
+            3.629
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "copper",
+          "method": "level",
+          "current_value": 5.49,
+          "current_bin": "high",
+          "needed_bin": "mid high",
+          "needed_range": [
+            3.57,
+            4.3845
+          ],
+          "matched": false
+        },
+        {
+          "factor": "us_m2",
+          "method": "pct_chg_180d",
+          "current_value": 2.477,
+          "current_bin": "mid high",
+          "needed_bin": "mid high",
+          "needed_range": [
+            2.084,
+            3.629
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2025-08-07",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 3,
+        "hits": 3,
+        "hit_rate": 100.0,
+        "major_hits": 1
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When etf_net_total = high AND uranium = mid high, a BTC top followed within 30 days (72% precision, 4 separate turns, 40 total days, 3.5x lift)",
+      "precedes": "BTC top",
+      "precision": 0.725,
+      "lift": 3.49,
+      "distinct_events": 4,
+      "support": 40,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            242238213.36,
+            null
+          ]
+        },
+        {
+          "factor": "uranium",
+          "bin": "mid high",
+          "method": "level",
+          "thresholds": [
+            12.9,
+            20.39,
+            28.71
+          ],
+          "range": [
+            20.39,
+            28.71
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": 281710000.0,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            242238213.36,
+            null
+          ],
+          "matched": true
+        },
+        {
+          "factor": "uranium",
+          "method": "level",
+          "current_value": 30.71,
+          "current_bin": "high",
+          "needed_bin": "mid high",
+          "needed_range": [
+            20.39,
+            28.71
+          ],
+          "matched": false
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2025-05-22",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 6,
+        "hits": 2,
+        "hit_rate": 33.3,
+        "major_hits": 0
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When etf_net_total = high AND oil = mid low, a BTC top followed within 30 days (68% precision, 4 separate turns, 44 total days, 3.3x lift)",
+      "precedes": "BTC top",
+      "precision": 0.682,
+      "lift": 3.29,
+      "distinct_events": 4,
+      "support": 44,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            242238213.36,
+            null
+          ]
+        },
+        {
+          "factor": "oil",
+          "bin": "mid low",
+          "method": "level",
+          "thresholds": [
+            51.06,
+            64.0,
+            76.93
+          ],
+          "range": [
+            51.06,
+            64.0
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": 281710000.0,
+          "current_bin": "high",
+          "needed_bin": "high",
+          "needed_range": [
+            242238213.36,
+            null
+          ],
+          "matched": true
+        },
+        {
+          "factor": "oil",
+          "method": "level",
+          "current_value": 80.2,
+          "current_bin": "high",
+          "needed_bin": "mid low",
+          "needed_range": [
+            51.06,
+            64.0
+          ],
+          "matched": false
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-02-06",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 3,
+        "hits": 2,
+        "hit_rate": 66.7,
+        "major_hits": 1
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When fear_greed = high AND sp500 (180d % chg) = low, a BTC top followed within 30 days (63% precision, 3 separate turns, 41 total days, 3.1x lift)",
+      "precedes": "BTC top",
+      "precision": 0.634,
+      "lift": 3.06,
+      "distinct_events": 3,
+      "support": 41,
+      "conditions": [
+        {
+          "factor": "fear_greed",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            26.0,
+            44.0,
+            65.0
+          ],
+          "range": [
+            65.0,
+            null
+          ]
+        },
+        {
+          "factor": "sp500",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            1.342,
+            7.413,
+            12.249
+          ],
+          "range": [
+            null,
+            1.342
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "fear_greed",
+          "method": "level",
+          "current_value": 13.0,
+          "current_bin": "low",
+          "needed_bin": "high",
+          "needed_range": [
+            65.0,
+            null
+          ],
+          "matched": false
+        },
+        {
+          "factor": "sp500",
+          "method": "pct_chg_180d",
+          "current_value": -0.912,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            1.342
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2025-06-12",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 5,
+        "hits": 2,
+        "hit_rate": 40.0,
+        "major_hits": 1
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When etf_net_total = low AND sp500 (180d % chg) = low, a BTC bottom followed within 30 days (67% precision, 3 separate turns, 24 total days, 3.0x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.667,
+      "lift": 3.02,
+      "distinct_events": 3,
+      "support": 24,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "low",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            null,
+            -131400000.0
+          ]
+        },
+        {
+          "factor": "sp500",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            1.342,
+            7.413,
+            12.249
+          ],
+          "range": [
+            null,
+            1.342
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": 281710000.0,
+          "current_bin": "high",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -131400000.0
+          ],
+          "matched": false
+        },
+        {
+          "factor": "sp500",
+          "method": "pct_chg_180d",
+          "current_value": -0.912,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            1.342
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-21",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 4,
+        "hits": 1,
+        "hit_rate": 25.0,
+        "major_hits": 0
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When etf_net_total = low AND nasdaq (180d % chg) = low, a BTC bottom followed within 30 days (64% precision, 3 separate turns, 28 total days, 2.9x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.643,
+      "lift": 2.91,
+      "distinct_events": 3,
+      "support": 28,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "low",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            null,
+            -131400000.0
+          ]
+        },
+        {
+          "factor": "nasdaq",
+          "bin": "low",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            1.985,
+            10.037,
+            14.972
+          ],
+          "range": [
+            null,
+            1.985
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": 281710000.0,
+          "current_bin": "high",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -131400000.0
+          ],
+          "matched": false
+        },
+        {
+          "factor": "nasdaq",
+          "method": "pct_chg_180d",
+          "current_value": -3.916,
+          "current_bin": "low",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            1.985
+          ],
+          "matched": true
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-21",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 4,
+        "hits": 1,
+        "hit_rate": 25.0,
+        "major_hits": 0
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When fed_balance (180d % chg) = mid high AND uranium = mid high, a BTC bottom followed within 30 days (63% precision, 3 separate turns, 62 total days, 2.9x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.629,
+      "lift": 2.85,
+      "distinct_events": 3,
+      "support": 62,
+      "conditions": [
+        {
+          "factor": "fed_balance",
+          "bin": "mid high",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -4.884,
+            -1.447,
+            4.399
+          ],
+          "range": [
+            -1.447,
+            4.399
+          ]
+        },
+        {
+          "factor": "uranium",
+          "bin": "mid high",
+          "method": "level",
+          "thresholds": [
+            12.9,
+            20.39,
+            28.71
+          ],
+          "range": [
+            20.39,
+            28.71
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "fed_balance",
+          "method": "pct_chg_180d",
+          "current_value": 0.208,
+          "current_bin": "mid high",
+          "needed_bin": "mid high",
+          "needed_range": [
+            -1.447,
+            4.399
+          ],
+          "matched": true
+        },
+        {
+          "factor": "uranium",
+          "method": "level",
+          "current_value": 30.71,
+          "current_bin": "high",
+          "needed_bin": "mid high",
+          "needed_range": [
+            20.39,
+            28.71
+          ],
+          "matched": false
+        }
+      ],
+      "conditions_met": 1,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2026-12-16",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 3,
+        "hits": 1,
+        "hit_rate": 33.3,
+        "major_hits": 0
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When stablecoin_total (180d % chg) = mid high AND yield_spread_10_2 = low, a BTC bottom followed within 30 days (72% precision, 3 separate turns, 18 total days, 3.3x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.722,
+      "lift": 3.27,
+      "distinct_events": 3,
+      "support": 18,
+      "conditions": [
+        {
+          "factor": "stablecoin_total",
+          "bin": "mid high",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            -0.184,
+            27.412,
+            164.34
+          ],
+          "range": [
+            27.412,
+            164.34
+          ]
+        },
+        {
+          "factor": "yield_spread_10_2",
+          "bin": "low",
+          "method": "level",
+          "thresholds": [
+            -0.0988,
+            0.353,
+            1.068
+          ],
+          "range": [
+            null,
+            -0.0988
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "stablecoin_total",
+          "method": "pct_chg_180d",
+          "current_value": 5.85,
+          "current_bin": "mid low",
+          "needed_bin": "mid high",
+          "needed_range": [
+            27.412,
+            164.34
+          ],
+          "matched": false
+        },
+        {
+          "factor": "yield_spread_10_2",
+          "method": "level",
+          "current_value": 0.7,
+          "current_bin": "mid high",
+          "needed_bin": "low",
+          "needed_range": [
+            null,
+            -0.0988
+          ],
+          "matched": false
+        }
+      ],
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "tier": "thin",
+      "proven": false,
+      "last_fired_date": "2025-04-04",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 3,
+        "hits": 3,
+        "hit_rate": 100.0,
+        "major_hits": 0
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When sp500 (180d % chg) = high AND us02y = mid low, a BTC bottom followed within 30 days (61% precision, 5 separate turns, 64 total days, 2.8x lift)",
+      "precedes": "BTC bottom",
+      "precision": 0.609,
+      "lift": 2.76,
+      "distinct_events": 5,
+      "support": 64,
+      "conditions": [
+        {
+          "factor": "sp500",
+          "bin": "high",
+          "method": "pct_chg_180d",
+          "thresholds": [
+            1.342,
+            7.413,
+            12.249
+          ],
+          "range": [
+            12.249,
+            null
+          ]
+        },
+        {
+          "factor": "us02y",
+          "bin": "mid low",
+          "method": "level",
+          "thresholds": [
+            0.275,
+            1.88,
+            4.057
+          ],
+          "range": [
+            0.275,
+            1.88
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "sp500",
+          "method": "pct_chg_180d",
+          "current_value": -0.912,
+          "current_bin": "low",
+          "needed_bin": "high",
+          "needed_range": [
+            12.249,
+            null
+          ],
+          "matched": false
+        },
+        {
+          "factor": "us02y",
+          "method": "level",
+          "current_value": 4.33,
+          "current_bin": "high",
+          "needed_bin": "mid low",
+          "needed_range": [
+            0.275,
+            1.88
+          ],
+          "matched": false
+        }
+      ],
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "tier": "5+ past turns",
+      "proven": true,
+      "last_fired_date": "2020-02-21",
+      "retired": true,
+      "cycle_turns_record": {
+        "episodes": 5,
+        "hits": 2,
+        "hit_rate": 40.0,
+        "major_hits": 0
+      },
+      "matched_today": false
+    }
+  ],
+  "shadow_patterns_count": 6
 }

@@ -2208,30 +2208,45 @@
       </details>
     </div>
 
-    <!-- Pattern engine: which mined patterns are FIRING now (v2 live matcher) -->
+    <!-- Pattern engine: mined macro co-occurrence rules checked with frozen thresholds (FC-180) -->
     <div class="card">
-      <div class="card-label">Pattern Engine · firing now</div>
+      <div class="card-label">Pattern Engine</div>
       <div class="discovery-list" id="discoveryList">
         <div style="color: var(--muted); font-size: 0.72em; text-align: center; padding: 14px;">
-          Checking today's macro bins against mined patterns…
+          Checking today's conditions against mined patterns...
         </div>
       </div>
+      <details class="how-details" id="patternLibraryDetails" style="display:none;">
+        <summary id="patternLibrarySummary">Closest match &amp; pattern library</summary>
+        <div class="how-details-body" id="patternLibraryBody"></div>
+      </details>
+      <details class="how-details">
+        <summary>How Pattern Engine works</summary>
+        <div class="how-details-body">
+          Checks today's macro readings against rules learned from 11+ years of history using frozen thresholds (growing series like US M2 and stablecoins use 6-month % change). Patterns with 5+ past turns are highlighted separately from thin patterns (3-4 turns) and stay observational until validated forward. Pattern Detections shows the closest past turn, Cycle Signals checks set rules, and Pattern Engine checks rules learned from history.
+        </div>
+      </details>
     </div>
 
-    <!-- ETF flows: BTC + ETH + SOL daily net flow ($M) + derived 0-100 flow score (Farside Investors, ~1x/day). FC-17 A -->
+    <!-- Spot ETF Net Flows (Daily): BTC 80/20 blend, ETH/SOL 1d, holiday context + mini chart (FC-180) -->
     <div class="card">
-      <div class="card-label">Spot ETF Net Flows (Daily) <span id="etfStaleTag" style="display:none;color:var(--red,#ff4d6a);font-weight:600">&middot; stale</span></div>
+      <div class="card-label">Spot ETF Net Flows <span id="etfStaleTag" style="display:none;color:var(--red,#ff4d6a);font-weight:600">&middot; stale</span></div>
       <div id="etfFlows">
-        <div class="etf-row"><span class="etf-name">BTC ETF</span><span><span class="etf-flow" id="etfBtc">--</span> <span class="etf-score" id="etfBtcScore" style="font-size:0.85em;color:var(--muted)"></span></span></div>
-        <div class="etf-row"><span class="etf-name">ETH ETF</span><span><span class="etf-flow" id="etfEth">--</span> <span class="etf-score" id="etfEthScore" style="font-size:0.85em;color:var(--muted)"></span></span></div>
-        <div class="etf-row"><span class="etf-name">SOL ETF</span><span><span class="etf-flow" id="etfSol">--</span> <span class="etf-score" id="etfSolScore" style="font-size:0.85em;color:var(--muted)"></span></span></div>
-        <div class="etf-row"><span class="etf-name" id="etfDateLabel">As of</span><span class="etf-flow" id="etfDate" style="font-weight:400;color:var(--muted)">--</span></div>
-        <div class="etf-row" style="font-size:0.7em;color:var(--muted)"><span>Score 0-100, 50 = flat</span><span><a id="etfCredit" href="https://farside.co.uk/" target="_blank" rel="noopener" style="color:var(--muted)">ETF flows: Farside Investors</a></span></div>
+        <div class="etf-row"><span class="etf-name">BTC ETF</span><span style="text-align:right;"><span class="etf-flow" id="etfBtc">--</span><div class="etf-score" id="etfBtcScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></span></div>
+        <div class="etf-row"><span class="etf-name">ETH ETF</span><span style="text-align:right;"><span class="etf-flow" id="etfEth">--</span><div class="etf-score" id="etfEthScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></span></div>
+        <div class="etf-row"><span class="etf-name">SOL ETF</span><span style="text-align:right;"><span class="etf-flow" id="etfSol">--</span><div class="etf-score" id="etfSolScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></span></div>
+        <div id="etfMiniChart" style="margin:8px 0 4px;"></div>
+        <div class="etf-row" style="font-size:0.74em;"><span class="etf-name" id="etfDateLabel">Latest session</span><span class="etf-flow" id="etfDate" style="font-weight:400;color:var(--muted);text-align:right;">--</span></div>
+        <div class="etf-row" style="font-size:0.68em;color:var(--muted);gap:8px;"><span>Score 0-100 (50 = flat)</span><span style="text-align:right;"><a id="etfCredit" href="https://www.tftc.io/bitcoin-etf-flows" target="_blank" rel="noopener" style="color:var(--muted)">ETF flows: TFTC (CC BY 4.0)</a><span id="etfDataCredit" style="display:block;font-size:0.95em;opacity:0.85;"></span></span></div>
       </div>
+      <details class="how-details" id="etfTotalsDetails" style="display:none;">
+        <summary>Multi-session totals</summary>
+        <div class="how-details-body" id="etfTotalsBody"></div>
+      </details>
       <details class="how-details">
         <summary>How Spot ETF Net Flows works</summary>
         <div class="how-details-body">
-          Shows the daily net money entering or leaving spot BTC, ETH and SOL exchange-traded funds. Positive numbers mean more money came in than went out, and negative numbers mean more money left. The 0 to 100 score is neutral at 50, and a stale label appears when the data falls behind.
+          Tracks daily net money entering or leaving US spot BTC, ETH, and SOL ETFs. Positive means net inflows; negative means net outflows. BTC's 0-100 score blends 80% 5-session daily average with 20% latest 1-day print so one quiet day cannot hide a multi-week trend. ETH and SOL score on a 1-day scale (5x tighter than BTC). Prints update after US market close on trading days; on weekends and US market holidays, the card shows the latest completed session and next market open.
         </div>
       </details>
     </div>
@@ -6834,122 +6849,278 @@ async function fetchHypotheses() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// PATTERN ENGINE - live matcher. Shows PROVEN patterns firing on today's macro
-// bins (>=5 separate historical turns) highlighted, plus THIN/unproven matches
-// muted. Honest by design: only proven patterns get a real voice.
+// PATTERN ENGINE - live matcher (FC-180: plain-English, escaped, frozen thresholds, library)
 // ═══════════════════════════════════════════════════════════════════════════
+const _PM_FACTOR_LABELS = {
+  us_m2: 'US M2', fed_balance: 'Fed balance sheet', fear_greed: 'Fear & Greed',
+  lumber: 'Lumber', copper: 'Copper', oil: 'Oil', gold: 'Gold', silver: 'Silver',
+  uranium: 'Uranium', natgas: 'Natural gas', dxy: 'US Dollar (DXY)', vix: 'VIX',
+  sp500: 'S&P 500', nasdaq: 'Nasdaq', russell: 'Russell 2000', us10y: 'US 10Y yield',
+  us02y: 'US 2Y yield', yield_spread_10_2: '10Y-2Y spread', stablecoin_total: 'Stablecoins',
+  etf_net_total: 'BTC ETF flow', net_liquidity_bn: 'Fed net liquidity', btc_funding: 'BTC funding',
+  btc_oi_total: 'BTC open interest', mvrv_zscore: 'MVRV Z-score', mvrv: 'MVRV',
+  lth_supply: 'Long-term holders', realized_vol_7d: '7d volatility', realized_vol_30d: '30d volatility',
+  btc_dom: 'BTC dominance', ma_200w_factor: '200w MA position'
+};
+function _pmFactorLabel(f, method) {
+  const base = _PM_FACTOR_LABELS[f] || String(f || '').replace(/_/g, ' ');
+  return method === 'pct_chg_180d' ? base + ' (6m chg)' : base;
+}
+function _pmFmtVal(v, f, method) {
+  if (v == null || isNaN(v)) return '--';
+  const n = Number(v);
+  if (method === 'pct_chg_180d') return (n >= 0 ? '+' : '') + n.toFixed(1) + '%';
+  if (f === 'etf_net_total') return (n >= 0 ? '+$' : '-$') + (Math.abs(n) / 1e6).toFixed(0) + 'M';
+  if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+  if (Math.abs(n) >= 1000) return n.toFixed(0);
+  if (Math.abs(n) >= 10) return n.toFixed(1);
+  return n.toFixed(2);
+}
+function _pmFmtRange(rng, f, method) {
+  if (!Array.isArray(rng) || rng.length < 2) return '';
+  const lo = rng[0], hi = rng[1];
+  if (lo == null && hi != null) return '<= ' + _pmFmtVal(hi, f, method);
+  if (lo != null && hi == null) return '> ' + _pmFmtVal(lo, f, method);
+  if (lo != null && hi != null) return _pmFmtVal(lo, f, method) + ' to ' + _pmFmtVal(hi, f, method);
+  return '';
+}
+function _pmPlainConds(details) {
+  if (!Array.isArray(details) || !details.length) return '';
+  return details.map(c => {
+    const lbl = _pmFactorLabel(c.factor, c.method);
+    const rng = _pmFmtRange(c.needed_range, c.factor, c.method);
+    return _escapeHtml(lbl + ' ' + (c.needed_bin || '') + (rng ? ' (' + rng + ')' : ''));
+  }).join(' + ');
+}
+function _pmOutcomeStyle(precedes) {
+  const s = String(precedes || '').toLowerCase();
+  if (s.includes('top') || s.includes('down')) return { border: 'var(--red,#ff4d6a)', color: 'var(--red,#ff4d6a)', label: 'Top warning' };
+  if (s.includes('bottom') || s.includes('up')) return { border: 'var(--green,#00d395)', color: 'var(--green,#00d395)', label: 'Bottom signal' };
+  return { border: 'var(--amber,#f59e0b)', color: 'var(--amber,#f59e0b)', label: 'Phase shift' };
+}
+function _pmRenderLibRow(p) {
+  const st = _pmOutcomeStyle(p.precedes);
+  const details = Array.isArray(p.condition_details) ? p.condition_details : [];
+  const met = p.conditions_met != null ? p.conditions_met : 0;
+  const tot = p.conditions_total != null ? p.conditions_total : details.length;
+  const tierTxt = p.proven ? '5+ past turns' : 'Thin (3-4 turns)';
+  const ct = p.cycle_turns_record || {};
+  const ctTxt = ct.episodes ? (ct.hits + '/' + ct.episodes + ' turns') : '';
+  const lastTxt = p.last_fired_date ? ('Last: ' + p.last_fired_date) : '';
+  const retTag = p.retired ? ' · Retired' : '';
+  const condLines = details.map(c => {
+    const mark = c.matched ? '✓' : '·';
+    const clr = c.matched ? 'var(--green,#00d395)' : 'var(--muted)';
+    const lbl = _pmFactorLabel(c.factor, c.method);
+    const cur = _pmFmtVal(c.current_value, c.factor, c.method);
+    const rng = _pmFmtRange(c.needed_range, c.factor, c.method);
+    return '<div style="font-size:0.92em;color:' + clr + ';margin-top:2px;">' + mark + ' ' + _escapeHtml(lbl) + ': now ' + _escapeHtml(cur) + ' (needs ' + _escapeHtml(rng || c.needed_bin || '') + ')</div>';
+  }).join('');
+  return '<div style="padding:7px 0;border-bottom:1px solid rgba(255,255,255,0.06);">'
+    + '<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline;">'
+    + '<span style="color:' + st.color + ';font-weight:600;">' + _escapeHtml(st.label) + '</span>'
+    + '<span style="color:var(--muted);font-size:0.9em;">' + _escapeHtml(met + ' of ' + tot + ' met · ' + tierTxt + retTag) + '</span>'
+    + '</div>' + condLines
+    + '<div style="font-size:0.86em;color:var(--muted);margin-top:3px;">' + _escapeHtml([ctTxt, lastTxt].filter(Boolean).join(' · ')) + '</div></div>';
+}
 async function fetchDiscoveries() {
   const host = document.getElementById('discoveryList');
+  const libWrap = document.getElementById('patternLibraryDetails');
+  const libSum = document.getElementById('patternLibrarySummary');
+  const libBody = document.getElementById('patternLibraryBody');
+  if (!host) return;
   try {
     const res = await fetch('data/pattern_matches_live.json?t=' + Date.now());
-    if (!res.ok) throw new Error('no file');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const d = await res.json();
+    if (!d || typeof d !== 'object') throw new Error('bad json');
     const firing = Array.isArray(d.firing) ? d.firing : [];
     const watching = Array.isArray(d.watching) ? d.watching : [];
-
-    const prettyPrecedes = p => {
-      const s = (p || '').toLowerCase();
-      if (s.includes('top')) return 'precedes a BTC top';
-      if (s.includes('bottom')) return 'precedes a BTC bottom';
-      return p || '';
-    };
-
+    const library = Array.isArray(d.library) ? d.library : [];
+    const unresolved = Array.isArray(d.unresolved_factors) ? d.unresolved_factors : [];
+    const nMined = d.mined_count != null ? Number(d.mined_count) : library.length;
+    const nSolid = d.solid_count != null ? Number(d.solid_count) : (d.proven_count != null ? Number(d.proven_count) : 0);
+    if (nMined === 0 && !firing.length && !watching.length) {
+      host.innerHTML = '<div style="color:var(--muted);font-size:0.74em;padding:12px;text-align:center;">No mined patterns loaded yet.</div>';
+      if (libWrap) libWrap.style.display = 'none';
+      return;
+    }
     let html = '';
+    if (d.top_and_bottom_conflict) {
+      html += '<div style="background:rgba(245,158,11,0.12);border:1px solid rgba(245,158,11,0.35);color:var(--amber,#f59e0b);border-radius:6px;padding:6px 8px;font-size:0.72em;margin-bottom:8px;">Mixed signal: both top and bottom patterns are matching today.</div>';
+    }
+    if (d.mine_age_days != null && Number(d.mine_age_days) > 21) {
+      html += '<div style="color:var(--amber,#f59e0b);font-size:0.7em;margin-bottom:6px;">Pattern library is ' + _escapeHtml(String(d.mine_age_days)) + ' days old; due for a refresh.</div>';
+    }
+    if (unresolved.length) {
+      html += '<div style="color:var(--amber,#f59e0b);font-size:0.7em;margin-bottom:6px;">' + _escapeHtml(unresolved.length + ' input' + (unresolved.length === 1 ? '' : 's') + ' could not be read today.') + '</div>';
+    }
     if (firing.length) {
-      html += firing.map(p => `
-        <div class="discovery-item" style="border-left:3px solid var(--green);padding-left:8px;">
-          <div class="dname" style="color:var(--green)">● FIRING · PROVEN</div>
-          <div class="ddesc">${p.description || ''}</div>
-          <div class="dmeta">${((p.precision||0)*100).toFixed(0)}% precision · ${p.lift}x lift · ${p.distinct_events} separate turns · ${prettyPrecedes(p.precedes)}</div>
-        </div>`).join('');
+      html += firing.map(p => {
+        const st = _pmOutcomeStyle(p.precedes);
+        const condTxt = _pmPlainConds(p.condition_details) || _escapeHtml(p.description || '');
+        const ct = p.cycle_turns_record || {};
+        const ctPart = ct.episodes ? (' · ' + ct.hits + '/' + ct.episodes + ' turns') : '';
+        return '<div class="discovery-item" style="border-left:3px solid ' + st.border + ';padding-left:8px;">'
+          + '<div class="dname" style="color:' + st.color + '">● ' + _escapeHtml(st.label.toUpperCase()) + ' · 5+ PAST TURNS</div>'
+          + '<div class="ddesc">' + condTxt + '</div>'
+          + '<div class="dmeta">' + _escapeHtml((p.distinct_events || 0) + ' past turns' + ctPart) + '</div></div>';
+      }).join('');
     }
     if (watching.length) {
-      html += `<div style="font-size:0.7em;color:var(--muted);margin:8px 0 4px;">Also matching today (unproven - watching, no live voice):</div>`;
-      html += watching.slice(0,4).map(p => `
-        <div class="discovery-item" style="opacity:0.55;">
-          <div class="ddesc" style="font-size:0.8em;">${p.description || ''}</div>
-        </div>`).join('');
+      html += '<div style="font-size:0.7em;color:var(--muted);margin:8px 0 4px;">Thin matches (3-4 past turns):</div>';
+      html += watching.slice(0, 4).map(p => {
+        const st = _pmOutcomeStyle(p.precedes);
+        const condTxt = _pmPlainConds(p.condition_details) || _escapeHtml(p.description || '');
+        return '<div class="discovery-item" style="opacity:0.75;border-left:2px solid ' + st.border + ';padding-left:8px;">'
+          + '<div class="ddesc" style="font-size:0.8em;"><span style="color:' + st.color + ';font-weight:600;">' + _escapeHtml(st.label) + ':</span> ' + condTxt + '</div></div>';
+      }).join('');
     }
     if (!firing.length && !watching.length) {
-      const nMined = (d.mined_count != null ? d.mined_count : '-');
-      const nProven = (d.proven_count != null ? d.proven_count : '-');
-      html = `<div style="color:var(--muted);font-size:0.72em;padding:12px;line-height:1.5;">
-        <div style="color:var(--text);margin-bottom:6px;">No pattern matches today's conditions.</div>
-        <div>${nMined} pattern(s) mined from history · ${nProven} proven (5+ separate turns) · 0 matching now.</div>
-        <div style="margin-top:6px;">This is the engine working, not failing. A pattern fires only when today's factor
-        bins <em>actually match</em> the historical setup. It stays quiet rather than guess - that was the whole point.
-        As history accrues, thin patterns either graduate or die.</div>
-      </div>`;
+      const pWord = nMined === 1 ? 'pattern' : 'patterns';
+      html += '<div style="color:var(--muted);font-size:0.74em;padding:10px 4px;line-height:1.45;">'
+        + '<div style="color:var(--text);font-weight:600;margin-bottom:4px;">No mined patterns match today.</div>'
+        + '<div>' + _escapeHtml(nMined + ' ' + pWord + ' · ' + nSolid + ' with 5+ past turns') + '</div></div>';
     }
     host.innerHTML = html;
-  } catch(e) {
-    host.innerHTML = `<div style="color:var(--muted);font-size:0.72em;text-align:center;padding:14px;">
-      Pattern matcher runs each sweep. Populates once patterns are mined.</div>`;
+    if (libWrap && libBody && library.length) {
+      const nm = d.nearest_miss;
+      if (libSum) {
+        if (nm && nm.conditions_met != null && nm.conditions_total != null) {
+          libSum.textContent = 'Closest match (' + nm.conditions_met + ' of ' + nm.conditions_total + ') & pattern library (' + library.length + ')';
+        } else {
+          libSum.textContent = 'Pattern library (' + library.length + ')';
+        }
+      }
+      const top4 = library.slice(0, 4);
+      const rest = library.slice(4);
+      let libHtml = top4.map(_pmRenderLibRow).join('');
+      if (rest.length) {
+        libHtml += '<details style="margin-top:6px;"><summary style="cursor:pointer;color:var(--muted);font-size:0.92em;">Show ' + rest.length + ' more pattern' + (rest.length === 1 ? '' : 's') + '</summary>' + rest.map(_pmRenderLibRow).join('') + '</details>';
+      }
+      libBody.innerHTML = libHtml;
+      libWrap.style.display = '';
+    } else if (libWrap) {
+      libWrap.style.display = 'none';
+    }
+  } catch (e) {
+    host.innerHTML = '<div style="color:var(--muted);font-size:0.74em;text-align:center;padding:14px;">Pattern data unavailable right now.</div>';
+    if (libWrap) libWrap.style.display = 'none';
   }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// ETF + ON-CHAIN (preserved, simplified since macro.json has it all now)
+// SPOT ETF NET FLOWS (FC-180: explicit mobile labels, holiday note, mini chart)
 // ═══════════════════════════════════════════════════════════════════════════
+function _etfSafeHttpsUrl(u) {
+  if (typeof u !== 'string') return null;
+  const t = u.trim();
+  return t.startsWith('https://') ? t : null;
+}
+function _etfFmtSessionDate(iso) {
+  if (!iso) return '--';
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(iso);
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+  const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  const mons = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return days[dt.getUTCDay()] + ', ' + mons[dt.getUTCMonth()] + ' ' + dt.getUTCDate();
+}
+function _etfRenderMiniChart(sessions) {
+  if (!Array.isArray(sessions) || sessions.length < 2) return '';
+  const vals = sessions.map(s => Number(s.btc_musd || 0));
+  const maxAbs = Math.max(10, ...vals.map(v => Math.abs(v)));
+  const w = 260, h = 44, mid = 22, pad = 2;
+  const bw = Math.max(4, Math.floor((w - pad * 2) / sessions.length) - 2);
+  const step = (w - pad * 2) / sessions.length;
+  const bars = sessions.map((s, i) => {
+    const v = Number(s.btc_musd || 0);
+    const bh = Math.max(1.5, (Math.abs(v) / maxAbs) * (mid - 4));
+    const x = (pad + i * step + (step - bw) / 2).toFixed(1);
+    const y = (v >= 0 ? mid - bh : mid).toFixed(1);
+    const fill = v >= 0 ? '#00d395' : '#ff4d6a';
+    const tip = _escapeHtml(s.date + ': ' + (v >= 0 ? '+$' : '-$') + Math.abs(v).toFixed(1) + 'M');
+    return '<rect x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh.toFixed(1) + '" rx="1.5" fill="' + fill + '" opacity="0.88"><title>' + tip + '</title></rect>';
+  }).join('');
+  return '<div style="font-size:0.66em;color:var(--muted);margin-bottom:2px;">BTC last ' + sessions.length + ' sessions</div>'
+    + '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="44" role="img" aria-label="BTC ETF daily net flow chart" style="display:block;">'
+    + '<line x1="0" y1="' + mid + '" x2="' + w + '" y2="' + mid + '" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>'
+    + bars + '</svg>';
+}
 function loadETFFlows() {
   fetch('data/macro.json?t=' + Date.now())
-    .then(r => r.json())
+    .then(r => {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
     .then(data => {
-      // FC-17 A: daily net flow in $ MILLIONS (Farside Investors) + derived 0-100 score. BTC's millions
-      // field is etf_net_total_musd (NOT etf_net_total, which is full dollars).
-      // Stale print (etf_status = excluded_stale): rows say "stale" and the as-of date is shown - old
-      // numbers are never presented as today's flows.
-      // FC-17 B: the source can be Farside or TFTC (CC BY 4.0, BTC only). Per-coin status: a coin the source
-      // did not supply shows n/a; a stale print says "stale" and names its source; the credit follows the source.
       const stale = data.etf_status === 'excluded_stale';
       const srcName = data.etf_source_label || '';
-      const fmt = (m) => (m == null || isNaN(m))
-        ? '--'
-        : (m >= 0 ? '+$' : '-$') + Math.abs(m).toFixed(1) + 'M';
-      const setRow = (id, m, sc, status) => {
+      const fmtM = (m) => (m == null || isNaN(m)) ? '--' : (m >= 0 ? '+$' : '-$') + Math.abs(Number(m)).toFixed(1) + 'M';
+      const fmtB = (m) => (m == null || isNaN(m)) ? '--' : (Math.abs(Number(m)) >= 1000 ? (Number(m) >= 0 ? '+$' : '-$') + (Math.abs(Number(m)) / 1000).toFixed(2) + 'B' : fmtM(m));
+      const setRow = (id, m, sc, status, scoreNote) => {
         const el = document.getElementById(id);
         if (!el) return;
         const st_ = status || (stale ? 'excluded_stale' : 'fresh');
         const na = st_ === 'unavailable' || (st_ !== 'excluded_stale' && (m == null || isNaN(m)));
-        el.textContent = st_ === 'excluded_stale' ? 'stale' : (na ? 'n/a' : fmt(m));
+        el.textContent = st_ === 'excluded_stale' ? 'stale' : (na ? 'n/a' : ('1d ' + fmtM(m)));
         el.className = 'etf-flow ' + (st_ !== 'fresh' || m == null || isNaN(m) ? '' : (m >= 0 ? 'up' : 'down'));
         const se = document.getElementById(id + 'Score');
-        if (se) se.textContent = (st_ === 'fresh' && sc != null && !isNaN(sc)) ? '· ' + Math.round(sc) + '/100' : '';
+        if (se) se.textContent = (st_ === 'fresh' && sc != null && !isNaN(sc)) ? ('Score ' + Math.round(sc) + (scoreNote ? ' · ' + scoreNote : '')) : '';
       };
-      setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score, data.etf_status);
-      if (!stale && data.etf_5d_usd_m != null) {
-        const seBtc = document.getElementById('etfBtcScore');
-        if (seBtc) {
-          const s5 = (data.etf_5d_usd_m >= 0 ? '+$' : '-$') + Math.abs(data.etf_5d_usd_m).toFixed(1) + 'M';
-          seBtc.textContent = (seBtc.textContent ? seBtc.textContent + ' ' : '') + '(5d ' + s5 + ')';
-          seBtc.title = '1d score: ' + (data.etf_flows_1d_score != null ? Math.round(data.etf_flows_1d_score) : '--')
-            + '/100 | 5-session: ' + s5 + ' (score ' + (data.etf_5d_score != null ? Math.round(data.etf_5d_score) : '--') + '/100)'
-            + (data.etf_30d_usd_m != null ? ' | 30d: ' + (data.etf_30d_usd_m >= 0 ? '+$' : '-$') + Math.abs(data.etf_30d_usd_m).toFixed(1) + 'M' : '');
-        }
-      }
-      setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score, data.etf_status_eth || (stale ? 'excluded_stale' : null));
-      setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score, data.etf_status_sol || (stale ? 'excluded_stale' : null));
+      const btc5dPart = (!stale && data.etf_5d_usd_m != null) ? ('mostly 5-day trend (' + fmtM(data.etf_5d_usd_m) + ')') : 'mostly 5-day trend';
+      setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score, data.etf_status, btc5dPart);
+      setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score, data.etf_status_eth || (stale ? 'excluded_stale' : null), '1d');
+      setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score, data.etf_status_sol || (stale ? 'excluded_stale' : null), '1d');
       const st = document.getElementById('etfStaleTag');
       if (st) { st.style.display = stale ? '' : 'none'; st.textContent = '\u00b7 stale' + (srcName ? ' (' + srcName + ')' : ''); }
       const lbl = document.getElementById('etfDateLabel');
-      if (lbl) lbl.textContent = stale ? 'Stale - last print' : 'As of';
+      if (lbl) lbl.textContent = stale ? 'Stale - last print' : 'Latest session';
+      const asOfIso = data.etf_as_of || data.etf_flow_date || data.eth_etf_flow_date || data.sol_etf_flow_date;
+      const dEl = document.getElementById('etfDate');
+      if (dEl) {
+        let txt = _etfFmtSessionDate(asOfIso);
+        let closedNote = data.etf_market_closed_note || '';
+        if (!closedNote) { const dow = new Date().getDay(); if (dow === 0 || dow === 6) closedNote = 'Markets closed for weekend'; }
+        if (closedNote && !stale) txt += ' · ' + closedNote;
+        dEl.textContent = txt;
+      }
       const cr = document.getElementById('etfCredit');
+      const safeUrl = _etfSafeHttpsUrl(data.etf_credit_url);
       if (cr && data.etf_credit) cr.textContent = data.etf_credit;
-      if (cr) { if (data.etf_credit_url) cr.href = data.etf_credit_url; else if (data.etf_credit) cr.removeAttribute('href'); }
+      if (cr) { if (safeUrl) cr.href = safeUrl; else cr.removeAttribute('href'); }
+      const dc = document.getElementById('etfDataCredit');
+      if (dc) {
+        const parts = [];
+        if (data.etf_data_credit) parts.push(data.etf_data_credit);
+        else if (data.etf_source === 'tftc') parts.push('Data provided by SoSoValue');
+        const altSrc = data.etf_source_eth_label || data.etf_source_sol_label;
+        if (altSrc && altSrc !== srcName) parts.push('ETH/SOL: ' + altSrc);
+        dc.textContent = parts.join(' · ');
+      }
       const fc = document.getElementById('fciEtfCredit');
       if (fc && data.etf_credit) {
         fc.textContent = data.etf_credit;
-        if (data.etf_credit_url) fc.href = data.etf_credit_url; else fc.removeAttribute('href');
+        if (safeUrl) fc.href = safeUrl; else fc.removeAttribute('href');
         const f2 = document.getElementById('fciEtfCredit2'); if (f2) f2.style.display = 'none';
       }
-      const d = document.getElementById('etfDate');
-      if (d) d.textContent = data.etf_as_of || data.etf_flow_date || data.eth_etf_flow_date || data.sol_etf_flow_date || '--';
+      const chartEl = document.getElementById('etfMiniChart');
+      if (chartEl) chartEl.innerHTML = _etfRenderMiniChart(data.etf_recent_sessions);
+      const totWrap = document.getElementById('etfTotalsDetails');
+      const totBody = document.getElementById('etfTotalsBody');
+      if (totWrap && totBody) {
+        const lines = [];
+        if (data.etf_5d_usd_m != null) lines.push('BTC 5-session total: ' + _escapeHtml(fmtM(data.etf_5d_usd_m)));
+        if (data.etf_30d_usd_m != null) lines.push('BTC 30-session total: ' + _escapeHtml(fmtB(data.etf_30d_usd_m)));
+        if (data.eth_5d_usd_m != null) lines.push('ETH 5-session total: ' + _escapeHtml(fmtM(data.eth_5d_usd_m)));
+        if (data.sol_5d_usd_m != null) lines.push('SOL 5-session total: ' + _escapeHtml(fmtM(data.sol_5d_usd_m)));
+        if (lines.length) { totBody.innerHTML = lines.map(l => '<div>' + l + '</div>').join(''); totWrap.style.display = ''; }
+        else totWrap.style.display = 'none';
+      }
     })
     .catch(() => {
-      ['etfBtc','etfEth','etfSol'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = 'Editorial updating...';
-      });
+      const host = document.getElementById('etfFlows');
+      if (host) host.innerHTML = '<div style="color:var(--muted);font-size:0.74em;text-align:center;padding:12px;">ETF data unavailable right now.</div>';
     });
 }
 
