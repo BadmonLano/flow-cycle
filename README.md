@@ -18,7 +18,7 @@
 
 ## What it does
 
-Flow Cycle Index reads where the crypto market sits in its emotional cycle and turns that into a single 0–100 cycle score for **Bitcoin (BTC), Ethereum (ETH) and Solana (SOL)**, with history back to 2017.
+Flow Cycle Index reads where the crypto market sits in its emotional cycle and turns that into a single 0–100 cycle score for **Bitcoin (BTC), Ethereum (ETH) and Solana (SOL)**, with history back to August 2016.
 
 - **The 13 emotional phases.** The score maps onto the market's recurring crowd-psychology loop: Disbelief, Hope, Optimism, Belief, Thrill, Euphoria, Complacency, Anxiety, Denial, Panic, Capitulation, Anger and Depression. Each phase links to historical examples on the chart.
 - **Blow-off top detector.** Six signatures are scored together: parabolic move, magnitude, retail mania, macro alignment, mania breadth, and shape match against past tops. The strict detector fires only when several line up at once, the kind of setup seen at the December 2017 and November 2021 tops.
