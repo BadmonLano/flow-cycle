@@ -1361,6 +1361,37 @@
     #piCycleCard .pi-details > summary::before { content: '+ '; color: #8b9bb4; }
     #piCycleCard .pi-details[open] > summary::before { content: '- '; }
     #piCycleCard .pi-details-body { margin-top: 7px; font-size: 12.5px; color: #a0aec0; line-height: 1.48; }
+    /* Cycle Signals (Hypotheses) card */
+    #hypothesesCard .hyp-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    #hypothesesCard .hyp-fresh { font-size: 11.5px; color: #94a3b8; }
+    #hypothesesCard .hyp-row { padding: 10px 11px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.025); border: 1px solid rgba(148,163,184,0.14); border-left: 3px solid rgba(148,163,184,0.35); }
+    #hypothesesCard .hyp-row.hyp-firing-bottom { border-left-color: #34d399; background: rgba(52,211,153,0.07); border-color: rgba(52,211,153,0.28); }
+    #hypothesesCard .hyp-row.hyp-firing-top { border-left-color: #f87171; background: rgba(248,113,113,0.07); border-color: rgba(248,113,113,0.28); }
+    #hypothesesCard .hyp-row.hyp-near { border-left-color: #fbbf24; }
+    #hypothesesCard .hyp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    #hypothesesCard .hyp-title { font-size: 13.5px; font-weight: 700; color: #e2e8f0; letter-spacing: 0.01em; }
+    #hypothesesCard .hyp-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
+    #hypothesesCard .hyp-pill-bottom { color: #34d399; background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.4); }
+    #hypothesesCard .hyp-pill-top { color: #f87171; background: rgba(248,113,113,0.16); border: 1px solid rgba(248,113,113,0.4); }
+    #hypothesesCard .hyp-pill-near { color: #fbbf24; background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35); }
+    #hypothesesCard .hyp-pill-watch { color: #94a3b8; background: rgba(148,163,184,0.12); border: 1px solid rgba(148,163,184,0.25); }
+    #hypothesesCard .hyp-pill-unavail { color: #cbd5e1; background: rgba(148,163,184,0.14); border: 1px solid rgba(148,163,184,0.3); }
+    #hypothesesCard .hyp-desc { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
+    #hypothesesCard .hyp-progress { font-size: 12px; color: #94a3b8; margin-top: 5px; line-height: 1.38; }
+    #hypothesesCard .hyp-progress strong { color: #e2e8f0; font-weight: 600; }
+    #hypothesesCard .hyp-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 11.5px; color: #94a3b8; }
+    #hypothesesCard .hyp-grade { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(148,163,184,0.14); color: #cbd5e1; }
+    #hypothesesCard .hyp-grade-hit { background: rgba(52,211,153,0.15); color: #34d399; }
+    #hypothesesCard .hyp-grade-miss { background: rgba(248,113,113,0.15); color: #f87171; }
+    #hypothesesCard .hyp-note { font-size: 11.5px; color: #fbbf24; margin-bottom: 8px; }
+    #hypothesesCard .hyp-details { margin-top: 10px; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 7px 10px; background: rgba(255,255,255,0.02); }
+    #hypothesesCard .hyp-details > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: #cbd5e1; list-style: none; }
+    #hypothesesCard .hyp-details > summary::-webkit-details-marker { display: none; }
+    #hypothesesCard .hyp-details > summary::before { content: '+ '; color: #94a3b8; }
+    #hypothesesCard .hyp-details[open] > summary::before { content: '- '; color: #94a3b8; }
+    #hypothesesCard .hyp-details-body { margin-top: 7px; font-size: 12px; color: #94a3b8; line-height: 1.48; }
+    #hypothesesCard .hyp-bt-row { margin-top: 4px; color: #cbd5e1; }
+
   </style>
 </head>
 <body>
@@ -2031,14 +2062,20 @@
       </details>
     </div>
 
-    <div class="card">
-      <div class="card-label">Hypotheses · seed & track</div>
+    <div class="card" id="hypothesesCard">
+      <div class="hyp-head-row">
+        <div class="card-label" style="margin-bottom:0;">Cycle Signals · Live Watch</div>
+        <div class="hyp-fresh" id="hypothesisFresh"></div>
+      </div>
       <div id="hypothesisBody">
-        <div style="color:var(--muted);font-size:0.75em;text-align:center;padding:14px;">Named theses, graded going forward…</div>
+        <div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:14px;">Loading live cycle signals...</div>
       </div>
-      <div style="font-size:0.72rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Theses that can't be backtested (too few cycle tops) - proposed reads tracked live and scored as turns print. Edit hypotheses.json to add your own.
-      </div>
+      <details class="hyp-details">
+        <summary>How these signals work</summary>
+        <div class="hyp-details-body" id="hypothesisHowBody">
+          Five live cycle rules checked on every sweep. Euphoria top alerts pause automatically while BTC sits in its bear floor zone. Completed episodes are graded against realized cycle turns within -14 to +60 days.
+        </div>
+      </details>
     </div>
 
     <!-- Pattern engine: which mined patterns are FIRING now (v2 live matcher) -->
@@ -6386,30 +6423,254 @@ async function fetchRotation() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+let _lastGoodHypothesesHtml = '';
+let _lastGoodHypothesesFresh = '';
+
+const _HYP_META = {
+  euphoria_sequence_stage1_meme: {
+    title: 'Solana Leads',
+    desc: 'Solana pulls ahead of BTC, often the first spark of altcoin rotation.',
+    kind: 'top'
+  },
+  euphoria_sequence_stage2_alt: {
+    title: 'Altcoins Rally',
+    desc: 'Both Solana and Ethereum beat BTC as risk appetite spreads across alts.',
+    kind: 'top'
+  },
+  euphoria_blowoff: {
+    title: 'Blow-Off Risk',
+    desc: 'Alts surge hard while BTC is stretched far above its 200-week average.',
+    kind: 'top'
+  },
+  classic_top_froth: {
+    title: 'Overheated Top',
+    desc: 'Extreme greed, hot leverage funding, and BTC stretched far above its 200-week average.',
+    kind: 'top'
+  },
+  generational_bottom: {
+    title: 'Deep Bottom Zone',
+    desc: 'Extreme fear while BTC trades at or below its 200-week average.',
+    kind: 'bottom'
+  }
+};
+
+const _HYP_STAGE_LABELS = {
+  BTC_LED: 'BTC Led',
+  MEME_SEASON: 'Solana Leads',
+  ALT_SEASON: 'Altcoins Rally',
+  BLOWOFF_RISK: 'Blow-Off Risk',
+  COOLING: 'Cooling',
+  ETH_LED: 'ETH Led',
+  ALT_LED_RECOVERY: 'Alt Recovery'
+};
+
+function _hypTitle(nm) {
+  if (_HYP_META[nm]) return _HYP_META[nm].title;
+  return String(nm || '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+}
+
+function _hypShortDate(iso) {
+  if (!iso) return '';
+  const m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return String(iso).slice(0, 10);
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mo = months[parseInt(m[2], 10) - 1] || m[2];
+  return mo + ' ' + parseInt(m[3], 10);
+}
+
+function _hypFmtET(iso) {
+  if (!iso) return '';
+  try {
+    const dt = new Date(iso);
+    if (isNaN(dt.getTime())) return '';
+    return 'Updated ' + dt.toLocaleString('en-US', {
+      timeZone: 'America/New_York',
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+      hour12: true
+    }) + ' ET';
+  } catch (e) {
+    return '';
+  }
+}
+
+function _hypFmtLeg(leg) {
+  if (!leg || typeof leg !== 'object') return '';
+  if (leg.kind === 'rotation_stage') {
+    const needLbl = _HYP_STAGE_LABELS[leg.need] || String(leg.need || '').replace(/_/g, ' ');
+    if (leg.missing || leg.actual == null) return 'Rotation data unavailable';
+    const actLbl = _HYP_STAGE_LABELS[leg.actual] || String(leg.actual || '').replace(/_/g, ' ');
+    return leg.ok ? ('Rotation: ' + actLbl) : ('Rotation is ' + actLbl + ' (needs ' + needLbl + ')');
+  }
+  const f = leg.factor || '';
+  const op = leg.op === '>=' ? '>=' : (leg.op === '<=' ? '<=' : (leg.op || ''));
+  if (leg.missing || leg.actual == null) {
+    if (f === 'fear_greed') return 'Fear & Greed unavailable';
+    if (f === 'btc_funding') return 'Funding data unavailable';
+    if (f === 'ma_200w_factor') return '200wk MA unavailable';
+    return String(f).replace(/_/g, ' ') + ' unavailable';
+  }
+  const act = Number(leg.actual);
+  if (f === 'fear_greed') {
+    const v = isNaN(act) ? String(leg.actual) : String(Math.round(act));
+    return leg.ok ? ('Fear & Greed ' + v) : ('Fear & Greed ' + v + ' (needs ' + op + ' ' + leg.need + ')');
+  }
+  if (f === 'btc_funding') {
+    const v = isNaN(act) ? String(leg.actual) : (act.toFixed(4) + '%');
+    return leg.ok ? ('Funding ' + v) : ('Funding ' + v + ' (needs ' + op + ' ' + leg.need + '%)');
+  }
+  if (f === 'ma_200w_factor') {
+    if (leg.need >= 95) {
+      return leg.ok ? 'BTC at/below 200wk MA' : ('BTC above 200wk MA (score ' + act + ', needs >= 95)');
+    }
+    return leg.ok ? ('BTC stretched vs 200wk MA (score ' + act + ')') : ('200wk MA score ' + act + ' (needs ' + op + ' ' + leg.need + ')');
+  }
+  return String(f).replace(/_/g, ' ') + ' ' + leg.actual + (leg.ok ? '' : (' (needs ' + op + ' ' + leg.need + ')'));
+}
+
+function renderHypothesesPayload(d) {
+  const entries = (d && typeof d.entries === 'object' && d.entries) ? d.entries : {};
+  const names = Object.keys(entries);
+  if (!names.length) {
+    return { empty: true, html: '<div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:14px;">No cycle signals configured yet.</div>', fresh: '', howHtml: '' };
+  }
+
+  let html = '';
+  let btLines = [];
+  for (const nm of names) {
+    const e = entries[nm] || {};
+    const meta = _HYP_META[nm] || {};
+    const title = _hypTitle(nm);
+    const desc = meta.desc || e.thesis || '';
+    const isBottom = meta.kind === 'bottom' || /bottom|low/i.test(e.expects || '') || nm === 'generational_bottom';
+    const firing = Boolean(e.currently_firing);
+    const unavail = e.data_status === 'unavailable';
+    const floorGated = Boolean(e.floor_gated);
+    const nearMiss = Boolean(e.near_miss);
+
+    let rowCls = 'hyp-row';
+    let pillCls = 'hyp-pill hyp-pill-watch';
+    let pillTxt = 'Watching';
+    if (firing) {
+      rowCls += isBottom ? ' hyp-firing-bottom' : ' hyp-firing-top';
+      pillCls = 'hyp-pill ' + (isBottom ? 'hyp-pill-bottom' : 'hyp-pill-top');
+      pillTxt = isBottom ? 'Active · Bottom' : 'Warning · Top';
+    } else if (unavail) {
+      pillCls = 'hyp-pill hyp-pill-unavail';
+      pillTxt = 'Data unavailable';
+    } else if (floorGated) {
+      pillCls = 'hyp-pill hyp-pill-watch';
+      pillTxt = 'Paused · Floor';
+    } else if (nearMiss) {
+      rowCls += ' hyp-near';
+      pillCls = 'hyp-pill hyp-pill-near';
+      pillTxt = '1 away';
+    }
+
+    const legs = Array.isArray(e.legs) ? e.legs : [];
+    const total = typeof e.legs_total === 'number' ? e.legs_total : legs.length;
+    const passing = typeof e.legs_passing === 'number' ? e.legs_passing : legs.filter(l => l && l.ok).length;
+    let progressTxt = '';
+    if (unavail) {
+      const missParts = legs.filter(l => l && l.missing).map(_hypFmtLeg).filter(Boolean);
+      progressTxt = '<strong>Data unavailable</strong>' + (missParts.length ? ' · ' + _escapeHtml(missParts.join(', ')) : '');
+    } else if (firing) {
+      const okParts = legs.map(_hypFmtLeg).filter(Boolean);
+      progressTxt = '<strong>' + passing + '/' + total + ' conditions met</strong>' + (okParts.length ? ' · ' + _escapeHtml(okParts.join(', ')) : '');
+    } else if (floorGated) {
+      progressTxt = '<strong>Paused</strong> · BTC is in its bear floor zone (top warnings muted)';
+    } else if (total > 0) {
+      const failParts = legs.filter(l => l && !l.ok).map(_hypFmtLeg).filter(Boolean);
+      progressTxt = '<strong>' + passing + '/' + total + ' met</strong>' + (failParts.length ? ' · waiting on ' + _escapeHtml(failParts.join(', ')) : '');
+    }
+
+    const eps = Array.isArray(e.episodes) ? e.episodes : [];
+    const epCount = typeof e.episode_count === 'number' ? e.episode_count : eps.length;
+    let footParts = [];
+    if (epCount > 0) {
+      const epWord = epCount === 1 ? '1 episode' : (epCount + ' episodes');
+      const lastDate = e.last_fired || (eps[eps.length - 1] && eps[eps.length - 1].end_date);
+      footParts.push(epWord + (firing ? ' · active now' : (lastDate ? ' · last fired ' + _hypShortDate(lastDate) : '')));
+    } else if (e.fire_sweeps > 0) {
+      const lastDate = e.last_fired || e.first_fired;
+      footParts.push(lastDate ? ('Last fired ' + _hypShortDate(lastDate)) : 'Triggered previously');
+    } else {
+      footParts.push('No live triggers yet');
+    }
+
+    let gradePill = '';
+    if (eps.length > 0) {
+      const hits = eps.filter(x => x && x.grade === 'hit').length;
+      const misses = eps.filter(x => x && x.grade === 'miss').length;
+      const pend = eps.filter(x => !x || x.grade === 'pending').length;
+      if (hits + misses > 0) {
+        const gCls = hits >= misses ? 'hyp-grade hyp-grade-hit' : 'hyp-grade hyp-grade-miss';
+        gradePill = '<span class="' + gCls + '">' + hits + '/' + (hits + misses) + ' turn hits' + (pend ? ' · ' + pend + ' pending' : '') + '</span>';
+      } else if (pend > 0) {
+        gradePill = '<span class="hyp-grade">' + pend + ' pending grade</span>';
+      }
+    }
+
+    html += '<div class="' + rowCls + '">' +
+      '<div class="hyp-top">' +
+        '<span class="hyp-title">' + _escapeHtml(title) + '</span>' +
+        '<span class="' + pillCls + '">' + _escapeHtml(pillTxt) + '</span>' +
+      '</div>' +
+      '<div class="hyp-desc">' + _escapeHtml(desc) + '</div>' +
+      (progressTxt ? '<div class="hyp-progress">' + progressTxt + '</div>' : '') +
+      '<div class="hyp-foot"><span>' + _escapeHtml(footParts.join(' · ')) + '</span>' + gradePill + '</div>' +
+    '</div>';
+
+    if (e.backtest && typeof e.backtest === 'object') {
+      const bt = e.backtest;
+      const graded = (bt.hits || 0) + (bt.misses || 0);
+      const rateStr = graded > 0 ? (bt.hits + '/' + graded + ' hits (' + bt.hit_rate_pct + '%)') : '0 graded';
+      const pendStr = bt.pending ? (', ' + bt.pending + ' active') : '';
+      const noteStr = bt.note && String(bt.note).indexOf('partial') === 0 ? (' [' + bt.note + ']') : '';
+      btLines.push('<div class="hyp-bt-row"><strong>' + _escapeHtml(title) + ':</strong> ' +
+        _escapeHtml(String(bt.episodes || 0) + ' episodes (' + (bt.days || 0) + 'd) · ' + rateStr + pendStr + noteStr) + '</div>');
+    }
+  }
+
+  let howHtml = '<div>Five live cycle rules checked on every sweep. Euphoria top alerts pause automatically while BTC sits in its bear floor zone. Completed episodes are graded against realized cycle turns within -14 to +60 days.</div>';
+  if (btLines.length) {
+    howHtml += '<div style="margin-top:7px;font-weight:600;color:#e2e8f0;">Historical backtest (indicator_history + cycle_turns):</div>' + btLines.join('');
+  }
+
+  const fresh = _hypFmtET(d._updated);
+  return { empty: false, html, fresh, howHtml };
+}
+
 async function fetchHypotheses() {
   const host = document.getElementById('hypothesisBody');
+  const freshEl = document.getElementById('hypothesisFresh');
+  const howEl = document.getElementById('hypothesisHowBody');
+  if (!host) return;
   try {
     const r = await fetch('data/hypothesis_log.json?t=' + Date.now());
-    if (!r.ok) throw new Error('no file');
+    if (!r.ok) throw new Error('HTTP ' + r.status);
     const d = await r.json();
-    const entries = d.entries || {};
-    const names = Object.keys(entries);
-    if (!names.length) throw new Error('empty');
-    let html = '';
-    for (const nm of names) {
-      const e = entries[nm];
-      const firing = e.currently_firing;
-      const dot = firing ? '<span style="color:var(--green)">●</span>' : '<span style="color:var(--muted)">○</span>';
-      html += `<div style="margin-bottom:8px;${firing?'':'opacity:0.6;'}">
-        <div style="font-size:0.82em;">${dot} <span style="font-weight:600;">${nm.replace(/_/g,' ')}</span>
-          ${firing?'<span style="color:var(--green);font-size:0.85em;"> FIRING</span>':''}</div>
-        <div style="font-size:0.74em;color:var(--muted);">${e.thesis||''}</div>
-        ${e.fire_sweeps?`<div style="font-size:0.68em;color:var(--muted);">fired ${e.fire_sweeps} sweeps${e.first_fired?' · since '+String(e.first_fired).slice(0,10):''}</div>`:''}
-      </div>`;
+    const rendered = renderHypothesesPayload(d);
+    if (rendered.empty) {
+      if (!_lastGoodHypothesesHtml) {
+        host.innerHTML = rendered.html;
+      }
+      return;
     }
-    host.innerHTML = html;
-  } catch(e) {
-    host.innerHTML = `<div style="color:var(--muted);font-size:0.75em;text-align:center;padding:14px;">Hypotheses populate once the first sweep runs.</div>`;
+    _lastGoodHypothesesHtml = rendered.html;
+    _lastGoodHypothesesFresh = rendered.fresh;
+    host.innerHTML = rendered.html;
+    if (freshEl) freshEl.textContent = rendered.fresh;
+    if (howEl && rendered.howHtml) howEl.innerHTML = rendered.howHtml;
+  } catch (e) {
+    if (_lastGoodHypothesesHtml) {
+      host.innerHTML = '<div class="hyp-note">Refresh failed; showing last live snapshot.</div>' + _lastGoodHypothesesHtml;
+      if (freshEl && _lastGoodHypothesesFresh) freshEl.textContent = _lastGoodHypothesesFresh + ' (cached)';
+    } else {
+      host.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:14px;">Unable to load live cycle signals right now. Will retry on the next refresh.</div>';
+    }
   }
 }
 

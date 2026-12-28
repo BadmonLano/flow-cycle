@@ -1,5 +1,5 @@
 {
-  "_doc": "Seed-and-track hypotheses. Each is a named thesis with conditions; the engine tracks when it fires and (later) whether it called the turn. Edit freely \u2014 add your own. Conditions AND together. rotation_stage matches the rotation engine's stage. Factors are macro.json factor names.",
+  "_doc": "Live cycle signal definitions. Each is a named thesis with conditions; the engine tracks live firing episodes, grades them against cycle_turns.json, and backtests against indicator_history.json. Conditions AND together.",
   "hypotheses": [
     {
       "name": "euphoria_sequence_stage1_meme",
@@ -42,9 +42,14 @@
           "value": 75
         },
         {
-          "factor": "ma_200w_factor",
+          "factor": "btc_funding",
           "op": ">=",
-          "value": 70
+          "value": 0.03
+        },
+        {
+          "factor": "ma_200w_factor",
+          "op": "<=",
+          "value": 40
         }
       ]
     },
@@ -60,8 +65,8 @@
         },
         {
           "factor": "ma_200w_factor",
-          "op": "<=",
-          "value": 20
+          "op": ">=",
+          "value": 95
         }
       ]
     }

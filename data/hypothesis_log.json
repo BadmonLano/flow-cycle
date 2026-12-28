@@ -1,11 +1,39 @@
 {
-  "_updated": "2026-12-27T19:18:05.615919-05:00",
-  "grader_status": "not_implemented",
-  "grades": [],
-  "grader_note": "no grade_hypotheses function exists anywhere in bots/, despite the docstring naming it and the site footer claiming theses are 'scored as turns print'. fire_sweeps counts how often the CONDITIONS were true; it is not a record of whether the thesis was RIGHT. Grading needs a turn oracle - which past dates were real tops and bottoms - and that has not been built. Until it is, 0 fires is not 0-for-5.",
-  "_doctrine": "Seed-and-track: named theses you proposed, tracked going forward. currently_firing = conditions live now. fire_sweeps = how many sweeps it's fired total. Scoring vs realized turns accrues over time - the euphoria thesis can't be backtested (too few tops), so we let the future grade it. Edit hypotheses.json to add your own.",
-  "firing_now": [],
-  "firing_count": 0,
+  "_updated": "2026-12-27T19:27:52.301090-05:00",
+  "grader_status": "active",
+  "grades": [
+    {
+      "hypothesis": "euphoria_sequence_stage1_meme",
+      "start_date": "2026-09-02",
+      "end_date": "2026-10-07",
+      "grade": "hit",
+      "forward_30d_pct": 11.2
+    },
+    {
+      "hypothesis": "euphoria_sequence_stage2_alt",
+      "start_date": "2026-12-03",
+      "end_date": "2026-12-20",
+      "grade": "pending",
+      "forward_30d_pct": null
+    },
+    {
+      "hypothesis": "generational_bottom",
+      "start_date": "2026-12-27",
+      "end_date": "2026-12-27",
+      "grade": "pending",
+      "forward_30d_pct": null
+    }
+  ],
+  "grader_note": "Episodes are graded against cycle_turns.json: hit if a matching top or low prints within [-14d, +60d] of the episode, miss after 60d without one, pending if under 60d old.",
+  "_doctrine": "Named cycle theses tracked live in episodes, graded against realized turns in cycle_turns.json, and backtested across indicator_history.json.",
+  "firing_now": [
+    {
+      "name": "generational_bottom",
+      "thesis": "Extreme fear + BTC at/below 200wk floor = generational accumulation",
+      "expects": "precedes BTC bottom"
+    }
+  ],
+  "firing_count": 1,
   "entries": {
     "euphoria_sequence_stage1_meme": {
       "thesis": "SOL diverging from BTC (meme season) is the first leg toward a euphoric top",
@@ -17,6 +45,7 @@
       "legs": [
         {
           "ok": false,
+          "missing": false,
           "kind": "rotation_stage",
           "need": "MEME_SEASON",
           "actual": "COOLING"
@@ -25,10 +54,35 @@
       "legs_passing": 0,
       "legs_total": 1,
       "blocked_by": [
-        "rotation stage is COOLING, needs MEME_SEASON"
+        "rotation stage is COOLING, needs MEME_SEASON",
+        "BTC in bear floor zone"
       ],
       "near_miss": false,
-      "never_fired_note": "never fired since seed. Read the legs above before treating that as falsification - a condition that cannot be satisfied is not a thesis that was tested. (Both ma_200w legs were inverted until 2026-08-12.)"
+      "data_status": "ok",
+      "floor_gated": true,
+      "episodes": [
+        {
+          "start_date": "2026-09-02",
+          "end_date": "2026-10-07",
+          "start_btc": 77780.0,
+          "sweeps": null,
+          "days": 14,
+          "forward_30d_pct": 11.2,
+          "grade": "hit"
+        }
+      ],
+      "episode_count": 1,
+      "distinct_days": 14,
+      "backtest": {
+        "episodes": 19,
+        "days": 267,
+        "hits": 11,
+        "misses": 8,
+        "pending": 0,
+        "hit_rate_pct": 57.9,
+        "window": "2020-04-30 to 2026-12-27",
+        "note": "2405 daily bars tested"
+      }
     },
     "euphoria_sequence_stage2_alt": {
       "thesis": "Both SOL and ETH diverging (alt season) means we're mid-to-late in the run to the top",
@@ -40,6 +94,7 @@
       "legs": [
         {
           "ok": false,
+          "missing": false,
           "kind": "rotation_stage",
           "need": "ALT_SEASON",
           "actual": "COOLING"
@@ -48,10 +103,35 @@
       "legs_passing": 0,
       "legs_total": 1,
       "blocked_by": [
-        "rotation stage is COOLING, needs ALT_SEASON"
+        "rotation stage is COOLING, needs ALT_SEASON",
+        "BTC in bear floor zone"
       ],
       "near_miss": false,
-      "never_fired_note": "never fired since seed. Read the legs above before treating that as falsification - a condition that cannot be satisfied is not a thesis that was tested. (Both ma_200w legs were inverted until 2026-08-12.)"
+      "data_status": "ok",
+      "floor_gated": true,
+      "episodes": [
+        {
+          "start_date": "2026-12-03",
+          "end_date": "2026-12-20",
+          "start_btc": 52853.16,
+          "sweeps": null,
+          "days": 6,
+          "forward_30d_pct": null,
+          "grade": "pending"
+        }
+      ],
+      "episode_count": 1,
+      "distinct_days": 6,
+      "backtest": {
+        "episodes": 17,
+        "days": 134,
+        "hits": 7,
+        "misses": 10,
+        "pending": 0,
+        "hit_rate_pct": 41.2,
+        "window": "2020-04-30 to 2026-12-27",
+        "note": "2405 daily bars tested"
+      }
     },
     "euphoria_blowoff": {
       "thesis": "Both alts diverging hard while BTC extended = blow-off zone",
@@ -63,6 +143,7 @@
       "legs": [
         {
           "ok": false,
+          "missing": false,
           "kind": "rotation_stage",
           "need": "BLOWOFF_RISK",
           "actual": "COOLING"
@@ -71,10 +152,26 @@
       "legs_passing": 0,
       "legs_total": 1,
       "blocked_by": [
-        "rotation stage is COOLING, needs BLOWOFF_RISK"
+        "rotation stage is COOLING, needs BLOWOFF_RISK",
+        "BTC in bear floor zone"
       ],
       "near_miss": false,
-      "never_fired_note": "never fired since seed. Read the legs above before treating that as falsification - a condition that cannot be satisfied is not a thesis that was tested. (Both ma_200w legs were inverted until 2026-08-12.)"
+      "never_fired_note": "Not yet triggered since live tracking began.",
+      "data_status": "ok",
+      "floor_gated": true,
+      "episodes": [],
+      "episode_count": 0,
+      "distinct_days": 0,
+      "backtest": {
+        "episodes": 4,
+        "days": 79,
+        "hits": 2,
+        "misses": 2,
+        "pending": 0,
+        "hit_rate_pct": 50.0,
+        "window": "2020-04-30 to 2026-12-27",
+        "note": "2405 daily bars tested"
+      }
     },
     "classic_top_froth": {
       "thesis": "Extreme greed + funding blown out + BTC stretched = classic top froth",
@@ -86,6 +183,7 @@
       "legs": [
         {
           "ok": false,
+          "missing": false,
           "kind": "factor",
           "factor": "fear_greed",
           "op": ">=",
@@ -93,32 +191,60 @@
           "actual": 13
         },
         {
-          "ok": true,
+          "ok": false,
+          "missing": false,
+          "kind": "factor",
+          "factor": "btc_funding",
+          "op": ">=",
+          "need": 0.03,
+          "actual": 0.0023
+        },
+        {
+          "ok": false,
+          "missing": false,
           "kind": "factor",
           "factor": "ma_200w_factor",
-          "op": ">=",
-          "need": 70,
+          "op": "<=",
+          "need": 40,
           "actual": 95.0
         }
       ],
-      "legs_passing": 1,
-      "legs_total": 2,
+      "legs_passing": 0,
+      "legs_total": 3,
       "blocked_by": [
-        "fear_greed is 13, needs >= 75"
+        "fear_greed is 13, needs >= 75",
+        "btc_funding is 0.0023, needs >= 0.03",
+        "ma_200w_factor is 95.0, needs <= 40"
       ],
-      "near_miss": true,
-      "never_fired_note": "never fired since seed. Read the legs above before treating that as falsification - a condition that cannot be satisfied is not a thesis that was tested. (Both ma_200w legs were inverted until 2026-08-12.)"
+      "near_miss": false,
+      "never_fired_note": "Not yet triggered since live tracking began.",
+      "data_status": "ok",
+      "floor_gated": false,
+      "episodes": [],
+      "episode_count": 0,
+      "distinct_days": 0,
+      "backtest": {
+        "episodes": 0,
+        "days": 0,
+        "hits": 0,
+        "misses": 0,
+        "pending": 0,
+        "hit_rate_pct": null,
+        "window": "2026-06-22 to 2026-12-27",
+        "note": "partial (funding history 120d)"
+      }
     },
     "generational_bottom": {
       "thesis": "Extreme fear + BTC at/below 200wk floor = generational accumulation",
       "expects": "precedes BTC bottom",
-      "fire_sweeps": 0,
-      "first_fired": null,
-      "last_fired": null,
-      "currently_firing": false,
+      "fire_sweeps": 1,
+      "first_fired": "2026-12-27T19:27:52.301090-05:00",
+      "last_fired": "2026-12-27T19:27:52.301090-05:00",
+      "currently_firing": true,
       "legs": [
         {
           "ok": true,
+          "missing": false,
           "kind": "factor",
           "factor": "fear_greed",
           "op": "<=",
@@ -126,21 +252,44 @@
           "actual": 13
         },
         {
-          "ok": false,
+          "ok": true,
+          "missing": false,
           "kind": "factor",
           "factor": "ma_200w_factor",
-          "op": "<=",
-          "need": 20,
+          "op": ">=",
+          "need": 95,
           "actual": 95.0
         }
       ],
-      "legs_passing": 1,
+      "legs_passing": 2,
       "legs_total": 2,
-      "blocked_by": [
-        "ma_200w_factor is 95.0, needs <= 20"
+      "blocked_by": [],
+      "near_miss": false,
+      "data_status": "ok",
+      "floor_gated": false,
+      "episodes": [
+        {
+          "start_date": "2026-12-27",
+          "end_date": "2026-12-27",
+          "start_btc": 49200.0,
+          "sweeps": 1,
+          "days": 1,
+          "forward_30d_pct": null,
+          "grade": "pending"
+        }
       ],
-      "near_miss": true,
-      "never_fired_note": "never fired since seed. Read the legs above before treating that as falsification - a condition that cannot be satisfied is not a thesis that was tested. (Both ma_200w legs were inverted until 2026-08-12.)"
+      "episode_count": 1,
+      "distinct_days": 1,
+      "backtest": {
+        "episodes": 7,
+        "days": 248,
+        "hits": 6,
+        "misses": 0,
+        "pending": 1,
+        "hit_rate_pct": 100.0,
+        "window": "2019-04-03 to 2026-12-27",
+        "note": "2823 daily bars tested"
+      }
     }
   }
 }
