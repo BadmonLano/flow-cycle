@@ -1546,7 +1546,7 @@
     </div>
 
 
-    <!-- Upcoming market events: official Fed/BLS/BEA dates, next 14 days (data/event_calendar.json) -->
+    <!-- Upcoming market events: official macro dates and Deribit expiry, next 14 days (data/event_calendar.json) -->
     <div class="card" id="eventsCard" style="display:none;">
       <div class="card-label">Upcoming market events <span style="margin-left:auto;font-weight:400;letter-spacing:0.08em;text-transform:none;" id="eventsCardSub"></span></div>
       <div class="evt-list" id="eventsList"></div>
@@ -11314,31 +11314,66 @@ function _evtCountdown(iso) {
   if (h >= 1) return 'In ' + h + 'h ' + (m % 60) + 'm';
   return 'In ' + m + 'm';
 }
+function _evtSource(e) {
+  var s = String((e && e.source_name) || '');
+  if (s === 'Federal Reserve') return 'Fed';
+  if (s === 'Deribit expiry rule') return 'Deribit';
+  return s;
+}
+function _evtTbaCountdown(iso, end) {
+  var now = Date.now();
+  if (now >= new Date(end).getTime()) return 'Released';
+  if (now >= new Date(iso).getTime()) return 'Time TBA';
+  return _evtCountdown(iso);
+}
 function renderUpcomingEvents() {
   var card = document.getElementById('eventsCard'), list = document.getElementById('eventsList');
   if (!card || !list || !_evtData) return;
   var evs = (_evtData.upcoming_events || []).filter(function (e) {
-    return e && e.iso && (new Date(e.iso).getTime() - Date.now()) > -3 * 3600e3; });
+    return e && e.iso && (new Date(e.window_end || e.iso).getTime() - Date.now()) > -3 * 3600e3; });
   var days = _evtData.upcoming_events_days || 14, st = _evtData.calendar_status || {};
-  document.getElementById('eventsCardSub').textContent = 'Next ' + days + ' days · ET';
+  var expanded = false;
+  if (evs.length < 3 && Array.isArray(_evtData.upcoming_events_reserve)) {
+    var seen = {};
+    evs.forEach(function (e) { seen[e.kind + '|' + e.iso] = true; });
+    _evtData.upcoming_events_reserve.forEach(function (e) {
+      if (evs.length >= 3 || !e || !e.iso || seen[e.kind + '|' + e.iso]) return;
+      var end = new Date(e.window_end || e.iso).getTime();
+      if (end - Date.now() <= -3 * 3600e3) return;
+      seen[e.kind + '|' + e.iso] = true;
+      evs.push(e); expanded = true;
+    });
+    evs.sort(function (a, b) { return new Date(a.iso).getTime() - new Date(b.iso).getTime(); });
+  }
+  document.getElementById('eventsCardSub').textContent = expanded
+    ? ('Next ' + evs.length + (evs.length === 1 ? ' event' : ' events') + ' · ET')
+    : ('Next ' + days + ' days · ET');
   if (!evs.length) {
-    list.innerHTML = '<div style="color:var(--muted);font-size:0.75em;padding:8px 2px;">No scheduled market events in the next ' + days + ' days.</div>';
+    list.innerHTML = '<div style="color:var(--muted);font-size:0.75em;padding:8px 2px;">No tracked events coming up.</div>';
   } else {
     list.innerHTML = evs.map(function (e) {
       var dt = new Date(e.iso), soon = (dt.getTime() - Date.now()) < 48 * 3600e3 && dt.getTime() > Date.now();
-      var done = dt.getTime() <= Date.now();
+      var done = new Date(e.window_end || e.iso).getTime() <= Date.now();
+      var detail = String(e.detail || '');
+      if (e.kind !== 'BOJ') detail = '';
+      var time = String(e.time_et || '').replace(/\s+ET$/, '');
+      var src = _evtSource(e);
       var parts = (e.date_et || '').split('-'), mon = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][(+parts[1] || 1) - 1];
       var dow = new Date(Date.UTC(+parts[0], (+parts[1] || 1) - 1, +parts[2] || 1)).toUTCString().slice(0, 3).toUpperCase();
       return '<div class="evt-row evt-' + (e.tier === 'high' ? 'high' : 'med') + (soon ? ' evt-soon' : '') + (done ? ' evt-done' : '') + '">' +
         '<div class="evt-date"><div class="evt-dow">' + dow + '</div><div class="evt-day">' + (+parts[2] || '') + '</div><div class="evt-mon">' + mon + '</div></div>' +
         '<div class="evt-main"><div class="evt-name">' + _evtEsc(e.name) + '</div>' +
-        '<div class="evt-meta">' + _evtEsc(e.time_et) + ' · ' + _evtEsc(e.source_name || '') + (e.detail ? ' · ' + _evtEsc(sentenceCase(String(e.detail).replace(/[\s,;:–-]+$/, ''))) : '') + '</div>' +
+        '<div class="evt-meta">' + _evtEsc(time) + (src ? ' · ' + _evtEsc(src) : '') + (detail ? ' · ' + _evtEsc(sentenceCase(detail.replace(/[\s,;:–-]+$/, ''))) : '') + '</div>' +
         (e.actual_text ? '<div class="evt-meta" style="color:var(--text);font-weight:600;">' + _evtEsc(e.actual_text) + '</div>' : '') + '</div>' +
-        '<div class="evt-right"><div class="evt-count" data-evt-iso="' + _evtEsc(e.iso) + '">' + _evtCountdown(e.iso) + '</div>' +
+        '<div class="evt-right"><div class="evt-count" data-evt-iso="' + _evtEsc(e.iso) + '"' +
+        (e.time_tba ? ' data-evt-end="' + _evtEsc(e.window_end) + '"' : '') + '>' +
+        (e.time_tba ? _evtTbaCountdown(e.iso, e.window_end) : _evtCountdown(e.iso)) + '</div>' +
         '<div class="evt-tier">' + (e.tier === 'high' ? 'High' : 'Medium') + '</div></div></div>';
     }).join('');
   }
-  var note = 'Sources: federalreserve.gov · bls.gov · bea.gov. Events size the move, not its direction.';
+  var sources = [];
+  evs.forEach(function (e) { var s = _evtSource(e); if (s && sources.indexOf(s) < 0) sources.push(s); });
+  var note = sources.length ? 'Sources: ' + sources.join(' · ') : '';
   if (st.mode && st.mode !== 'official') note += ' Schedule check is not fully fresh right now (' + _evtEsc(st.mode) + ').';
   document.getElementById('eventsNote').textContent = note;
   card.style.display = '';
@@ -11356,7 +11391,10 @@ async function fetchUpcomingEvents() {
   } catch (e) { console.log('event calendar fetch failed', e); _evtRetry(); }
 }
 function tickEventCountdowns() {
-  document.querySelectorAll('[data-evt-iso]').forEach(function (el) { el.textContent = _evtCountdown(el.getAttribute('data-evt-iso')); });
+  document.querySelectorAll('[data-evt-iso]').forEach(function (el) {
+    var end = el.getAttribute('data-evt-end');
+    el.textContent = end ? _evtTbaCountdown(el.getAttribute('data-evt-iso'), end) : _evtCountdown(el.getAttribute('data-evt-iso'));
+  });
 }
 fetchUpcomingEvents();
 setInterval(fetchUpcomingEvents, 600000);              // 10 min (file changes once per sweep)
