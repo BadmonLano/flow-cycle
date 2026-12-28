@@ -9018,52 +9018,23 @@ function updateNextTurnsPanel(events) {
   // confirmed low the cycle has not moved away from yet), the Forecast and J6 show that single
   // bottom with the recent low's score and past date, and their future bottom row is hidden.
   // Otherwise each line shows only its future forecasted bottom, as before.
+  // FC-205: Forecast and J6 always render as separate singular rows, each with that
+  // line's own predicted bottom date and score. No merged 'Forecast & J6' row and no
+  // shared recent-low substitution.
   const _rows = [];
-  const _cbActive = _currentBottomActive();
-  const _recentWhos = [];
   for (const e of sorted) {
-    const who = _whoOf(e);
-    const isBottom = /BOTTOM|BTM/i.test(String(e.label || ''));
-    if (isBottom && (who === 'FORECAST' || who === 'J6') && _cbActive) {
-      if (!_recentWhos.includes(who)) _recentWhos.push(who);
-      continue;  // the future bottom stays hidden while the current bottom is active
-    }
     _rows.push({ e });
-  }
-  for (const who of ['FORECAST', 'J6']) {
-    if (_cbActive && !_recentWhos.includes(who) && sorted.some(e => _whoOf(e) === who)) {
-      _recentWhos.push(who);
-    }
-  }
-  if (_cbActive && _recentWhos.length > 0) {
-    const _mergedLbl = (_recentWhos.includes('FORECAST') && _recentWhos.includes('J6'))
-      ? 'Forecast & J6'
-      : (_recentWhos[0] === 'J6' ? 'J6' : 'Forecast');
-    const _rb = _recentBottomRow(_mergedLbl, '#00e5a0');
-    if (_rb) _rows.push(_rb);
   }
   const _daThesisTxt = (typeof window !== 'undefined' && window._daThesis) ? String(window._daThesis).trim() : '';
   if (!sorted.some(e => _whoOf(e) === 'DA')) {
+    // FC-205: Devil's Advocate always shows a score + date (never a bare range).
+    // Derive DA's own top and bottom from its curve when the 6-point walk found none.
     const _daSrc = (typeof daPoints !== 'undefined' && Array.isArray(daPoints) && daPoints.length)
       ? daPoints
       : ((typeof devilsAdvocate !== 'undefined' && Array.isArray(devilsAdvocate)) ? devilsAdvocate : []);
-    const _daYs = _daSrc
-      .map(pt => (pt && typeof pt === 'object') ? Number(pt.y) : Number(pt))
-      .filter(v => isFinite(v));
-    if (_daYs.length > 0) {
-      const _loD = Math.round(Math.min(..._daYs));
-      const _hiD = Math.round(Math.max(..._daYs));
-      const _rangeTxt = _loD === _hiD ? ('Stays near ' + _loD) : ('Stays ' + _loD + ' to ' + _hiD);
-      _rows.push(
-        '<div class="next-turn-row" style="display: flex; flex-wrap: wrap; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 0.72em;">' +
-        '<div style="width: 6px; height: 6px; border-radius: 50%; background: #a855f7; margin-right: 10px; flex-shrink: 0;"></div>' +
-        '<div style="font-weight: 700; color: #a855f7; min-width: 150px; margin-right: 12px; white-space: nowrap;">Devil\'s Advocate \u00b7 Range</div>' +
-        '<div style="color: var(--text); margin-right: 12px; min-width: 70px; white-space: nowrap;">' + _rangeTxt + '</div>' +
-        '<div style="color: var(--muted); margin-right: 12px; flex: 1;">' + _escapeHtml(_daThesisTxt || 'No major turn called') + '</div>' +
-        '<div style="color: var(--muted); font-family: var(--font-mono);"></div>' +
-        '</div>'
-      );
-    }
+    const _daT = _daDisplayTurns(_daSrc);
+    if (_daT.top) _rows.push({ e: { label: 'DA TOP', score: Math.round(_daT.top.value), date: _formatPeakDate(_daT.top.date), weeksOut: _daT.top.weeks, color: '#a855f7' } });
+    if (_daT.bottom) _rows.push({ e: { label: 'DA BOTTOM', score: Math.round(_daT.bottom.value), date: _formatPeakDate(_daT.bottom.date), weeksOut: _daT.bottom.weeks, color: '#a855f7' } });
   } else if (_daThesisTxt) {
     _rows.push(
       '<div class="next-turn-row" style="display: flex; flex-wrap: wrap; align-items: center; padding: 6px 4px 8px 20px; border-bottom: 1px solid var(--border); font-size: 0.72em; color: var(--muted);">' +
@@ -9361,6 +9332,59 @@ function renderTodayDot(currentScore, startIdx) {
 // the markers without re-deriving it. Set by whichever fetch ran last.
 let _lastStartIdx = -1;
 
+// FC-205: Devil's Advocate display turns. Uses the same 6-point confirmed turns as
+// Forecast and J6 when they exist. When DA's smooth curve never reverses a full 6
+// points (so the walk confirms nothing), fall back to DA's own dated extremes:
+// bottom = lowest point after today that the curve later climbs away from (near-term
+// trough first, same idea as the Dedicated Bottom-Leg Engine), top = highest point
+// after that bottom that the curve later falls away from. Day 0 is never a turn.
+function _daDisplayTurns(arr) {
+  const out = { top: null, bottom: null };
+  const s = _toSeries(arr, 0);
+  if (!s || s.length < 3) return out;
+  let anchor = null;
+  if (s[0].date) anchor = s[0].date;
+  else if (typeof CHART_TODAY !== 'undefined' && CHART_TODAY) anchor = new Date(CHART_TODAY + 'T00:00:00');
+  else anchor = new Date();
+  const mk = (p) => {
+    const dt = p.date || new Date(anchor.getTime() + p.idx * 7 * 86400000);
+    return { value: p.value, date: dt, idx: p.idx, weeks: Math.max(0, Math.round((dt - anchor) / (7 * 86400000))) };
+  };
+  const ct = _confirmedTurns(arr, 0);
+  const cb = ct.find(x => x.kind === 'bottom' && x.p.idx > 0);
+  const ctp = ct.find(x => x.kind === 'top' && x.p.idx > 0);
+  const fwd = s.filter(p => p.idx >= 1);
+  if (!fwd.length) return out;
+  const s0 = s[0].value;
+  let bot = cb ? cb.p : null;
+  if (!bot) {
+    const near = fwd.filter(p => p.idx <= 20);
+    if (near.length) {
+      const nm = near.reduce((a, b) => (b.value < a.value ? b : a));
+      const after = fwd.filter(p => p.idx >= nm.idx).map(p => p.value);
+      if (nm.value <= s0 - 0.5 && after.length && (Math.max(...after) - nm.value) >= 3.0) bot = nm;
+    }
+  }
+  if (!bot) {
+    const mn = fwd.reduce((a, b) => (b.value < a.value ? b : a));
+    if (mn.idx < s[s.length - 1].idx || mn.value < s0) bot = mn;
+  }
+  let top = ctp ? ctp.p : null;
+  if (!top) {
+    const from = bot ? bot.idx : 1;
+    const afterBot = fwd.filter(p => p.idx >= from);
+    if (afterBot.length) {
+      const mx = afterBot.reduce((a, b) => (b.value > a.value ? b : a));
+      const later = fwd.filter(p => p.idx > mx.idx).map(p => p.value);
+      if (later.length && (mx.value - Math.min(...later)) >= 3.0) top = mx;
+      else if (mx.idx !== s[s.length - 1].idx) top = mx;
+    }
+  }
+  if (bot) out.bottom = mk(bot);
+  if (top) out.top = mk(top);
+  return out;
+}
+
 function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
   // arrays (which could be a stale module-global copy) for FC/DA and the live
   // it with different freshness. The dots ended up anchored to arrays that no
@@ -9450,9 +9474,12 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     console.log(`[peaks] forecast absolute bottom: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
   }
 
-  // DA turns (real interior extrema)
-  const daMax = findTurnMax(daArr, startIdx);
-  const daMin = findTurnMin(daArr, startIdx);
+  // DA turns (real interior extrema). FC-205: when the 6-point walk confirms no DA
+  // turn, use DA's own dated extremes so DA keeps its top and bottom circle markers.
+  const _daDisp = _daDisplayTurns(daArr);
+  const _daPt = (t) => t ? { idx: t.idx, value: t.value, date: t.date } : null;
+  const daMax = findTurnMax(daArr, startIdx) || _daPt(_daDisp.top);
+  const daMin = findTurnMin(daArr, startIdx) || _daPt(_daDisp.bottom);
   if (daMax) {
     const peakDate = daMax.date || dateFor(weeksFor(daMax.idx));
     const peakValue = daMax.value;
