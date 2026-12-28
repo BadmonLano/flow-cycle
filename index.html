@@ -1392,6 +1392,14 @@
     #hypothesesCard .hyp-details-body { margin-top: 7px; font-size: 12px; color: #94a3b8; line-height: 1.48; }
     #hypothesesCard .hyp-bt-row { margin-top: 4px; color: #cbd5e1; }
 
+    /* Shared collapsed explainers (FC-172) */
+    body .card .how-details { margin-top: 10px; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 7px 10px; background: rgba(255,255,255,0.02); text-align: left; }
+    body .card .how-details > summary { cursor: pointer; font-size: 12.5px; color: #8ec5ff; font-weight: 600; list-style: none; user-select: none; }
+    body .card .how-details > summary::-webkit-details-marker { display: none; }
+    body .card .how-details > summary::before { content: '+ '; color: #94a3b8; }
+    body .card .how-details[open] > summary::before { content: '- '; color: #94a3b8; }
+    body .card .how-details-body { margin-top: 7px; font-size: 12.5px; color: #a0aec0; line-height: 1.48; }
+
   </style>
 </head>
 <body>
@@ -1522,6 +1530,12 @@
           Awaiting forecast data...
         </div>
       </div>
+      <details class="how-details">
+        <summary>How The Race works</summary>
+        <div class="how-details-body">
+          Ranks Forecast, Devil's Advocate and J6 by how closely each line has tracked the actual market. The line with the smallest average miss leads the race. Below the standings, you can see the upcoming tops and bottoms each line expects.
+        </div>
+      </details>
     </div>
 
     <div class="card" id="empireReadCard">
@@ -1591,6 +1605,12 @@
         <!-- Filled by JS -->
       </div>
 
+      <details class="how-details">
+        <summary>How Empire Read works</summary>
+        <div class="how-details-body">
+          Brings together the current market direction, the reasons behind it, and supporting cycle context. Watch rules show which market changes would undermine that read. Exit signals highlight when conditions suggest reducing exposure.
+        </div>
+      </details>
     </div>
 
 
@@ -1651,6 +1671,12 @@
         Each call grades once at 12 hours. One revision allowed per window.
       </div>
 
+      <details class="how-details">
+        <summary>How Track Record works</summary>
+        <div class="how-details-body">
+          Grades live directional calls 12 hours after they are made, using the market-cap-weighted move of BTC, ETH and SOL. Each call is graded once, and one revision is allowed per window. The record starts fresh each cycle, with past cycles available through the hit rate link.
+        </div>
+      </details>
     <!-- BRAIN FORWARD CALLS (the reads' predictions, graded + autopsied) -->
     <div class="card">
       <div class="card-label">Forward Calls · next move, graded</div>
@@ -1742,6 +1768,12 @@
           <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Awaiting the call...</div>
         </div>
       </div>
+      <details class="how-details">
+        <summary>How Current Read works</summary>
+        <div class="how-details-body">
+          The headline explains what is really moving the market by comparing prices and news with actual money flows, such as ETF buying and exchange transfers. The supporting reads, market drivers and current thesis show why the team reached that view. Two lists below spell out what would prove the thesis right or wrong.
+        </div>
+      </details>
     </div>
 
 
@@ -1756,6 +1788,12 @@
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
         Where BTC, ETH and SOL are projected to be each day for the next week, with a likely range around each 7-day target. ETH and SOL follow BTC's projected move, scaled by how much they usually move compared with BTC. <span id="catalystState"></span>
       </div>
+      <details class="how-details">
+        <summary>How the 7-Day Price Projection works</summary>
+        <div class="how-details-body">
+          Projects daily prices for BTC, ETH and SOL over the next week, with a likely range around each 7-day target. ETH and SOL follow Bitcoin's projected move, scaled by how much each coin usually moves compared with Bitcoin.
+        </div>
+      </details>
     </div>
 
     <!-- COIN CALLS (BTC/ETH/SOL leverage calls + graded record) -->
@@ -1767,6 +1805,12 @@
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
         1h to 3d calls set by editorial direction; entry, TP, and SL lock when opened.
       </div>
+      <details class="how-details">
+        <summary>How Coin Calls works</summary>
+        <div class="how-details-body">
+          Shows 1-hour to 3-day directional calls for BTC, ETH and SOL based on the Editorial team's view. Entry, take-profit and stop-loss levels lock when a call opens. Finished calls are graded and added to the card's record.
+        </div>
+      </details>
     </div>
 
     <div class="card">
@@ -1774,6 +1818,12 @@
       <div id="priceAccuracyBody">
         <div style="color:var(--muted)">Builds as predictions mature (7d).</div>
       </div>
+      <details class="how-details">
+        <summary>How Price Accuracy works</summary>
+        <div class="how-details-body">
+          Compares each published 7-day price target with the actual price exactly seven days later. It also checks whether the forecast did better than simply assuming the price would stay the same. Very small moves are treated as flat and are not scored for direction.
+        </div>
+      </details>
     </div>
 
     <div class="card">
@@ -1781,6 +1831,12 @@
       <div id="mechVsJordanBody">
         <div style="color:var(--muted)">Scoreboard builds as calls resolve (24h horizon).</div>
       </div>
+      <details class="how-details">
+        <summary>How Mechanical vs Editorial works</summary>
+        <div class="how-details-body">
+          Compares the automatic model's 24-hour direction calls with the Editorial team's calls for BTC, ETH and SOL. Each round is graded once the 24 hours have passed. The scoreboard covers the current cycle and starts fresh when a new cycle low is confirmed.
+        </div>
+      </details>
     </div>
 
 
@@ -1790,6 +1846,12 @@
       <div id="weightFitBody">
         <div style="color:var(--muted)">Checked daily. Waiting for the next fit.</div>
       </div>
+      <details class="how-details">
+        <summary>How Weight Fit works</summary>
+        <div class="how-details-body">
+          Checks once a day how much the forecast should rely on similar moments from past cycles. It tests that setting on recent weeks that were held back from the tuning. The setting changes only when a new value clearly improves accuracy on those weeks.
+        </div>
+      </details>
     </div>
 
     <div class="card blowoff-detector-card">
@@ -1865,12 +1927,24 @@
       <div class="blowoff-footnote" id="blowoffFootnote">
         Composite tracks how many top signals line up. Peak confirm waits for a pullback after a heated high.
       </div>
+      <details class="how-details">
+        <summary>How the Blow-Off Detector works</summary>
+        <div class="how-details-body">
+          Combines six warning signs, such as rapid price gains, retail mania and broad altcoin strength, into one top-risk score. Peak confirmation waits for a 10% drop after a heated high. The summary strip places this reading beside the cycle index, expected bottom, lock status and money rotation.
+        </div>
+      </details>
     </div>
 
     <div class="card" id="editorCallsCard" style="display:none;">
       <div class="card-label">Editor's Calls · Live</div>
       <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Editorial calls stay untouched. Mechanical edits update only when the read changes.</div>
       <div id="editorCallsList"></div>
+      <details class="how-details">
+        <summary>How Editor's Calls works</summary>
+        <div class="how-details-body">
+          Shows the Editorial team's calls separately from automatic Mechanical updates. Mechanical updates lead only when an Editorial call is missing or at least 72 hours old, and they never overwrite the team's calls. Open Details to read the full text and compare both views.
+        </div>
+      </details>
     </div>
 
   </div>
@@ -1893,6 +1967,12 @@
       <div class="gork-price" id="gorkPrice">--</div>
       <div class="gork-meta" id="gorkMeta">Loading...</div>
       <div class="gork-links" id="gorkLinks"></div>
+      <details class="how-details">
+        <summary>How the Community pin works</summary>
+        <div class="how-details-body">
+          Shows the price, market cap and trading activity of the pinned community token, using its most liquid trading market on DexScreener. If that source is unavailable, the card tries a backup source or shows the last saved price. This token is for information only and does not affect the cycle score.
+        </div>
+      </details>
     </div>
 
     <div class="card" id="invariantsCard">
@@ -1918,6 +1998,12 @@
       <details id="invariantsDetails" style="margin-top:10px; font-size:0.68em; color:var(--muted);">
         <summary style="cursor:pointer; user-select:none; color:#94a3b8;">Calibration &amp; method details</summary>
         <div id="invariantsMethod" style="margin-top:6px; padding:7px 9px; background:rgba(255,255,255,0.02); border-left:2px solid var(--grid); line-height:1.55;"></div>
+      </details>
+      <details class="how-details">
+        <summary>How Invariants Firing works</summary>
+        <div class="how-details-body">
+          Checks whether today's market readings match conditions seen near past major tops and bottoms. A top or bottom setup appears when at least three of its four conditions are met. The card also compares these signals with the Blow-Off Detector's price-based top confirmation.
+        </div>
       </details>
     </div>
     <div class="card" id="dataGapsCard">
@@ -1964,6 +2050,12 @@
         <div class="ind-tile"><div class="ind-label">50W MA</div><div class="ind-val" id="ma50w">--</div><div class="ind-sub">BTC vs 50W MA</div></div>
         <div class="ind-tile"><div class="ind-label">USD/JPY</div><div class="ind-val" id="usdjpy">--</div><div class="ind-sub" id="usdjpySub">30d change</div></div>
       </div>
+      <details class="how-details">
+        <summary>How Macro Indicators works</summary>
+        <div class="how-details-body">
+          Collects crypto sentiment, currency, interest rate, commodity and stock market readings in one place. If a fresh reading is missing, the card shows the last available value and its date. Slower data, such as inflation, changes monthly and is best read as a longer-term trend.
+        </div>
+      </details>
     </div>
 
     <!-- FED NET LIQUIDITY (Wed-aligned WALCL - WDTGAL - RRPONTSYD) -->
@@ -1993,6 +2085,12 @@
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
         Expanding adds tailwind; draining adds headwind. Updated weekly from Thursday Fed H.4.1 data.
       </div>
+      <details class="how-details">
+        <summary>How Fed Net Liquidity works</summary>
+        <div class="how-details-body">
+          Starts with the Federal Reserve's balance sheet and subtracts Treasury cash and money parked in overnight reverse repos. Rising liquidity tends to support crypto, while falling liquidity tends to weigh on it. The dip filter checks whether a Bitcoin decline over 12 weeks happened while liquidity was growing or draining.
+        </div>
+      </details>
     </div>
 
 
@@ -2007,18 +2105,36 @@
         <div class="price-tile"><div class="ticker">XRP</div><div class="val" id="xrpPrice">--</div><div class="chg" id="xrpChg">--</div></div>
       </div>
       <div id="cryptoStripNote" style="display:none;font-size:0.62em;margin-top:5px;letter-spacing:0.03em;"></div>
+      <details class="how-details">
+        <summary>How Crypto prices work</summary>
+        <div class="how-details-body">
+          Shows current prices and recent changes for BTC, ETH, SOL, BNB and XRP. If live prices pause, the card falls back to the latest saved prices and marks them as cached. It also flags when live prices differ noticeably from the prices Flow last used for its calls.
+        </div>
+      </details>
     </div>
 
     <!-- 200-week MA cycle floor (NEW) -->
     <div class="card" id="ma200wCard">
       <div class="card-label">200W &amp; 50W MA · Cycle Floor</div>
       <div id="ma200wBody" style="font-size:0.85em;color:var(--muted)">Loading...</div>
+      <details class="how-details">
+        <summary>How Cycle Floor works</summary>
+        <div class="how-details-body">
+          Compares each coin's price with its 200-week and 50-week average prices. A price below the 200-week average is in the Cycle Floor zone, while a price above that but below the 50-week average is in a Bear Regime. A price above both averages is in a Bull Trend.
+        </div>
+      </details>
     </div>
 
     <!-- Called-date tracker (NEW) -->
     <div class="card" id="calledDatesCard">
       <div class="card-label">Called Dates · Conviction & Drift</div>
       <div id="calledDatesBody" style="font-size:0.82em;color:var(--muted)">Loading...</div>
+      <details class="how-details">
+        <summary>How Called Dates works</summary>
+        <div class="how-details-body">
+          Mechanical model dates are shown separately from the Editorial team's call, so you can compare the two. Each line tracks its Top and Bottom dates independently and shows how those dates have moved over time. The team's call changes only when real cycle evidence shifts, and every date is later graded against actual Bitcoin turns.
+        </div>
+      </details>
     </div>
 
     <!-- Pi Cycle cycle-calibrated top & bottom watch (FC-169) -->
@@ -2030,6 +2146,12 @@
     <div class="card" id="newsCard">
       <div class="card-label">News · What Moved The Market</div>
       <div id="newsBody">Loading...</div>
+      <details class="how-details">
+        <summary>How News works</summary>
+        <div class="how-details-body">
+          Headline Claim vs What the Money Actually Did checks each story against ETF flows, exchange transfers and other money movement, and flags stories the money does not support. Editorial stories lead for 72 hours; automatic headlines appear only after that, or when there are no Editorial stories. Feed details shows whether the news feed is active, when it last checked, and the latest sourced headline.
+        </div>
+      </details>
     </div>
 
     <!-- AI Markers feed (NEW v2) -->
@@ -2098,6 +2220,12 @@
         <div class="etf-row"><span class="etf-name" id="etfDateLabel">As of</span><span class="etf-flow" id="etfDate" style="font-weight:400;color:var(--muted)">--</span></div>
         <div class="etf-row" style="font-size:0.7em;color:var(--muted)"><span>Score 0-100, 50 = flat</span><span><a id="etfCredit" href="https://farside.co.uk/" target="_blank" rel="noopener" style="color:var(--muted)">ETF flows: Farside Investors</a></span></div>
       </div>
+      <details class="how-details">
+        <summary>How Spot ETF Net Flows works</summary>
+        <div class="how-details-body">
+          Shows the daily net money entering or leaving spot BTC, ETH and SOL exchange-traded funds. Positive numbers mean more money came in than went out, and negative numbers mean more money left. The 0 to 100 score is neutral at 50, and a stale label appears when the data falls behind.
+        </div>
+      </details>
     </div>
 
     <!-- On-chain (preserved + extended) -->
@@ -2128,6 +2256,12 @@
       <div class="macro-row"><span class="label">Stablecoin Supply</span><span class="value" id="stableSupply">--</span></div>
       <div class="macro-row"><span class="label">Stablecoin 7d</span><span class="value" id="stableChg">--</span></div>
       <div class="macro-row"><span class="label">Active Addr 24h</span><span class="value" id="activeAddr">--</span></div>
+      <details class="how-details">
+        <summary>How On-Chain / Derivatives works</summary>
+        <div class="how-details-body">
+          Tracks leveraged trading, options positioning and the movement of coins on and off exchanges. It also follows stablecoin supply and the number of active blockchain addresses to show how much money and activity are in the market. Together, these readings help reveal whether buyers or sellers are driving a move.
+        </div>
+      </details>
     </div>
 
     <!-- Daily summary (preserved) -->
