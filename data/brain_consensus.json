@@ -1,14 +1,14 @@
 {
   "oracle": {
     "top_matching_factors": [
-      "gold_strength",
-      "fed_liquidity",
-      "btc_exchange_reserves_pct_30d"
-    ],
-    "diverging_factors": [
       "fear_greed",
       "btc_momentum_30d",
-      "dxy_weakness"
+      "mvrv_zscore"
+    ],
+    "diverging_factors": [
+      "gold_strength",
+      "fed_liquidity",
+      "ma_200w_factor"
     ],
     "oracle_verdict": "APPROACHING",
     "phase": "Panic",
@@ -19,31 +19,31 @@
       "predicted_phase": "Capitulation",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
-      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+      "reasoning": "The market is in a low-confidence, low-conviction phase with mixed signals, and the current phase (Disbelief) is consistent with the historical analog (bottom_2024_aug), which saw a bear-market rally before a deeper correction. No clear directional breakout is evident in the data.",
+      "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
       "predicted_phase_clamped_from": "Disbelief",
       "direction_geometry_would_be": "DOWN",
       "direction_kept_as_hold": true,
       "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"fed_liquidity\", \"btc_exchange_reserves_pct_30d\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a low-confidence, bear-market-rally s",
+    "raw_response": "{\n  \"top_matching_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"mvrv_zscore\"],\n  \"diverging_factors\": [\"gold_strength\", \"fed_liquidity\", \"ma_200w_factor\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market is in a low-confidence, low-conviction phase with mixed signals,",
     "reader": "analyst",
     "phase_clamped_from": "Disbelief",
-    "gc_sweep_id": "20261228T112037",
-    "gc_fallback": "answer older than 480m (487.8m old)",
+    "gc_sweep_id": "20261228T113641",
+    "gc_fallback": "answer older than 480m (503.9m old)",
     "provider": "fallback_chain"
   },
   "classifier": {
     "top_matching_factors": [
-      "gold_strength",
-      "fed_liquidity",
-      "btc_exchange_reserves_pct_30d"
-    ],
-    "diverging_factors": [
       "fear_greed",
       "btc_momentum_30d",
-      "dxy_weakness"
+      "mvrv_zscore"
+    ],
+    "diverging_factors": [
+      "gold_strength",
+      "fed_liquidity",
+      "ma_200w_factor"
     ],
     "oracle_verdict": "APPROACHING",
     "phase": "Panic",
@@ -54,31 +54,31 @@
       "predicted_phase": "Capitulation",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
-      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+      "reasoning": "The market is in a low-confidence, low-conviction phase with mixed signals, and the current phase (Disbelief) is consistent with the historical analog (bottom_2024_aug), which saw a bear-market rally before a deeper correction. No clear directional breakout is evident in the data.",
+      "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
       "predicted_phase_clamped_from": "Disbelief",
       "direction_geometry_would_be": "DOWN",
       "direction_kept_as_hold": true,
       "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"fed_liquidity\", \"btc_exchange_reserves_pct_30d\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a low-confidence, bear-market-rally s",
+    "raw_response": "{\n  \"top_matching_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"mvrv_zscore\"],\n  \"diverging_factors\": [\"gold_strength\", \"fed_liquidity\", \"ma_200w_factor\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market is in a low-confidence, low-conviction phase with mixed signals,",
     "reader": "analyst",
     "phase_clamped_from": "Disbelief",
-    "gc_sweep_id": "20261228T112037",
-    "gc_fallback": "answer older than 480m (487.8m old)",
+    "gc_sweep_id": "20261228T113641",
+    "gc_fallback": "answer older than 480m (503.9m old)",
     "provider": "fallback_chain"
   },
   "analyst": {
     "top_matching_factors": [
-      "gold_strength",
-      "fed_liquidity",
-      "btc_exchange_reserves_pct_30d"
-    ],
-    "diverging_factors": [
       "fear_greed",
       "btc_momentum_30d",
-      "dxy_weakness"
+      "mvrv_zscore"
+    ],
+    "diverging_factors": [
+      "gold_strength",
+      "fed_liquidity",
+      "ma_200w_factor"
     ],
     "oracle_verdict": "APPROACHING",
     "phase": "Panic",
@@ -89,19 +89,19 @@
       "predicted_phase": "Capitulation",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
-      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+      "reasoning": "The market is in a low-confidence, low-conviction phase with mixed signals, and the current phase (Disbelief) is consistent with the historical analog (bottom_2024_aug), which saw a bear-market rally before a deeper correction. No clear directional breakout is evident in the data.",
+      "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
       "predicted_phase_clamped_from": "Disbelief",
       "direction_geometry_would_be": "DOWN",
       "direction_kept_as_hold": true,
       "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"fed_liquidity\", \"btc_exchange_reserves_pct_30d\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a low-confidence, bear-market-rally s",
+    "raw_response": "{\n  \"top_matching_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"mvrv_zscore\"],\n  \"diverging_factors\": [\"gold_strength\", \"fed_liquidity\", \"ma_200w_factor\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market is in a low-confidence, low-conviction phase with mixed signals,",
     "reader": "analyst",
     "phase_clamped_from": "Disbelief",
-    "gc_sweep_id": "20261228T112037",
-    "gc_fallback": "answer older than 480m (487.8m old)",
+    "gc_sweep_id": "20261228T113641",
+    "gc_fallback": "answer older than 480m (503.9m old)",
     "provider": "fallback_chain"
   },
   "narrative": {
@@ -109,8 +109,8 @@
     "narrative": "Measured only. Phase Panic. Fear and greed 13. Closest analog: Aug 2024 Yen Carry Bottom at 52%. No fresh headline in the last 3h.",
     "author": "measured_stub",
     "reader": "measured_stub",
-    "gc_sweep_id": "20261228T112037",
-    "gc_fallback": "answer older than 480m (488.3m old)",
+    "gc_sweep_id": "20261228T113641",
+    "gc_fallback": "answer older than 480m (504.4m old)",
     "confidence": 0.3
   },
   "consensus": {
@@ -118,18 +118,19 @@
     "final_phase": "Panic",
     "alert_tier": "MED",
     "consensus_confidence": 0.82,
-    "key_reasoning": "The market remains in the Panic phase with mixed signals, leaning toward holding due to the analyst's higher trust and the narrative's confirmation of the phase.",
+    "key_reasoning": "The market remains in Panic with mixed signals, and the consensus leans toward holding due to low conviction and no clear directional breakout.",
     "disagreements_noted": [
-      "Narrative writer did not provide a forward call"
+      "Narrative writer has low confidence and no forward call",
+      "Pattern analyst predicts Disbelief but current phase is Panic"
     ],
     "next_move": {
       "predicted_phase": "Capitulation",
       "direction": "HOLD",
       "conviction": "medium",
-      "reasoning": "The market is likely to hold in the Panic phase due to mixed signals and low conviction, with the potential to move into Disbelief if BTC stabilizes above $50,000.",
-      "reads_agree": "No",
-      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event triggers a risk-off move.",
+      "reasoning": "The market is in a low-confidence phase with mixed signals, and the current phase is consistent with a historical bottom analog.",
+      "reads_agree": false,
+      "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
       "predicted_phase_clamped_from": "Disbelief",
       "direction_geometry_would_be": "DOWN",
       "direction_kept_as_hold": true,
@@ -137,7 +138,7 @@
       "confidence_pct": 70.6,
       "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
     },
-    "raw_response": "{\n  \"final_signal\": \"HOLD\",\n  \"final_phase\": \"Panic\",\n  \"alert_tier\": \"MED\",\n  \"consensus_confidence\": 0.82,\n  \"key_reasoning\": \"The market remains in the Panic phase with mixed signals, leaning toward holding due to the analyst's higher trust and the narrative's confirmation of the phase.\",\n  \"disagreements_noted\": [\"Narrative writer did not provide a forward call\"],\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The m",
+    "raw_response": "{\n  \"final_signal\": \"HOLD\",\n  \"final_phase\": \"Panic\",\n  \"alert_tier\": \"MED\",\n  \"consensus_confidence\": 0.82,\n  \"key_reasoning\": \"The market remains in Panic with mixed signals, and the consensus leans toward holding due to low conviction and no clear directional breakout.\",\n  \"disagreements_noted\": [\"Narrative writer has low confidence and no forward call\", \"Pattern analyst predicts Disbelief but current phase is Panic\"],\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOL",
     "reader": "consensus_review",
     "reads_avg_confidence": 0.575,
     "reader_reads": {
@@ -150,9 +151,9 @@
           "predicted_phase": "Capitulation",
           "direction": "HOLD",
           "conviction": "medium",
-          "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
-          "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-          "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+          "reasoning": "The market is in a low-confidence, low-conviction phase with mixed signals, and the current phase (Disbelief) is consistent with the historical analog (bottom_2024_aug), which saw a bear-market rally before a deeper correction. No clear directional breakout is evident in the data.",
+          "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+          "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
           "predicted_phase_clamped_from": "Disbelief",
           "direction_geometry_would_be": "DOWN",
           "direction_kept_as_hold": true,
@@ -173,10 +174,10 @@
           "predicted_phase": "Capitulation",
           "direction": "HOLD",
           "conviction": "medium",
-          "reasoning": "The market is likely to hold in the Panic phase due to mixed signals and low conviction, with the potential to move into Disbelief if BTC stabilizes above $50,000.",
-          "reads_agree": "No",
-          "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-          "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event triggers a risk-off move.",
+          "reasoning": "The market is in a low-confidence phase with mixed signals, and the current phase is consistent with a historical bottom analog.",
+          "reads_agree": false,
+          "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+          "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
           "predicted_phase_clamped_from": "Disbelief",
           "direction_geometry_would_be": "DOWN",
           "direction_kept_as_hold": true,
@@ -194,8 +195,8 @@
       }
     },
     "advisory": true,
-    "gc_sweep_id": "20261228T112037",
-    "gc_fallback": "answer older than 480m (486.6m old)",
+    "gc_sweep_id": "20261228T113641",
+    "gc_fallback": "answer older than 480m (502.6m old)",
     "provider": "fallback_chain"
   },
   "reader_reads": {
@@ -206,9 +207,9 @@
         "predicted_phase": "Capitulation",
         "direction": "HOLD",
         "conviction": "medium",
-        "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
-        "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-        "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+        "reasoning": "The market is in a low-confidence, low-conviction phase with mixed signals, and the current phase (Disbelief) is consistent with the historical analog (bottom_2024_aug), which saw a bear-market rally before a deeper correction. No clear directional breakout is evident in the data.",
+        "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+        "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
         "predicted_phase_clamped_from": "Disbelief",
         "direction_geometry_would_be": "DOWN",
         "direction_kept_as_hold": true,
@@ -227,10 +228,10 @@
         "predicted_phase": "Capitulation",
         "direction": "HOLD",
         "conviction": "medium",
-        "reasoning": "The market is likely to hold in the Panic phase due to mixed signals and low conviction, with the potential to move into Disbelief if BTC stabilizes above $50,000.",
-        "reads_agree": "No",
-        "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
-        "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event triggers a risk-off move.",
+        "reasoning": "The market is in a low-confidence phase with mixed signals, and the current phase is consistent with a historical bottom analog.",
+        "reads_agree": false,
+        "confirmed_if": "BTC price stabilizes above $50,000 with a concurrent rise in fear_greed and a drop in vix",
+        "invalidated_if": "BTC breaks below $45,000 with a sharp increase in vix and a drop in fed_liquidity",
         "predicted_phase_clamped_from": "Disbelief",
         "direction_geometry_would_be": "DOWN",
         "direction_kept_as_hold": true,
@@ -242,10 +243,10 @@
   },
   "_alias_note": "oracle and classifier are ALIASES of analyst, kept for back-compat since the oracle+classifier roles merged into one read. There are THREE voices: analyst, narrative, final call. Counting the top-level keys counts one read three times.",
   "voices": 3,
-  "timestamp": "2026-12-28T11:21:11.525419-05:00",
+  "timestamp": "2026-12-28T11:37:12.712431-05:00",
   "architecture": "3-read-sequential-v2.4",
   "relay_status": {
-    "sweep_id": "20261228T112037",
+    "sweep_id": "20261228T113641",
     "version": "fc45-1",
     "mode": "relay_non_blocking",
     "relay_version": "v5.56.0-relay",
@@ -253,25 +254,25 @@
       "analyst": {
         "status": "fallback",
         "receipt_status": "stale",
-        "reason": "answer older than 480m (488.2m old)",
+        "reason": "answer older than 480m (504.2m old)",
         "answer_file": "read_answer_20261228T031045__analyst.json",
-        "answer_age_min": 488.2,
+        "answer_age_min": 504.2,
         "fallback_used": true
       },
       "narrative": {
         "status": "fallback",
         "receipt_status": "stale",
-        "reason": "answer older than 480m (488.3m old)",
+        "reason": "answer older than 480m (504.4m old)",
         "answer_file": "read_answer_20261228T031045__narrative.json",
-        "answer_age_min": 488.3,
+        "answer_age_min": 504.4,
         "fallback_used": true
       },
       "review": {
         "status": "fallback",
         "receipt_status": "stale",
-        "reason": "answer older than 480m (486.6m old)",
+        "reason": "answer older than 480m (502.6m old)",
         "answer_file": "read_answer_20261228T031045__review.json",
-        "answer_age_min": 486.6,
+        "answer_age_min": 502.6,
         "fallback_used": true
       }
     }
