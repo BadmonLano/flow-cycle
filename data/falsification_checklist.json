@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-28T04:12:10.938894-05:00",
+  "updated_at": "2026-12-28T07:16:17.419632-05:00",
   "current_verdict": "CAUTION",
   "current_phase": "Panic",
   "current_signal": "CAUTION",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The S&P 500 index closes above 5,500 on at least 3 consecutive trading days within the next 14 days",
-      "what_it_would_mean": "This would indicate strong bullish momentum, contradicting the CAUTION verdict and suggesting a potential blowoff top rather than a continuation of the panic phase."
+      "condition": "The S&P 500 index closes above 5,200 on at least 3 consecutive trading days within the next 14 days",
+      "what_it_would_mean": "This would indicate strong bullish momentum contradicting the current CAUTION verdict and suggesting a potential blowoff top rather than a bottom."
     },
     {
       "id": 2,
       "condition": "The VIX volatility index drops below 18 for 5 consecutive trading days within the next 14 days",
-      "what_it_would_mean": "A sustained drop in the VIX would signal reduced market fear and increased confidence, directly contradicting the panic phase and invalidating the current CAUTION verdict."
+      "what_it_would_mean": "This would signal a significant decrease in market fear and uncertainty, which would invalidate the current panic phase and caution signal by showing stability and confidence."
     },
     {
       "id": 3,
-      "condition": "The Bitcoin price rises above $75,000 and holds above that level for 7 consecutive trading days within the next 14 days",
-      "what_it_would_mean": "This would indicate a strong bullish move in a key alternative asset class, undermining the CAUTION signal and suggesting a potential reversal in the current market sentiment."
+      "condition": "The number of new bullish options contracts (call options) on the Nasdaq 100 exceeds 1.5 million in a single day within the next 14 days",
+      "what_it_would_mean": "This would demonstrate a surge in speculative buying and optimism, directly contradicting the current bearish signal and suggesting a potential reversal in sentiment."
     }
   ],
   "confirmed_if_prose": "Score holds within 2 points of 34 over the next 12h as Fear and Greed stays under 18 and BTC bases between the 24h Kraken low ($47,647.30) and $49,200 while BTC/ETH perp funding finishes cooling.",
@@ -47,37 +47,30 @@
     }
   ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-28T04:12:10.938228-05:00",
+    "evaluated_at": "2026-12-28T07:16:17.419095-05:00",
     "status": "invalidated",
     "confirmed_hits": [
       {
         "metric": "fear_greed",
         "op": "<=",
-        "threshold": 20.0,
+        "threshold": 18.0,
         "current": 13,
         "status": "hit"
       }
     ],
     "invalidated_hits": [
       {
-        "metric": "btc_price",
-        "op": "<=",
-        "threshold": 48908.4,
-        "current": 48160,
-        "status": "hit"
-      },
-      {
         "metric": "cycle_score",
         "op": "<=",
         "threshold": 32.0,
-        "current": 32,
+        "current": 31,
         "status": "hit"
       }
     ],
-    "pending_count": 3,
+    "pending_count": 2,
     "metrics_snapshot": {
-      "btc_price": 48160,
-      "cycle_score": 32,
+      "btc_price": 48165,
+      "cycle_score": 31,
       "fear_greed": 13
     }
   },
