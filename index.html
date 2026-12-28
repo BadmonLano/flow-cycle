@@ -2007,13 +2007,19 @@
       </details>
     </div>
     <div class="card" id="dataGapsCard">
-      <div class="card-label">Data Gaps</div>
+      <div class="card-label">Data Health</div>
       <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-        Suspected invariants we don't have data sources for. Each one is a possible blind spot.
+        Checking that the market data behind Flow is up to date.
       </div>
       <div id="dataGapsList" style="margin-top:12px;">
-        <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Loading data gaps registry...</div>
+        <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Loading data health...</div>
       </div>
+      <details class="how-details">
+        <summary>How Data Health works</summary>
+        <div class="how-details-body">
+          Flow checks its market data on every update and lists any feeds that are missing or out of date. If a Bitcoin exchange reading fails, Flow can use a saved reading for up to three hours and marks it here. Open Technical details to see the source and what went wrong.
+        </div>
+      </details>
     </div>
 
     <!-- Macro indicators (extended) -->
@@ -5401,7 +5407,7 @@ async function fetchMacro() {
         cliff_proximity: 'Next Turn', cycle_position: 'Cycle Position',
         leverage_bias: 'Leverage Bias', falsification: 'What Would Make Us Wrong',
         invariants_firing: 'Invariants Firing', exit_priority_signal: 'Exit Trigger',
-        detections: 'Detections', data_gaps: 'Data Gaps', surprise_index: 'Surprise Index',
+        detections: 'Detections', data_gaps: 'Data Health', surprise_index: 'Surprise Index',
         daily_call: 'Daily Call', btc_call: 'BTC Call', eth_call: 'ETH Call', sol_call: 'SOL Call',
       };
       const pretty = k => LABELS[k] || k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
@@ -8039,58 +8045,183 @@ async function fetchInvariants() {
   } catch(e) { console.log('invariants fetch failed', e); }
 }
 async function fetchDataGaps() {
+  const listEl = document.getElementById('dataGapsList');
+  const cardEl = document.getElementById('dataGapsCard');
   try {
     const res = await fetch('data/data_gaps.json?t=' + Date.now());
-    if (!res.ok) return;
+    if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    const gaps = data.unknown_factors || [];
-    const listEl = document.getElementById('dataGapsList');
-    const cardEl = document.getElementById('dataGapsCard');
+    if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid data health response');
+    if (!listEl) return;
 
-    // Hiding the card at count 0 turns blindness into the same pixels as
-    //
-    // Two facts survive a zero count and both matter: pipes that are wired and
-    // returning nothing, and factors that are live but on no fingerprint - the
-    // latter can NEVER become invariants, which is the whole point of this
-    // registry. Neither is a gap in the old sense; neither is done.
-    const dry = data.wired_but_dry || [];
-    const orphan = data.live_but_not_in_fingerprints || [];
-    if (gaps.length === 0) {
-      if (cardEl) {
-        if (dry.length || orphan.length) {
-          cardEl.style.display = '';
-          listEl.innerHTML = `<div style="font-size:0.78em;color:var(--muted);line-height:1.6;">
-            <b style="color:var(--green)">0 open gaps</b>
-            ${dry.length ? ` · <b style="color:#f5c518">${dry.length} wired but dry</b>
-              <span style="opacity:.8">(${dry.map(d => _escapeHtml(d.name)).join(', ')} - the pipe exists and returned nothing this sweep)</span>` : ''}
-            ${orphan.length ? `<div style="margin-top:4px;"><b style="color:#f5c518">${orphan.length} live but on no fingerprint</b>
-              <span style="opacity:.8">(${orphan.slice(0, 6).map(o => _escapeHtml(o)).join(', ')}${orphan.length > 6 ? ` +${orphan.length - 6}` : ''})
-              - measured every sweep and unable to become invariants until they are backfilled onto the fingerprint set</span></div>` : ''}
-          </div>`;
-        } else {
-          cardEl.style.display = '';
-          listEl.innerHTML = `<div style="font-size:0.78em;color:var(--green);">
-            0 open gaps · 0 dry pipes · every live factor is represented on the fingerprint set.</div>`;
+    const labels = {
+      exchange_reserves: 'Bitcoin on exchanges',
+      btc_exchange_reserves: 'Bitcoin on exchanges',
+      btc_exchange_reserves_pct_30d: 'Bitcoin on exchanges, 30-day rank',
+      exchange_netflow: 'Exchange net flow',
+      exchange_inflow: 'Exchange net flow',
+      exchange_netflow_24h_usd: 'Exchange net flow',
+      exchange_netflow_24h_pct: 'Exchange net flow',
+      retail_noise: 'Retail sentiment',
+      retail_noise_volume: 'Retail activity',
+      retail_noise_sentiment: 'Retail sentiment',
+      retail_noise_velocity: 'Retail activity change',
+      long_short_ratio: 'Long and short positions',
+      long_short_pct_30d: 'Long and short positions',
+      cvd_btc: 'Bitcoin buying and selling pressure',
+      cvd_btc_pct_30d: 'Bitcoin buying and selling pressure',
+      options_skew: 'Bitcoin options skew',
+      realized_vol_7d_30d: 'Bitcoin volatility',
+      copper_gold_ratio: 'Copper to gold ratio',
+      kalshi_poly_implied_probs: 'Prediction markets',
+      nasdaq: 'Nasdaq', oil: 'Oil', sp500: 'S&P 500',
+      us10y: '10-year Treasury yield', copper: 'Copper', silver: 'Silver',
+      vix: 'Stock market volatility', dxy: 'US dollar', gold: 'Gold',
+      active_addresses_24h: 'Active Bitcoin addresses',
+      etf_flows: 'Bitcoin ETF flows', etf_status: 'Bitcoin ETF flows',
+      etf_per_fund_lines: 'Individual Bitcoin ETF flows',
+      eth_etf_net_musd: 'ETH ETF flows', eth_etf_flows: 'ETH ETF flows',
+      sol_etf_net_musd: 'SOL ETF flows', sol_etf_flows: 'SOL ETF flows',
+      google_trends: 'Google search interest',
+      eth_btc_divergence_pct: 'Ethereum versus Bitcoin',
+      sol_btc_divergence_pct: 'Solana versus Bitcoin',
+      audit_error: 'Data check'
+    };
+    const label = value => {
+      const raw = String(value == null ? '' : value).replace(/^(?:fingerprint_factor:|input:)+/, '');
+      if (Object.prototype.hasOwnProperty.call(labels, raw)) return labels[raw];
+      const words = raw.replace(/[_:]+/g, ' ').trim().split(/\s+/).filter(Boolean);
+      const special = {btc:'Bitcoin', eth:'Ethereum', sol:'Solana', etf:'ETF', usd:'USD', cvd:'CVD'};
+      const text = words.map(w => Object.prototype.hasOwnProperty.call(special, w.toLowerCase()) ? special[w.toLowerCase()] : w).join(' ');
+      return text ? text.charAt(0).toUpperCase() + text.slice(1) : 'Market data';
+    };
+    const plain = value => String(value == null ? '' : value)
+      .replace(/(?:fingerprint_factor:|input:)?\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b/g, m => label(m))
+      .replace(/_/g, ' ')
+      .replace(/\u2014/g, ', ');
+    const esc = value => _escapeHtml(value);
+    const safeText = value => esc(plain(value));
+    const timeET = value => {
+      if (!value) return '';
+      const d = new Date(value);
+      if (Number.isNaN(d.getTime())) return '';
+      return new Intl.DateTimeFormat('en-US', {
+        timeZone:'America/New_York', month:'short', day:'numeric',
+        hour:'numeric', minute:'2-digit', hour12:true
+      }).format(d) + ' ET';
+    };
+    const pill = status => {
+      const saved = status === 'held' || status === 'last_saved';
+      const live = status === 'live';
+      const text = saved ? 'Last saved reading' : live ? 'Live' : 'Unavailable';
+      const color = saved ? '#f5c518' : live ? '#68d391' : '#ff8fa3';
+      return '<span style="font-size:0.7em; color:' + color + '; border:1px solid ' + color + '; border-radius:999px; padding:2px 8px; white-space:nowrap;">' + esc(text) + '</span>';
+    };
+
+    const sourceGaps = data.unknown_factors != null ? data.unknown_factors : data.gaps;
+    if (sourceGaps != null && !Array.isArray(sourceGaps)) throw new Error('Invalid data health list');
+    const gaps = [];
+    for (const item of (sourceGaps || [])) {
+      const g = item && typeof item === 'object' ? Object.assign({}, item) : {name:item};
+      g.affected_factors = Array.isArray(g.affected_factors) ? g.affected_factors.slice() : [];
+      const existing = gaps.find(x => x.name === g.name);
+      if (existing) continue;
+      gaps.push(g);
+    }
+    // Combine legacy duplicate rows until the next update writes the grouped list.
+    const reserve = gaps.find(g => g.name === 'exchange_reserves');
+    if (reserve) {
+      for (let i = gaps.length - 1; i >= 0; i--) {
+        if (gaps[i].name === 'fingerprint_factor:btc_exchange_reserves_pct_30d') {
+          if (!reserve.affected_factors.includes('btc_exchange_reserves_pct_30d'))
+            reserve.affected_factors.push('btc_exchange_reserves_pct_30d');
+          gaps.splice(i, 1);
         }
       }
-      return;
+    }
+    const dry = Array.isArray(data.wired_but_dry) ? data.wired_but_dry : [];
+    for (const d of dry) {
+      if (d && typeof d === 'object' && !gaps.some(g => g.name === d.name ||
+          (Array.isArray(g.related_feeds) && g.related_feeds.includes(d.name)))) {
+        gaps.push({name:d.name, state:'wired_but_dry', description:d.note, affected_factors:[]});
+      }
+    }
+    if ((data.audit_error || data.audit_status === 'audit_error') && !gaps.some(g => g.name === 'audit_error')) {
+      gaps.push({name:'audit_error', state:'audit_error', error:data.audit_error, affected_factors:[]});
+    }
+    const feeds = Array.isArray(data.feed_status) ? data.feed_status.filter(f => f && typeof f === 'object') : [];
+    const held = feeds.filter(f => (f.status === 'held' || f.status === 'last_saved') && !gaps.some(g => g.name === f.name));
+    const live = feeds.filter(f => f.status === 'live');
+    const resolved = Array.isArray(data.resolved_now_live) ? data.resolved_now_live : [];
+    const orphan = Array.isArray(data.live_but_not_in_fingerprints) ? data.live_but_not_in_fingerprints : [];
+
+    const row = (g, status) => {
+      const isAudit = g.name === 'audit_error' || g.state === 'audit_error';
+      const saved = status === 'held' || status === 'last_saved';
+      let summary = saved ? 'Using the last saved reading.' : 'Left out of this update.';
+      if (isAudit) summary = 'The data check did not finish.';
+      else if (g.name === 'exchange_reserves' && Array.isArray(g.related_feeds) && g.related_feeds.includes('exchange_netflow'))
+        summary = 'Exchange net flow is also unavailable.';
+      else if (g.state === 'stale') summary = 'This reading is out of date.';
+      const details = [];
+      if (g.priority) details.push('<div>Priority: ' + safeText(g.priority) + '</div>');
+      if (g.description) details.push('<div>' + safeText(g.description) + '</div>');
+      if (g.data_source_needed) details.push('<div>Source: ' + safeText(g.data_source_needed) + '</div>');
+      if (Array.isArray(g.affected_factors) && g.affected_factors.length)
+        details.push('<div>Affected readings: ' + g.affected_factors.map(f => safeText(label(f))).join(', ') + '</div>');
+      if (g.cause) details.push('<div>Cause: ' + safeText(g.cause) + '</div>');
+      if (g.error) details.push('<div>Error: ' + safeText(g.error) + '</div>');
+      if (g.held_from && timeET(g.held_from)) details.push('<div>Saved: ' + esc(timeET(g.held_from)) + '</div>');
+      const feed = feeds.find(f => f.name === g.name);
+      if (feed && feed.error && feed.error !== g.error) details.push('<div>Error: ' + safeText(feed.error) + '</div>');
+      const color = saved ? '#f5c518' : g.priority === 'HIGH' ? '#ff4d6a' : g.priority === 'MEDIUM' ? '#f5c518' : '#a0aec0';
+      return '<div style="margin-bottom:10px; padding:8px 10px; background:rgba(255,255,255,0.02); border-left:2px solid ' + color + ';">' +
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
+        '<span style="font-size:0.85em; color:#e2e8f0; word-break:normal; overflow-wrap:normal;">' + safeText(label(g.name)) + '</span>' +
+        pill(status) + '</div>' +
+        '<div style="font-size:0.78em; color:#cbd5e0; line-height:1.4;">' + esc(summary) + '</div>' +
+        (details.length ? '<details class="data-health-tech" data-health-key="' + esc(g.name) + '" style="margin-top:6px; font-size:0.72em; color:#a0aec0; line-height:1.5; overflow-wrap:break-word;"><summary style="cursor:pointer;">Technical details</summary>' + details.join('') + '</details>' : '') +
+        '</div>';
+    };
+
+    let html = '';
+    const updated = timeET(data.updated_at);
+    if (updated) html += '<div style="font-size:0.7em; color:var(--muted); margin-bottom:10px;">Last updated ' + esc(updated) + '</div>';
+    if (!gaps.length && !held.length) {
+      html += '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.8em; color:var(--green);">' +
+        pill('live') + '<span>All checked data feeds are healthy.</span></div>';
+    }
+    for (const g of gaps) {
+      const status = g.status === 'held' || g.state === 'held' || g.held === true ? 'held' :
+                     g.status === 'live' ? 'live' : 'unavailable';
+      html += row(g, status);
+    }
+    for (const f of held) html += row({name:f.name, held_from:f.held_from, error:f.error}, 'held');
+
+    const liveNames = feeds.length ? live.map(f => f.name) : resolved;
+    if (liveNames.length || orphan.length) {
+      html += '<details class="data-health-tech" data-health-key="other-feeds" style="margin-top:8px; font-size:0.72em; color:#a0aec0; line-height:1.6;">' +
+        '<summary style="cursor:pointer;">Other checked feeds</summary>';
+      if (liveNames.length) html += '<div style="margin-top:6px;">' + pill('live') + ' ' + liveNames.map(n => safeText(label(n))).join(', ') + '</div>';
+      if (orphan.length) html += '<div style="margin-top:6px;">Available but not used in historical comparisons: ' + orphan.map(n => safeText(label(n))).join(', ') + '</div>';
+      html += '</details>';
+    }
+    const opened = new Set();
+    if (typeof listEl.querySelectorAll === 'function') {
+      listEl.querySelectorAll('details.data-health-tech[open]').forEach(el => opened.add(el.getAttribute('data-health-key')));
     }
     if (cardEl) cardEl.style.display = '';
-    listEl.innerHTML = gaps.map(g => {
-      const priorityColor = g.priority === 'HIGH' ? '#ff4d6a' :
-                            g.priority === 'MEDIUM' ? '#f5c518' : '#a0aec0';
-      return `
-        <div style="margin-bottom:10px; padding:8px 10px; background:rgba(255,255,255,0.02); border-left:2px solid ${priorityColor};">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:4px;">
-            <span style="font-family:'Space Mono',monospace; font-size:0.85em; color:${priorityColor}; min-width:0; overflow-wrap:anywhere; word-break:break-word;">${g.name}</span>
-            <span style="font-size:0.6em; color:${priorityColor}; letter-spacing:0.1em; flex-shrink:0; white-space:nowrap;">${g.priority}</span>
-          </div>
-          <div style="font-size:0.78em; color:#cbd5e0; line-height:1.4; margin-bottom:4px;">${g.description}</div>
-          <div style="font-size:0.7em; color:#a0aec0; font-style:italic;">need: ${g.data_source_needed}</div>
-        </div>
-      `;
-    }).join('');
-  } catch(e) { console.log('data gaps fetch failed', e); }
+    listEl.innerHTML = html;
+    if (opened.size && typeof listEl.querySelectorAll === 'function') {
+      listEl.querySelectorAll('details.data-health-tech').forEach(el => {
+        if (opened.has(el.getAttribute('data-health-key'))) el.open = true;
+      });
+    }
+  } catch(e) {
+    console.log('data health fetch failed', e);
+    if (cardEl) cardEl.style.display = '';
+    if (listEl) listEl.innerHTML = '<div style="font-size:0.8em; color:#a0aec0; padding:6px 0;">Couldn\'t load data health. Try again shortly.</div>';
+  }
 }
 
 // Reads forecast_curve.json (generated by flow_cycle.py projection engine every sweep).
