@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T16:19:07.559455-05:00",
+  "updated_at": "2026-12-28T16:20:41.131336-05:00",
   "current_verdict": "CAUTION",
   "current_phase": "Panic",
   "current_signal": "CAUTION",
@@ -7,17 +7,17 @@
     {
       "id": 1,
       "condition": "The S&P 500 index closes above 5,200 on at least 3 consecutive trading days within the next 14 days",
-      "what_it_would_mean": "This would indicate strong bullish momentum and market confidence, directly contradicting the 'Panic' phase and 'CAUTION' signal, suggesting the current market is not in a downward spiral."
+      "what_it_would_mean": "This would indicate strong bullish momentum, contradicting the CAUTION verdict and suggesting a potential blowoff top rather than a panic phase."
     },
     {
       "id": 2,
       "condition": "The VIX Volatility Index drops below 18 for 5 consecutive trading days within the next 14 days",
-      "what_it_would_mean": "A significant decline in the VIX would signal reduced market fear and volatility, invalidating the 'Panic' phase and suggesting the market is stabilizing, not deteriorating."
+      "what_it_would_mean": "A significant decline in volatility would suggest market calm and reduced panic, invalidating the current CAUTION phase and panic signal."
     },
     {
       "id": 3,
-      "condition": "The 10-year U.S. Treasury yield rises above 4.75% and remains above that level for 7 consecutive trading days within the next 14 days",
-      "what_it_would_mean": "A sustained increase in bond yields would indicate strong investor demand for risk assets and economic optimism, contradicting the 'Panic' phase and suggesting the market is not in a blowoff or downward trend."
+      "condition": "The 20-day moving average of the CBOE Put/Call Ratio falls below 0.8 within the next 14 days",
+      "what_it_would_mean": "A low Put/Call Ratio indicates reduced fear and increased optimism, directly contradicting the panic phase and CAUTION signal."
     }
   ],
   "confirmed_if_prose": "Score holds within 2 points of 36 over the next 12h as Fear and Greed stays under 18 and BTC chops between $47,647.30 and $49,760 while +0.0074% BTC funding cools ahead of Dec 30 FOMC Minutes.",
@@ -42,13 +42,21 @@
     }
   ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-28T16:19:07.557874-05:00",
-    "status": "pending",
-    "confirmed_hits": [],
+    "evaluated_at": "2026-12-28T16:20:41.129768-05:00",
+    "status": "confirmed",
+    "confirmed_hits": [
+      {
+        "metric": "fear_greed",
+        "op": "<=",
+        "threshold": 18.0,
+        "current": 13,
+        "status": "hit"
+      }
+    ],
     "invalidated_hits": [],
-    "pending_count": 0,
+    "pending_count": 2,
     "metrics_snapshot": {
-      "btc_price": 48729,
+      "btc_price": 48731,
       "cycle_score": 36,
       "fear_greed": 13
     }
