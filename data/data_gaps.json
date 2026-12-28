@@ -1,23 +1,10 @@
 {
-  "updated_at": "2026-12-27T21:51:04.450688-05:00",
+  "updated_at": "2026-12-27T22:52:33.390676-05:00",
   "doctrine": "Suspected invariants we don't have data sources for yet. Each one is a possible blind spot in the discovery engine. REALITY-CHECKED each sweep against live data - a factor that IS being fetched/computed will not be listed here, so this list can't go stale and send you chasing data you already have.",
-  "unknown_factors": [
-    {
-      "name": "exchange_netflow",
-      "gap_kind": "input_health",
-      "state": "wired_but_dry",
-      "priority": "MEDIUM",
-      "description": "Exchange net flow returned no USD reading this sweep.",
-      "data_source_needed": "DeFiLlama /cexs exchange net flows",
-      "affected_factors": [
-        "exchange_netflow"
-      ],
-      "error": "ReadTimeout: ReadTimeout('')"
-    }
-  ],
-  "count": 1,
+  "unknown_factors": [],
+  "count": 0,
   "registry_count": 0,
-  "input_gaps_count": 1,
+  "input_gaps_count": 0,
   "count_note": "FC-39: count = unproven registry factors + null/stale/placeholder live inputs (see gap_kind=input_health rows)",
   "audit_status": "ok",
   "audit_error": null,
@@ -32,8 +19,7 @@
     },
     {
       "name": "exchange_reserves",
-      "status": "held",
-      "held_from": "2026-12-27T20:14:53.493730-05:00"
+      "status": "live"
     },
     {
       "name": "options_skew",
@@ -57,7 +43,7 @@
     },
     {
       "name": "exchange_netflow",
-      "status": "unavailable"
+      "status": "live"
     }
   ],
   "resolved_now_live": [
@@ -70,15 +56,8 @@
     "copper_gold_ratio",
     "kalshi_poly_implied_probs"
   ],
-  "wired_but_dry": [
-    {
-      "name": "exchange_netflow",
-      "keys_present": [],
-      "values": {},
-      "note": "DeFiLlama /cexs returned no USD net flow this sweep."
-    }
-  ],
-  "wired_but_dry_count": 1,
+  "wired_but_dry": [],
+  "wired_but_dry_count": 0,
   "gap_states_note": "THREE states, not two: FILLED (a real value was measured this sweep), WIRED_BUT_DRY (the pipe exists and returned nothing - still a gap), MISSING (no integration at all). The old test was `is not None`, which let an empty list or a zero close its own gap - kalshi markets [] and a dry x_noise both did exactly that.",
   "live_but_not_in_fingerprints": [],
   "live_but_not_in_fingerprints_note": "measured every sweep, present on NO historical fingerprint. The invariant detector iterates fingerprint keys, so these can never become confirmed invariants however live they are. Closing their gap was half the job; backfilling them onto the fingerprints is the other half.",
