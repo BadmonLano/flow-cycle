@@ -9385,6 +9385,114 @@ function _daDisplayTurns(arr) {
   return out;
 }
 
+// FC-205b: Bottom-Leg Engine turns. Prefer engine_turns exported on the curve
+// files, then called_dates_summary.json current_turns, then the latest
+// called_dates.json log entry (already written every sweep, so this works
+// before the next sweep exports the new fields).
+let _engineTurns = null;
+let _engineTurnsLoading = null;
+function _engineTurnsFromCurves(fc, j6) {
+  const et = fc && fc.engine_turns;
+  const jt = j6 && j6.engine_turns;
+  if (!et && !jt) return null;
+  const forecast = et && et.forecast ? et.forecast : null;
+  const da = et && et.da_real ? et.da_real : null;
+  const j6t = jt && (jt.j6 || jt.bottom_date || jt.top_date) ? (jt.j6 || jt) : null;
+  if (!forecast && !da && !j6t) return null;
+  return { forecast: forecast, j6: j6t, da_real: da, source: 'curve_engine_turns' };
+}
+async function _loadEngineTurns() {
+  if (_engineTurnsLoading) return _engineTurnsLoading;
+  _engineTurnsLoading = (async () => {
+    const get = async (url) => {
+      try {
+        const res = await fetch(url + '?t=' + Date.now());
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (e) { return null; }
+    };
+    const fc = await get('data/forecast_curve.json');
+    const j6 = await get('data/j6_curve.json');
+    let turns = _engineTurnsFromCurves(fc, j6);
+    if (!turns) {
+      const sum = await get('data/called_dates_summary.json');
+      if (sum && sum.current_turns && (sum.current_turns.forecast || sum.current_turns.j6 || sum.current_turns.da_real)) {
+        turns = { forecast: sum.current_turns.forecast || null, j6: sum.current_turns.j6 || null, da_real: sum.current_turns.da_real || null, source: 'called_dates_summary' };
+      }
+    }
+    if (!turns) {
+      const cd = await get('data/called_dates.json');
+      const log = cd && Array.isArray(cd.log) ? cd.log : [];
+      const last = log.length ? log[log.length - 1] : null;
+      if (last) {
+        turns = { forecast: last.forecast || null, j6: last.j6 || null, da_real: last.da_real || null, source: 'called_dates_log' };
+      }
+    }
+    _engineTurns = turns;
+    _engineTurnsLoading = null;
+    return turns;
+  })();
+  return _engineTurnsLoading;
+}
+function _isoDay(d) {
+  if (!d) return null;
+  if (typeof d === 'string') return d.slice(0, 10);
+  if (d instanceof Date && !isNaN(d)) {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+  return null;
+}
+// Place a bottom on the drawn weekly curve. On a weekly point, use that point's y.
+// Between weekly points, interpolate the drawn segment so the circle stays on the line.
+function _engineBottomOnCurve(arr, turn, anchorDate) {
+  if (!turn || !turn.bottom_date || !arr || !arr.length) return null;
+  const s = _toSeries(arr, 0);
+  if (!s.length) return null;
+  const target = String(turn.bottom_date).slice(0, 10);
+  const pts = s.map(p => {
+    let iso = _isoDay(p.date);
+    if (!iso && anchorDate) {
+      const dt = new Date(anchorDate.getTime() + p.idx * 7 * 86400000);
+      iso = _isoDay(dt);
+    }
+    return { idx: p.idx, value: p.value, iso: iso, date: p.date || (anchorDate ? new Date(anchorDate.getTime() + p.idx * 7 * 86400000) : null) };
+  }).filter(p => p.iso);
+  if (!pts.length) return null;
+  const exact = pts.find(p => p.iso === target);
+  const engineScore = (typeof turn.bottom_score === 'number') ? turn.bottom_score : null;
+  if (exact) {
+    const dt = exact.date || new Date(target + 'T00:00:00');
+    const weeks = anchorDate ? Math.max(0, Math.round((dt - anchorDate) / (7 * 86400000))) : exact.idx;
+    return { date: dt, value: exact.value, score: engineScore != null ? engineScore : exact.value, idx: exact.idx, weeks: weeks, onPoint: true };
+  }
+  let before = null, after = null;
+  for (const p of pts) {
+    if (p.iso < target) before = p;
+    if (p.iso > target && !after) after = p;
+  }
+  if (!before || !after) return null;
+  const t0 = new Date(before.iso + 'T00:00:00').getTime();
+  const t1 = new Date(after.iso + 'T00:00:00').getTime();
+  const tt = new Date(target + 'T00:00:00').getTime();
+  const frac = (t1 === t0) ? 0 : (tt - t0) / (t1 - t0);
+  const y = before.value + (after.value - before.value) * frac;
+  const dt = new Date(target + 'T00:00:00');
+  const weeks = anchorDate ? Math.max(0, Math.round((dt - anchorDate) / (7 * 86400000))) : before.idx;
+  return { date: dt, value: y, score: engineScore != null ? engineScore : y, idx: before.idx, weeks: weeks, onPoint: false };
+}
+
+_loadEngineTurns().then(() => {
+  try { if (typeof renderNextPeakMarkers === 'function') renderNextPeakMarkers(null, null, null); } catch (e) {}
+});
+setInterval(() => {
+  _loadEngineTurns().then(() => {
+    try { if (typeof renderNextPeakMarkers === 'function') renderNextPeakMarkers(null, null, null); } catch (e) {}
+  });
+}, 300000);
+
 function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
   // arrays (which could be a stale module-global copy) for FC/DA and the live
   // it with different freshness. The dots ended up anchored to arrays that no
@@ -9464,14 +9572,15 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     events.push({ label: 'Forecast TOP', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: RED });
     console.log(`[peaks] forecast absolute top: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
   }
-  if (fcMin) {
-    const peakDate = fcMin.date || dateFor(weeksFor(fcMin.idx));
-    const peakValue = fcMin.value;
-    const w = fcMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fcMin.idx);
+  const _fcEng = _engineBottomOnCurve(forecastArr, _engineTurns && _engineTurns.forecast, anchorDate);
+  if (_fcEng || fcMin) {
+    const peakDate = _fcEng ? _fcEng.date : (fcMin.date || dateFor(weeksFor(fcMin.idx)));
+    const peakValue = _fcEng ? _fcEng.value : fcMin.value;
+    const w = _fcEng ? _fcEng.weeks : (fcMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fcMin.idx));
     const dateStr = _formatPeakDate(peakDate);
+    const rowScore = _fcEng ? Math.round(_fcEng.score) : Math.round(peakValue);
     ann.forecast_next_bottom = _peakDotAnnotation(`Forecast · Bottom ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
-    events.push({ label: 'Forecast BOTTOM', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: GREEN });
-    console.log(`[peaks] forecast absolute bottom: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
+    events.push({ label: 'Forecast BOTTOM', score: rowScore, date: dateStr, weeksOut: w, color: GREEN });
   }
 
   // DA turns (real interior extrema). FC-205: when the 6-point walk confirms no DA
@@ -9489,14 +9598,15 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     events.push({ label: 'DA TOP', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: RED });
     console.log(`[peaks] DA absolute top: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
   }
-  if (daMin) {
-    const peakDate = daMin.date || dateFor(weeksFor(daMin.idx));
-    const peakValue = daMin.value;
-    const w = daMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(daMin.idx);
+  const _daEng = _engineBottomOnCurve(daArr, _engineTurns && _engineTurns.da_real, anchorDate);
+  if (_daEng || daMin) {
+    const peakDate = _daEng ? _daEng.date : (daMin.date || dateFor(weeksFor(daMin.idx)));
+    const peakValue = _daEng ? _daEng.value : daMin.value;
+    const w = _daEng ? _daEng.weeks : (daMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(daMin.idx));
     const dateStr = _formatPeakDate(peakDate);
+    const rowScore = _daEng ? Math.round(_daEng.score) : Math.round(peakValue);
     ann.da_next_bottom = _peakDotAnnotation(`Devil's Advocate · Bottom ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
-    events.push({ label: 'DA BOTTOM', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: GREEN });
-    console.log(`[peaks] DA absolute bottom: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
+    events.push({ label: 'DA BOTTOM', score: rowScore, date: dateStr, weeksOut: w, color: GREEN });
   }
 
   const J6C = '#00e5a0';
@@ -9511,13 +9621,15 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
       ann.j6_next_top = _peakDotAnnotation(`J6 · Top ${Math.round(peakValue)}`, peakDate, peakValue, J6C, -28, j6MaxDate, w);
       events.push({ label: 'J6 TOP', score: Math.round(peakValue), date: j6MaxDate, weeksOut: w, color: J6C });
     }
-    if (j6Min) {
-      const peakDate = j6Min.date || dateFor(weeksFor(j6Min.idx));
-      const peakValue = j6Min.value;
-      const w = j6Min.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Min.idx);
+    const _j6Eng = _engineBottomOnCurve(j6Line, _engineTurns && _engineTurns.j6, anchorDate);
+    if (_j6Eng || j6Min) {
+      const peakDate = _j6Eng ? _j6Eng.date : (j6Min.date || dateFor(weeksFor(j6Min.idx)));
+      const peakValue = _j6Eng ? _j6Eng.value : j6Min.value;
+      const w = _j6Eng ? _j6Eng.weeks : (j6Min.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Min.idx));
       const j6MinDate = _formatPeakDate(peakDate);
+      const rowScore = _j6Eng ? Math.round(_j6Eng.score) : Math.round(peakValue);
       ann.j6_next_bottom = _peakDotAnnotation(`J6 · Bottom ${Math.round(peakValue)}`, peakDate, peakValue, J6C, 28, j6MinDate, w);
-      events.push({ label: 'J6 BOTTOM', score: Math.round(peakValue), date: j6MinDate, weeksOut: w, color: J6C });
+      events.push({ label: 'J6 BOTTOM', score: rowScore, date: j6MinDate, weeksOut: w, color: J6C });
     }
   }
 
