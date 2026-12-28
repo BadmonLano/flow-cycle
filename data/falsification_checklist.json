@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T12:46:28.222509-05:00",
+  "updated_at": "2026-12-28T14:02:46.105573-05:00",
   "current_verdict": "HOLD",
   "current_phase": "Panic",
   "current_signal": "HOLD",
@@ -7,31 +7,26 @@
     {
       "id": 1,
       "condition": "The S&P 500 index rises by 5% or more within the next 14 days",
-      "what_it_would_mean": "A significant upward move in a major index would contradict the HOLD verdict and indicate a potential blowoff phase rather than continued panic."
+      "what_it_would_mean": "A significant upward movement in a major index would contradict the HOLD verdict and suggest a potential blowoff top rather than a continuation of panic."
     },
     {
       "id": 2,
       "condition": "The VIX Volatility Index drops below 15 within the next 14 days",
-      "what_it_would_mean": "A sharp decline in volatility would suggest market calm and a departure from panic, invalidating the current HOLD verdict."
+      "what_it_would_mean": "A sharp decline in volatility would indicate reduced panic and increased market confidence, invalidating the current panic phase and HOLD signal."
     },
     {
       "id": 3,
-      "condition": "The number of bullish put-call ratios exceeds 1.5 for three consecutive days within the next 14 days",
-      "what_it_would_mean": "A sustained increase in bullish sentiment would indicate a shift away from panic and toward a potential reversal, contradicting the HOLD verdict."
+      "condition": "The Bitcoin price surges by 20% or more within the next 14 days",
+      "what_it_would_mean": "A substantial increase in Bitcoin's price would signal a shift in market sentiment, contradicting the HOLD verdict and suggesting a potential reversal from the panic phase."
     }
   ],
-  "confirmed_if_prose": "BTC price stabilizes above $50,000 with no sharp downside break below $47,000 and no major macro event triggers a panic move.",
-  "invalidated_if_prose": "BTC breaks below $45,000 or fear/greed spikes above 30 with a sharp drop in liquidity or a major macro event (e.g., Fed rate hike, CPI shock) triggers a panic sell-off.",
+  "confirmed_if_prose": "BTC price stabilizes above $50,000 with a rise in fear/greed index and ETF inflows",
+  "invalidated_if_prose": "BTC breaks below $45,000 with a sharp increase in volatility and a drop in Fed liquidity",
   "confirmed_if_triggers": [
     {
       "metric": "btc_price",
       "op": ">=",
       "threshold": 50000.0
-    },
-    {
-      "metric": "btc_price",
-      "op": "<=",
-      "threshold": 47000.0
     }
   ],
   "invalidated_if_triggers": [
@@ -42,14 +37,14 @@
     }
   ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-28T12:46:28.221445-05:00",
+    "evaluated_at": "2026-12-28T14:02:46.104507-05:00",
     "status": "pending",
     "confirmed_hits": [],
     "invalidated_hits": [],
-    "pending_count": 0,
+    "pending_count": 3,
     "metrics_snapshot": {
-      "btc_price": 48570,
-      "cycle_score": 35,
+      "btc_price": 48397,
+      "cycle_score": 36,
       "fear_greed": 13
     }
   },
