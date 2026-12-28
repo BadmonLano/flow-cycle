@@ -1,37 +1,69 @@
 {
-  "updated_at": "2026-12-28T00:28:20.937566-05:00",
-  "current_verdict": "UNKNOWN",
-  "current_phase": "Unknown",
-  "current_signal": "HOLD",
+  "updated_at": "2026-12-28T01:07:30.446299-05:00",
+  "current_verdict": "CAUTION",
+  "current_phase": "Panic",
+  "current_signal": "CAUTION",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The S&P 500 Index closes above 5,200 on at least 3 consecutive trading days within the next 14 days",
-      "what_it_would_mean": "This would indicate a strong bullish trend, contradicting the current HOLD signal and suggesting the market is not in a bottoming phase."
+      "condition": "The S&P 500 index closes above 5,500 for three consecutive trading days",
+      "what_it_would_mean": "This would indicate a strong bullish trend, contradicting the CAUTION verdict and suggesting a potential blowoff top rather than a panic phase."
     },
     {
       "id": 2,
-      "condition": "The 14-day moving average of the VIX Index drops below 18",
-      "what_it_would_mean": "A significant decline in the VIX would signal reduced market volatility and fear, which would invalidate the current HOLD signal by suggesting a more stable and potentially upward-moving market."
+      "condition": "The VIX Volatility Index drops below 15 for five consecutive trading days",
+      "what_it_would_mean": "A sustained drop in the VIX would signal reduced market fear and increased confidence, directly contradicting the Panic phase and CAUTION signal."
     },
     {
       "id": 3,
-      "condition": "The USD Index rises above 105.0 on at least 2 separate trading days within the next 14 days",
-      "what_it_would_mean": "A strong USD would indicate increased global risk aversion or a shift in capital flows, which would contradict the assumption of a bottoming phase and invalidate the current HOLD signal."
+      "condition": "The Bitcoin price rises above $75,000 and holds above that level for seven consecutive trading days",
+      "what_it_would_mean": "A significant and sustained increase in Bitcoin's price would indicate strong market sentiment and a potential reversal from the current panic phase, invalidating the CAUTION verdict."
     }
   ],
-  "confirmed_if_prose": "",
-  "invalidated_if_prose": "",
-  "confirmed_if_triggers": [],
-  "invalidated_if_triggers": [],
+  "confirmed_if_prose": "Score holds within 2 points of 34 over the next 12h as 7d realized vol stays compressed (37.38, vol ratio 0.45), Fear and Greed stays under 20, and BTC chops around 49k-50k while crowded perp funding cools.",
+  "invalidated_if_prose": "Spot accumulation (-$340.2M outflows, +$944.6M 1d stablecoin liquidity) forces a clean reclaim above 50,355.50 lifting score to 36+ with Fear and Greed above 20, or crowded perp leverage (+0.0100% SOL / +0.0043% BTC funding) triggers a flush below 48,908.40 dragging score back under 32.",
+  "confirmed_if_triggers": [
+    {
+      "metric": "fear_greed",
+      "op": "<=",
+      "threshold": 20.0
+    }
+  ],
+  "invalidated_if_triggers": [
+    {
+      "metric": "btc_price",
+      "op": "<=",
+      "threshold": 48908.4
+    },
+    {
+      "metric": "btc_price",
+      "op": ">=",
+      "threshold": 50355.5
+    },
+    {
+      "metric": "cycle_score",
+      "op": ">=",
+      "threshold": 36.0
+    },
+    {
+      "metric": "cycle_score",
+      "op": "<=",
+      "threshold": 32.0
+    },
+    {
+      "metric": "fear_greed",
+      "op": ">=",
+      "threshold": 20.0
+    }
+  ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-28T00:28:20.937566-05:00",
+    "evaluated_at": "2026-12-28T01:07:30.445249-05:00",
     "status": "pending",
     "confirmed_hits": [],
     "invalidated_hits": [],
     "pending_count": 0,
     "metrics_snapshot": {
-      "btc_price": 48341,
+      "btc_price": 48376,
       "cycle_score": 37,
       "fear_greed": 13
     }
