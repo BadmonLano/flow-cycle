@@ -1163,7 +1163,22 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .summary-nav-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-align: center;
+    }
+
+    .summary-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .nav-btn {
@@ -1175,13 +1190,46 @@
       cursor: pointer;
       font-family: var(--font-mono);
       font-size: 0.7em;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, opacity 0.2s;
     }
 
-    .nav-btn:hover { border-color: var(--blue); }
+    .nav-btn:hover:not(:disabled) { border-color: var(--blue); }
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
 
-    .summary-date { font-size: 0.72em; color: var(--muted); }
+    .nav-btn-latest {
+      padding: 5px 9px;
+      font-size: 0.65em;
+      color: var(--blue);
+      border-color: rgba(56, 189, 248, 0.35);
+    }
+
+    .summary-date { font-size: 0.74em; color: var(--text); font-weight: 600; }
+    .summary-counter { font-size: 0.64em; color: var(--muted); opacity: 0.85; font-family: var(--font-mono); }
+    .summary-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin-bottom: 10px;
+      font-size: 0.68em;
+      font-family: var(--font-mono);
+      color: var(--muted);
+    }
+    .summary-context { color: var(--muted); }
+    .summary-stale {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      color: #fbbf24;
+      font-size: 0.92em;
+    }
     .summary-body { font-size: 0.75em; line-height: 1.7; color: #94a3b8; }
+    .summary-body.summary-error { color: #f87171; }
     .summary-body strong { color: var(--text); }
 
     /* ETF flows (preserved) */
@@ -2280,11 +2328,27 @@
     <div class="card">
       <div class="card-label">Daily Summary</div>
       <div class="summary-nav">
-        <button class="nav-btn" id="prevBtn">← Prev</button>
-        <span class="summary-date" id="summaryDate">Today</span>
-        <button class="nav-btn" id="nextBtn">Next →</button>
+        <button class="nav-btn" id="prevBtn" aria-label="Previous daily summary" disabled>← Prev</button>
+        <div class="summary-nav-center">
+          <span class="summary-date" id="summaryDate">Today</span>
+          <span class="summary-counter" id="summaryCounter"></span>
+        </div>
+        <div class="summary-nav-right">
+          <button class="nav-btn nav-btn-latest" id="latestBtn" aria-label="Jump to latest daily summary" style="display:none;">Latest</button>
+          <button class="nav-btn" id="nextBtn" aria-label="Next daily summary" disabled>Next →</button>
+        </div>
+      </div>
+      <div class="summary-meta-row" id="summaryMetaRow" style="display:none;">
+        <span class="summary-context" id="summaryContext"></span>
+        <span class="summary-stale" id="summaryStale" style="display:none;"></span>
       </div>
       <div class="summary-body" id="summaryBody">Loading today's summary...</div>
+      <details class="how-details">
+        <summary>How Daily Summary works</summary>
+        <div class="how-details-body">
+          Daily Summary stores Editorial's committed daily market read keyed to the actual day it was called. Carried reads stay under their original call date and never forge a new date. Use Prev and Next to browse up to 60 days of past reads alongside that day's Cycle Score, phase, BTC close, and Fear &amp; Greed.
+        </div>
+      </details>
     </div>
 
   </div>
@@ -2794,6 +2858,9 @@ function _setZoomLimits(rows) {
 }
 function _buildPriceSeries(rows) {
   window._chartHistoryRows = rows;
+  if (typeof renderSummary === 'function' && Array.isArray(summaryKeys) && summaryKeys.length) {
+    renderSummary();
+  }
   _setZoomLimits(rows);
   ['btc', 'eth', 'sol'].forEach(k => {
     const ds = chart.data.datasets.find(d => d.key === k);
@@ -7203,42 +7270,197 @@ function loadETFFlows() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// DAILY SUMMARY (preserved)
+// DAILY SUMMARY (preserved + FC-184)
 // ═══════════════════════════════════════════════════════════════════════════
 let summaryHistory = {};
 let summaryKeys = [];
 let summaryIdx = 0;
 
+const _SUMMARY_MONTHS = {
+  Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+  Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12'
+};
+
+function _summaryKeyToIso(key) {
+  if (typeof key !== 'string') return null;
+  const m = key.trim().match(/^([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})$/);
+  if (m && _SUMMARY_MONTHS[m[1]]) {
+    return m[3] + '-' + _SUMMARY_MONTHS[m[1]] + '-' + String(m[2]).padStart(2, '0');
+  }
+  const ts = Date.parse(key);
+  if (Number.isNaN(ts)) return null;
+  const d = new Date(ts);
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function _formatSummaryDayContext(key) {
+  const rows = (typeof window !== 'undefined' && Array.isArray(window._chartHistoryRows))
+    ? window._chartHistoryRows : null;
+  if (!rows || !rows.length) return '';
+  const iso = _summaryKeyToIso(key);
+  if (!iso) return '';
+  const row = rows.find(r => r && r.date === iso);
+  if (!row) return '';
+  const parts = [];
+  if (row.index != null && Number.isFinite(Number(row.index))) {
+    parts.push('Score ' + Math.round(Number(row.index)));
+  }
+  if (row.phase) {
+    parts.push(String(row.phase));
+  }
+  if (row.btc != null && Number.isFinite(Number(row.btc)) && Number(row.btc) > 0) {
+    parts.push('BTC $' + Math.round(Number(row.btc)).toLocaleString('en-US'));
+  }
+  if (row.fg != null && Number.isFinite(Number(row.fg))) {
+    parts.push('F&G ' + Math.round(Number(row.fg)));
+  }
+  return parts.join(' · ');
+}
+
+function _formatSummaryStaleness(key, metaEntry, nowMs) {
+  const now = (typeof nowMs === 'number' && Number.isFinite(nowMs)) ? nowMs : Date.now();
+  let refMs = NaN;
+  if (metaEntry && typeof metaEntry.called_at === 'string' && metaEntry.called_at.trim()) {
+    refMs = Date.parse(metaEntry.called_at);
+  }
+  if (Number.isNaN(refMs)) {
+    refMs = Date.parse(key);
+  }
+  const ageHours = Number.isNaN(refMs) ? 0 : Math.max(0, (now - refMs) / 3600000);
+  const isCarried = Boolean(metaEntry && metaEntry.carried === true);
+  if (!isCarried && ageHours <= 24) return '';
+  const shortDate = String(key).replace(/,\s*\d{4}$/, '');
+  let ageText = '';
+  if (ageHours >= 24) {
+    ageText = Math.floor(ageHours / 24) + 'd ago';
+  } else if (ageHours >= 1) {
+    ageText = Math.round(ageHours) + 'h ago';
+  } else {
+    ageText = '<1h ago';
+  }
+  return 'Held since ' + shortDate + ' (' + ageText + ')';
+}
+
 async function loadSummary() {
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const latestBtn = document.getElementById('latestBtn');
+  const bodyEl = document.getElementById('summaryBody');
+  const dateEl = document.getElementById('summaryDate');
+  const counterEl = document.getElementById('summaryCounter');
+  const metaRowEl = document.getElementById('summaryMetaRow');
+
+  let loadFailed = false;
   try {
     const res = await fetch('data/daily_summary.json?t=' + Date.now());
-    summaryHistory = await res.json();
-  } catch(e) { summaryHistory = {}; }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const parsed = await res.json();
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      throw new Error('Invalid summary payload');
+    }
+    summaryHistory = parsed;
+  } catch (e) {
+    summaryHistory = {};
+    loadFailed = true;
+  }
 
-  summaryKeys = Object.keys(summaryHistory).sort((a,b) => {
-    try { return new Date(b) - new Date(a); } catch { return 0; }
-  });
+  if (loadFailed) {
+    summaryKeys = [];
+    summaryIdx = 0;
+    if (dateEl) dateEl.textContent = 'Unavailable';
+    if (counterEl) counterEl.textContent = '';
+    if (bodyEl) {
+      bodyEl.classList.add('summary-error');
+      bodyEl.textContent = 'Daily summary unavailable right now.';
+    }
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    if (latestBtn) latestBtn.style.display = 'none';
+    if (metaRowEl) metaRowEl.style.display = 'none';
+    return;
+  }
+
+  summaryKeys = Object.keys(summaryHistory)
+    .filter(k => (
+      k !== '_meta'
+      && !k.startsWith('_')
+      && typeof summaryHistory[k] === 'string'
+      && summaryHistory[k].trim().length > 0
+      && !Number.isNaN(Date.parse(k))
+    ))
+    .sort((a, b) => Date.parse(b) - Date.parse(a));
   summaryIdx = 0;
 
   if (summaryKeys.length === 0) {
-    document.getElementById('summaryBody').textContent = 'No summaries yet - Editorial will commit daily.';
-    document.getElementById('summaryDate').textContent = 'Pending';
+    if (bodyEl) {
+      bodyEl.classList.remove('summary-error');
+      bodyEl.textContent = 'No summaries yet - Editorial will commit daily.';
+    }
+    if (dateEl) dateEl.textContent = 'Pending';
+    if (counterEl) counterEl.textContent = '';
+    if (prevBtn) prevBtn.disabled = true;
+    if (nextBtn) nextBtn.disabled = true;
+    if (latestBtn) latestBtn.style.display = 'none';
+    if (metaRowEl) metaRowEl.style.display = 'none';
     return;
   }
 
   renderSummary();
-  document.getElementById('prevBtn').onclick = () => {
-    if (summaryIdx < summaryKeys.length - 1) { summaryIdx++; renderSummary(); }
-  };
-  document.getElementById('nextBtn').onclick = () => {
-    if (summaryIdx > 0) { summaryIdx--; renderSummary(); }
-  };
+  if (prevBtn) {
+    prevBtn.onclick = () => {
+      if (summaryIdx < summaryKeys.length - 1) { summaryIdx++; renderSummary(); }
+    };
+  }
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      if (summaryIdx > 0) { summaryIdx--; renderSummary(); }
+    };
+  }
+  if (latestBtn) {
+    latestBtn.onclick = () => {
+      if (summaryIdx !== 0) { summaryIdx = 0; renderSummary(); }
+    };
+  }
 }
 
 function renderSummary() {
   const key = summaryKeys[summaryIdx];
-  document.getElementById('summaryDate').textContent = key;
-  document.getElementById('summaryBody').innerHTML = summaryHistory[key] || 'No data';
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const latestBtn = document.getElementById('latestBtn');
+  const dateEl = document.getElementById('summaryDate');
+  const counterEl = document.getElementById('summaryCounter');
+  const bodyEl = document.getElementById('summaryBody');
+  const metaRowEl = document.getElementById('summaryMetaRow');
+  const contextEl = document.getElementById('summaryContext');
+  const staleEl = document.getElementById('summaryStale');
+
+  if (dateEl) dateEl.textContent = key || 'Pending';
+  if (counterEl) counterEl.textContent = summaryKeys.length ? (String(summaryIdx + 1) + ' / ' + String(summaryKeys.length)) : '';
+  if (bodyEl) {
+    bodyEl.classList.remove('summary-error');
+    bodyEl.textContent = (key && typeof summaryHistory[key] === 'string') ? summaryHistory[key] : 'No data';
+  }
+  if (prevBtn) prevBtn.disabled = (summaryKeys.length === 0 || summaryIdx >= summaryKeys.length - 1);
+  if (nextBtn) nextBtn.disabled = (summaryKeys.length === 0 || summaryIdx <= 0);
+  if (latestBtn) latestBtn.style.display = (summaryIdx > 0) ? '' : 'none';
+
+  const ctxText = key ? _formatSummaryDayContext(key) : '';
+  const metaMap = (summaryHistory && typeof summaryHistory._meta === 'object' && summaryHistory._meta) ? summaryHistory._meta : null;
+  const metaEntry = (key && metaMap && typeof metaMap[key] === 'object') ? metaMap[key] : null;
+  const staleText = (summaryIdx === 0 && key) ? _formatSummaryStaleness(key, metaEntry) : '';
+
+  if (contextEl) {
+    contextEl.textContent = ctxText;
+    contextEl.style.display = ctxText ? '' : 'none';
+  }
+  if (staleEl) {
+    staleEl.textContent = staleText;
+    staleEl.style.display = staleText ? '' : 'none';
+  }
+  if (metaRowEl) {
+    metaRowEl.style.display = (ctxText || staleText) ? '' : 'none';
+  }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
