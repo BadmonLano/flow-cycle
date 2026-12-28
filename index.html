@@ -9579,7 +9579,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     const w = _fcEng ? _fcEng.weeks : (fcMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fcMin.idx));
     const dateStr = _formatPeakDate(peakDate);
     const rowScore = _fcEng ? Math.round(_fcEng.score) : Math.round(peakValue);
-    ann.forecast_next_bottom = _peakDotAnnotation(`Forecast · Bottom ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
+    ann.forecast_next_bottom = _peakDotAnnotation(`Forecast · Bottom ${rowScore}`, peakDate, peakValue, GREEN, 16, dateStr, w);
     events.push({ label: 'Forecast BOTTOM', score: rowScore, date: dateStr, weeksOut: w, color: GREEN });
   }
 
@@ -9605,7 +9605,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
     const w = _daEng ? _daEng.weeks : (daMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(daMin.idx));
     const dateStr = _formatPeakDate(peakDate);
     const rowScore = _daEng ? Math.round(_daEng.score) : Math.round(peakValue);
-    ann.da_next_bottom = _peakDotAnnotation(`Devil's Advocate · Bottom ${Math.round(peakValue)}`, peakDate, peakValue, GREEN, 16, dateStr, w);
+    ann.da_next_bottom = _peakDotAnnotation(`Devil's Advocate · Bottom ${rowScore}`, peakDate, peakValue, GREEN, 16, dateStr, w);
     events.push({ label: 'DA BOTTOM', score: rowScore, date: dateStr, weeksOut: w, color: GREEN });
   }
 
@@ -9628,7 +9628,7 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
       const w = _j6Eng ? _j6Eng.weeks : (j6Min.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Min.idx));
       const j6MinDate = _formatPeakDate(peakDate);
       const rowScore = _j6Eng ? Math.round(_j6Eng.score) : Math.round(peakValue);
-      ann.j6_next_bottom = _peakDotAnnotation(`J6 · Bottom ${Math.round(peakValue)}`, peakDate, peakValue, J6C, 28, j6MinDate, w);
+      ann.j6_next_bottom = _peakDotAnnotation(`J6 · Bottom ${rowScore}`, peakDate, peakValue, J6C, 28, j6MinDate, w);
       events.push({ label: 'J6 BOTTOM', score: rowScore, date: j6MinDate, weeksOut: w, color: J6C });
     }
   }
