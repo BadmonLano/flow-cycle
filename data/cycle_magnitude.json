@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-28T04:11:40.237200-05:00",
+  "_updated": "2026-12-28T05:13:08.552241-05:00",
   "schema": 1,
   "as_of": "2026-12-28",
   "note": "FC-51. Cycle size for magnitude-aware euphoria. Scores are the measured Flow index; fingerprint peaks are rescaled to it (HISTORICAL_FINGERPRINTS unchanged). Informational.",
@@ -19,55 +19,60 @@
     "btc": 86620.0,
     "score": 54
   },
-  "btc_now": 48160.0,
-  "score_now": 32.0,
-  "btc_gain_from_low_pct": -18.11,
+  "btc_now": 48260.0,
+  "score_now": 31.0,
+  "btc_gain_from_low_pct": -17.94,
   "matched_patterns": [
     {
       "name": "bottom_2024_aug",
-      "weight": 0.3452,
+      "weight": 0.3443,
       "peak_week": 15,
       "peak_fp": 92,
       "peak_measured": 46.08
     },
     {
       "name": "bottom_2018_dec",
-      "weight": 0.3381,
+      "weight": 0.3386,
       "peak_week": 72,
       "peak_fp": 95,
       "peak_measured": 46.58
     },
     {
       "name": "bottom_2022_nov",
-      "weight": 0.3167,
+      "weight": 0.3171,
       "peak_week": 61,
       "peak_fp": 92,
       "peak_measured": 46.08
     }
   ],
   "expected": {
-    "length_weeks": 48.8,
+    "length_weeks": 48.9,
     "peak_date": "2027-06-03",
     "window_start": "2026-10-09",
     "window_end": "2027-11-12",
-    "peak_score_fp": 93.01,
+    "peak_score_fp": 93.02,
     "peak_score": 46.25,
     "rule": "weighted by the forecast blend weights; weeks from each pattern's own date to its post-date maximum, laid from the cycle low date",
     "elapsed_days": 185,
     "elapsed_frac": 0.541
   },
   "agreed_top": {
-    "persisted_days": 1,
-    "run_from": "2026-12-28",
+    "persisted_days": 4,
+    "run_from": "2026-12-25",
     "run_to": "2026-12-28",
     "agreed_dates": [
-      "2027-03-22"
+      "2027-03-30",
+      "2027-03-30",
+      "2027-04-01",
+      "2027-03-27"
     ],
-    "median_date": "2027-03-22",
-    "status": "not_persisted"
+    "median_date": "2027-03-30",
+    "status": "persisted",
+    "agreed_top_date": "2027-03-30",
+    "days_out": 92
   },
   "scaled_euphoria": {
-    "value": -0.541,
+    "value": -0.649,
     "arm_level": 0.9,
     "would_arm": false,
     "arm_enabled": false,
@@ -79,8 +84,8 @@
     "kind": "cycle_ending",
     "informational_only": true,
     "reasons": [
-      "scaled euphoria -0.541 < 0.9",
-      "agreed top not persisted (not_persisted)",
+      "scaled euphoria -0.649 < 0.9",
+      "agreed top 2027-03-30 is 92 days out (not <= 14)",
       "elapsed 0.541 of the expected run to peak (< 0.8)"
     ],
     "rule": "scaled >= 0.9 AND (persisted agreed top <= 14 days away OR >= 80% of the expected run from low to peak elapsed). No trade, send or packet."
@@ -119,7 +124,7 @@
       },
       "basis": "chart_history.json index on the anchor dates"
     },
-    "forecast_curve_updated": "2026-12-28T04:11:38.130125-05:00",
+    "forecast_curve_updated": "2026-12-28T05:13:06.489209-05:00",
     "chart_history_last_date": "2026-12-28",
     "agreement_daily_days": 76
   },
@@ -132,7 +137,7 @@
     "triggers": [
       "cycle top confirmed in cycle_turns.json (2026-09-21, $86,620)",
       "BTC 10%+ under the running high with the score 5+ pts under its cycle peak 60.0, held 1 consecutive day(s), first met 2026-10-29",
-      "drawdown 44.4% >= 0.7 x comparable median 28.1% and 98 d since the high >= median 61 d"
+      "drawdown 44.3% >= 0.7 x comparable median 28.1% and 98 d since the high >= median 61 d"
     ],
     "reasons": [],
     "peak_fire_date": "2026-10-29",
@@ -161,17 +166,17 @@
       "date": "2026-09-21",
       "btc": 86620.0
     },
-    "btc_now": 48160.0,
-    "gain_from_low_pct": -18.11,
+    "btc_now": 48260.0,
+    "gain_from_low_pct": -17.94,
     "gain_at_high_pct": 47.28,
     "days_in": 185,
     "rank_gain_vs_past_rises": 0.0,
     "rank_days_vs_past_runs": 0.812,
     "past_runs_n": 16,
-    "score_now": 32.0,
+    "score_now": 31.0,
     "score_cycle_peak": 60.0,
-    "score_percentile_in_cycle": 0.076,
-    "drawdown_from_high_pct": 44.4,
+    "score_percentile_in_cycle": 0.049,
+    "drawdown_from_high_pct": 44.29,
     "comparable_runs_n": 11,
     "comparable_median_drawdown_pct": 28.1,
     "comparable_median_days_top_to_low": 61,
