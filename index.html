@@ -2260,29 +2260,18 @@
       <div class="macro-row"><span class="label">BTC L/S</span><span class="value" id="lsBtc">--</span></div>
       <div class="macro-row"><span class="label">ETH L/S</span><span class="value" id="lsEth">--</span></div>
       <div class="macro-row"><span class="label">SOL L/S</span><span class="value" id="lsSol">--</span></div>
-      <div class="macro-row" style="border:none;padding-top:2px">
-        <span class="label" style="font-size:0.68em;color:var(--muted);font-style:italic;line-height:1.35">
-          ratio + percentile of its own 30d range. OKX accounts only, not size-weighted.
-        </span>
-      </div>
       <div class="macro-row"><span class="label">BTC CVD 24h</span><span class="value" id="cvdBtc">--</span></div>
       <div class="macro-row"><span class="label">Options Skew</span><span class="value" id="optSkew">--</span></div>
-      <div class="macro-row"><span class="label">DVOL</span><span class="value" id="dvolBtc">--</span></div>
+      <div class="macro-row" id="dvolRow" style="display:none"><span class="label">DVOL</span><span class="value" id="dvolBtc">--</span></div>
+      <div class="macro-row" id="btcVolRow"><span class="label">BTC Vol (7d / 30d)</span><span class="value" id="btcVol">--</span></div>
       <div class="macro-row"><span class="label">BTC on Exchanges</span><span class="value" id="btcReserves">--</span></div>
-      <div class="macro-row" style="border:none;padding-top:2px">
-        <span class="label" style="font-size:0.68em;color:var(--muted);font-style:italic;line-height:1.35">
-          CVD = OKX spot taker buy minus sell. Skew = OTM put IV minus call IV
-          (moneyness proxy, not 25-delta). Reserves = BTC coin count across the
-          top CEXs, with its 7d change.
-        </span>
-      </div>
       <div class="macro-row"><span class="label">Stablecoin Supply</span><span class="value" id="stableSupply">--</span></div>
       <div class="macro-row"><span class="label">Stablecoin 7d</span><span class="value" id="stableChg">--</span></div>
       <div class="macro-row"><span class="label">Active Addr 24h</span><span class="value" id="activeAddr">--</span></div>
       <details class="how-details">
         <summary>How On-Chain / Derivatives works</summary>
         <div class="how-details-body">
-          Tracks leveraged trading, options positioning and the movement of coins on and off exchanges. It also follows stablecoin supply and the number of active blockchain addresses to show how much money and activity are in the market. Together, these readings help reveal whether buyers or sellers are driving a move.
+          Tracks leverage, options positioning, exchange coin balances, stablecoin liquidity, and daily Bitcoin network activity. Funding shows the 8-hour perpetual swap rate on OKX (colored only at extremes). BTC OI sums open interest across 5 live exchanges in USD and BTC with its 90-day coin percentile (the cycle score keeps OKX OI for continuity). L/S ratios show OKX account positioning (not size-weighted) plus each asset's 30-day percentile. BTC CVD 24h is OKX spot taker buys minus sells with its 30-day percentile. Options Skew is Deribit out-of-the-money put IV minus call IV (a 7-30d moneyness proxy, not 25-delta): +5 vol pts or higher reads Fear, -5 or lower reads Greed. BTC Vol (7d / 30d) shows annualized realized volatility (replacing DVOL while DVOL is off). BTC on Exchanges sums BTC held across 8 major exchanges with its 7-day change: +0.5% or more is Distribution (red), +0.1% to +0.5% is Mild inflow, within +/-0.1% is Flat, -0.1% to -0.5% is Mild outflow, and -0.5% or less is Accumulation (green). Stablecoin Supply tracks all USD-pegged stablecoins on DeFiLlama, and Active Addr 24h tracks daily active Bitcoin addresses from CoinMetrics.
         </div>
       </details>
     </div>
@@ -5218,19 +5207,57 @@ async function fetchMacro() {
       if (data.fed_liquidity_factor != null) document.getElementById('fedLiqFactor').textContent = data.fed_liquidity_factor;
     })();
 
+    function fmtOrdinal(n) {
+      const v = Math.round(Number(n));
+      if (!Number.isFinite(v)) return '--';
+      const mod100 = Math.abs(v) % 100;
+      if (mod100 >= 11 && mod100 <= 13) return v + 'th';
+      const mod10 = Math.abs(v) % 10;
+      if (mod10 === 1) return v + 'st';
+      if (mod10 === 2) return v + 'nd';
+      if (mod10 === 3) return v + 'rd';
+      return v + 'th';
+    }
+
     // Derivatives / on-chain sidebar
-    if (data.btc_funding != null) document.getElementById('funding').textContent = (data.btc_funding >= 0 ? '+' : '') + data.btc_funding.toFixed(4) + '%';
-    if (data.eth_funding != null) document.getElementById('ethFunding').textContent = (data.eth_funding >= 0 ? '+' : '') + data.eth_funding.toFixed(4) + '%';
-    if (data.btc_oi_total != null) {
+    if (data.btc_funding != null) {
+      const el = document.getElementById('funding');
+      const v = data.btc_funding;
+      el.textContent = (v >= 0 ? '+' : '') + v.toFixed(4) + '% (8h)';
+      el.className = 'value' + (v >= 0.05 ? ' down' : v <= -0.02 ? ' up' : '');
+      el.title = 'OKX 8-hour perpetual funding rate (colored only at extremes: >= +0.05% or <= -0.02%)';
+    }
+    if (data.eth_funding != null) {
+      const el = document.getElementById('ethFunding');
+      const v = data.eth_funding;
+      el.textContent = (v >= 0 ? '+' : '') + v.toFixed(4) + '% (8h)';
+      el.className = 'value' + (v >= 0.05 ? ' down' : v <= -0.02 ? ' up' : '');
+      el.title = 'OKX 8-hour perpetual funding rate (colored only at extremes: >= +0.05% or <= -0.02%)';
+    }
+    if (data.btc_oi_multivenue_coin != null || data.btc_oi_total != null) {
       const oiEl = document.getElementById('btcOI');
       const coinOi = data.btc_oi_coin;
       const coinPct = data.btc_oi_coin_pct_90d;
-      oiEl.textContent = fmt(data.btc_oi_total)
-        + (coinOi != null ? ' (' + Math.round(coinOi).toLocaleString() + ' BTC)' : '');
-      if (coinPct != null || data.btc_oi_multivenue_coin != null) {
-        oiEl.title = 'OKX coin OI: ' + (coinOi != null ? Math.round(coinOi).toLocaleString() + ' BTC' : '--')
-          + (coinPct != null ? ' (' + Math.round(coinPct) + 'th 90d pct)' : '')
-          + (data.btc_oi_multivenue_coin != null ? ' | 5-venue: ' + Math.round(data.btc_oi_multivenue_coin).toLocaleString() + ' BTC' : '');
+      const mvCoin = data.btc_oi_multivenue_coin;
+      const mvUsd = data.btc_oi_multivenue_usd != null
+        ? data.btc_oi_multivenue_usd
+        : (mvCoin != null && data.btc_price != null ? mvCoin * data.btc_price : null);
+      const mvVenues = data.btc_oi_multivenue_venues || 5;
+      if (mvCoin != null && mvUsd != null) {
+        oiEl.textContent = fmt(mvUsd)
+          + ' (' + Math.round(mvCoin).toLocaleString() + ' BTC)'
+          + (coinPct != null ? '  ·  ' + fmtOrdinal(coinPct) : '');
+        oiEl.title = mvVenues + '-venue BTC OI: ' + fmt(mvUsd) + ' (' + Math.round(mvCoin).toLocaleString() + ' BTC)'
+          + (coinPct != null ? ' | 90d coin pct: ' + fmtOrdinal(coinPct) : '')
+          + (data.btc_oi_total != null ? ' | OKX scored OI: ' + fmt(data.btc_oi_total) + (coinOi != null ? ' (' + Math.round(coinOi).toLocaleString() + ' BTC)' : '') : '');
+      } else if (data.btc_oi_total != null) {
+        oiEl.textContent = fmt(data.btc_oi_total)
+          + (coinOi != null ? ' (' + Math.round(coinOi).toLocaleString() + ' BTC)' : '')
+          + (coinPct != null ? '  ·  ' + fmtOrdinal(coinPct) : '');
+        if (coinPct != null) {
+          oiEl.title = 'OKX coin OI: ' + (coinOi != null ? Math.round(coinOi).toLocaleString() + ' BTC' : '--')
+            + ' (' + fmtOrdinal(coinPct) + ' 90d pct)';
+        }
       }
     }
     if (data.stablecoin_total != null) document.getElementById('stableSupply').textContent = fmt(data.stablecoin_total);
@@ -5240,7 +5267,15 @@ async function fetchMacro() {
       el.textContent = (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
       el.className = 'value ' + (v >= 0 ? 'up' : 'down');
     }
-    if (data.active_addresses_24h != null) document.getElementById('activeAddr').textContent = fmtPlain(data.active_addresses_24h, 0);
+    if (data.active_addresses_24h != null) {
+      const aaEl = document.getElementById('activeAddr');
+      aaEl.textContent = fmtPlain(data.active_addresses_24h, 0);
+      if (data.active_addresses_asof || data.active_addresses_src) {
+        aaEl.title = 'Daily active Bitcoin addresses'
+          + (data.active_addresses_asof ? ' as of ' + data.active_addresses_asof : '')
+          + (data.active_addresses_src ? ' (' + data.active_addresses_src + ')' : '');
+      }
+    }
 
     // Long/short account ratio, per asset. Colour comes from the PERCENTILE, not
     // the ratio: >=90th = crowded long (top risk), <=10th = crowded short. A raw
@@ -5261,7 +5296,7 @@ async function fetchMacro() {
           return;
         }
         const pct = a.pct_30d;
-        el.textContent = a.ratio.toFixed(2) + '  ·  ' + Math.round(pct) + 'th';
+        el.textContent = a.ratio.toFixed(2) + '  ·  ' + fmtOrdinal(pct);
         el.className = 'value ' + (pct >= 90 ? 'down' : pct <= 10 ? 'up' : '');
         el.title = (a.read || '') +
                    '  |  30d range ' + a.min_30d + '-' + a.max_30d +
@@ -5286,7 +5321,7 @@ async function fetchMacro() {
       if (data.cvd_btc_24h != null && data.cvd_btc_pct_30d != null) {
         const p = data.cvd_btc_pct_30d;
         setv('cvdBtc',
-          (data.cvd_btc_24h >= 0 ? '+' : '') + Math.round(data.cvd_btc_24h) + ' BTC  ·  ' + Math.round(p) + 'th',
+          (data.cvd_btc_24h >= 0 ? '+' : '') + Math.round(data.cvd_btc_24h).toLocaleString() + ' BTC  ·  ' + fmtOrdinal(p),
           p >= 90 ? 'up' : p <= 10 ? 'down' : '',
           data.cvd_btc_read || '');
       }
@@ -5294,8 +5329,9 @@ async function fetchMacro() {
       // Skew: positive = downside bid = fear, so RED on high.
       if (data.options_skew != null) {
         const sk = data.options_skew;
+        const skTag = sk >= 5 ? '  ·  Fear' : sk <= -5 ? '  ·  Greed' : '  ·  Balanced';
         setv('optSkew',
-          (sk >= 0 ? '+' : '') + sk.toFixed(1) + ' vol pts',
+          (sk >= 0 ? '+' : '') + sk.toFixed(1) + ' vol pts' + skTag,
           sk >= 5 ? 'down' : sk <= -5 ? 'up' : '',
           (data.options_skew_read || '') +
             (data.options_skew_expiry ? '  |  expiry ' + data.options_skew_expiry : '') +
@@ -5303,22 +5339,64 @@ async function fetchMacro() {
              ' vs call ' + data.options_skew_call_strike : ''));
       }
 
+      // DVOL (only when enabled) vs live BTC Vol (7d / 30d).
+      const dvolRow = document.getElementById('dvolRow');
+      const btcVolRow = document.getElementById('btcVolRow');
       if (data.dvol_btc != null) {
+        if (dvolRow) dvolRow.style.display = '';
+        if (btcVolRow) btcVolRow.style.display = 'none';
         const p = data.dvol_btc_pct_30d;
         setv('dvolBtc',
-          data.dvol_btc.toFixed(1) + (p != null ? '  ·  ' + Math.round(p) + 'th' : ''),
-          '', p != null ? 'implied vol, ' + Math.round(p) + 'th percentile of its own 30 days' : '');
+          data.dvol_btc.toFixed(1) + (p != null ? '  ·  ' + fmtOrdinal(p) : ''),
+          '', p != null ? 'implied vol, ' + fmtOrdinal(p) + ' percentile of its own 30 days' : '');
+      } else {
+        if (dvolRow) dvolRow.style.display = 'none';
+        if (btcVolRow) btcVolRow.style.display = '';
+        const v7 = data.realized_vol_7d;
+        const v30 = data.realized_vol_30d;
+        if (v7 != null || v30 != null) {
+          const s7 = v7 != null ? Number(v7).toFixed(1) + '%' : '--';
+          const s30 = v30 != null ? Number(v30).toFixed(1) + '%' : '--';
+          let tip = 'Annualized BTC realized volatility (7d vs 30d)';
+          if (v7 != null && v30 != null && Number(v30) > 0) {
+            const ratio = Number(v7) / Number(v30);
+            const reg = ratio >= 1.2 ? 'expanding' : ratio <= 0.8 ? 'cooling' : 'steady';
+            tip += '  |  7d/30d ratio ' + ratio.toFixed(2) + 'x (' + reg + ')';
+          }
+          setv('btcVol', s7 + ' / ' + s30, '', tip);
+        }
       }
 
-      // Reserves: coins ARRIVING is distribution (bearish) -> red on a rise.
+      // Reserves: coins ARRIVING is distribution (bearish) -> red only on >= +0.5% 7d move;
+      // deadband aligns with flow_cycle.py (+/-0.5% Distribution/Accumulation, +/-0.1% Mild inflow/outflow).
       if (data.btc_exchange_reserves != null) {
+        const total = Number(data.btc_exchange_reserves);
         const d7 = data.btc_exchange_reserves_chg_7d;
-        const dirTag = d7 == null ? '' : d7 > 0 ? ' (Distribution)' : d7 < 0 ? ' (Accumulation)' : '';
-        const pctTag = data.btc_exchange_reserves_pct_30d != null ? '30d pct: ' + Math.round(data.btc_exchange_reserves_pct_30d) + 'th (high = inflow/distribution/bearish) | ' : '';
+        let dirKey = '';
+        if (d7 != null && total > 0) {
+          const pct7 = (d7 / total) * 100.0;
+          if (pct7 >= 0.5) dirKey = 'distribution';
+          else if (pct7 >= 0.1) dirKey = 'mild_inflow';
+          else if (pct7 <= -0.5) dirKey = 'accumulation';
+          else if (pct7 <= -0.1) dirKey = 'mild_outflow';
+          else dirKey = 'flat';
+        } else if (data.btc_exchange_reserves_direction) {
+          dirKey = String(data.btc_exchange_reserves_direction).toLowerCase();
+        }
+        const dirLabels = {
+          distribution: ' (Distribution)',
+          mild_inflow: ' (Mild inflow)',
+          flat: ' (Flat)',
+          mild_outflow: ' (Mild outflow)',
+          accumulation: ' (Accumulation)'
+        };
+        const dirTag = dirLabels[dirKey] || '';
+        const dirCls = dirKey === 'distribution' ? 'down' : dirKey === 'accumulation' ? 'up' : '';
+        const pctTag = data.btc_exchange_reserves_pct_30d != null ? '30d pct: ' + fmtOrdinal(data.btc_exchange_reserves_pct_30d) + ' (high = inflow/distribution/bearish) | ' : '';
         setv('btcReserves',
-          Math.round(data.btc_exchange_reserves).toLocaleString() +
-            (d7 != null ? '  ·  ' + (d7 >= 0 ? '+' : '') + Math.round(d7) + ' 7d' : '') + dirTag,
-          d7 == null ? '' : d7 > 0 ? 'down' : d7 < 0 ? 'up' : '',
+          Math.round(total).toLocaleString() +
+            (d7 != null ? '  ·  ' + (d7 >= 0 ? '+' : '') + Math.round(d7).toLocaleString() + ' 7d' : '') + dirTag,
+          dirCls,
           pctTag + (data.btc_exchange_reserves_read || '') +
             (data.exchange_netflow_24h_usd != null
               ? '  |  all-asset USD flow 24h: ' +
