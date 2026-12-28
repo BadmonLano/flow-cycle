@@ -1,37 +1,54 @@
 {
-  "updated_at": "2026-12-28T15:54:54.607888-05:00",
-  "current_verdict": "HOLD",
-  "current_phase": "Disbelief",
-  "current_signal": "HOLD",
+  "updated_at": "2026-12-28T16:19:07.559455-05:00",
+  "current_verdict": "CAUTION",
+  "current_phase": "Panic",
+  "current_signal": "CAUTION",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The S&P 500 index rises by 5% or more within the next 14 days",
-      "what_it_would_mean": "A significant upward move in a major index would contradict the HOLD verdict and suggest a potential blowoff top is occurring, invalidating the current phase of disbelief."
+      "condition": "The S&P 500 index closes above 5,200 on at least 3 consecutive trading days within the next 14 days",
+      "what_it_would_mean": "This would indicate strong bullish momentum and market confidence, directly contradicting the 'Panic' phase and 'CAUTION' signal, suggesting the current market is not in a downward spiral."
     },
     {
       "id": 2,
-      "condition": "The VIX volatility index drops below 15 within the next 14 days",
-      "what_it_would_mean": "A sharp decline in market volatility would indicate reduced fear and increased confidence, which would contradict the current HOLD and disbelief phase, suggesting a potential reversal in the pattern."
+      "condition": "The VIX Volatility Index drops below 18 for 5 consecutive trading days within the next 14 days",
+      "what_it_would_mean": "A significant decline in the VIX would signal reduced market fear and volatility, invalidating the 'Panic' phase and suggesting the market is stabilizing, not deteriorating."
     },
     {
       "id": 3,
-      "condition": "The pattern 'bottom_2024_aug' completes with a confirmed breakout above its resistance level by 10% within 14 days",
-      "what_it_would_mean": "A confirmed breakout would validate the pattern and indicate a strong bullish trend, directly contradicting the current HOLD and disbelief phase, thereby invalidating the verdict."
+      "condition": "The 10-year U.S. Treasury yield rises above 4.75% and remains above that level for 7 consecutive trading days within the next 14 days",
+      "what_it_would_mean": "A sustained increase in bond yields would indicate strong investor demand for risk assets and economic optimism, contradicting the 'Panic' phase and suggesting the market is not in a blowoff or downward trend."
     }
   ],
-  "confirmed_if_prose": "btc_dom_fade rises above 60 and gold_strength continues to increase",
-  "invalidated_if_prose": "fear_greed rises above 30 and btc_momentum_30d turns positive",
-  "confirmed_if_triggers": [],
-  "invalidated_if_triggers": [],
+  "confirmed_if_prose": "Score holds within 2 points of 36 over the next 12h as Fear and Greed stays under 18 and BTC chops between $47,647.30 and $49,760 while +0.0074% BTC funding cools ahead of Dec 30 FOMC Minutes.",
+  "invalidated_if_prose": "Spot demand reclaims $49,888.00 (24h Kraken high) with CVD clearing 50, USDT/USDC 1d flows turning positive, and score lifting to 38+, or +0.0074% funding and VIX > 16 trigger a flush under $47,647.30 dragging score to 33 or lower.",
+  "confirmed_if_triggers": [
+    {
+      "metric": "fear_greed",
+      "op": "<=",
+      "threshold": 18.0
+    }
+  ],
+  "invalidated_if_triggers": [
+    {
+      "metric": "cycle_score",
+      "op": ">=",
+      "threshold": 38.0
+    },
+    {
+      "metric": "cycle_score",
+      "op": "<=",
+      "threshold": 33.0
+    }
+  ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-28T15:54:54.606849-05:00",
+    "evaluated_at": "2026-12-28T16:19:07.557874-05:00",
     "status": "pending",
     "confirmed_hits": [],
     "invalidated_hits": [],
     "pending_count": 0,
     "metrics_snapshot": {
-      "btc_price": 48603,
+      "btc_price": 48729,
       "cycle_score": 36,
       "fear_greed": 13
     }
