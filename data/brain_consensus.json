@@ -1,194 +1,188 @@
 {
   "oracle": {
     "top_matching_factors": [
-      "pi_cycle_factor",
-      "stablecoin_growth",
-      "eth_etf_flows",
-      "etf_flows",
-      "btc_momentum_30d"
+      "gold_strength",
+      "fed_liquidity",
+      "btc_exchange_reserves_pct_30d"
     ],
     "diverging_factors": [
-      "gold_strength",
-      "vix",
-      "fed_liquidity",
-      "btc_dom_fade",
+      "fear_greed",
+      "btc_momentum_30d",
       "dxy_weakness"
     ],
     "oracle_verdict": "APPROACHING",
     "phase": "Panic",
-    "regime_direction": "RISK_OFF",
-    "classifier_signal": "CAUTION",
-    "confidence": 0.46,
+    "regime_direction": "RISK_ON",
+    "classifier_signal": "HOLD",
+    "confidence": 0.85,
     "next_move": {
-      "predicted_phase": "Panic",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Score holds at 34 as heavy spot accumulation (-$534.6M 24h exchange outflows, +$811.8M 1d Crucix stablecoins, +$322.2M combined spot ETF inflows, 2/4 bottom invariants) offsets the flush to 47.9k (Coinbase $47,975 at 3:12 AM ET), $20.5M long liquidations, sell-side CVD (20), and downside-bid options skew (66).",
-      "confirmed_if": "Score stays in 31-37 with BTC holding 46.5k-49.5k while exchange_netflow stays below 25 and options_skew remains above 60.",
-      "invalidated_if": "Score breaks above 38 into Denial on BTC reclaiming 50k with cvd_btc_pct_30d above 50, or drops below 24 into Capitulation if BTC loses 45k and funding turns deeply negative."
+      "conviction": "medium",
+      "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
+      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+      "predicted_phase_clamped_from": "Disbelief",
+      "direction_geometry_would_be": "DOWN",
+      "direction_kept_as_hold": true,
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"pi_cycle_factor\", \"stablecoin_growth\", \"eth_etf_flows\", \"etf_flows\", \"btc_momentum_30d\"], \"diverging_factors\": [\"gold_strength\", \"vix\", \"fed_liquidity\", \"btc_dom_fade\", \"dxy_weakness\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Panic\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"CAUTION\", \"confidence\": 0.46, \"next_move\": {\"predicted_phase\": \"Panic\", \"direction\": \"HOLD\", \"conviction\": \"low\", \"reasoning\": \"Score holds at 34 as heavy spot accumulation (-$534.6M",
+    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"fed_liquidity\", \"btc_exchange_reserves_pct_30d\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a low-confidence, bear-market-rally s",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261228T101925",
-    "gc_answered_at": "2026-12-28T03:12:50.465876-05:00"
+    "phase_clamped_from": "Disbelief",
+    "gc_sweep_id": "20261228T112037",
+    "gc_fallback": "answer older than 480m (487.8m old)",
+    "provider": "fallback_chain"
   },
   "classifier": {
     "top_matching_factors": [
-      "pi_cycle_factor",
-      "stablecoin_growth",
-      "eth_etf_flows",
-      "etf_flows",
-      "btc_momentum_30d"
+      "gold_strength",
+      "fed_liquidity",
+      "btc_exchange_reserves_pct_30d"
     ],
     "diverging_factors": [
-      "gold_strength",
-      "vix",
-      "fed_liquidity",
-      "btc_dom_fade",
+      "fear_greed",
+      "btc_momentum_30d",
       "dxy_weakness"
     ],
     "oracle_verdict": "APPROACHING",
     "phase": "Panic",
-    "regime_direction": "RISK_OFF",
-    "classifier_signal": "CAUTION",
-    "confidence": 0.46,
+    "regime_direction": "RISK_ON",
+    "classifier_signal": "HOLD",
+    "confidence": 0.85,
     "next_move": {
-      "predicted_phase": "Panic",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Score holds at 34 as heavy spot accumulation (-$534.6M 24h exchange outflows, +$811.8M 1d Crucix stablecoins, +$322.2M combined spot ETF inflows, 2/4 bottom invariants) offsets the flush to 47.9k (Coinbase $47,975 at 3:12 AM ET), $20.5M long liquidations, sell-side CVD (20), and downside-bid options skew (66).",
-      "confirmed_if": "Score stays in 31-37 with BTC holding 46.5k-49.5k while exchange_netflow stays below 25 and options_skew remains above 60.",
-      "invalidated_if": "Score breaks above 38 into Denial on BTC reclaiming 50k with cvd_btc_pct_30d above 50, or drops below 24 into Capitulation if BTC loses 45k and funding turns deeply negative."
+      "conviction": "medium",
+      "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
+      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+      "predicted_phase_clamped_from": "Disbelief",
+      "direction_geometry_would_be": "DOWN",
+      "direction_kept_as_hold": true,
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"pi_cycle_factor\", \"stablecoin_growth\", \"eth_etf_flows\", \"etf_flows\", \"btc_momentum_30d\"], \"diverging_factors\": [\"gold_strength\", \"vix\", \"fed_liquidity\", \"btc_dom_fade\", \"dxy_weakness\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Panic\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"CAUTION\", \"confidence\": 0.46, \"next_move\": {\"predicted_phase\": \"Panic\", \"direction\": \"HOLD\", \"conviction\": \"low\", \"reasoning\": \"Score holds at 34 as heavy spot accumulation (-$534.6M",
+    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"fed_liquidity\", \"btc_exchange_reserves_pct_30d\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a low-confidence, bear-market-rally s",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261228T101925",
-    "gc_answered_at": "2026-12-28T03:12:50.465876-05:00"
+    "phase_clamped_from": "Disbelief",
+    "gc_sweep_id": "20261228T112037",
+    "gc_fallback": "answer older than 480m (487.8m old)",
+    "provider": "fallback_chain"
   },
   "analyst": {
     "top_matching_factors": [
-      "pi_cycle_factor",
-      "stablecoin_growth",
-      "eth_etf_flows",
-      "etf_flows",
-      "btc_momentum_30d"
+      "gold_strength",
+      "fed_liquidity",
+      "btc_exchange_reserves_pct_30d"
     ],
     "diverging_factors": [
-      "gold_strength",
-      "vix",
-      "fed_liquidity",
-      "btc_dom_fade",
+      "fear_greed",
+      "btc_momentum_30d",
       "dxy_weakness"
     ],
     "oracle_verdict": "APPROACHING",
     "phase": "Panic",
-    "regime_direction": "RISK_OFF",
-    "classifier_signal": "CAUTION",
-    "confidence": 0.46,
+    "regime_direction": "RISK_ON",
+    "classifier_signal": "HOLD",
+    "confidence": 0.85,
     "next_move": {
-      "predicted_phase": "Panic",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Score holds at 34 as heavy spot accumulation (-$534.6M 24h exchange outflows, +$811.8M 1d Crucix stablecoins, +$322.2M combined spot ETF inflows, 2/4 bottom invariants) offsets the flush to 47.9k (Coinbase $47,975 at 3:12 AM ET), $20.5M long liquidations, sell-side CVD (20), and downside-bid options skew (66).",
-      "confirmed_if": "Score stays in 31-37 with BTC holding 46.5k-49.5k while exchange_netflow stays below 25 and options_skew remains above 60.",
-      "invalidated_if": "Score breaks above 38 into Denial on BTC reclaiming 50k with cvd_btc_pct_30d above 50, or drops below 24 into Capitulation if BTC loses 45k and funding turns deeply negative."
+      "conviction": "medium",
+      "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
+      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+      "predicted_phase_clamped_from": "Disbelief",
+      "direction_geometry_would_be": "DOWN",
+      "direction_kept_as_hold": true,
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
     },
-    "raw_response": "{\"top_matching_factors\": [\"pi_cycle_factor\", \"stablecoin_growth\", \"eth_etf_flows\", \"etf_flows\", \"btc_momentum_30d\"], \"diverging_factors\": [\"gold_strength\", \"vix\", \"fed_liquidity\", \"btc_dom_fade\", \"dxy_weakness\"], \"oracle_verdict\": \"APPROACHING\", \"phase\": \"Panic\", \"regime_direction\": \"RISK_OFF\", \"classifier_signal\": \"CAUTION\", \"confidence\": 0.46, \"next_move\": {\"predicted_phase\": \"Panic\", \"direction\": \"HOLD\", \"conviction\": \"low\", \"reasoning\": \"Score holds at 34 as heavy spot accumulation (-$534.6M",
+    "raw_response": "{\n  \"top_matching_factors\": [\"gold_strength\", \"fed_liquidity\", \"btc_exchange_reserves_pct_30d\"],\n  \"diverging_factors\": [\"fear_greed\", \"btc_momentum_30d\", \"dxy_weakness\"],\n  \"oracle_verdict\": \"APPROACHING\",\n  \"phase\": \"Disbelief\",\n  \"regime_direction\": \"RISK_ON\",\n  \"classifier_signal\": \"HOLD\",\n  \"confidence\": 0.85,\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The market remains in a low-confidence, bear-market-rally s",
     "reader": "analyst",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261228T101925",
-    "gc_answered_at": "2026-12-28T03:12:50.465876-05:00"
+    "phase_clamped_from": "Disbelief",
+    "gc_sweep_id": "20261228T112037",
+    "gc_fallback": "answer older than 480m (487.8m old)",
+    "provider": "fallback_chain"
   },
   "narrative": {
-    "narrative": "Measured only. Phase Panic. Fear and greed 13. Closest analog: Aug 2024 Yen Carry Bottom at 52%. No fresh headline in the last 3h.",
     "headline": "Awaiting headline",
-    "confidence": 0.58,
-    "next_move": {
-      "outlook": "Heavy spot outflows and fresh stablecoin liquidity should cushion Panic near 47.9k, but elevated futures basis and the split between Forecast (+1.2 7d) and J6 (-3.7 7d) keep the index pinned in Panic until leverage clears.",
-      "direction": "HOLD",
-      "predicted_phase": "Panic",
-      "conviction": "medium"
-    },
-    "raw_response": "{\n  \"narrative\": \"With zero active news catalysts driving the tape, BTC slipped 3.31% to 47.9k and Fear and Greed fell to 13, yet capital flows contradict the panic: exchanges saw -$534.6M in 24h net outflows while Crucix tracked +$811.8M in 1d stablecoin supply growth to $282.19B alongside +$322.2M in combined spot ETF inflows as of Dec 24. Sitting 61.6% off the high with 63.02% illiquid supply and a 79.9% analog match to the Aug 2024 bottom (analog only, not today's tape), spot accumulation an",
-    "reader": "measured_stub",
-    "model_headline": "Spot Outflows and Stablecoins Absorb Quiet Panic",
-    "model_narrative": "With zero active news catalysts driving the tape, BTC slipped 3.31% to 47.9k and Fear and Greed fell to 13, yet capital flows contradict the panic: exchanges saw -$534.6M in 24h net outflows while Crucix tracked +$811.8M in 1d stablecoin supply growth to $282.19B alongside +$322.2M in combined spot ETF inflows as of Dec 24. Sitting 61.6% off the high with 63.02% illiquid supply and a 79.9% analog match to the Aug 2024 bottom (analog only, not today's tape), spot accumulation and +$15.5B in 12w Fed net liquidity are absorbing sellers while +4.11% annualized OKX futures basis keeps patience favored over chasing.",
+    "narrative": "Measured only. Phase Panic. Fear and greed 13. Closest analog: Aug 2024 Yen Carry Bottom at 52%. No fresh headline in the last 3h.",
     "author": "measured_stub",
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261228T101925",
-    "gc_answered_at": "2026-12-28T03:12:42.431391-05:00"
+    "reader": "measured_stub",
+    "gc_sweep_id": "20261228T112037",
+    "gc_fallback": "answer older than 480m (488.3m old)",
+    "confidence": 0.3
   },
   "consensus": {
-    "final_signal": "CAUTION",
+    "final_signal": "HOLD",
     "final_phase": "Panic",
-    "alert_tier": "HIGH",
-    "consensus_confidence": 0.51,
-    "key_reasoning": "Fresh Analyst (0.46, CAUTION, Panic / HOLD / low) and fresh Narrative (0.58, Panic / HOLD / medium, 'Spot Outflows and Stablecoins Absorb Quiet Panic') both agree on Panic and HOLD at 79.9% bottom_2024_aug similarity as BTC flushed -3.31% to 47.96k (Coinbase $47,961.61, Kraken $47,959.80 at 3:12 AM ET) while -$534.6M left exchanges and Crucix stablecoins expanded +$811.8M 1d, holding score at 34. Trust-weighted reconciliation (7.67 Analyst vs 6.00 Narrative) yields 0.51 and elevates alert_tier to HIGH on two-read agreement, while keeping CAUTION and HOLD until the spot-accumulation vs active-selling (CVD 20, options skew 66, DXY 106.38, Macro 30d top/bottom conflict) split resolves.",
+    "alert_tier": "MED",
+    "consensus_confidence": 0.82,
+    "key_reasoning": "The market remains in the Panic phase with mixed signals, leaning toward holding due to the analyst's higher trust and the narrative's confirmation of the phase.",
     "disagreements_noted": [
-      "Same-sweep chaining lag in request packet vs fresh 031045 read answers: read_request_20261228T031045__review.json carried a corrupted local fallback Analyst (0.75, RISK_ON, illegal Disbelief rung, mvrv_zscore -22 mislabeled as a match) and the editorial public headline with empty NARRATIVE FORWARD CALL ({}). Incorporating fresh 031045 Analyst (3:12:50 AM ET, 0.46, RISK_OFF, Panic/HOLD/low, verified diffs: pi_cycle_factor +0, stablecoin_growth +2, eth_etf_flows -6, etf_flows +9, btc_momentum_30d -10 match; gold_strength +55, vix +31, fed_liquidity +27, btc_dom_fade +24, dxy_weakness -24, mvrv_zscore -22 diverge) and fresh 031045 Narrative (3:12:42 AM ET, 0.58, Panic/HOLD/medium) resolves the false split into true two-read agreement.",
-      "Conviction nuance between fresh reads: Narrative calls Panic / HOLD with medium conviction (0.58) anchored on zero active news catalysts and massive spot/stablecoin absorption (-$534.6M 24h outflows, +$811.8M 1d stablecoins, +$322.2M ETF inflows, 63.02% illiquid supply), while Analyst keeps low conviction (0.46) given $20.5M BTC long liquidations, CVD 20 (-488.8 BTC), options skew 66, bearish signal contracts (bear 30.15 vs bull 7.17), and still-positive BTC (+0.0032%) / ETH (+0.0043%) funding.",
-      "Unified System Confluence & Pattern Detector conflict: Macro 30d library flags 1 5+ past-turns top pattern (etf_net_total=high & oil=high, 65% precision) against 2 THIN bottom patterns (79%-86%), Curve Leans split Forecast (+1.2 / +5.2) vs J6 (-3.7 / -2.3), while data_gaps stays 0, horse_race_scoreboard.json (day 7) narrowed j6_residual_now from 11.1 to 0.5, and price_accuracy.json (n=163) flipped BTC (34.12% dir hit) and ETH (37.10%) back above spot-hold baseline (only SOL 14.95% still trails)."
+      "Narrative writer did not provide a forward call"
     ],
     "next_move": {
-      "predicted_phase": "Panic",
+      "predicted_phase": "Capitulation",
       "direction": "HOLD",
-      "conviction": "low",
-      "reasoning": "Both fresh reads agree on Panic / HOLD as massive -$534.6M 24h exchange outflows and +$811.8M 1d stablecoin liquidity directly offset the -3.31% flush to 47.96k, CVD 20, DXY 106.38, and the Macro 30d top-vs-bottom conflict.",
-      "reads_agree": "Yes: fresh 031045 Analyst (0.46, Panic / HOLD / low) and fresh 031045 Narrative (0.58, Panic / HOLD / medium) both call Panic and HOLD, differing only on conviction (low vs medium).",
-      "confirmed_if": "Score holds within 2 points of 34 over the next 12h as Fear and Greed stays under 18 and BTC bases between the 24h Kraken low ($47,647.30) and $49,200 while BTC/ETH perp funding finishes cooling.",
-      "invalidated_if": "Spot accumulation (-$534.6M outflows, +$811.8M stablecoin liquidity) drives a reclaim above $49,220 with CVD clearing 50 and score lifting to 36+, or macro pressure (DXY > 106.6, oil > 82) breaks $47,647.30 and drags score below 32.",
-      "confidence_pct": 70.5,
-      "confidence_basis": "2/2 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.4/1.0"
+      "conviction": "medium",
+      "reasoning": "The market is likely to hold in the Panic phase due to mixed signals and low conviction, with the potential to move into Disbelief if BTC stabilizes above $50,000.",
+      "reads_agree": "No",
+      "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+      "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event triggers a risk-off move.",
+      "predicted_phase_clamped_from": "Disbelief",
+      "direction_geometry_would_be": "DOWN",
+      "direction_kept_as_hold": true,
+      "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim.",
+      "confidence_pct": 70.6,
+      "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
     },
-    "raw_response": "{\"final_signal\": \"CAUTION\", \"final_phase\": \"Panic\", \"alert_tier\": \"HIGH\", \"consensus_confidence\": 0.51, \"key_reasoning\": \"Fresh Analyst (0.46, CAUTION, Panic / HOLD / low) and fresh Narrative (0.58, Panic / HOLD / medium, 'Spot Outflows and Stablecoins Absorb Quiet Panic') both agree on Panic and HOLD at 79.9% bottom_2024_aug similarity as BTC flushed -3.31% to 47.96k (Coinbase $47,961.61, Kraken $47,959.80 at 3:12 AM ET) while -$534.6M left exchanges and Crucix stablecoins expanded +$811.8M 1d,",
+    "raw_response": "{\n  \"final_signal\": \"HOLD\",\n  \"final_phase\": \"Panic\",\n  \"alert_tier\": \"MED\",\n  \"consensus_confidence\": 0.82,\n  \"key_reasoning\": \"The market remains in the Panic phase with mixed signals, leaning toward holding due to the analyst's higher trust and the narrative's confirmation of the phase.\",\n  \"disagreements_noted\": [\"Narrative writer did not provide a forward call\"],\n  \"next_move\": {\n    \"predicted_phase\": \"Disbelief\",\n    \"direction\": \"HOLD\",\n    \"conviction\": \"medium\",\n    \"reasoning\": \"The m",
     "reader": "consensus_review",
-    "reads_avg_confidence": 0.52,
+    "reads_avg_confidence": 0.575,
     "reader_reads": {
       "analyst": {
-        "signal": "CAUTION",
+        "signal": "HOLD",
         "phase": "Panic",
         "verdict": "APPROACHING",
-        "confidence": 0.46,
+        "confidence": 0.85,
         "next_move": {
-          "predicted_phase": "Panic",
+          "predicted_phase": "Capitulation",
           "direction": "HOLD",
-          "conviction": "low",
-          "reasoning": "Score holds at 34 as heavy spot accumulation (-$534.6M 24h exchange outflows, +$811.8M 1d Crucix stablecoins, +$322.2M combined spot ETF inflows, 2/4 bottom invariants) offsets the flush to 47.9k (Coinbase $47,975 at 3:12 AM ET), $20.5M long liquidations, sell-side CVD (20), and downside-bid options skew (66).",
-          "confirmed_if": "Score stays in 31-37 with BTC holding 46.5k-49.5k while exchange_netflow stays below 25 and options_skew remains above 60.",
-          "invalidated_if": "Score breaks above 38 into Denial on BTC reclaiming 50k with cvd_btc_pct_30d above 50, or drops below 24 into Capitulation if BTC loses 45k and funding turns deeply negative."
+          "conviction": "medium",
+          "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
+          "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+          "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+          "predicted_phase_clamped_from": "Disbelief",
+          "direction_geometry_would_be": "DOWN",
+          "direction_kept_as_hold": true,
+          "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
         }
       },
       "narrative": {
         "headline": "Awaiting headline",
         "phase": "Panic",
-        "confidence": 0.58,
-        "next_move": {
-          "outlook": "Heavy spot outflows and fresh stablecoin liquidity should cushion Panic near 47.9k, but elevated futures basis and the split between Forecast (+1.2 7d) and J6 (-3.7 7d) keep the index pinned in Panic until leverage clears.",
-          "direction": "HOLD",
-          "predicted_phase": "Panic",
-          "conviction": "medium"
-        }
+        "confidence": 0.3,
+        "next_move": null
       },
       "review": {
-        "signal": "CAUTION",
+        "signal": "HOLD",
         "phase": "Panic",
-        "confidence": 0.51,
+        "confidence": 0.82,
         "next_move": {
-          "predicted_phase": "Panic",
+          "predicted_phase": "Capitulation",
           "direction": "HOLD",
-          "conviction": "low",
-          "reasoning": "Both fresh reads agree on Panic / HOLD as massive -$534.6M 24h exchange outflows and +$811.8M 1d stablecoin liquidity directly offset the -3.31% flush to 47.96k, CVD 20, DXY 106.38, and the Macro 30d top-vs-bottom conflict.",
-          "reads_agree": "Yes: fresh 031045 Analyst (0.46, Panic / HOLD / low) and fresh 031045 Narrative (0.58, Panic / HOLD / medium) both call Panic and HOLD, differing only on conviction (low vs medium).",
-          "confirmed_if": "Score holds within 2 points of 34 over the next 12h as Fear and Greed stays under 18 and BTC bases between the 24h Kraken low ($47,647.30) and $49,200 while BTC/ETH perp funding finishes cooling.",
-          "invalidated_if": "Spot accumulation (-$534.6M outflows, +$811.8M stablecoin liquidity) drives a reclaim above $49,220 with CVD clearing 50 and score lifting to 36+, or macro pressure (DXY > 106.6, oil > 82) breaks $47,647.30 and drags score below 32.",
-          "confidence_pct": 70.5,
-          "confidence_basis": "2/2 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.4/1.0"
+          "conviction": "medium",
+          "reasoning": "The market is likely to hold in the Panic phase due to mixed signals and low conviction, with the potential to move into Disbelief if BTC stabilizes above $50,000.",
+          "reads_agree": "No",
+          "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+          "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event triggers a risk-off move.",
+          "predicted_phase_clamped_from": "Disbelief",
+          "direction_geometry_would_be": "DOWN",
+          "direction_kept_as_hold": true,
+          "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim.",
+          "confidence_pct": 70.6,
+          "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
         }
       },
       "legacy": {
@@ -200,89 +194,85 @@
       }
     },
     "advisory": true,
-    "provider": "gc_agent",
-    "answered_by": "flow_team",
-    "gc_sweep_id": "20261228T101925",
-    "gc_answered_at": "2026-12-28T03:14:26.900280-05:00"
+    "gc_sweep_id": "20261228T112037",
+    "gc_fallback": "answer older than 480m (486.6m old)",
+    "provider": "fallback_chain"
   },
   "reader_reads": {
     "analyst": {
       "phase": "Panic",
-      "confidence": 0.46,
+      "confidence": 0.85,
       "next_move": {
-        "predicted_phase": "Panic",
+        "predicted_phase": "Capitulation",
         "direction": "HOLD",
-        "conviction": "low",
-        "reasoning": "Score holds at 34 as heavy spot accumulation (-$534.6M 24h exchange outflows, +$811.8M 1d Crucix stablecoins, +$322.2M combined spot ETF inflows, 2/4 bottom invariants) offsets the flush to 47.9k (Coinbase $47,975 at 3:12 AM ET), $20.5M long liquidations, sell-side CVD (20), and downside-bid options skew (66).",
-        "confirmed_if": "Score stays in 31-37 with BTC holding 46.5k-49.5k while exchange_netflow stays below 25 and options_skew remains above 60.",
-        "invalidated_if": "Score breaks above 38 into Denial on BTC reclaiming 50k with cvd_btc_pct_30d above 50, or drops below 24 into Capitulation if BTC loses 45k and funding turns deeply negative."
+        "conviction": "medium",
+        "reasoning": "The market remains in a low-confidence, bear-market-rally skepticism phase, with mixed signals from liquidity and gold strength, but fear and greed remain low, suggesting the phase is likely to hold.",
+        "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+        "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event (e.g., Fed rate hike or CPI shock) triggers a risk-off move.",
+        "predicted_phase_clamped_from": "Disbelief",
+        "direction_geometry_would_be": "DOWN",
+        "direction_kept_as_hold": true,
+        "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim."
       }
     },
     "narrative": {
       "headline": "Awaiting headline",
-      "confidence": 0.58,
-      "next_move": {
-        "outlook": "Heavy spot outflows and fresh stablecoin liquidity should cushion Panic near 47.9k, but elevated futures basis and the split between Forecast (+1.2 7d) and J6 (-3.7 7d) keep the index pinned in Panic until leverage clears.",
-        "direction": "HOLD",
-        "predicted_phase": "Panic",
-        "conviction": "medium"
-      }
+      "confidence": 0.3,
+      "next_move": null
     },
     "review": {
-      "signal": "CAUTION",
-      "confidence": 0.51,
+      "signal": "HOLD",
+      "confidence": 0.82,
       "next_move": {
-        "predicted_phase": "Panic",
+        "predicted_phase": "Capitulation",
         "direction": "HOLD",
-        "conviction": "low",
-        "reasoning": "Both fresh reads agree on Panic / HOLD as massive -$534.6M 24h exchange outflows and +$811.8M 1d stablecoin liquidity directly offset the -3.31% flush to 47.96k, CVD 20, DXY 106.38, and the Macro 30d top-vs-bottom conflict.",
-        "reads_agree": "Yes: fresh 031045 Analyst (0.46, Panic / HOLD / low) and fresh 031045 Narrative (0.58, Panic / HOLD / medium) both call Panic and HOLD, differing only on conviction (low vs medium).",
-        "confirmed_if": "Score holds within 2 points of 34 over the next 12h as Fear and Greed stays under 18 and BTC bases between the 24h Kraken low ($47,647.30) and $49,200 while BTC/ETH perp funding finishes cooling.",
-        "invalidated_if": "Spot accumulation (-$534.6M outflows, +$811.8M stablecoin liquidity) drives a reclaim above $49,220 with CVD clearing 50 and score lifting to 36+, or macro pressure (DXY > 106.6, oil > 82) breaks $47,647.30 and drags score below 32.",
-        "confidence_pct": 70.5,
-        "confidence_basis": "2/2 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.4/1.0"
+        "conviction": "medium",
+        "reasoning": "The market is likely to hold in the Panic phase due to mixed signals and low conviction, with the potential to move into Disbelief if BTC stabilizes above $50,000.",
+        "reads_agree": "No",
+        "confirmed_if": "BTC price stabilizes above $50,000 with no major macro shocks and continued retail noise volume above 70/100.",
+        "invalidated_if": "BTC breaks below $45,000 with a sharp increase in fear/greed index and a major macro event triggers a risk-off move.",
+        "predicted_phase_clamped_from": "Disbelief",
+        "direction_geometry_would_be": "DOWN",
+        "direction_kept_as_hold": true,
+        "clamp_note": "the clamp moved the rung to Capitulation, whose midpoint implies DOWN - but the read said HOLD and that is its call. Geometry may refine a direction the read meant, never invent one it did not. Recorded as phase drift, not a MOVE claim.",
+        "confidence_pct": 70.6,
+        "confidence_basis": "1/1 independent reads back HOLD (final call excluded - it is the call, not a vote); conviction 0.6/1.0"
       }
     }
   },
   "_alias_note": "oracle and classifier are ALIASES of analyst, kept for back-compat since the oracle+classifier roles merged into one read. There are THREE voices: analyst, narrative, final call. Counting the top-level keys counts one read three times.",
   "voices": 3,
-  "timestamp": "2026-12-28T10:19:25.864106-05:00",
+  "timestamp": "2026-12-28T11:21:11.525419-05:00",
   "architecture": "3-read-sequential-v2.4",
   "relay_status": {
-    "sweep_id": "20261228T101925",
+    "sweep_id": "20261228T112037",
     "version": "fc45-1",
     "mode": "relay_non_blocking",
     "relay_version": "v5.56.0-relay",
     "roles": {
       "analyst": {
-        "status": "answered",
-        "receipt_status": "accepted",
-        "reason": "validated and consumed",
+        "status": "fallback",
+        "receipt_status": "stale",
+        "reason": "answer older than 480m (488.2m old)",
         "answer_file": "read_answer_20261228T031045__analyst.json",
-        "answered_by": "flow_team",
-        "answered_at": "2026-12-28T03:12:50.465876-05:00",
-        "answer_age_min": 426.6,
-        "fallback_used": false
+        "answer_age_min": 488.2,
+        "fallback_used": true
       },
       "narrative": {
-        "status": "answered",
-        "receipt_status": "accepted",
-        "reason": "validated and consumed",
+        "status": "fallback",
+        "receipt_status": "stale",
+        "reason": "answer older than 480m (488.3m old)",
         "answer_file": "read_answer_20261228T031045__narrative.json",
-        "answered_by": "flow_team",
-        "answered_at": "2026-12-28T03:12:42.431391-05:00",
-        "answer_age_min": 426.7,
-        "fallback_used": false
+        "answer_age_min": 488.3,
+        "fallback_used": true
       },
       "review": {
-        "status": "answered",
-        "receipt_status": "accepted",
-        "reason": "validated and consumed",
+        "status": "fallback",
+        "receipt_status": "stale",
+        "reason": "answer older than 480m (486.6m old)",
         "answer_file": "read_answer_20261228T031045__review.json",
-        "answered_by": "flow_team",
-        "answered_at": "2026-12-28T03:14:26.900280-05:00",
-        "answer_age_min": 425.0,
-        "fallback_used": false
+        "answer_age_min": 486.6,
+        "fallback_used": true
       }
     }
   }
