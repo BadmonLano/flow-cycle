@@ -31,7 +31,7 @@
     {"@type":"Organization","@id":"https://theflowcycle.com/#org","name":"Bentayga Empire LLC","url":"https://theflowcycle.com/","logo":"https://theflowcycle.com/assets/logo.png","sameAs":["https://x.com/BadmonLano","https://github.com/BadmonLano"]},
     {"@type":"WebSite","@id":"https://theflowcycle.com/#website","name":"Flow Cycle Index","url":"https://theflowcycle.com/","publisher":{"@id":"https://theflowcycle.com/#org"},"inLanguage":"en"},
     {"@type":"WebApplication","@id":"https://theflowcycle.com/#app","name":"Flow Cycle Index","url":"https://theflowcycle.com/","applicationCategory":"FinanceApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","description":"Live crypto market cycle dashboard tracking emotional phases, blow-off tops, and directional call accuracy for BTC, ETH, and SOL.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://theflowcycle.com/#org"}},
-    {"@type":"Dataset","@id":"https://theflowcycle.com/#dataset","name":"Flow Cycle Index market cycle data","description":"Cycle score, emotional phase, and graded directional calls for BTC, ETH and SOL, combining price, sentiment, derivatives, ETF flows, stablecoin supply and macro liquidity data, updated several times a day.","url":"https://theflowcycle.com/","creator":{"@id":"https://theflowcycle.com/#org"},"isAccessibleForFree":true,"keywords":["crypto market cycle","bitcoin","ethereum","solana","fear and greed","blow-off top"],"temporalCoverage":"2017/.."}
+    {"@type":"Dataset","@id":"https://theflowcycle.com/#dataset","name":"Flow Cycle Index market cycle data","description":"Cycle score, emotional phase, and graded directional calls for BTC, ETH and SOL, combining price, sentiment, derivatives, ETF flows, stablecoin supply and macro liquidity data, updated several times a day.","url":"https://theflowcycle.com/","creator":{"@id":"https://theflowcycle.com/#org"},"isAccessibleForFree":true,"keywords":["crypto market cycle","bitcoin","ethereum","solana","fear and greed","blow-off top"],"temporalCoverage":"2016-08/.."}
   ]}
   </script>
   <meta name="theme-color" content="#080b10" />
@@ -1556,7 +1556,7 @@
     <div class="card" id="nextTurnsCard">
       <div class="card-label">
         The Race
-        <span style="margin-left: auto; font-size: 0.85em; color: var(--muted); font-weight: normal; letter-spacing: 0.08em;">
+        <span id="raceCycleMeta" style="margin-left: auto; font-size: 0.85em; color: var(--muted); font-weight: normal; letter-spacing: 0.06em;">
           Forecast · Devil's Advocate · J6
         </span>
       </div>
@@ -3610,7 +3610,7 @@ function renderPiCycleData(d) {
       }
     } catch (_) {}
   }
-  const eraTxt = hasCal && d.cycle_era ? String(d.cycle_era) : 'Classic 2x scale';
+  const eraTxt = hasCal && d.cycle_era ? String(d.cycle_era).replace(/^Cycle\s+/i, 'Halving era ') : 'Classic 2x scale';
   const hits = d.backtest_hits != null ? d.backtest_hits : 4;
   const tot = d.backtest_total != null ? d.backtest_total : 6;
   const fp = d.backtest_false_clusters != null ? d.backtest_false_clusters : 0;
@@ -6235,7 +6235,7 @@ async function fetchCycles() {
 function _showCycleCard(c, what, date, level, ev) {
   const rec = c.record || {};
   _card({
-    title: `${c.id || 'Cycle'} ${what}`, color: what === 'reset' ? '#ff4d6a' : '#2dd4bf',
+    title: `Hit-rate period ${c.id || ''} ${what}`, color: what === 'reset' ? '#ff4d6a' : '#2dd4bf',
     rows: [
       ['Date', date ? _fmtDay(_localDay(date).getTime()) : ''],
       ['Composite level', level != null ? Math.round(level).toLocaleString() : ''],
@@ -6286,8 +6286,8 @@ function renderCycles() {
         label: { display: true, content: `${label} ${Math.round(y).toLocaleString()}`, position: 'start',
                  backgroundColor: 'rgba(13,18,25,0.85)', color: col, font: { size: 9, family: 'Space Mono' }, padding: 2 } };
     };
-    level('cy_lvl_base', cur.base, (cur.id || '') + ' base', '#2dd4bf');
-    level('cy_lvl_peak', cur.peak, (cur.id || '') + ' peak', '#f5c518');
+    level('cy_lvl_base', cur.base, 'Hit-rate period ' + (cur.id || '') + ' base', '#2dd4bf');
+    level('cy_lvl_peak', cur.peak, 'Hit-rate period ' + (cur.id || '') + ' peak', '#f5c518');
     level('cy_lvl_arm', cur.pump_needed_to_arm, 'arm', '#a855f7');
   }
   chart.update('none');
@@ -9019,28 +9019,30 @@ function updateNextTurnsPanel(events) {
   // bottom with the recent low's score and past date, and their future bottom row is hidden.
   // Otherwise each line shows only its future forecasted bottom, as before.
   const _rows = [];
-  const _stateDone = {};
   const _cbActive = _currentBottomActive();
+  const _recentWhos = [];
   for (const e of sorted) {
     const who = _whoOf(e);
     const isBottom = /BOTTOM|BTM/i.test(String(e.label || ''));
     if (isBottom && (who === 'FORECAST' || who === 'J6') && _cbActive) {
-      if (!_stateDone[who]) {
-        _stateDone[who] = true;
-        const _rb = _recentBottomRow(who === 'J6' ? 'J6' : 'Forecast', e.color);
-        if (_rb) _rows.push(_rb);
-        else _rows.push({ e });
-      }
+      if (!_recentWhos.includes(who)) _recentWhos.push(who);
       continue;  // the future bottom stays hidden while the current bottom is active
     }
     _rows.push({ e });
   }
   for (const who of ['FORECAST', 'J6']) {
-    if (_cbActive && !_stateDone[who] && sorted.some(e => _whoOf(e) === who)) {
-      const _rb = _recentBottomRow(who === 'J6' ? 'J6' : 'Forecast', '#00e5a0');
-      if (_rb) _rows.push(_rb);
+    if (_cbActive && !_recentWhos.includes(who) && sorted.some(e => _whoOf(e) === who)) {
+      _recentWhos.push(who);
     }
   }
+  if (_cbActive && _recentWhos.length > 0) {
+    const _mergedLbl = (_recentWhos.includes('FORECAST') && _recentWhos.includes('J6'))
+      ? 'Forecast & J6'
+      : (_recentWhos[0] === 'J6' ? 'J6' : 'Forecast');
+    const _rb = _recentBottomRow(_mergedLbl, '#00e5a0');
+    if (_rb) _rows.push(_rb);
+  }
+  const _daThesisTxt = (typeof window !== 'undefined' && window._daThesis) ? String(window._daThesis).trim() : '';
   if (!sorted.some(e => _whoOf(e) === 'DA')) {
     const _daSrc = (typeof daPoints !== 'undefined' && Array.isArray(daPoints) && daPoints.length)
       ? daPoints
@@ -9054,14 +9056,21 @@ function updateNextTurnsPanel(events) {
       const _rangeTxt = _loD === _hiD ? ('Stays near ' + _loD) : ('Stays ' + _loD + ' to ' + _hiD);
       _rows.push(
         '<div class="next-turn-row" style="display: flex; flex-wrap: wrap; align-items: center; padding: 8px 4px; border-bottom: 1px solid var(--border); font-size: 0.72em;">' +
-        '<div style="width: 6px; height: 6px; border-radius: 50%; background: var(--muted); margin-right: 10px; flex-shrink: 0;"></div>' +
-        '<div style="font-weight: 700; color: var(--muted); min-width: 150px; margin-right: 12px; white-space: nowrap;">Devil\'s Advocate \u00b7 No clear turn</div>' +
+        '<div style="width: 6px; height: 6px; border-radius: 50%; background: #a855f7; margin-right: 10px; flex-shrink: 0;"></div>' +
+        '<div style="font-weight: 700; color: #a855f7; min-width: 150px; margin-right: 12px; white-space: nowrap;">Devil\'s Advocate \u00b7 Range</div>' +
         '<div style="color: var(--text); margin-right: 12px; min-width: 70px; white-space: nowrap;">' + _rangeTxt + '</div>' +
-        '<div style="color: var(--muted); margin-right: 12px; flex: 1;">Flat inside 6-pt rule</div>' +
+        '<div style="color: var(--muted); margin-right: 12px; flex: 1;">' + _escapeHtml(_daThesisTxt || 'No major turn called') + '</div>' +
         '<div style="color: var(--muted); font-family: var(--font-mono);"></div>' +
         '</div>'
       );
     }
+  } else if (_daThesisTxt) {
+    _rows.push(
+      '<div class="next-turn-row" style="display: flex; flex-wrap: wrap; align-items: center; padding: 6px 4px 8px 20px; border-bottom: 1px solid var(--border); font-size: 0.72em; color: var(--muted);">' +
+      '<span style="color:#a855f7; font-weight:600; margin-right:6px;">DA thesis:</span>' +
+      '<span>' + _escapeHtml(_daThesisTxt) + '</span>' +
+      '</div>'
+    );
   }
   host.innerHTML = _rows.map(r => {
     if (typeof r === 'string') return r;
@@ -9274,13 +9283,8 @@ var _fcAmp = null, _lastTurnEvents = [];
 function _renderTurnSummary() {
   const el = document.getElementById('forecastConfidence');
   if (!el) return;
-  const fc = (_lastTurnEvents || []).filter(e => String(e.label || '').indexOf('Forecast') === 0)
-    .sort((a, b) => a.weeksOut - b.weeksOut)[0];
-  if (!fc) { el.textContent = ''; return; }
-  const kind = /BOTTOM/i.test(fc.label) ? 'bottom' : 'top';
-  const when = fc.weeksOut <= 0 ? 'this week' : (fc.weeksOut + (fc.weeksOut === 1 ? ' week' : ' weeks') + ' away');
-  el.innerHTML = '<span style="color:var(--muted);">The Forecast\'s next turn is a ' + kind + ' at Score ' + fc.score +
-    ' around ' + fc.date + ' (' + when + ').</span>';
+  el.textContent = '';
+  el.style.display = 'none';
 }
 
 // Uses chart.update('normal') so the radius transitions smoothly (Chart.js animates).
@@ -10874,6 +10878,7 @@ async function fetchForecastCurve() {
     setDS('fcBandLower', bandLo); setDS('fcBandUpper', bandHi);
     chart.update('none');
 
+    window._daThesis = data.da_thesis || (data.devils_advocate_meta && data.devils_advocate_meta.da_thesis) || window._daThesis || '';
     // Keep the Next-Turns / peak markers fed (they accept {x,y} arrays).
     try { renderNextPeakMarkers(fcData, daData, null); } catch(e) {}
     try { fetchPriceProjections(); } catch(e) {}
@@ -10927,36 +10932,68 @@ async function fetchRaceStandings() {
     const _names = { forecast: 'Forecast', j6: 'J6', devils: "Devil's Advocate", tie: 'Tie' };
 
     const unscored = false;
+    if (d.da_thesis && !window._daThesis) {
+      window._daThesis = String(d.da_thesis);
+    }
+    const _canonInfo = (typeof _cycleCountSince2016 === 'function' && typeof _cycleTurns !== 'undefined' && _cycleTurns)
+      ? _cycleCountSince2016(_cycleTurns) : null;
+    const _raceCid = d.cycle_id || (_canonInfo && _canonInfo.cycle) || null;
+    const _metaEl = document.getElementById('raceCycleMeta');
+    if (_metaEl) {
+      const _days = Number(d.days_tracked || 0);
+      const _cLabel = _raceCid != null ? ('Cycle ' + _raceCid) : 'Current cycle';
+      const _dLabel = _days > 0 ? (_days + ' graded ' + (_days === 1 ? 'day' : 'days')) : 'Day 0';
+      _metaEl.textContent = _cLabel + ' \u00b7 ' + _dLabel;
+    }
+
     const host = document.getElementById('raceStandings');
     if (host) {
-      host.innerHTML = ranked.map((l, i) => {
-        const residTxt = (l.resid == null)
-          ? '<span style="color:var(--muted);">Awaiting race data...</span>'
-          : 'Off by <span style="font-weight:700;">' + _pct(l.resid) + '</span>%';
-        const avgTxt = (_avg && _avg[l.dk] != null) ? ' <span style="color:var(--muted);font-size:0.88em;">(cycle avg ' + _pct(_avg[l.dk]) + '%)</span>' : '';
-        return [
-          '          <div style="display:flex; align-items:center; padding:6px 4px; font-size:0.74em;',
-          '               border-bottom:1px solid var(--border);">',
-          '            <div style="width:22px; flex-shrink:0;">' + (l.resid == null || !d.days_tracked ? '' : (medals[i] || '')) + '</div>',
-          '            <div style="width:9px; height:9px; border-radius:50%; background:' + l.color + ';',
-          '                 margin-right:9px; flex-shrink:0;"></div>',
-          '            <div style="font-weight:700; color:' + l.color + '; flex:1;">' + l.label + '</div>',
-          '            <div style="color:var(--text);">' + residTxt + avgTxt + '</div>',
-          '          </div>'].join('\n');
+      const _w = d.daily_wins || {};
+      const _days = Number(d.days_tracked || 0);
+      const _rowsHtml = ranked.map((l, i) => {
+        const medal = (l.resid == null || !_days) ? '' : (medals[i] || '');
+        const isLeader = _days > 0 && d.cycle_leader && d.cycle_leader === l.dk;
+        const leaderPill = isLeader
+          ? '<span style="display:inline-block;margin-left:7px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(245,197,24,0.14);color:#f5c518;border:1px solid rgba(245,197,24,0.35);vertical-align:middle;">Cycle leader</span>'
+          : '';
+        const todayTxt = (l.resid == null)
+          ? '<span style="color:var(--muted);">--</span>'
+          : '<span style="font-weight:700;">' + _pct(l.resid) + '%</span>';
+        const avgTxt = (_avg && _avg[l.dk] != null)
+          ? _pct(_avg[l.dk]) + '%'
+          : '<span style="color:var(--muted);">--</span>';
+        const winsTxt = _days > 0 ? String(_w[l.dk] || 0) : '<span style="color:var(--muted);">0</span>';
+        return '<tr style="border-bottom:1px solid var(--border);">' +
+          '<td style="padding:8px 6px 8px 2px;white-space:nowrap;">' +
+            (medal ? '<span style="display:inline-block;width:20px;">' + medal + '</span>' : '') +
+            '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + l.color + ';margin-right:8px;vertical-align:middle;"></span>' +
+            '<span style="font-weight:700;color:' + l.color + ';vertical-align:middle;">' + l.label + '</span>' +
+            leaderPill +
+          '</td>' +
+          '<td style="padding:8px 6px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;">' + todayTxt + '</td>' +
+          '<td style="padding:8px 6px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;">' + avgTxt + '</td>' +
+          '<td style="padding:8px 2px 8px 6px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;">' + winsTxt + '</td>' +
+        '</tr>';
       }).join('');
-      const _parts = [];
-      if (d.today_winner) _parts.push("Today's winner: " + (_names[d.today_winner] || d.today_winner));
-      if (d.days_tracked != null) _parts.push('Cycle ' + (d.cycle_id || 1) + ', day ' + d.days_tracked);
-      const _w = d.daily_wins;
-      if (_w) _parts.push("Daily wins: Forecast " + (_w.forecast || 0) + " · J6 " + (_w.j6 || 0) + " · Devil's Advocate " + (_w.devils || 0) + " · Ties " + (_w.ties || 0));
-      if (d.cycle_leader) _parts.push('Cycle leader: ' + (_names[d.cycle_leader] || d.cycle_leader));
+      let _foot = '';
+      const _footBits = [];
+      if (_days > 0 && Number(_w.ties || 0) > 0) _footBits.push('Ties: ' + Number(_w.ties));
       const _lcw = d.last_cycle_winner;
-      if (_lcw && _lcw.cycle_winner) _parts.push('Last cycle winner: ' + (_names[_lcw.cycle_winner] || _lcw.cycle_winner));
-      _parts.push('Cycle winner is called at the cycle peak, then the Race resets for the next cycle');
-      host.innerHTML += '<div style="font-size:0.64em; color:var(--muted); margin-top:7px; line-height:1.45;">' + _escapeHtml(_parts.join(' · ')) + '</div>';
-      if (d.race_note) {
-        host.innerHTML += '<div style="font-size:0.68em; color:var(--muted); margin-top:6px; line-height:1.45;">' + _escapeHtml(d.race_note) + '</div>';
+      if (_lcw && _lcw.cycle_winner) _footBits.push('Last cycle winner: ' + (_names[_lcw.cycle_winner] || _lcw.cycle_winner));
+      if (_footBits.length) {
+        _foot = '<div style="font-size:12px;color:var(--muted);margin-top:8px;">' + _escapeHtml(_footBits.join(' \u00b7 ')) + '</div>';
       }
+      host.innerHTML =
+        '<div style="overflow-x:auto;">' +
+        '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
+          '<thead><tr style="border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;">' +
+            '<th style="text-align:left;padding:4px 6px 6px 2px;font-weight:600;">Line</th>' +
+            '<th style="text-align:right;padding:4px 6px 6px;font-weight:600;white-space:nowrap;">Today</th>' +
+            '<th style="text-align:right;padding:4px 6px 6px;font-weight:600;white-space:nowrap;">Cycle avg</th>' +
+            '<th style="text-align:right;padding:4px 2px 6px 6px;font-weight:600;white-space:nowrap;">Daily wins</th>' +
+          '</tr></thead>' +
+          '<tbody>' + _rowsHtml + '</tbody>' +
+        '</table></div>' + _foot;
     }
 
     const readHost = document.getElementById('raceRead');
