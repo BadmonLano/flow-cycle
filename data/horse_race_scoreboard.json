@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T05:13:09.100826-05:00",
+  "updated_at": "2026-12-28T06:14:43.797305-05:00",
   "current_actual": 31,
   "forecast_today": 31.0,
   "devils_today": 31.0,
@@ -8,13 +8,13 @@
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
   "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 3.4,
+  "avg_j6_residual_recent": 3.2,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
   "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 41.3,
-  "j6_today": 30.3,
-  "j6_residual_now": 0.7,
+  "cumulative_j6_residual": 38.2,
+  "j6_today": 33.7,
+  "j6_residual_now": 2.7,
   "state": "convergence",
   "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
@@ -1180,10 +1180,10 @@
     },
     "2026-12-29": {
       "forecast": 31.17,
-      "j6": 29.79,
+      "j6": 33.17,
       "devils": 31.21,
       "from_date": "2026-12-28",
-      "saved_at": "2026-12-28T05:13:09.086826-05:00",
+      "saved_at": "2026-12-28T06:14:43.783318-05:00",
       "j6_factor_drivers": {
         "fear_greed": {
           "val": 13.0,
@@ -1209,11 +1209,17 @@
           "weight": 4.415,
           "contrib": 198.68
         },
+        "funding_reset_factor": {
+          "val": 94.4,
+          "signal": 44.4,
+          "weight": 3.5,
+          "contrib": 155.4
+        },
         "eth_btc_ratio": {
-          "val": 86.0,
-          "signal": 36.0,
+          "val": 87.0,
+          "signal": 37.0,
           "weight": 4.001,
-          "contrib": 144.04
+          "contrib": 148.04
         },
         "eth_etf_flows": {
           "val": 68.0,
@@ -1264,10 +1270,16 @@
           "contrib": 67.5
         },
         "eth_funding": {
-          "val": 10.2,
-          "signal": -39.8,
+          "val": 5.6,
+          "signal": -44.4,
           "weight": 1.5,
-          "contrib": -59.7
+          "contrib": -66.6
+        },
+        "btc_funding": {
+          "val": 8.3,
+          "signal": -41.7,
+          "weight": 1.5,
+          "contrib": -62.55
         },
         "global_m2": {
           "val": 72.0,
@@ -1281,23 +1293,17 @@
           "weight": 6.517,
           "contrib": 52.14
         },
-        "btc_funding": {
-          "val": 15.7,
-          "signal": -34.3,
-          "weight": 1.5,
-          "contrib": -51.45
+        "btc_futures_basis": {
+          "val": 67.0,
+          "signal": 17.0,
+          "weight": 3.0,
+          "contrib": 51.0
         },
         "retail_brokerage_strength": {
           "val": 75.0,
           "signal": 25.0,
           "weight": 2.0,
           "contrib": 50.0
-        },
-        "btc_futures_basis": {
-          "val": 66.0,
-          "signal": 16.0,
-          "weight": 3.0,
-          "contrib": 48.0
         },
         "btc_oi_total": {
           "val": 97.2,
@@ -1328,12 +1334,6 @@
           "signal": -22.9,
           "weight": 1.5,
           "contrib": -34.35
-        },
-        "copper_gold_ratio": {
-          "val": 38.0,
-          "signal": -12.0,
-          "weight": 2.0,
-          "contrib": -24.0
         }
       }
     }
