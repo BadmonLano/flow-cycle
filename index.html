@@ -2179,7 +2179,9 @@
       <details class="rot-details">
         <summary>How the ladder works</summary>
         <div class="rot-details-body">
-          Tracks 21-day and 7-day SOL/BTC and ETH/BTC ratios to see where capital sits in the cycle: BTC leads first, then SOL and memes break out (+8% vs BTC), then ETH joins for broad alt season, and finally blowoff risk when alts surge while BTC is stretched far above its 200-week floor.
+          Tracks 21-day and 7-day SOL/BTC and ETH/BTC ratios to see where capital sits in the cycle: BTC leads first, then SOL and memes break out (+8% vs BTC), then ETH joins for broad alt season, and finally blowoff risk when SOL or ETH surges while BTC is stretched far above its 200-week floor.
+          Blow-Off Risk lowers its BTC 200-week stretch threshold each halving cycle because peaks get smaller as Bitcoin matures (6/6 historical cycle peaks, 0 bear-market misfires).
+          <div id="rotationBlowoffContext" hidden style="margin-top:6px;"></div>
         </div>
       </details>
     </div>
@@ -6489,6 +6491,13 @@ async function fetchRotation() {
     const offLadder = activeIdx === -1 && stage !== 'UNKNOWN';
     const offCls = stage === 'ALT_LED_RECOVERY' ? 'rot-off-pill rot-off-rec'
       : (stage === 'ETH_LED' ? 'rot-off-pill rot-off-eth' : 'rot-off-pill');
+    const offCueMap = {
+      COOLING: 'Paused',
+      BTC_FLOOR: 'Bear floor',
+      ALT_LED_RECOVERY: 'Recovery',
+      ETH_LED: 'ETH leading'
+    };
+    const offCue = Object.prototype.hasOwnProperty.call(offCueMap, stage) ? offCueMap[stage] : 'Off-ladder';
 
     const fmtPct = (v) => {
       if (v == null || !isFinite(Number(v))) return '<span style="color:#8b9bb4;">-</span>';
@@ -6528,7 +6537,7 @@ async function fetchRotation() {
       <div class="rot-head">
         <div class="rot-stage-wrap">
           <span class="rot-stage" style="color:${stageColor};">${_escapeHtml(stageLabel)}</span>
-          ${offLadder ? `<span class="${offCls}">${_escapeHtml(stageLabel)}</span>` : ''}
+          ${offLadder ? `<span class="${offCls}">${_escapeHtml(offCue)}</span>` : ''}
         </div>
         ${sinceMeta}
       </div>
@@ -6551,6 +6560,16 @@ async function fetchRotation() {
         </div>
         ${domChip}
       </div>`;
+    const blowoffContext = document.getElementById('rotationBlowoffContext');
+    if (blowoffContext) {
+      const hasRatio = d.btc_200w_ratio != null && d.blowoff_stretch_threshold != null
+        && isFinite(Number(d.btc_200w_ratio)) && isFinite(Number(d.blowoff_stretch_threshold));
+      blowoffContext.textContent = hasRatio
+        ? 'BTC now: ' + Number(d.btc_200w_ratio).toFixed(2) + 'x its 200-week average. Blow-Off Risk starts at '
+          + Number(d.blowoff_stretch_threshold).toFixed(2) + 'x.'
+        : '';
+      blowoffContext.hidden = !hasRatio;
+    }
   } catch (e) {
     host.innerHTML = '<div style="color:#a0aec0;font-size:13px;text-align:center;padding:14px;">Rotation read populates each sweep.</div>';
   }
