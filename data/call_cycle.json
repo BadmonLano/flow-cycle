@@ -1,5 +1,5 @@
 {
-  "boot_iso": "2026-12-29T14:46:56.522771-05:00",
+  "boot_iso": "2026-12-29T15:39:41.977466-05:00",
   "cycle_start_iso": null,
   "next_boundary_iso": null,
   "live_call": null,
@@ -41744,15 +41744,15 @@
     {
       "direction": "up_micro",
       "grade": "miss",
-      "net_pct": -0.47,
-      "net_note": null,
+      "net_pct": -0.22,
+      "net_note": "Regraded from Coinbase Exchange 15m candles (2026-12-26T03:30Z..15:30Z): cap-weighted -0.22% (BTC -0.24%, ETH -0.03%, SOL -0.93%; BTC intra-bar high +0.17%, low -1.65%). Prior sweep close was 397.3m early due to Dec 26 outage.",
       "structure": {
         "tag": "together",
-        "btc_move_pct": 0.36,
-        "eth_move_pct": 0.43,
-        "sol_move_pct": 0.1,
-        "alt_avg_move_pct": 0.27,
-        "divergence_pct": -0.09,
+        "btc_move_pct": -0.24,
+        "eth_move_pct": -0.03,
+        "sol_move_pct": -0.93,
+        "alt_avg_move_pct": -0.48,
+        "divergence_pct": -0.24,
         "is_fracture": false
       },
       "window": {
@@ -42201,15 +42201,18 @@
         }
       },
       "path": {
-        "open": 40051.8388,
-        "low": 39948.533,
-        "high": 40227.311,
-        "close": 40192.3179,
-        "points": 11,
-        "high_at": "2026-12-26T02:57:13.425902-05:00",
-        "low_at": "2026-12-25T23:26:21.378870-05:00",
-        "high_at_hour": 4.36,
-        "low_at_hour": 0.84
+        "open": 100.0,
+        "low": 98.7576,
+        "high": 100.0,
+        "close": 99.7753,
+        "points": 49,
+        "high_at": "2026-12-25T22:30:00-05:00",
+        "low_at": "2026-12-26T04:45:00-05:00",
+        "high_at_hour": 0.0,
+        "low_at_hour": 6.16,
+        "source": "coinbase_15m_candles",
+        "btc_intrabar_high_pct": 0.17,
+        "btc_intrabar_low_pct": -1.65
       },
       "mid_bank": null,
       "grade_if_banked": null,
@@ -42226,16 +42229,16 @@
       "j6_projected_move_daily_pct": 0.0,
       "j6_projected_move_window_pct": 0.0,
       "projection_error": 0.363,
-      "path_verdict": "worked_and_held",
-      "path_high_pct": 0.438,
-      "path_low_pct": -0.258,
-      "path_favoured_pct": 0.438,
-      "path_gave_back_pct": 0.087,
+      "path_verdict": "never_worked",
+      "path_high_pct": 0.0,
+      "path_low_pct": -1.242,
+      "path_favoured_pct": 0.0,
+      "path_gave_back_pct": 0.225,
       "soft_partial": false,
-      "peak_at": "2026-12-26T02:57:13.425902-05:00",
-      "peak_at_hour": 4.36,
-      "path_points": 11,
-      "peak_signed_pct": 0.438,
+      "peak_at": "2026-12-25T22:30:00-05:00",
+      "peak_at_hour": 0.0,
+      "path_points": 49,
+      "peak_signed_pct": 0.0,
       "open_assets": {
         "btc": 49401.0,
         "eth": 1570.6,
@@ -42246,7 +42249,45 @@
         "ts": "2026-12-25T22:35:11.273398-05:00",
         "basis": "cap_weighted"
       },
-      "regraded_at": "2026-12-28T23:10:34.128931-05:00"
+      "regraded_at": "2026-12-29T15:40:14.525795-05:00",
+      "regrade_prev": {
+        "net_pct": -0.47,
+        "grade": "miss",
+        "structure": {
+          "tag": "together",
+          "btc_move_pct": 0.36,
+          "eth_move_pct": 0.43,
+          "sol_move_pct": 0.1,
+          "alt_avg_move_pct": 0.27,
+          "divergence_pct": -0.09,
+          "is_fracture": false
+        },
+        "path": {
+          "open": 40051.8388,
+          "low": 39948.533,
+          "high": 40227.311,
+          "close": 40192.3179,
+          "points": 11,
+          "high_at": "2026-12-26T02:57:13.425902-05:00",
+          "low_at": "2026-12-25T23:26:21.378870-05:00",
+          "high_at_hour": 4.36,
+          "low_at_hour": 0.84
+        },
+        "path_verdict": "worked_and_held",
+        "path_high_pct": 0.438,
+        "path_low_pct": -0.258,
+        "path_favoured_pct": 0.438,
+        "path_gave_back_pct": 0.087,
+        "peak_signed_pct": 0.438,
+        "regraded_at": "2026-12-28T23:10:34.128931-05:00",
+        "reason": "Old regrade closed 397.3 min early during Dec 26 outage (03:58-19:05 ET) and anchored path.open on a late dip sweep."
+      },
+      "miss_class": "read_wrong_at_stamp",
+      "culprits": [
+        "called up_micro, tape went the other way (close -0.22%): BTC -0.24%, ETH -0.03%, SOL -0.93% (Coinbase 15m)"
+      ],
+      "path_note": "path: open 100.0 -> high 100.0 (+0.00%) / low 98.7576 (-1.24%) -> close 99.7753 (-0.22%). never favoured the call on 15m closes (BTC intra-bar high +0.17%, low -1.65%)",
+      "regrade_source": "coinbase_15m_candles"
     },
     {
       "direction": "flat",
@@ -42991,7 +43032,7 @@
       "flat_round_trip": true,
       "miss_class": "unclassified",
       "culprits": [
-        "called flat, tape went the other way (close +0.59%): BTC dom -0.7 (55.1 -> 54.4), VIX +0.9 (14.8 -> 15.7)"
+        "called flat, tape went the other way (close +0.19%): BTC dom -0.7 (55.1 -> 54.4), VIX +0.9 (14.8 -> 15.7)"
       ],
       "path_note": "path: open 39584.5964 \u2192 high 39756.9883 (+0.44%) / low 39220.1892 (-0.92%) \u2192 close 39756.9883. never meaningfully favoured the call",
       "changed_mid_window": [
@@ -43014,7 +43055,10 @@
         "ts": "2026-12-28T01:07:08.447834-05:00",
         "basis": "cap_weighted"
       },
-      "regraded_at": "2026-12-28T23:10:34.128931-05:00"
+      "regraded_at": "2026-12-28T23:10:34.128931-05:00",
+      "regrade_prev_culprits": [
+        "called flat, tape went the other way (close +0.59%): BTC dom -0.7 (55.1 -> 54.4), VIX +0.9 (14.8 -> 15.7)"
+      ]
     },
     {
       "direction": "flat",
@@ -46001,7 +46045,7 @@
   "call_state": {
     "state": "AWAITING",
     "since": "2026-12-29T08:33:14.485162-05:00",
-    "sweeps_in_state": 10,
+    "sweeps_in_state": 11,
     "_meaning": "empty book, no clock"
   },
   "bakeoff": {
