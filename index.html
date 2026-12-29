@@ -1763,6 +1763,7 @@
         <div style="background:rgba(79,158,255,0.06); border-left:2px solid #4f9eff; padding:10px;">
           <div style="font-size:0.55em; color:#4f9eff; letter-spacing:0.1em; text-transform:uppercase;">Graded Calls</div>
           <div id="trGradedDays" class="tr-val" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#4f9eff;">--</div>
+          <div id="trSidelined" style="font-size:0.6em; color:var(--muted); margin-top:2px;"></div>
         </div>
         <div style="background:rgba(245,197,24,0.06); border-left:2px solid #f5c518; padding:10px;">
           <div style="font-size:0.55em; color:#f5c518; letter-spacing:0.1em; text-transform:uppercase;">Streak</div>
@@ -8078,6 +8079,12 @@ async function fetchTrackRecord() {
       }
     }
     if (daysEl) daysEl.textContent = String(n);
+    const sideEl = document.getElementById('trSidelined');
+    const nSide = d.sidelined || 0;
+    if (sideEl) sideEl.textContent = nSide + ' sat out';
+    if (badgeEl && nSide > 0 && n >= 5 && d.hit_rate_pct !== null && d.hit_rate_pct !== undefined) {
+      badgeEl.textContent = d.hit_rate_pct + '% hit · ' + nSide + ' sat out';
+    }
     if (streakEl) streakEl.textContent = (d.current_streak || 0) > 0 ? (d.current_streak + ' ✓') : '-';
     const capEl = document.getElementById('trCaptured');
     if (capEl) {
@@ -8091,10 +8098,10 @@ async function fetchTrackRecord() {
     const recEl = document.getElementById('trackRecordRecent');
     const recent = d.recent || [];
     if (recEl) {
-      const gradeIcon = { hit: '✓', miss: '✗', partial: '≈' };
-      const gradeColor = { hit: '#00e5a0', miss: '#ff4d6a', partial: '#f5c518' };
+      const gradeIcon = { hit: '✓', miss: '✗', partial: '≈', n_a_sidelined: '-' };
+      const gradeColor = { hit: '#00e5a0', miss: '#ff4d6a', partial: '#f5c518', n_a_sidelined: '#8794a7' };
       const dirWord = v => {
-        const m = { up:'Up', down:'Down', flat:'Flat', up_micro:'Up (micro)', down_micro:'Down (micro)',
+        const m = { up:'Up', down:'Down', flat:'Flat', out:'Sidelined', up_micro:'Up (micro)', down_micro:'Down (micro)',
                     long:'Up', short:'Down' };
         return m[v] || v || '-';
       };
