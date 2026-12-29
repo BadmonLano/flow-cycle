@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29T13:52:34.383810-05:00",
+  "updated_at": "2026-12-29T14:43:19.595637-05:00",
   "current_actual": 37,
   "forecast_today": 37.0,
   "devils_today": 37.0,
@@ -8,13 +8,13 @@
   "lookback_sweeps": 12,
   "avg_forecast_residual_recent": 0.0,
   "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 2.3,
+  "avg_j6_residual_recent": 2.7,
   "j6_history_entries": 12,
   "cumulative_forecast_residual": 0.0,
   "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 27.3,
-  "j6_today": 34.2,
-  "j6_residual_now": 2.8,
+  "cumulative_j6_residual": 32.5,
+  "j6_today": 31.8,
+  "j6_residual_now": 5.2,
   "state": "convergence",
   "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
@@ -1340,11 +1340,11 @@
     },
     "2026-12-30": {
       "forecast": 37.14,
-      "j6": 33.87,
+      "j6": 31.47,
       "devils": 37.11,
       "contrarian_analog": 37.23,
       "from_date": "2026-12-29",
-      "saved_at": "2026-12-29T13:52:34.371771-05:00",
+      "saved_at": "2026-12-29T14:43:19.583636-05:00",
       "j6_factor_drivers": {
         "fear_greed": {
           "val": 12.0,
@@ -1377,16 +1377,22 @@
           "contrib": 171.0
         },
         "eth_btc_ratio": {
-          "val": 90.0,
-          "signal": 40.0,
+          "val": 89.0,
+          "signal": 39.0,
           "weight": 3.654,
-          "contrib": 146.16
+          "contrib": 142.51
         },
         "vix": {
-          "val": 67.0,
-          "signal": 17.0,
+          "val": 68.0,
+          "signal": 18.0,
           "weight": 7.0,
-          "contrib": 119.0
+          "contrib": 126.0
+        },
+        "mstr_btc_ratio": {
+          "val": 36.0,
+          "signal": -14.0,
+          "weight": 6.517,
+          "contrib": -91.24
         },
         "mayer_multiple": {
           "val": 39.0,
@@ -1394,17 +1400,23 @@
           "weight": 7.398,
           "contrib": -81.38
         },
-        "mstr_btc_ratio": {
-          "val": 38.0,
-          "signal": -12.0,
-          "weight": 6.517,
-          "contrib": -78.2
-        },
         "ma_200w_factor": {
           "val": 95.0,
           "signal": 45.0,
           "weight": 1.5,
           "contrib": 67.5
+        },
+        "realized_vol_7d": {
+          "val": 71.8,
+          "signal": 21.8,
+          "weight": 3.077,
+          "contrib": 67.08
+        },
+        "gold_chg": {
+          "val": 11.8,
+          "signal": -38.2,
+          "weight": 1.713,
+          "contrib": -65.44
         },
         "btc_funding": {
           "val": 93.6,
@@ -1418,18 +1430,6 @@
           "weight": 1.5,
           "contrib": 63.3
         },
-        "gold_chg": {
-          "val": 15.5,
-          "signal": -34.5,
-          "weight": 1.713,
-          "contrib": -59.1
-        },
-        "realized_vol_7d": {
-          "val": 68.2,
-          "signal": 18.2,
-          "weight": 3.077,
-          "contrib": 56.0
-        },
         "global_m2": {
           "val": 72.0,
           "signal": 22.0,
@@ -1441,6 +1441,12 @@
           "signal": 18.0,
           "weight": 3.0,
           "contrib": 54.0
+        },
+        "btc_chg": {
+          "val": 21.8,
+          "signal": -28.2,
+          "weight": 1.854,
+          "contrib": -52.28
         },
         "russell": {
           "val": 17.5,
@@ -1459,12 +1465,6 @@
           "signal": 8.0,
           "weight": 5.5,
           "contrib": 44.0
-        },
-        "btc_chg": {
-          "val": 26.9,
-          "signal": -23.1,
-          "weight": 1.854,
-          "contrib": -42.83
         },
         "realized_price_factor": {
           "val": 81.8,
@@ -1485,10 +1485,10 @@
           "contrib": -35.0
         },
         "eth_funding": {
-          "val": 66.4,
-          "signal": 16.4,
+          "val": 68.2,
+          "signal": 18.2,
           "weight": 1.5,
-          "contrib": 24.6
+          "contrib": 27.3
         },
         "natgas": {
           "val": 5.4,
