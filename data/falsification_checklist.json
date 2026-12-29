@@ -1,27 +1,27 @@
 {
-  "updated_at": "2026-12-28T17:58:27.063667-05:00",
+  "updated_at": "2026-12-28T19:12:39.415677-05:00",
   "current_verdict": "CAUTION",
   "current_phase": "Panic",
   "current_signal": "CAUTION",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The S&P 500 index rises by 5% or more within the next 14 days",
-      "what_it_would_mean": "A significant upward move in a major index would contradict the 'Panic' phase and 'CAUTION' signal, suggesting bullish momentum rather than a potential blowoff."
+      "condition": "The S&P 500 Index closes above 5,200 on at least 3 consecutive trading days within the next 14 days",
+      "what_it_would_mean": "This would indicate strong bullish momentum, contradicting the current CAUTION verdict and suggesting a potential blowoff top rather than a bottom."
     },
     {
       "id": 2,
-      "condition": "The VIX Volatility Index drops below 20 within the next 14 days",
-      "what_it_would_mean": "A sharp decline in the VIX would indicate reduced market fear and volatility, which would invalidate the current 'Panic' phase and 'CAUTION' signal."
+      "condition": "The VIX Volatility Index drops below 18 for 5 consecutive trading days within the next 14 days",
+      "what_it_would_mean": "A significant and sustained drop in volatility would signal market complacency, invalidating the current panic phase and suggesting a potential reversal in sentiment."
     },
     {
       "id": 3,
-      "condition": "The Bitcoin price increases by 20% or more within the next 14 days",
-      "what_it_would_mean": "A strong rally in Bitcoin, a key asset in macro markets, would suggest a shift in sentiment away from panic, directly contradicting the current macro engine's verdict."
+      "condition": "The 200-day moving average of the Nasdaq Composite rises above the 50-day moving average within the next 14 days",
+      "what_it_would_mean": "This would indicate a shift from bearish to bullish trend momentum, directly contradicting the current bottom pattern and panic phase."
     }
   ],
-  "confirmed_if_prose": "Score holds within 2 points of 36 over the next 12h as Fear and Greed stays under 18 and BTC chops between $47,647.30 and $49,760 while +0.0074% BTC funding cools ahead of Dec 30 FOMC Minutes.",
-  "invalidated_if_prose": "Spot demand reclaims $49,888.00 (24h Kraken high) with CVD clearing 50, USDT/USDC 1d flows turning positive, and score lifting to 38+, or +0.0074% funding and VIX > 16 trigger a flush under $47,647.30 dragging score to 33 or lower.",
+  "confirmed_if_prose": "Score stays within 2 points of 34 over the next 12h with BTC inside $47,647.30 to $50,000 and Fear and Greed under 18 into Dec 30 FOMC Minutes.",
+  "invalidated_if_prose": "BTC reclaims $50,000 with CVD above 50, USDT and USDC 1d turning positive, and score 37+, or loses $47,647.30 with exchange netflow flipping to inflow and score 31 or lower.",
   "confirmed_if_triggers": [
     {
       "metric": "fear_greed",
@@ -31,34 +31,29 @@
   ],
   "invalidated_if_triggers": [
     {
-      "metric": "cycle_score",
+      "metric": "btc_price",
       "op": ">=",
-      "threshold": 38.0
-    },
-    {
-      "metric": "cycle_score",
-      "op": "<=",
-      "threshold": 33.0
+      "threshold": 50000.0
     }
   ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-28T17:58:27.062622-05:00",
+    "evaluated_at": "2026-12-28T19:12:39.413577-05:00",
     "status": "confirmed",
     "confirmed_hits": [
       {
         "metric": "fear_greed",
         "op": "<=",
         "threshold": 18.0,
-        "current": 13,
+        "current": 12,
         "status": "hit"
       }
     ],
     "invalidated_hits": [],
     "pending_count": 2,
     "metrics_snapshot": {
-      "btc_price": 48657,
-      "cycle_score": 35,
-      "fear_greed": 13
+      "btc_price": 48927,
+      "cycle_score": 34,
+      "fear_greed": 12
     }
   },
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."
