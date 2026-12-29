@@ -1,16 +1,16 @@
 {
-  "_updated": "2026-12-29T16:39:41.504137",
+  "_updated": "2026-12-29T16:53:06.445116",
   "anchor_date": "2026-12-29",
-  "current_btc_price": 47983,
+  "current_btc_price": 47992,
   "signatures": {
     "parabolic": {
       "score": 0.0,
       "status": "flat_or_down",
       "metrics": {
-        "gain_7d": 1.99,
-        "gain_30d": -20.05,
-        "gain_60d": -37.75,
-        "gain_90d": -42.62,
+        "gain_7d": 2.01,
+        "gain_30d": -20.03,
+        "gain_60d": -37.74,
+        "gain_90d": -42.61,
         "acceleration": 0
       }
     },
@@ -37,14 +37,14 @@
         "fg_max_30d": 19,
         "fg_days_above_75": 0,
         "fg_days_above_85": 0,
-        "btc_funding": 0.0092,
-        "funding_score": 18.4,
+        "btc_funding": 0.0091,
+        "funding_score": 18.2,
         "legs_used": [
           "fear_greed",
           "funding"
         ],
         "_funding_missing_note": null,
-        "funding_raw": 0.0092,
+        "funding_raw": 0.0091,
         "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
         "funding_unit_ok": true,
         "funding_unit_note": null
@@ -73,27 +73,27 @@
       }
     },
     "breadth": {
-      "score": 47.6,
+      "score": 47.9,
       "status": "mixed_leadership",
       "partial": false,
       "label": null,
       "metrics": {
-        "eth_btc_score": 88.1,
-        "sol_btc_score": 10.6,
+        "eth_btc_score": 88.3,
+        "sol_btc_score": 11.2,
         "btc_dom_score": 34.6,
         "btc_dom_available": true,
         "btc_dom_source": "live",
         "btc_dom_age_days": 0,
         "btc_dom_value": 54.23,
-        "score_before_partial_cap": 47.6,
+        "score_before_partial_cap": 47.9,
         "legs_used": [
           "eth_btc",
           "sol_btc",
           "btc_dom"
         ],
         "_dom_note": null,
-        "eth_btc_chg_30d": 14.56,
-        "sol_btc_chg_30d": 1.06
+        "eth_btc_chg_30d": 14.62,
+        "sol_btc_chg_30d": 1.12
       }
     },
     "shape": {
@@ -112,6 +112,9 @@
     "alert": "quiet",
     "strict_fire": false,
     "signatures_above_70": 0,
+    "role": "background_heat_only",
+    "deprecated_as_alarm": true,
+    "deprecated_note": "Demoted to background heat score on 2026-12-29 (missed 2017 and 2021 tops in PIT backtest). Primary alarm is blowoff_tracker.alarm (per-cycle BLOWOFF_RISK) with cycle_tops confirmation.",
     "strict_conditions": {
       "required_above_70": 4,
       "current_above_70": 0,
@@ -133,7 +136,7 @@
     "2021_nov"
   ],
   "shape_regression_check": {
-    "_checked_at": "2026-12-29T16:39:41.501138",
+    "_checked_at": "2026-12-29T16:53:06.441111",
     "checks": [
       {
         "name": "bottom_shape_not_scored_as_top",
@@ -163,7 +166,7 @@
   "cycle_tops": {
     "version": "ct1-structure-baseline",
     "as_of": "2026-12-29",
-    "btc": 47983.0,
+    "btc": 47992.0,
     "tier": "MACRO",
     "tier_meaning": {
       "ARM": "warning - big leg near its high; heat, not a timing call",
@@ -216,8 +219,8 @@
       "last_confirmed_top_date": "2026-09-21",
       "ath": 124752.53,
       "pct_of_ath": 38.5,
-      "ma50": 54461.68,
-      "ma140": 70114.72,
+      "ma50": 54461.86,
+      "ma140": 70114.78,
       "last_close_interpolated": false
     },
     "context_heat": {
@@ -336,38 +339,38 @@
   "cycle_peak_confirm": {
     "version": "cpc1",
     "as_of": "2026-12-29",
-    "btc": 47983.0,
+    "btc": 47992.0,
     "status": "quiet",
     "heat_count": 0,
     "heat_total": 6,
     "heat_available": 6,
     "checks": {
       "near_90d_high": {
-        "value": 0.5545,
+        "value": 0.5546,
         "need": 0.97,
         "pass": false,
         "available": true
       },
       "rsi14": {
-        "value": 61.3901,
+        "value": 61.4324,
         "need": 65.0,
         "pass": false,
         "available": true
       },
       "ma50_ratio": {
-        "value": 0.881,
+        "value": 0.8812,
         "need": 1.12,
         "pass": false,
         "available": true
       },
       "ret30": {
-        "value": -20.0457,
+        "value": -20.0307,
         "need": 10.0,
         "pass": false,
         "available": true
       },
       "leg_gain": {
-        "value": -0.1841,
+        "value": -0.184,
         "need": 0.25,
         "pass": false,
         "available": true
@@ -719,6 +722,29 @@
     "in_sample_recall": "15/15",
     "loo_recall": "13/15",
     "_note": "price-only cycle peak confirm, beside the composite and strict gate (both unchanged). Confirms after the peak, on a 10% pullback from the post-arm high."
+  },
+  "alarm": {
+    "source": "per_cycle_blowoff_risk",
+    "model": "per_cycle_diminishing_200w_stretch",
+    "state": "quiet",
+    "fired": false,
+    "stage": "BTC_LED",
+    "btc_200w_ratio": 0.697,
+    "threshold": 1.71,
+    "cycle_era": 4.67,
+    "btc_extended": false,
+    "btc_at_floor": true,
+    "backtest_hits": "6/6",
+    "confirmation_source": "cycle_tops",
+    "cycle_tops_tier": "MACRO",
+    "cycle_tops_arm_active": false,
+    "cycle_tops_confirm_active": false,
+    "cycle_tops_macro_active": true,
+    "cycle_tops_macro_top_date": "2025-10-06",
+    "cycle_tops_macro_days_since_top": 449,
+    "background_heat_composite": 10.8,
+    "background_heat_tier": "quiet",
+    "rotation_updated": "2026-12-29T16:53:04.959753-05:00"
   },
   "trend": {
     "composite_7_sweeps_ago": 13.8,

@@ -2003,7 +2003,7 @@
         </div>
         <div class="strict-status" id="strictStatus">
           <div class="strict-dot" id="strictDot"></div>
-          <div class="strict-text" id="strictText">STRICT: --</div>
+          <div class="strict-text" id="strictText">TOPS: --</div>
         </div>
       </div>
 
@@ -2059,12 +2059,12 @@
         <div id="blowoffPeakDetailsBody" style="margin-top:4px;line-height:1.5;"></div>
       </details>
       <div class="blowoff-footnote" id="blowoffFootnote">
-        Composite tracks how many top signals line up. Peak confirm waits for a pullback after a heated high.
+        Primary alarm tracks BTC vs its 200-week average. Cycle tops confirms rollovers. The 6 tiles below are background heat.
       </div>
       <details class="how-details">
         <summary>How the Blow-Off Detector works</summary>
         <div class="how-details-body">
-          Combines six warning signs, such as rapid price gains, retail mania and broad altcoin strength, into one top-risk score. Peak confirmation waits for a 10% drop after a heated high. The summary strip places this reading beside the cycle index, expected bottom, lock status and money rotation.
+          Primary alarm watches BTC stretch above its 200-week average alongside altcoin rotation (hit 6/6 past cycle peaks). Cycle tops confirms when price rolls over 10% below the 50-day average. The 6 tiles track background heat only.
         </div>
       </details>
     </div>
@@ -6161,55 +6161,83 @@ async function fetchBlowoffDetector() {
 function renderBlowoffDetector(data) {
   const sigs = data.signatures || {};
   const comp = data.composite || {};
+  const alarm = data.alarm || {};
+  const ct = data.cycle_tops || {};
+  const ctMacro = ct.macro || {};
 
-  // Composite score + label
+  // Primary alarm: per-cycle BLOWOFF_RISK (BTC 200w stretch vs halving-era threshold)
   const compScore = comp.composite != null ? Number(comp.composite) : 0;
+  const hasRatio = alarm.btc_200w_ratio != null && alarm.threshold != null
+    && isFinite(Number(alarm.btc_200w_ratio)) && isFinite(Number(alarm.threshold)) && Number(alarm.threshold) > 0;
+  const ratio = hasRatio ? Number(alarm.btc_200w_ratio) : null;
+  const thresh = hasRatio ? Number(alarm.threshold) : null;
+  const alarmFired = alarm.fired === true || String(alarm.state || '').toUpperCase() === 'BLOWOFF_RISK';
+  const ctTier = String(alarm.cycle_tops_tier || ct.tier || '').toUpperCase();
+  const macroDays = alarm.cycle_tops_macro_days_since_top != null ? alarm.cycle_tops_macro_days_since_top : ctMacro.days_since_top;
+
   const compScoreEl = document.getElementById('compositeScore');
-  compScoreEl.textContent = Math.round(compScore);
-  // Color the big number by severity
-  if (compScore >= 80)       compScoreEl.style.color = 'var(--red)';
-  else if (compScore >= 65)  compScoreEl.style.color = 'var(--yellow)';
-  else if (compScore >= 40)  compScoreEl.style.color = 'var(--blue)';
-  else                       compScoreEl.style.color = 'var(--text)';
-
-  // Alert badge
-  const alertEl = document.getElementById('blowoffAlert');
-  const alertKey = (comp.alert || 'quiet').toLowerCase();
-  alertEl.textContent = (comp.alert || 'QUIET').replace(/_/g, ' ');
-  alertEl.className = 'blowoff-alert ' + alertKey;
-
-  // Composite label (context-dependent)
-  const labelMap = {
-    'blow_off_imminent': { label: 'BLOW-OFF IMMINENT', sub: 'All systems go. Take profits.' },
-    'blow_off_forming':  { label: 'Blow-Off Forming',  sub: 'Multiple signatures aligning.' },
-    'building':          { label: 'Building',          sub: 'Conditions developing.' },
-    'watch':             { label: 'Watch',             sub: 'Early signs present.' },
-    'early_stage':       { label: 'Early Stage',       sub: 'A few signals firing.' },
-    'quiet':             { label: 'Quiet',             sub: 'No blow-off setup right now.' },
-  };
-  const info = labelMap[alertKey] || { label: comp.alert || '--', sub: '&nbsp;' };
-  document.getElementById('compositeLabel').textContent = info.label;
-  document.getElementById('compositeSub').innerHTML = info.sub;
-
-  // Strict detector dot
-  const strict = comp.strict_fire === true;
-  const dot = document.getElementById('strictDot');
-  const strictText = document.getElementById('strictText');
-  dot.classList.toggle('fired', strict);
-  if (strict) {
-    strictText.textContent = 'STRICT FIRED';
-    strictText.style.color = 'var(--red)';
+  if (hasRatio) {
+    compScoreEl.textContent = ratio.toFixed(2) + 'x';
+    const pctToThresh = ratio / thresh;
+    if (alarmFired || pctToThresh >= 1.0)      compScoreEl.style.color = 'var(--red)';
+    else if (pctToThresh >= 0.85)              compScoreEl.style.color = 'var(--yellow)';
+    else if (pctToThresh >= 0.65)              compScoreEl.style.color = 'var(--blue)';
+    else                                       compScoreEl.style.color = 'var(--text)';
   } else {
-    const aboveT = comp.signatures_above_70 != null ? comp.signatures_above_70 : 0;
-    strictText.textContent = `${aboveT}/6 above 70`;
-    strictText.style.color = aboveT >= 3 ? 'var(--yellow)' : 'var(--muted)';
+    compScoreEl.textContent = Math.round(compScore);
+    compScoreEl.style.color = 'var(--text)';
   }
 
-  // Meter
-  document.getElementById('compositeMeter').style.width = Math.min(100, compScore) + '%';
-  document.getElementById('compositeMeter').style.background = compScore >= 80
+  // Alert badge driven by primary alarm + cycle_tops confirmation
+  const alertEl = document.getElementById('blowoffAlert');
+  if (alarmFired) {
+    alertEl.textContent = 'BLOW-OFF RISK';
+    alertEl.className = 'blowoff-alert blow_off_imminent';
+  } else if (ctTier === 'CONFIRM') {
+    alertEl.textContent = 'TOP CONFIRMED';
+    alertEl.className = 'blowoff-alert building';
+  } else if (ctTier === 'ARM') {
+    alertEl.textContent = 'TOP ARMED';
+    alertEl.className = 'blowoff-alert watch';
+  } else {
+    alertEl.textContent = 'QUIET';
+    alertEl.className = 'blowoff-alert quiet';
+  }
+
+  // Plain-English primary alarm label + subline
+  const labelText = alarmFired
+    ? 'Blow-Off Risk'
+    : (hasRatio && ratio >= thresh * 0.85 ? 'Near Stretch' : 'Quiet');
+  const subText = hasRatio
+    ? `BTC at ${ratio.toFixed(2)}x of 200-week avg (alarm at ${thresh.toFixed(2)}x).`
+    : 'No blow-off setup right now.';
+  document.getElementById('compositeLabel').textContent = labelText;
+  document.getElementById('compositeSub').textContent = subText;
+
+  // Confirmation layer status pill (cycle_tops: ARM / CONFIRM / MACRO)
+  const dot = document.getElementById('strictDot');
+  const strictText = document.getElementById('strictText');
+  dot.classList.toggle('fired', alarmFired || ctTier === 'CONFIRM');
+  if (ctTier === 'CONFIRM') {
+    strictText.textContent = 'CONFIRM: Top rolled over';
+    strictText.style.color = 'var(--red)';
+  } else if (ctTier === 'ARM') {
+    strictText.textContent = 'ARM: Near leg high';
+    strictText.style.color = 'var(--yellow)';
+  } else if (ctTier === 'MACRO') {
+    strictText.textContent = macroDays != null ? `MACRO: ${macroDays}d past top` : 'MACRO: Post-top';
+    strictText.style.color = 'var(--muted)';
+  } else {
+    strictText.textContent = 'Tops: Quiet';
+    strictText.style.color = 'var(--muted)';
+  }
+
+  // Meter tracks BTC 200-week ratio progress toward this cycle's stretch threshold
+  const meterPct = hasRatio ? Math.min(100, Math.max(0, Math.round((ratio / thresh) * 100))) : Math.min(100, compScore);
+  document.getElementById('compositeMeter').style.width = meterPct + '%';
+  document.getElementById('compositeMeter').style.background = (alarmFired || meterPct >= 95)
     ? 'linear-gradient(90deg, var(--yellow), var(--red))'
-    : compScore >= 50
+    : meterPct >= 75
       ? 'linear-gradient(90deg, var(--blue), var(--yellow))'
       : 'linear-gradient(90deg, var(--green), var(--blue))';
 
@@ -6316,11 +6344,16 @@ function renderBlowoffDetector(data) {
     }
   } catch (e) { /* peak confirm line is best-effort */ }
 
-  // Update footnote with current context
-  if (strict) {
-    document.getElementById('blowoffFootnote').innerHTML =
-      '🚨 <strong style="color:var(--red)">STRICT DETECTOR FIRED.</strong> 4+ signatures above 70 AND composite above 80. This is the real deal.';
-  } else {
+  // Update footnote with current context (primary alarm + background heat)
+  const footEl = document.getElementById('blowoffFootnote');
+  if (footEl) {
+    if (alarmFired) {
+      footEl.innerHTML =
+        `<strong style="color:var(--red)">Per-cycle alarm fired.</strong> BTC is past this cycle's 200-week stretch threshold with alt rotation hot. Background heat: ${Math.round(compScore)}/100.`;
+    } else {
+      footEl.textContent =
+        `Primary alarm tracks BTC vs its 200-week average. Cycle tops confirms rollovers. The 6 tiles below are background heat (${Math.round(compScore)}/100).`;
+    }
   }
 }
 
