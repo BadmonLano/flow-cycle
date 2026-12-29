@@ -57,11 +57,23 @@
     .flt{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 8px}
     .flt button{font:inherit;font-size:.72em;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:999px;padding:3px 10px;cursor:pointer}
     .flt button.on{color:#080b10;background:var(--blue);border-color:var(--blue)}
-    .calls{max-height:440px;overflow:auto;border:1px solid var(--border);border-radius:8px}
+    .calls{max-height:440px;max-width:100%;overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--border);border-radius:8px}
+    .calls th,.calls td,.calls th *,.calls td *{overflow-wrap:normal;word-break:normal;hyphens:manual}
+    .calls th,.calls td{white-space:nowrap}
+    .calls tr.note td,.calls td[colspan],.calls td[colspan] *{white-space:normal}
     .calls table{font-size:.74em}.calls thead th{position:sticky;top:0;background:var(--surface)}
     .calls tr.row{cursor:pointer}.calls tr.row:hover td{background:rgba(79,158,255,.05)}.calls tr.note td{color:var(--muted);background:rgba(79,158,255,.04)}
     .g-hit{color:var(--green)}.g-miss{color:var(--red)}.g-partial{color:var(--yellow)}.g-side{color:var(--muted)}
+    #cycTable th,#cycTable td,#cycTable td *,#impTable th,#impTable td,#impTable td *{overflow-wrap:normal;word-break:normal;hyphens:manual}
     #past{scroll-margin-top:12px}
+    /* FC-212: phone layout; call tables scroll inside their own wrapper */
+    @media(max-width:520px){
+      .wrap{padding:20px 12px 48px}
+      .card{padding:16px 12px}
+      details.ep{padding:10px 8px}
+      .calls table{font-size:.68em;table-layout:auto;width:100%}
+      .calls th,.calls td{padding:6px 6px}
+    }
 </style>
 </head>
 <body>
@@ -75,6 +87,7 @@
     <a href="/about/">About</a>
   </nav>
   <h1>Hit rate <span>by cycle</span></h1>
+  <p class="muted" id="countNote">The Track Record card counts calls graded since the Dec 11, 2026 reset. This page counts every call this cycle, since Dec 5, 2026.</p>
   <p class="muted">Editorial directional calls, graded on their 12-hour windows against the market-cap-weighted BTC + ETH + SOL move, with the hit rate starting fresh every market cycle. Partial counts as half credit, the same formula as the Track Record card. <a href="/">Back to the live dashboard</a></p>
 
   <div class="card" id="curCard">
@@ -127,6 +140,9 @@
 </div>
 <script>
 const fmt = v => (v === null || v === undefined) ? '--' : v;
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const niceDate = (s, withYear) => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})/); if (!m) return s || ''; return MON[+m[2] - 1] + ' ' + (+m[3]) + (withYear === false ? '' : ', ' + m[1]); };
+const niceStamp = s => { const v = String(s || ''); const m = v.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/); return m ? niceDate(v) + ' ' + m[4] + ':' + m[5] : niceDate(v); };
 const pct = v => (v === null || v === undefined) ? '--' : v + '%';
 function rateColor(r){ return r == null ? '#94a3b8' : r >= 55 ? '#00e5a0' : r >= 45 ? '#f5c518' : '#ff4d6a'; }
 async function load(){
@@ -135,7 +151,7 @@ async function load(){
   catch(e){ document.getElementById('curWhen').textContent = 'Hit-rate data unavailable right now.'; return; }
   const c = d.current_cycle || {}; const rec = c.record || {};
   document.getElementById('curId').textContent = c.id || '';
-  document.getElementById('curWhen').textContent = 'Since ' + (c.start || '?') + (rec.n < 5 ? ' · building, few graded calls so far' : '');
+  document.getElementById('curWhen').textContent = 'Since ' + niceDate(c.start) + (rec.n < 5 ? ' · building, few graded calls so far' : '') + (rec.sidelined ? ' · ' + rec.sidelined + ' sidelined calls listed, not counted' : '');
   const re = document.getElementById('curRate'); re.textContent = pct(rec.hit_rate_pct); re.style.color = rateColor(rec.hit_rate_pct);
   document.getElementById('curH').textContent = fmt(rec.hits);
   document.getElementById('curP').textContent = fmt(rec.partials);
@@ -143,9 +159,9 @@ async function load(){
   document.getElementById('curN').textContent = fmt(rec.n);
   const R = d.rule || {};
   document.getElementById('curPump').textContent = c.base != null ?
-    `Pump launch level (base): ${Math.round(c.base).toLocaleString()} on ${c.base_date} · high since: ${Math.round(c.peak).toLocaleString()} (+${c.gain_pct}%) · ` +
-    (c.pump_qualified ? `pump qualified on ${c.pump_qualified_on}; a close back at or below the base on ${R.confirm_closes} straight days ends this cycle.`
-                      : `no qualifying pump yet (needs +${R.pump_min_pct}%, a close above ${Math.round(c.pump_needed_to_arm).toLocaleString()}).`) : '';
+    `New cycle starts after a ${R.pump_min_pct}% rally from the ${niceDate(c.base_date)} low (${Math.round(c.base).toLocaleString()}). Highest so far: ${Math.round(c.peak).toLocaleString()} (+${c.gain_pct}%). ` +
+    (c.pump_qualified ? `Rally qualified on ${niceDate(c.pump_qualified_on)}. A close back at or below that low on ${R.confirm_closes} straight days ends this cycle.`
+                      : `Needs a close above ${Math.round(c.pump_needed_to_arm).toLocaleString()}.`) : '';
   document.getElementById('ruleText').textContent =
     `A cycle ends when the Big-3 composite (BTC, ETH and SOL weighted by market cap, the same number every call is graded against) pumps at least ${R.pump_min_pct}% above the level the pump launched from, then closes back at or below that launch level on ${R.confirm_closes} straight daily closes. ` +
     `If the market pulls back and a new pump of at least ${R.pump_min_pct}% starts from the pullback low, that low becomes the launch level. The next cycle starts the day after the round trip.`;
@@ -156,9 +172,9 @@ async function load(){
     const old = ['pre_epoch_12h','legacy_ampm'].filter(k => be[k] && be[k].n).map(k => `${k === 'legacy_ampm' ? 'AM/PM model' : 'pre-reset 12h'}: ${be[k].hit_rate_pct}% n=${be[k].n}`).join('<br>') || '-';
     const tr = document.createElement('tr');
     tr.innerHTML = `<td><b>${x.id}</b> <span class="tag">${x.status}</span></td>` +
-      `<td>${x.start} → ${x.end || 'now'}</td>` +
-      `<td>${x.base_date ? Math.round(x.base).toLocaleString() + ' (' + x.base_date + ') → ' + Math.round(x.peak).toLocaleString() + ' (' + x.peak_date + '), +' + x.gain_pct + '%' : '-'}</td>` +
-      `<td>${x.round_trip_date ? x.round_trip_date + ' at ' + Math.round(x.round_trip_close).toLocaleString() + ' (' + x.drawdown_from_peak_pct + '% from peak)' : 'not yet'}</td>` +
+      `<td>${niceDate(x.start)} to ${x.end ? niceDate(x.end) : 'now'}</td>` +
+      `<td>${x.base_date ? Math.round(x.base).toLocaleString() + ' (' + niceDate(x.base_date) + ') to ' + Math.round(x.peak).toLocaleString() + ' (' + niceDate(x.peak_date) + '), +' + x.gain_pct + '%' : '-'}</td>` +
+      `<td>${x.round_trip_date ? niceDate(x.round_trip_date) + ' at ' + Math.round(x.round_trip_close).toLocaleString() + ' (' + x.drawdown_from_peak_pct + '% from peak)' : 'not yet'}</td>` +
       `<td style="color:${rateColor(r.hit_rate_pct)};font-weight:700">${pct(r.hit_rate_pct)}</td>` +
       `<td>${fmt(r.hits)} / ${fmt(r.partials)} / ${fmt(r.misses)} (n=${fmt(r.n)}${r.sidelined ? ', ' + r.sidelined + ' sidelined' : ''})</td>` +
       `<td>${old}</td>`;
@@ -167,11 +183,11 @@ async function load(){
   const it = document.querySelector('#impTable tbody'); it.innerHTML = '';
   (d.imports || []).forEach(i => {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td>${i.label}<br><span class="muted">${i.path}</span></td><td>${i.as_of ? String(i.as_of).slice(0,16).replace('T',' ') : '-'}</td>` +
+    tr.innerHTML = `<td>${i.label}<br><span class="muted">${i.path}</span></td><td>${i.as_of ? niceStamp(i.as_of) : '-'}</td>` +
       `<td>${i.hit_rate_pct != null ? i.hit_rate_pct + '% (' + i.hits + '/' + i.partials + '/' + i.misses + ', n=' + i.n + ')' : '-'}</td><td class="muted">${(i.sha256 || '').slice(0,12)}</td>`;
     it.appendChild(tr);
   });
-  document.getElementById('upd').textContent = 'Updated ' + String(d._updated || '').slice(0,16).replace('T',' ') + ' ET';
+  document.getElementById('upd').textContent = 'Updated ' + niceStamp(d._updated) + ' ET';
   // chart
   const S = d.series || [];
   const pts = k => S.map(s => ({x: s.date, y: s[k]}));
@@ -193,7 +209,7 @@ async function load(){
       plugins:{legend:{labels:{color:'#94a3b8', boxWidth:12, font:{size:11}}}, annotation:{annotations:ann}},
       scales:{x:{type:'time', time:{unit:'month'}, ticks:{color:'#94a3b8'}, grid:{color:'rgba(255,255,255,.04)'}},
               y:{min:0, max:100, ticks:{color:'#94a3b8', callback:v => v + '%'}, grid:{color:'rgba(255,255,255,.05)'}},
-              y2:{position:'right', ticks:{color:'#64748b'}, grid:{display:false}}}}
+              y2:{position:'right', ticks:{color:'#94a3b8'}, grid:{display:false}}}}
   });
 }
 load();
@@ -211,14 +227,14 @@ function renderCalls(box, calls, g){
   const rows = calls.filter(c => g === 'all' || c.grade === g);
   box.querySelector('tbody').innerHTML = rows.map(c => {
     const mv = (c.net_pct == null) ? '-' : (c.net_pct > 0 ? '+' : '') + c.net_pct + '%';
-    return `<tr class="row"><td>${esc(c.date)}</td><td>${esc(DL[c.direction] || c.direction || '-')}</td><td>${esc(c.phase || '-')}</td>` +
+    return `<tr class="row"><td>${esc(niceDate(c.date, false))}</td><td>${esc(DL[c.direction] || c.direction || '-')}</td><td>${esc(c.phase || '-')}</td>` +
       `<td class="${GC[c.grade] || ''}"><b>${esc(GL[c.grade] || c.grade || '-')}</b></td><td>${mv}</td><td>${esc(String(c.structure || '-').replace(/_/g, ' '))}</td></tr>` +
       (c.note ? `<tr class="note" hidden><td colspan="6">${esc(c.note)}</td></tr>` : '');
   }).join('') || '<tr><td colspan="6" class="muted">No calls match.</td></tr>';
   box.querySelectorAll('tr.row').forEach(tr => tr.addEventListener('click', () => {
     const nx = tr.nextElementSibling; if (nx && nx.classList.contains('note')) nx.hidden = !nx.hidden;
   }));
-  const cnt = box.querySelector('.cnt'); if (cnt) cnt.textContent = rows.length + ' of ' + calls.length + ' calls';
+  const cnt = box.querySelector('.cnt'); if (cnt) cnt.textContent = rows.length + ' of ' + calls.length + ' listed';
 }
 async function loadPast(){
   const el = document.getElementById('pastList');
@@ -232,7 +248,7 @@ async function loadPast(){
     const s = e.summary || {};
     const cap = (s.avg_captured_pct == null) ? '--' : (s.avg_captured_pct > 0 ? '+' : '') + s.avg_captured_pct + '%';
     return `<details class="ep" id="past-${esc(e.id)}"${i === 0 ? ' open' : ''}>
-      <summary><b>${esc(e.label)}</b><span class="tag">${esc(s.graded_calls)} calls</span><span style="color:${rateColor(s.hit_rate_pct)};font-weight:700">${pct(s.hit_rate_pct)} hit</span></summary>
+      <summary><b>${esc(e.label)}</b><span class="tag">${esc(s.graded_calls)} graded</span>${s.sidelined ? '<span class="tag">' + esc(s.sidelined) + ' sidelined</span>' : '' }<span style="color:${rateColor(s.hit_rate_pct)};font-weight:700">${pct(s.hit_rate_pct)} hit</span></summary>
       <div class="stats">
         <div class="stat"><div class="k">Hit rate</div><div class="v" style="color:${rateColor(s.hit_rate_pct)}">${pct(s.hit_rate_pct)}</div></div>
         <div class="stat" style="border-color:var(--green)"><div class="k">Hits</div><div class="v">${fmt(s.hits)}</div></div>
@@ -270,14 +286,14 @@ function renderFwd(box, calls, g){
   const rows = calls.filter(c => g === 'all' || c.result === g);
   box.querySelector('tbody').innerHTML = rows.map(c => {
     const dl = (c.score_delta == null) ? '-' : (c.score_delta > 0 ? '+' : '') + c.score_delta;
-    return `<tr class="row"><td>${esc(c.date)}</td><td>${esc(c.direction || '-')}</td><td>${esc(c.predicted_phase || '-')}</td><td>${esc(c.realized_dir || '-')}</td><td>${dl}</td>` +
+    return `<tr class="row"><td>${esc(niceDate(c.date, false))}</td><td>${esc(c.direction || '-')}</td><td>${esc(c.predicted_phase || '-')}</td><td>${esc(c.realized_dir || '-')}</td><td>${dl}</td>` +
       `<td class="${FRC[c.result] || ''}"><b>${esc(FRL[c.result] || c.result || '-')}</b></td></tr>` +
       (c.autopsy ? `<tr class="note" hidden><td colspan="6">${esc(c.autopsy)}</td></tr>` : '');
   }).join('') || '<tr><td colspan="6" class="muted">No calls match.</td></tr>';
   box.querySelectorAll('tr.row').forEach(tr => tr.addEventListener('click', () => {
     const nx = tr.nextElementSibling; if (nx && nx.classList.contains('note')) nx.hidden = !nx.hidden;
   }));
-  const cnt = box.querySelector('.cnt'); if (cnt) cnt.textContent = rows.length + ' of ' + calls.length + ' calls';
+  const cnt = box.querySelector('.cnt'); if (cnt) cnt.textContent = rows.length + ' of ' + calls.length + ' listed';
 }
 async function loadPastFwd(){
   const el = document.getElementById('pastFwdList'); if (!el) return;

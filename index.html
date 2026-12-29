@@ -560,8 +560,24 @@
       min-width: 0;
     }
     #trackRecordStats > div > div {
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      word-break: normal;
     }
+    #trackRecordStats .tr-val { white-space: nowrap; }
+    @media (max-width: 520px) {
+      #trackRecordStats { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+    }
+    /* FC-212: readable muted text on Track Record and Forward Calls only */
+    #trackRecordCard {
+      --tr-secondary: #94a3b8;
+    }
+    #trackRecordCard [style*="color:var(--muted)"],
+    #trackRecordCard [style*="color: var(--muted)"],
+    #brainForwardBody [style*="color:var(--muted)"],
+    #brainForwardBody [style*="color: var(--muted)"] {
+      color: var(--tr-secondary) !important;
+    }
+    #trackRecordCard .how-details-body { color: var(--tr-secondary); }
 
     .cycle-status-forward {
       border-color: color-mix(in srgb, var(--blue) 40%, var(--border));
@@ -1734,24 +1750,27 @@
       <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
         Live directional calls, graded 12 hours forward against the market-cap-weighted BTC, ETH and SOL move.
       </div>
+      <div style="font-size:0.7em; color:var(--muted); margin-top:4px; line-height:1.4;">
+        Counts calls graded since Dec 11, 2026. <a href="/hitrate/" style="color:#4f9eff; text-decoration:none;">Hit rate by cycle</a> counts every call this cycle, since Dec 5, 2026.
+      </div>
 
       <!-- headline stats -->
       <div id="trackRecordStats" style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:10px; margin-top:14px;">
         <div style="background:rgba(0,229,160,0.06); border-left:2px solid #00e5a0; padding:10px;">
           <div style="font-size:0.55em; color:#00e5a0; letter-spacing:0.1em; text-transform:uppercase;">Hit Rate</div>
-          <div id="trHitRate" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#00e5a0;">--</div>
+          <div id="trHitRate" class="tr-val" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#00e5a0;">--</div>
         </div>
         <div style="background:rgba(79,158,255,0.06); border-left:2px solid #4f9eff; padding:10px;">
           <div style="font-size:0.55em; color:#4f9eff; letter-spacing:0.1em; text-transform:uppercase;">Graded Calls</div>
-          <div id="trGradedDays" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#4f9eff;">--</div>
+          <div id="trGradedDays" class="tr-val" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#4f9eff;">--</div>
         </div>
         <div style="background:rgba(245,197,24,0.06); border-left:2px solid #f5c518; padding:10px;">
           <div style="font-size:0.55em; color:#f5c518; letter-spacing:0.1em; text-transform:uppercase;">Streak</div>
-          <div id="trStreak" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#f5c518;">--</div>
+          <div id="trStreak" class="tr-val" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#f5c518;">--</div>
         </div>
         <div style="background:rgba(167,139,250,0.06); border-left:2px solid #a78bfa; padding:10px;">
-          <div style="font-size:0.55em; color:#a78bfa; letter-spacing:0.1em; text-transform:uppercase;">Avg Captured</div>
-          <div id="trCaptured" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#a78bfa;">--</div>
+          <div style="font-size:0.55em; color:#a78bfa; letter-spacing:0.1em; text-transform:uppercase;" title="Average move in the called direction, across Up and Down calls only. Flat calls are not included.">Avg Up/Down Move</div>
+          <div id="trCaptured" class="tr-val" style="font-size:1.4em; font-weight:700; margin-top:4px; color:#a78bfa;">--</div>
         </div>
       </div>
 
@@ -3983,7 +4002,7 @@ async function fetchBrainForward() {
         const dcol = c.direction === 'UP' ? 'var(--green)' : c.direction === 'DOWN' ? 'var(--red)' : 'var(--muted)';
         html += `<div style="font-size:0.8em;margin-top:4px;">
           <b style="color:${dcol}">${_escapeHtml(c.direction || '?')}</b>
-          <span style="color:var(--muted)"> → ${_escapeHtml(c.predicted_phase || '?')}</span>
+          <span style="color:var(--muted)">${String(c.direction || '').toUpperCase() === 'HOLD' ? ' · phase named ' : ' → '}${_escapeHtml(c.predicted_phase || '?')}</span>
           ${left != null ? `<span style="color:var(--muted);float:right;">${left.toFixed(1)}h to grade</span>` : ''}
         </div>`;
       });
@@ -4006,10 +4025,10 @@ async function fetchBrainForward() {
 
     const sp = d.splits_7d || null;
     if (!fresh && sp && (sp.hold_record || sp.move_record)) {
-      html += bar('HOLD skill', pctOf(sp.hold_record), sp.hold_record, '#00e5a0');
-      html += bar('MOVE skill', pctOf(sp.move_record), sp.move_record, '#ff4d6a');
+      html += bar('HOLD calls right', pctOf(sp.hold_record), sp.hold_record, '#00e5a0');
+      html += bar('MOVE calls right', pctOf(sp.move_record), sp.move_record, '#ff4d6a');
       if (sp.mover_windows_7d != null && sp.windows_7d)
-        html += `<div style="font-size:0.7em;color:var(--muted);margin-top:5px;">Score moved in ${sp.mover_windows_7d} of ${sp.windows_7d} windows.</div>`;
+        html += `<div style="font-size:0.7em;color:var(--muted);margin-top:5px;">Score moved in ${sp.mover_windows_7d} of ${sp.windows_7d} windows.${sp.mover_windows_7d === 0 ? ' With no moves, a HOLD call could not miss.' : ''}</div>`;
     }
 
     const wkAgo = serverNow() - 7 * 86400000;   // v5.39.0: the 7-day view counts only last-7-day voids
@@ -4028,10 +4047,10 @@ async function fetchBrainForward() {
         const hit = !!g.direction_hit;
         const mark = g.void ? '<span style="color:var(--muted);" title="void, not graded">⏻</span>'
                             : `<span style="color:${hit ? 'var(--green)' : 'var(--red)'};font-weight:700;">${hit ? '✓' : '✗'}</span>`;
-        const got = g.void ? ' · void' : ` · got <b>${_escapeHtml(g.realized_dir || '?')}</b> (Δ ${dl(g.score_delta)})`;
+        const got = g.void ? ' · void' : ` · got <b>${_escapeHtml(g.realized_dir || '?')}</b> (score ${dl(g.score_delta)})`;
         html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.78em;${g.void ? 'opacity:0.45;' : ''}">
           <span style="color:var(--muted);min-width:44px;">${day(g.made_at)}</span>
-          <span style="color:var(--text);flex:1;">Called <b>${_escapeHtml(g.direction || '?')}</b> → ${_escapeHtml(g.predicted_phase || '')}${got}</span>
+          <span style="color:var(--text);flex:1;">Called <b>${_escapeHtml(g.direction || '?')}</b>${String(g.direction || '').toUpperCase() === 'HOLD' ? ' · phase named ' : ' → '}${_escapeHtml(g.predicted_phase || '')}${got}</span>
           ${mark}
         </div>`;
       });
@@ -4050,7 +4069,7 @@ async function fetchBrainForward() {
         const showWhy = why && why !== lastWhy;
         lastWhy = why;
         html += `<div style="margin-top:5px;font-size:0.8em;color:var(--text);line-height:1.4;">
-          <span style="color:var(--red);">✗</span> Called ${_escapeHtml(g.direction || '?')}, got ${_escapeHtml(g.realized_dir || '?')} (Δscore ${dl(g.score_delta)}).
+          <span style="color:var(--red);">✗</span> Called ${_escapeHtml(g.direction || '?')}, got ${_escapeHtml(g.realized_dir || '?')} (score ${dl(g.score_delta)}).
           ${showWhy ? `<span style="color:var(--muted);">${_escapeHtml(why)}</span>` : ''}
         </div>`;
       });
@@ -4065,7 +4084,7 @@ async function fetchBrainForward() {
         const got = g.realized_direction || g.realized_dir || '?';
         html += `<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:0.78em;opacity:0.75;">
           <span style="color:var(--muted);min-width:44px;">${day(g.made_at)}</span>
-          <span style="color:var(--text);flex:1;">Called <b>${_escapeHtml(g.direction || '?')}</b> → ${_escapeHtml(g.predicted_phase || '')} · got <b>${_escapeHtml(got)}</b>${hrs ? ' · ' + hrs : ''}</span>
+          <span style="color:var(--text);flex:1;">Called <b>${_escapeHtml(g.direction || '?')}</b>${String(g.direction || '').toUpperCase() === 'HOLD' ? ' · phase named ' : ' → '}${_escapeHtml(g.predicted_phase || '')} · got <b>${_escapeHtml(got)}</b>${hrs ? ' · ' + hrs : ''}</span>
           <span style="color:${hit ? 'var(--green)' : 'var(--red)'};font-weight:700;">${hit ? '✓' : '✗'}</span>
         </div>`;
       });
@@ -8128,32 +8147,32 @@ async function fetchTrackRecord() {
                 <span style="color:#4f9eff; font-weight:700; min-width:18px; text-align:center;" title="grading in progress">⏱</span>
               </div>
               <div style="font-size:0.68em; color:var(--muted); padding:0 8px 6px; ">
-                Pending - grades when this window closes, or instantly if he spends the bullet. unused reset is a miss if a first wave already printed.
+                Pending. Grades when the 12-hour window closes, or right away if the one allowed revision is used.
                 <span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em;
                              background:${revUsed ? 'rgba(255,77,106,0.12)' : 'rgba(0,229,160,0.12)'};
                              color:${revUsed ? '#ff4d6a' : '#00e5a0'};">
-                  ${revUsed ? '● bullet SPENT' : '○ 1 bullet left'}
+                  ${revUsed ? 'Revision used' : '1 revision left'}
                 </span>
                 ${(() => {
                   const fade = live.fade_sensor || {};
                   const bank = live.bank_sensor || {};
                   const fav = (bank.favoured_pct != null ? bank.favoured_pct : fade.favoured_pct);
-                  const pkChip = (fav == null) ? '' : `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(79,158,255,0.12); color:#4f9eff;">pk ${fav >= 0 ? '+' : ''}${Number(fav).toFixed(2)}%</span>`;
-                  const bankChip = (bank.fires && !revUsed) ? `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(245,197,24,0.14); color:#f5c518;">BANK → ${(bank.suggested_direction || 'restamp').toString().replace('banked_','').toUpperCase()}</span>` : '';
+                  const pkChip = (fav == null) ? '' : `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(79,158,255,0.12); color:#4f9eff;">best move ${fav >= 0 ? '+' : ''}${Number(fav).toFixed(2)}%</span>`;
+                  const bankChip = (bank.fires && !revUsed) ? `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(245,197,24,0.14); color:#f5c518;">Revision suggested: ${(bank.suggested_direction || 'restamp').toString().replace('banked_','').toUpperCase()}</span>` : '';
                   const lastChk = (cc.live_bullet && cc.live_bullet.last_check_iso) || (ccCd && ccCd.live_bullet_last_check_iso) || live.live_bullet_last_check_iso;
                   let chkChip = '';
                   if (lastChk) {
                     const lbMs = Date.parse(lastChk);
                     const agoMin = isNaN(lbMs) ? null : Math.max(0, Math.round((serverNow() - lbMs) / 60000));
                     const agoTxt = agoMin == null ? 'check' : (agoMin < 60 ? (agoMin + 'm ago') : ((agoMin/60).toFixed(1) + 'h ago'));
-                    chkChip = `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(160,174,192,0.12); color:#a0aec0;">last check ${agoTxt}</span>`;
+                    chkChip = `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(160,174,192,0.12); color:#a0aec0;">checked ${agoTxt}</span>`;
                   }
                   const drift = (cc.live_bullet && cc.live_bullet.drift_vs_call_pct != null)
                     ? cc.live_bullet.drift_vs_call_pct
                     : ((ccCd && ccCd.live_bullet_drift_vs_call_pct != null) ? ccCd.live_bullet_drift_vs_call_pct
                        : (live.live_bullet_drift_vs_call_pct != null ? live.live_bullet_drift_vs_call_pct
                           : (bank.net_pct_so_far != null ? bank.net_pct_so_far : null)));
-                  const driftChip = (drift == null) ? '' : `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(79,158,255,0.10); color:#4f9eff;">drift ${drift >= 0 ? '+' : ''}${Number(drift).toFixed(2)}% vs open</span>`;
+                  const driftChip = (drift == null) ? '' : `<span style="display:inline-block; margin-left:6px; padding:1px 6px; border-radius:3px; font-size:0.9em; background:rgba(79,158,255,0.10); color:#4f9eff;">move since call ${drift >= 0 ? '+' : ''}${Number(drift).toFixed(2)}%</span>`;
                   return pkChip + bankChip + chkChip + driftChip;
                 })()}
                 ${revUsed && live.is_revision ? `<span style="color:var(--muted);"> - interim grade LOCKED on the call this replaced; this one rides its remaining ${live.window_hours != null ? live.window_hours + 'h' : 'window'}, then grades.</span>` : ''}
@@ -8223,14 +8242,14 @@ async function fetchTrackRecord() {
             // directional call: the best the window offered HIS way. Amber when a
             // real giveback separates the peak from the close.
             const pkCol = gb > 0.3 ? '#f5c518' : 'var(--muted)';
-            peakStr = `<span style="color:${pkCol}">pk ${pk > 0 ? '+' : ''}${pk}%</span>`;
+            peakStr = `<span style="color:${pkCol}">best ${pk > 0 ? '+' : ''}${pk}%</span>`;
             // pk is SIGNED - a down call whose peak was a 2% fall shows -2.0%, matching
             // the score column's convention. `fav` is the same move as "how far his
             // way" (always positive) and is what the giveback is measured against.
             const fav = (r.peak_favoured_pct !== null && r.peak_favoured_pct !== undefined)
                         ? r.peak_favoured_pct : Math.abs(pk);
-            peakTitle = `best the window offered in his direction: ${pk > 0 ? '+' : ''}${pk}%`
-              + ` (${fav >= 0 ? fav : 0}% his way)`
+            peakTitle = `best the window offered in the called direction: ${pk > 0 ? '+' : ''}${pk}%`
+              + ` (${fav >= 0 ? fav : 0}% in the called direction)`
               + (gb > 0.3 ? ` - gave back ${gb}pp by the close` : '')
               + (r.path_verdict ? ` (${String(r.path_verdict).replace(/_/g, ' ')})` : '');
           } else if (hasSw) {
@@ -8241,7 +8260,7 @@ async function fetchTrackRecord() {
             // came home quiet grades a hit while never being still.
             const rt = !!r.flat_round_trip;
             const swCol = rt ? '#ff4d6a' : (sw >= 0.5 ? '#f5c518' : 'var(--muted)');
-            peakStr = `<span style="color:${swCol}">sw ±${sw}%</span>`;
+            peakStr = `<span style="color:${swCol}">swing ±${sw}%</span>`;
             peakTitle = `FLAT call - no direction, so no peak. Widest the window got from the open: ±${sw}%.`
               + (rt ? ' ROUND TRIP: it closed quiet but was never actually still - the grade flatters this one.'
                     : (sw < 0.5 ? ' Genuinely still.' : ' It moved, and the close reflects it.'));
@@ -8250,9 +8269,9 @@ async function fetchTrackRecord() {
           }
           const dt = r.date ? new Date(r.date + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
           const bulletChip = (r.bullet_status === 'unused')
-            ? ` <span style="font-size:0.78em; color:#ff4d6a; border:1px solid rgba(255,77,106,0.35); border-radius:4px; padding:0 4px;" title="bullet sat unused through the boundary. unused is the miss, not discipline.">Unused</span>`
+            ? ` <span style="font-size:0.78em; color:#94a3b8; border:1px solid rgba(148,163,184,0.35); border-radius:4px; padding:0 4px;" title="The one allowed revision was not used. This does not change the grade.">No revision</span>`
             : (r.bullet_status === 'spent'
-               ? ` <span style="font-size:0.78em; color:#00e5a0; border:1px solid rgba(0,229,160,0.28); border-radius:4px; padding:0 4px;" title="bullet spent. first leg locked, remainder rode.">Bullet used</span>`
+               ? ` <span style="font-size:0.78em; color:#00e5a0; border:1px solid rgba(0,229,160,0.28); border-radius:4px; padding:0 4px;" title="The one allowed revision was used in this window.">Revised</span>`
                : '');
           return `
             <div style="display:flex; align-items:center; gap:10px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.8em;">
