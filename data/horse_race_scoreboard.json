@@ -1,20 +1,42 @@
 {
-  "updated_at": "2026-12-29T16:22:53.269345-05:00",
+  "updated_at": "2026-12-29T16:29:27.108121-05:00",
   "current_actual": 37,
   "forecast_today": 37.0,
   "devils_today": 37.0,
-  "forecast_residual_now": 0.0,
-  "devils_residual_now": 0.0,
-  "lookback_sweeps": 12,
-  "avg_forecast_residual_recent": 0.0,
-  "avg_devils_residual_recent": 0.0,
-  "avg_j6_residual_recent": 3.4,
-  "j6_history_entries": 12,
-  "cumulative_forecast_residual": 0.0,
-  "cumulative_devils_residual": 0.0,
-  "cumulative_j6_residual": 40.6,
-  "j6_today": 33.7,
-  "j6_residual_now": 3.3,
+  "forecast_residual_now": 0.5,
+  "devils_residual_now": 0.1,
+  "lookback_sweeps": 1,
+  "avg_forecast_residual_recent": 0.5,
+  "avg_devils_residual_recent": 0.1,
+  "avg_j6_residual_recent": 8.5,
+  "j6_history_entries": 1,
+  "cumulative_forecast_residual": 0.5,
+  "cumulative_devils_residual": 0.1,
+  "cumulative_j6_residual": 8.5,
+  "j6_today": 33.8,
+  "j6_residual_now": 8.5,
+  "residual_grading": "week1_delayed",
+  "residual_source_issue_date": "2026-12-22",
+  "residual_grade_sources": {
+    "forecast": {
+      "issued_at": "2026-12-22T16:33:51.398891-05:00",
+      "start_date": "2026-12-22",
+      "target_date": "2026-12-29",
+      "source": "git:c6993bd50:data/forecast_curve.json"
+    },
+    "devils": {
+      "issued_at": "2026-12-22T16:46:43.435937-05:00",
+      "start_date": "2026-12-22",
+      "target_date": "2026-12-29",
+      "source": "git:03119edcd:data/forecast_curve.json"
+    },
+    "j6": {
+      "issued_at": "2026-12-22T16:33:52.985234-05:00",
+      "start_date": "2026-12-22",
+      "target_date": "2026-12-29",
+      "source": "git:c6993bd50:data/j6_curve.json"
+    }
+  },
   "state": "convergence",
   "regime": "convergence",
   "_regime_alias_note": "`regime` mirrors `state`. Consumers were calling .get('regime') against a payload that only had 'state', so both_wrong aborts never fired. Both keys are now present; new code should read `state`.",
@@ -1340,11 +1362,11 @@
     },
     "2026-12-30": {
       "forecast": 37.14,
-      "j6": 33.37,
+      "j6": 33.47,
       "devils": 37.11,
       "contrarian_analog": 37.23,
       "from_date": "2026-12-29",
-      "saved_at": "2026-12-29T16:22:53.256343-05:00",
+      "saved_at": "2026-12-29T16:29:27.095120-05:00",
       "j6_factor_drivers": {
         "fear_greed": {
           "val": 12.0,
@@ -1383,10 +1405,10 @@
           "contrib": 146.16
         },
         "vix": {
-          "val": 69.0,
-          "signal": 19.0,
+          "val": 68.0,
+          "signal": 18.0,
           "weight": 7.0,
-          "contrib": 133.0
+          "contrib": 126.0
         },
         "mayer_multiple": {
           "val": 39.0,
@@ -1406,12 +1428,6 @@
           "weight": 1.5,
           "contrib": 67.5
         },
-        "realized_vol_7d": {
-          "val": 71.8,
-          "signal": 21.8,
-          "weight": 3.077,
-          "contrib": 67.08
-        },
         "gold_chg": {
           "val": 11.8,
           "signal": -38.2,
@@ -1430,17 +1446,23 @@
           "weight": 1.5,
           "contrib": 63.3
         },
-        "btc_chg": {
-          "val": 19.2,
-          "signal": -30.8,
-          "weight": 1.854,
-          "contrib": -57.1
+        "realized_vol_7d": {
+          "val": 70.0,
+          "signal": 20.0,
+          "weight": 3.077,
+          "contrib": 61.54
         },
         "global_m2": {
           "val": 72.0,
           "signal": 22.0,
           "weight": 2.5,
           "contrib": 55.0
+        },
+        "btc_chg": {
+          "val": 21.8,
+          "signal": -28.2,
+          "weight": 1.854,
+          "contrib": -52.28
         },
         "btc_futures_basis": {
           "val": 67.0,
@@ -1485,10 +1507,10 @@
           "contrib": -35.0
         },
         "eth_funding": {
-          "val": 68.2,
-          "signal": 18.2,
+          "val": 70.9,
+          "signal": 20.9,
           "weight": 1.5,
-          "contrib": 27.3
+          "contrib": 31.35
         },
         "natgas": {
           "val": 5.4,
