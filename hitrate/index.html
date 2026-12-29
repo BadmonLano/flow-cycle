@@ -297,19 +297,36 @@ function renderFwd(box, calls, g){
 }
 async function loadPastFwd(){
   const el = document.getElementById('pastFwdList'); if (!el) return;
-  let p;
+  let p, liveFwd = {};
   try { p = await (await fetch('../data/forward_record_past.json?t=' + Date.now())).json(); }
   catch(e){ el.textContent = 'Past forward calls are unavailable right now.'; return; }
+  try { liveFwd = await (await fetch('../data/forward_record.json?t=' + Date.now())).json(); }
+  catch(e){ liveFwd = {}; }
   const eps = (p.epochs || []).slice().reverse();
   if (!eps.length) { el.textContent = 'No archived forward records yet.'; return; }
+  const skCol = v => v == null ? 'var(--muted)' : (v > 0 ? 'var(--green)' : (v < 0 ? 'var(--red)' : 'var(--muted)'));
+  const skFmt = v => v == null ? '--' : ((v > 0 ? '+' : '') + Number(v).toFixed(1) + ' pts');
   el.classList.remove('muted');
   el.innerHTML = eps.map(e => {
     const s = e.summary || {};
+    const p72 = (e.id === 'fwd-epoch-1') ? (liveFwd.epoch1_phase_summary_72h || null) : null;
+    const p7d = (e.id === 'fwd-epoch-1') ? (liveFwd.epoch1_phase_summary_7d || null) : null;
+    const phaseBlock = (p72 || p7d) ? `
+      <div class="calls" style="margin-top:10px;">
+        <table>
+          <thead><tr><th>Window</th><th>Brain</th><th>Always Hold</th><th>Skill</th></tr></thead>
+          <tbody>
+            ${p72 ? `<tr><td><b>3-day</b></td><td><b>${pct(p72.brain_pct)}</b> <span class="muted">(${esc(p72.brain_hit)}/${esc(p72.verifiable_n)})</span></td><td>${pct(p72.always_hold_pct)}</td><td style="color:${skCol(p72.skill_pp)};font-weight:700">${skFmt(p72.skill_pp)}</td></tr>` : ''}
+            ${p7d ? `<tr><td><b>7-day</b></td><td><b>${pct(p7d.brain_pct)}</b> <span class="muted">(${esc(p7d.brain_hit)}/${esc(p7d.verifiable_n)})</span></td><td>${pct(p7d.always_hold_pct)}</td><td style="color:${skCol(p7d.skill_pp)};font-weight:700">${skFmt(p7d.skill_pp)}</td></tr>` : ''}
+          </tbody>
+        </table>
+      </div>` : '';
     return `<details class="ep" id="past-${esc(e.id)}">
-      <summary><b>${esc(e.label)}</b><span class="tag">${esc(s.graded)} graded</span><span style="color:${rateColor(s.direction_hit_rate_pct)};font-weight:700">${pct(s.direction_hit_rate_pct)} direction</span></summary>
+      <summary><b>${esc(e.label)}</b><span class="tag">${esc(s.graded)} graded</span>${p72 ? `<span class="tag" style="color:${skCol(p72.skill_pp)}">3d ${pct(p72.brain_pct)} (${skFmt(p72.skill_pp)})</span>` : ''}<span style="color:${rateColor(s.direction_hit_rate_pct)};font-weight:700">${pct(s.direction_hit_rate_pct)} 12h</span></summary>
+      ${phaseBlock}
       <div class="stats">
-        <div class="stat"><div class="k">Direction</div><div class="v" style="color:${rateColor(s.direction_hit_rate_pct)}">${pct(s.direction_hit_rate_pct)}</div><div class="muted" style="font-size:.7em">${esc(s.direction_record)}</div></div>
-        <div class="stat" style="border-color:var(--purple);background:rgba(167,139,250,.06)"><div class="k">Transition</div><div class="v">${pct(s.transition_hit_rate_pct)}</div><div class="muted" style="font-size:.7em">${esc(s.transition_record)}</div></div>
+        <div class="stat"><div class="k">12h Direction</div><div class="v" style="color:${rateColor(s.direction_hit_rate_pct)}">${pct(s.direction_hit_rate_pct)}</div><div class="muted" style="font-size:.7em">${esc(s.direction_record)}</div></div>
+        <div class="stat" style="border-color:var(--purple);background:rgba(167,139,250,.06)"><div class="k">12h Transition</div><div class="v">${pct(s.transition_hit_rate_pct)}</div><div class="muted" style="font-size:.7em">${esc(s.transition_record)}</div></div>
         <div class="stat" style="border-color:var(--green)"><div class="k">HOLD calls</div><div class="v">${esc(s.hold_record)}</div></div>
         <div class="stat" style="border-color:var(--red);background:rgba(255,77,106,.06)"><div class="k">MOVE calls</div><div class="v">${esc(s.move_record)}</div></div>
         <div class="stat" style="border-color:var(--blue);background:rgba(79,158,255,.06)"><div class="k">Void</div><div class="v">${fmt(s.void)}</div></div>
