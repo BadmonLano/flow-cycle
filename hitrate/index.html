@@ -284,7 +284,7 @@ const FRL = {hit:'Hit', miss:'Miss', void:'Void'};
 const FRC = {hit:'g-hit', miss:'g-miss', void:'g-side'};
 function renderFwd(box, calls, g){
   const rows = calls.filter(c => g === 'all' || c.result === g);
-  box.querySelector('tbody').innerHTML = rows.map(c => {
+  (box.querySelector('tbody.fwd-rows') || box.querySelector('tbody')).innerHTML = rows.map(c => {
     const dl = (c.score_delta == null) ? '-' : (c.score_delta > 0 ? '+' : '') + c.score_delta;
     return `<tr class="row"><td>${esc(niceDate(c.date, false))}</td><td>${esc(c.direction || '-')}</td><td>${esc(c.predicted_phase || '-')}</td><td>${esc(c.realized_dir || '-')}</td><td>${dl}</td>` +
       `<td class="${FRC[c.result] || ''}"><b>${esc(FRL[c.result] || c.result || '-')}</b></td></tr>` +
@@ -333,7 +333,7 @@ async function loadPastFwd(){
       </div>
       ${e.note ? `<p class="muted" style="margin:10px 0 0">${esc(e.note)}</p>` : ''}
       <div class="flt">${['all','hit','miss','void'].map(g => `<button type="button" data-g="${g}" class="${g === 'all' ? 'on' : ''}">${g === 'all' ? 'All' : FRL[g]}</button>`).join('')}<span class="muted cnt" style="font-size:.72em;align-self:center"></span></div>
-      <div class="calls"><table><thead><tr><th>Date</th><th>Called</th><th>Predicted</th><th>Got</th><th>Score move</th><th>Result</th></tr></thead><tbody></tbody></table></div>
+      <div class="calls"><table><thead><tr><th>Date</th><th>Called</th><th>Predicted</th><th>Got</th><th>Score move</th><th>Result</th></tr></thead><tbody class="fwd-rows"></tbody></table></div>
       <p class="muted" style="font-size:.75em;margin:6px 0 0">Tap a row to see what misled the call.</p>
     </details>`;
   }).join('');
