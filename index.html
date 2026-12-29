@@ -1896,24 +1896,36 @@
           The headline explains what is really moving the market by comparing prices and news with actual money flows, such as ETF buying and exchange transfers. The supporting reads, market drivers and current thesis show why the team reached that view. Two lists below spell out what would prove the thesis right or wrong.
         </div>
       </details>
+      <details class="how-details">
+        <summary>How forward calls work</summary>
+        <div class="how-details-body">
+          Each sweep, the analyst, narrative and review reads each say where the phase goes next. The review's combined call is the forward call that gets recorded.<br>
+          HOLD means staying in the current phase. UP or DOWN is called only on a confirmed break in score or momentum.<br>
+          Each call is graded after 3 days and again after 7 days, by whether the measured phase moved that way.<br>
+          The record is compared with calling HOLD every time, and beating that is what counts as skill. The older 12-hour record stays visible on the Forward Calls card.
+        </div>
+      </details>
     </div>
 
 
 
 
 
-    <div class="card">
-      <div class="card-label">7-Day Price Projection</div>
+    <div class="card" data-jos-region="price-projection">
+      <div class="card-label" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;">
+        <span>7-Day Price Projection</span>
+        <span id="priceForecastUpdated" style="font-size:0.7rem;font-weight:400;color:var(--muted);text-transform:none;letter-spacing:0;font-variant-numeric:tabular-nums;"></span>
+      </div>
       <div id="priceForecastBody">
         <div style="color:var(--muted)">Projections populate after next sweep.</div>
       </div>
       <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Where BTC, ETH and SOL are projected to be each day for the next week, with a likely range around each 7-day target. ETH and SOL follow BTC's projected move, scaled by how much they usually move compared with BTC. <span id="catalystState"></span>
+        Daily path and 7-day likely range for BTC, ETH and SOL. ETH and SOL follow BTC's projected move, scaled by their measured beta. <span id="catalystState"></span>
       </div>
       <details class="how-details">
         <summary>How the 7-Day Price Projection works</summary>
         <div class="how-details-body">
-          Projects daily prices for BTC, ETH and SOL over the next week, with a likely range around each 7-day target. ETH and SOL follow Bitcoin's projected move, scaled by how much each coin usually moves compared with Bitcoin.
+          Starts from today's live price and blends calibrated history analogs, 7-day momentum, Flow's market read, and the Forecast curve when both point the same way. ETH and SOL scale BTC's move by their measured beta (half long-run cycle-adjusted, half 90-day realized). Active news catalysts adjust BTC and flow through to ETH and SOL by beta, with any coin-specific catalyst added on top. The likely range is the 7-day target plus or minus the 75th percentile of past 7-day misses.
         </div>
       </details>
     </div>
@@ -10657,7 +10669,7 @@ async function fetchPriceProjections() {
 }
 
 // v5.44.0: 7-Day Price Projection in plain English (stacked card per coin).
-function _ppSparkline(days, cur) {
+function _ppSparkline(days, cur, isFlat) {
   const pts = days.map((v, i) => (v == null ? null : [i, v])).filter(p => p);
   if (pts.length < 2) return '';
   const w = 110, h = 30, pad = 3;
@@ -10669,7 +10681,7 @@ function _ppSparkline(days, cur) {
   const Y = y => h - pad - (y - ymin) / (ymax - ymin) * (h - 2 * pad);
   const d = pts.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ');
   const last = pts[pts.length - 1][1];
-  const col = last >= cur ? 'var(--green)' : 'var(--red)';
+  const col = isFlat ? 'var(--muted)' : (last >= cur ? 'var(--green)' : 'var(--red)');
   return '<svg class="pp-spark" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Daily path for the next 7 days" style="flex:0 0 auto">'
     + '<polyline points="' + d + '" fill="none" stroke="' + col + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>'
     + '<circle cx="' + X(pts[pts.length - 1][0]).toFixed(1) + '" cy="' + Y(last).toFixed(1) + '" r="2.2" fill="' + col + '"/></svg>';
@@ -10708,21 +10720,33 @@ function renderPriceForecastCard() {
   if (!card) return;
   const A = (PRICE_PROJ && PRICE_PROJ.assets) || {};
   const J = (J6_PRICE_PROJ && J6_PRICE_PROJ.assets) || {};
-  const fmt = v => v == null ? '--' : (v >= 1000 ? '$' + Math.round(v).toLocaleString() : '$' + v.toFixed(2));
+  const fmt = v => v == null ? '--' : (v >= 1000 ? '$' + Math.round(v).toLocaleString() : '$' + Number(v).toFixed(2));
   const sgn = v => { const r = Math.abs(v) < 0.05 ? 0 : v; return (r > 0 ? '+' : '') + r.toFixed(1) + '%'; };
-  const tr = (J6_PRICE_PROJ && J6_PRICE_PROJ.track_record) || null;
+  try {
+    const updEl = document.getElementById('priceForecastUpdated');
+    const rawTs = (J6_PRICE_PROJ && J6_PRICE_PROJ._updated) || (PRICE_PROJ && PRICE_PROJ._updated) || '';
+    if (updEl && rawTs) {
+      const d = new Date(rawTs);
+      if (!isNaN(d.getTime())) {
+        const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).format(d);
+        const tm = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(d);
+        updEl.textContent = 'Updated ' + day + ', ' + tm + ' ET';
+      }
+    }
+  } catch (e) {}
   let html = '';
   if ((PRICE_PROJ && PRICE_PROJ.stale) || (J6_PRICE_PROJ && J6_PRICE_PROJ.stale)) {
     const lg = String((PRICE_PROJ && PRICE_PROJ.last_good_at) || (J6_PRICE_PROJ && J6_PRICE_PROJ.last_good_at) || '').slice(0, 16).replace('T', ' ');
     html += '<div style="font-size:0.72rem;color:#f5c518;margin-bottom:6px;">Showing the last projection' + (lg ? ' from ' + _escapeHtml(lg) + ' ET' : '') + ' because the latest price was unavailable.</div>';
   }
+  const activeNewsCoins = [];
   ['BTC','ETH','SOL'].forEach(sym => {
     const a = A[sym], j = J[sym];
     const cur = (a && a.current) || (j && j.current);
     if (!cur) return;
     const jDaily = (j && j.daily_price) || [];
     const aDaily = (a && a.daily_price) || [];
-    // days[0] is today's anchor; the last slot is the 7-day target.
+    // days[0] is today's live anchor; the last slot is the 7-day target.
     const days = (jDaily.length ? jDaily : aDaily);
     const src = jDaily.length ? j : a;
     const d7 = days.length ? days[days.length - 1] : null;
@@ -10733,46 +10757,37 @@ function renderPriceForecastCard() {
     const pctColor = isFlat ? 'var(--muted)' : (pct7 >= 0 ? 'var(--green)' : 'var(--red)');
     const beta = (j && j.beta) || (a && a.beta);
     const cat = j && j.catalyst_bias_pct;
+    // Show the actual 7-day news impact (not the 4-week terminal catalyst bias).
+    const news7 = (j && j.news_7d_pct != null) ? Number(j.news_7d_pct) : (cat ? Number(cat) * 0.3 : 0);
+    const hasNews = Math.abs(news7) >= 0.1;
+    if (hasNews) activeNewsCoins.push(sym);
     const lo = src && src.range_low, hi = src && src.range_high;
-    // Base model = the projection before Flow's market read and any news tilt.
-    const baseP = (j && j.base_d7_price != null) ? j.base_d7_price
-                : (aDaily.length ? aDaily[aDaily.length - 1] : null);
-    let sub = '';
-    if (baseP != null && jDaily.length) {
-      const basePct = ((baseP - cur) / cur) * 100;
-      const catAdj = cat ? cat * 0.3 : 0;
-      const read = pct7 - basePct - catAdj;
-      sub = 'Base model ' + fmt(baseP) + ' (' + sgn(basePct) + '). Flow\'s market read adds ' + (read >= 0 ? '+' : '') + read.toFixed(1) + ' points.'
-          + (cat ? ' News adds ' + sgn(catAdj) + '.' : '');
-    }
-    const betaLine = (sym !== 'BTC' && beta) ? 'Moves about ' + Number(beta).toFixed(1) + 'x BTC' : '';
-    const catStr = cat ? ' <span style="color:#fbbf24;font-size:0.75em">News ' + (cat > 0 ? '+' : '') + cat.toFixed(0) + '%</span>' : '';
-    const track = _ppTrackText(sym, tr);
-    let chips = '';
+    const metaParts = [];
+    if (lo != null && hi != null) metaParts.push('Likely range: ' + fmt(lo) + ' to ' + fmt(hi));
+    if (sym !== 'BTC' && beta) metaParts.push('Moves about ' + Number(beta).toFixed(2) + 'x BTC');
+    const metaLine = metaParts.join(' · ');
+    const catStr = hasNews ? ' <span style="color:#fbbf24;font-size:0.75em;font-weight:500;">News ' + sgn(news7) + '</span>' : '';
+    let chips = '<span style="white-space:nowrap;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.08)">Now <span style="color:var(--text)">' + fmt(cur) + '</span></span>';
     for (let i = 1; i < days.length; i++) {
       if (days[i] == null) continue;
       chips += '<span style="white-space:nowrap;padding:2px 6px;border-radius:4px;background:rgba(255,255,255,0.04)">Day ' + i + ' <span style="color:var(--text)">' + fmt(days[i]) + '</span></span>';
     }
-    html += '<div class="pp-coin" style="margin-bottom:12px;padding:8px 10px;border:1px solid var(--border);border-radius:6px;">'
-      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">'
-      + '<div style="font-weight:600;font-size:0.95rem;">' + sym + ': <span style="color:' + pctColor + '">' + fmt(d7) + '</span> in 7 days <span style="color:' + pctColor + ';font-size:0.85em">(' + (isFlat ? 'Flat, ' : '') + sgn(pct7) + ')</span>' + catStr + '</div>'
-      + _ppSparkline(days, cur)
+    html += '<div class="pp-coin" data-jos-entity-id="' + sym + '" data-jos-metric="d7_price" data-jos-value="' + d7 + '" style="margin-bottom:12px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;font-variant-numeric:tabular-nums;">'
+      + '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">'
+      + '<div style="font-weight:600;font-size:0.95rem;min-width:0;">' + sym + ': <span style="color:' + pctColor + '">' + fmt(d7) + '</span> in 7 days <span style="color:' + pctColor + ';font-size:0.85em">(' + (isFlat ? 'Flat, ' : '') + sgn(pct7) + ')</span>' + catStr + '</div>'
+      + _ppSparkline(days, cur, isFlat)
       + '</div>'
-      + (betaLine ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:2px;">' + betaLine + '</div>' : '')
-      + '<div style="display:flex;gap:5px;overflow-x:auto;font-size:0.7rem;color:var(--muted);margin-top:6px;padding-bottom:2px;-webkit-overflow-scrolling:touch;">' + chips + '</div>'
+      + (metaLine ? '<div style="font-size:0.74rem;color:var(--muted);margin-top:4px;line-height:1.35;">' + metaLine + '</div>' : '')
+      + '<div style="display:flex;flex-wrap:wrap;gap:5px;font-size:0.7rem;color:var(--muted);margin-top:8px;">' + chips + '</div>'
       + '</div>';
   });
 
-  // News note only when a catalyst bias is actually set.
+  // News note only when a 7-day catalyst adjustment is actually active.
   try {
     const cs = document.getElementById('catalystState');
     if (cs) {
-      const active = ['BTC','ETH','SOL'].filter(k => {
-        const jj = (J6_PRICE_PROJ && J6_PRICE_PROJ.assets && J6_PRICE_PROJ.assets[k]) || null;
-        return jj && jj.catalyst_bias_pct;
-      });
-      cs.textContent = active.length
-        ? 'A news catalyst is currently adjusting the projection for ' + active.join(', ') + '.'
+      cs.textContent = activeNewsCoins.length
+        ? 'Active news catalysts are adjusting the 7-day targets for ' + activeNewsCoins.join(', ') + '.'
         : '';
     }
   } catch (e) {}
