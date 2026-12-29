@@ -629,6 +629,8 @@
     }
 
     .brain-sig-tile {
+      min-width: 0;
+      overflow-wrap: anywhere;
       background: var(--surface2);
       border: 1px solid var(--border);
       border-radius: 8px;
@@ -1812,16 +1814,18 @@
     <div class="card brain-card">
       <div class="card-label">
         Current Read
-        <span class="tier-badge" id="brainTier" style="margin-left: auto;">LOW</span>
+        <span class="tier-badge" id="brainTier" style="margin-left: auto;" title="Pattern match strength, not confidence">LOW MATCH</span>
       </div>
       <div style="font-size:0.62em; color:var(--muted); letter-spacing:0.06em; text-transform:uppercase; margin:2px 0 10px;">4 Inputs. 1 Decision.</div>
 
       <div id="jordanReadBox" style="background:rgba(79,158,255,0.07); border-left:3px solid #4f9eff; padding:12px 14px; border-radius:4px; margin-bottom:14px;">
         <div style="font-size:0.55em; color:#4f9eff; letter-spacing:0.12em; text-transform:uppercase;">Current Read</div>
         <div id="jordanReadText" style="font-size:1.0em; line-height:1.5; color:#cbd5e0; margin-top:6px;">Awaiting the call...</div>
+        <div id="jordanReadAge" style="font-size:0.62em; color:var(--muted); margin-top:6px;"></div>
       </div>
 
       <div class="brain-headline" id="brainHeadline">Awaiting read output...</div>
+      <div id="brainHeadlineAge" style="display:none; font-size:0.62em; color:var(--muted); margin:-4px 0 8px;"></div>
       <div class="brain-narrative" id="brainNarrative">Flow cycle engine connecting...</div>
 
       <!-- the 4 individual advisory reads -->
@@ -1829,7 +1833,7 @@
         <div class="brain-sig-tile"><div class="sig-label">Analyst</div><div class="sig-val" id="analystRead">--</div><div class="sig-meta" id="analystMeta">--</div></div>
         <div class="brain-sig-tile"><div class="sig-label">Narrative</div><div class="sig-val" id="narrativeRead" style="font-size:0.8em;">--</div><div class="sig-meta" id="narrativeMeta">--</div></div>
         <div class="brain-sig-tile"><div class="sig-label">Review</div><div class="sig-val" id="judgeRead">--</div><div class="sig-meta" id="judgeMeta">--</div></div>
-        <div class="brain-sig-tile"><div class="sig-label">Legacy Math</div><div class="sig-val" id="legacyRead">--</div><div class="sig-meta" id="legacyMeta">--</div></div>
+        <div class="brain-sig-tile"><div class="sig-label">Math Read</div><div class="sig-val" id="legacyRead">--</div><div class="sig-meta" id="legacyMeta">--</div></div>
       </div>
       <div class="pattern-match">
         <div style="font-size: 0.6em; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; margin: 14px 0 4px;">Pattern Match: Similarity Compared to History</div>
@@ -5285,6 +5289,130 @@ function renderMacroExtras(data) {
 // ═══════════════════════════════════════════════════════════════════════════
 // MACRO.JSON - reads ALL engine outputs
 // ═══════════════════════════════════════════════════════════════════════════
+// FC-218: Current Read presentation helpers (age stamps, last reviewed headline, match badge).
+function _fc218EtParts(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  const tz = 'America/New_York';
+  return {
+    day: new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(d),
+    tm: new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit' }).format(d),
+    ymd: new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(d)
+  };
+}
+function _fc218PlaceholderHeadline(t) {
+  const s = String(t || '').trim().toLowerCase();
+  return !s || /^awaiting\b/.test(s);
+}
+function _fc218AnsweredStamp(iso) {
+  const p = _fc218EtParts(iso);
+  if (!p) return '';
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(serverNow()));
+  return p.ymd === today ? ('answered ' + p.tm + ' ET') : ('answered ' + p.day + ', ' + p.tm + ' ET');
+}
+function _fc218AnsweredAt(relay, role) {
+  const r = relay && relay.roles && relay.roles[role];
+  return (r && r.answered_at) || '';
+}
+async function _fc218Relay() {
+  try {
+    const res = await fetch('data/consensus.json?t=' + Date.now());
+    if (!res.ok) return null;
+    const j = await res.json();
+    return (j && j.relay_status) || null;
+  } catch (e) { return null; }
+}
+function _fc218ConfText(conf, answeredIso) {
+  const bits = [];
+  if (conf != null && !isNaN(Number(conf))) bits.push('confidence ' + (Number(conf) * 100).toFixed(0) + '%');
+  const a = _fc218AnsweredStamp(answeredIso);
+  if (a) bits.push(a);
+  return bits.join(' \u00b7 ') || '--';
+}
+function _fc218SetTier(tier) {
+  const tEl = document.getElementById('brainTier');
+  if (!tEl) return;
+  const t = String(tier || 'LOW');
+  tEl.textContent = t.toUpperCase() + ' MATCH';
+  tEl.className = 'tier-badge ' + t.toLowerCase();
+  tEl.title = 'Pattern match strength, not confidence';
+}
+function _fc218NarrativeCall(n) {
+  if (!n) return '--';
+  if (_fc218PlaceholderHeadline(n.headline)) return n.phase || '--';
+  return publicCardText(n.headline, n.phase || '--');
+}
+function _fc218ForwardHtml(nm) {
+  if (!nm || !nm.direction) return '';
+  const dir = String(nm.direction || 'HOLD').toUpperCase();
+  const col = dir === 'UP' ? 'var(--green)' : dir === 'DOWN' ? 'var(--red)' : 'var(--muted)';
+  const target = (nm.predicted_phase && nm.predicted_phase !== 'Unknown') ? String(nm.predicted_phase) : dir.charAt(0) + dir.slice(1).toLowerCase();
+  const conv = nm.conviction ? String(nm.conviction).toLowerCase() : '';
+  return '<div style="margin-top:4px;font-size:0.82em;color:' + col + ';line-height:1.4;">Next: ' +
+    _escapeHtml(target) + (conv ? ', ' + _escapeHtml(conv) : '') + '</div>';
+}
+function _fc218AppendForward(metaId, nm) {
+  const m = document.getElementById(metaId);
+  const html = _fc218ForwardHtml(nm);
+  if (!m || !html) return;
+  m.innerHTML = _escapeHtml(m.textContent || '') + html;
+}
+async function _fc218ShowHeadline(published, summary) {
+  const hEl = document.getElementById('brainHeadline');
+  const nEl = document.getElementById('brainNarrative');
+  const aEl = document.getElementById('brainHeadlineAge');
+  let title = published;
+  let usedLast = false;
+  let written = '';
+  if (_fc218PlaceholderHeadline(published)) {
+    try {
+      const res = await fetch('data/headline.json?t=' + Date.now());
+      if (res.ok) {
+        const hj = await res.json();
+        if (hj && hj.headline && !_fc218PlaceholderHeadline(hj.headline) && !isInternalNotPublic(hj.headline)) {
+          title = hj.headline;
+          written = hj.written_at || '';
+          usedLast = true;
+        }
+      }
+    } catch (e) {}
+  }
+  if (hEl) hEl.textContent = usedLast ? humanize(String(title)) : publicCardText(title, 'Awaiting a front-page read');
+  if (aEl) {
+    if (usedLast && written) {
+      aEl.textContent = 'Last headline, ' + formatAgeFromIso(written);
+      aEl.style.display = '';
+    } else {
+      aEl.textContent = '';
+      aEl.style.display = 'none';
+    }
+  }
+  if (nEl && summary != null) {
+    let s = String(summary || '');
+    if (usedLast) s = s.replace(/\s*No fresh headline in the last \d+\s*h\.?/ig, '').trim();
+    else s = s.replace(/No fresh headline in the last 3h/ig, 'No fresh headline in the last 6h');
+    nEl.textContent = s;
+  }
+}
+async function _fc218ReadAge(rawRead) {
+  const ageEl = document.getElementById('jordanReadAge');
+  if (!ageEl) return;
+  ageEl.textContent = '';
+  if (!rawRead) return;
+  try {
+    const res = await fetch('data/editorial_calls.json?t=' + Date.now());
+    if (!res.ok) return;
+    const ec = await res.json();
+    const tr = ec && ec.calls && ec.calls.the_read;
+    if (!tr || !tr.called_at) return;
+    const shown = String(rawRead).trim();
+    const same = [tr.display, tr.display_text, tr.value].some(v => typeof v === 'string' && v.trim() === shown);
+    if (!same) return;
+    const p = _fc218EtParts(tr.called_at);
+    if (p) ageEl.textContent = 'Called ' + p.day + ', ' + p.tm + ' ET';
+  } catch (e) {}
+}
+
 async function fetchMacro() {
   try {
     const res = await fetch('data/macro.json?t=' + Date.now());
@@ -5634,29 +5762,30 @@ async function fetchMacro() {
 
     if (data.read_consensus) {
       const bc = data.read_consensus;
-      document.getElementById('brainHeadline').textContent = publicCardText(bc.headline, 'Awaiting a front-page read');
-      document.getElementById('brainNarrative').textContent = publicCardText(bc.narrative, '');
-      const tEl = document.getElementById('brainTier');
-      tEl.textContent = bc.alert_tier || 'LOW';
-      tEl.className = 'tier-badge ' + (bc.alert_tier || 'low').toLowerCase();
+      await _fc218ShowHeadline(bc.headline, publicCardText(bc.narrative, ''));
+      _fc218SetTier(bc.alert_tier);
       const br = bc.reader_reads || {};
-      const setRead = (id, metaId, val, conf) => {
+      const _relay = await _fc218Relay();
+      const setRead = (id, metaId, val, conf, answeredIso) => {
         const e = document.getElementById(id);
         if (e) { e.textContent = val || '--'; e.className = 'sig-val ' + String(val||'').toLowerCase(); }
         const m = document.getElementById(metaId);
-        if (m) m.textContent = (conf != null) ? `conf ${(conf*100).toFixed(0)}%` : '--';
+        if (m) m.textContent = _fc218ConfText(conf, answeredIso);
       };
-      if (br.analyst) setRead('analystRead','analystMeta', (br.analyst.signal||'--') + (br.analyst.phase ? ' · '+br.analyst.phase : ''), br.analyst.confidence);
-      if (br.review)   setRead('judgeRead','judgeMeta', (br.review.signal||'--') + (br.review.phase ? ' · '+br.review.phase : ''), br.review.confidence);
+      if (br.analyst) setRead('analystRead','analystMeta', (br.analyst.signal||'--') + (br.analyst.phase ? ' · '+br.analyst.phase : ''), br.analyst.confidence, _fc218AnsweredAt(_relay, 'analyst'));
+      if (br.review)   setRead('judgeRead','judgeMeta', (br.review.signal||'--') + (br.review.phase ? ' · '+br.review.phase : ''), br.review.confidence, _fc218AnsweredAt(_relay, 'review'));
       if (br.narrative) {
-        const e=document.getElementById('narrativeRead'); if(e) e.textContent = publicCardText(br.narrative.headline, '--');
+        const e=document.getElementById('narrativeRead'); if(e) e.textContent = _fc218NarrativeCall(br.narrative);
         const m=document.getElementById('narrativeMeta');
         if(m) {
-          const _np = br.narrative.phase ? br.narrative.phase : '';
-          const _nc = (br.narrative.confidence!=null) ? `conf ${(br.narrative.confidence*100).toFixed(0)}%` : '';
-          m.textContent = [_np, _nc].filter(Boolean).join(' · ') || '--';
+          const _np = (!_fc218PlaceholderHeadline(br.narrative.headline) && br.narrative.phase) ? br.narrative.phase : '';
+          const _nc = _fc218ConfText(br.narrative.confidence, _fc218AnsweredAt(_relay, 'narrative'));
+          m.textContent = [_np, _nc === '--' ? '' : _nc].filter(Boolean).join(' · ') || '--';
         }
       }
+      if (br.analyst)   _fc218AppendForward('analystMeta', br.analyst.next_move);
+      if (br.review)    _fc218AppendForward('judgeMeta', br.review.next_move);
+      if (br.narrative) _fc218AppendForward('narrativeMeta', br.narrative.next_move);
     }
 
     // Legacy math - the 4th read
@@ -5668,7 +5797,7 @@ async function fetchMacro() {
         const _lph = (data.read_consensus && data.read_consensus.reader_reads
                       && data.read_consensus.reader_reads.legacy
                       && data.read_consensus.reader_reads.legacy.phase) || '';
-        m.textContent = [`score ${data.blowoff_score}`, _lph].filter(Boolean).join(' · ');
+        m.textContent = [`Cycle Score ${data.blowoff_score}`, _lph].filter(Boolean).join(' · ');
       }
     }
 
@@ -5705,6 +5834,7 @@ async function fetchMacro() {
       } else {
         box.textContent = '(auto, no editor call yet)';
       }
+      _fc218ReadAge(rawRead);
     }).catch(() => {});
 
     // with a clean label, a short value, and WHEN he last called it. The timestamp
@@ -10457,56 +10587,37 @@ async function fetchBrains() {
     const c  = raw.consensus || {};
     const br = c.reader_reads || {};
 
-    const headlineEl = document.getElementById('brainHeadline');
-    if (headlineEl) headlineEl.textContent = humanize(publicCardText(
+    await _fc218ShowHeadline(
       (br.narrative && br.narrative.headline) || (raw.narrative && raw.narrative.headline) || '',
-      'Awaiting a front-page read'));
+      humanize(publicCardText(
+        (raw.narrative && raw.narrative.narrative) || '',
+        publicCardText(c.key_reasoning, ''))));
 
-    const narrEl = document.getElementById('brainNarrative');
-    if (narrEl) narrEl.textContent = humanize(publicCardText(
-      (raw.narrative && raw.narrative.narrative) || '',
-      publicCardText(c.key_reasoning, '')));
+    _fc218SetTier(c.alert_tier);
+    const _relay = raw.relay_status || null;
 
-    const tEl = document.getElementById('brainTier');
-    if (tEl) { tEl.textContent = c.alert_tier || 'LOW'; tEl.className = 'tier-badge ' + String(c.alert_tier || 'low').toLowerCase(); }
-
-    const setRead = (id, metaId, val, conf) => {
+    const setRead = (id, metaId, val, conf, answeredIso) => {
       const e = document.getElementById(id);
       if (e) { e.textContent = val || '--'; e.className = 'sig-val ' + String(val || '').toLowerCase(); }
       const m = document.getElementById(metaId);
-      if (m) m.textContent = (conf != null) ? `conf ${(conf * 100).toFixed(0)}%` : '--';
+      if (m) m.textContent = _fc218ConfText(conf, answeredIso);
     };
     // shows current read + where that read thinks it goes next. Quiet when no call.
     const addForward = (metaId, nm) => {
       const m = document.getElementById(metaId);
       if (!m || !nm || !nm.direction) return;
-      const dir = (nm.direction || 'HOLD').toUpperCase();
-      const col = dir === 'UP' ? 'var(--green)' : dir === 'DOWN' ? 'var(--red)' : 'var(--muted)';
-      const arrow = dir === 'UP' ? '↑' : dir === 'DOWN' ? '↓' : '→';
-      // (outlook, no phase). Handle both so all three reads show a forward line, not just
-      // the phase-predictors. Wider/fuller line that fills the card.
-      const tail = (nm.confidence_pct != null) ? ` · ${nm.confidence_pct}%`
-                 : (nm.conviction ? ` · ${nm.conviction}` : '');
-      let body;
-      if (nm.predicted_phase && nm.predicted_phase !== 'Unknown') {
-        body = `${arrow} ${_escapeHtml(nm.predicted_phase)}${tail}`;
-      } else if (nm.outlook) {
-        // narrative: show the story-arc outlook
-        body = `${arrow} ${_escapeHtml(nm.outlook)}${tail}`;
-      } else {
-        body = `${arrow} ${dir.toLowerCase()}${tail}`;
-      }
-      m.innerHTML = (m.textContent || '') +
-        `<div style="margin-top:4px;font-size:0.82em;color:${col};line-height:1.4;">next: ${body}</div>`;
+      // FC-218: one plain format on every card, "Next: Depression, medium".
+      m.innerHTML = _escapeHtml(m.textContent || '') + _fc218ForwardHtml(nm);
     };
     if (br.analyst) setRead('analystRead', 'analystMeta',
-      (br.analyst.signal || '--') + (br.analyst.phase ? ' · ' + br.analyst.phase : ''), br.analyst.confidence);
-    if (br.review)   setRead('judgeRead', 'judgeMeta', br.review.signal, br.review.confidence);
+      (br.analyst.signal || '--') + (br.analyst.phase ? ' · ' + br.analyst.phase : ''), br.analyst.confidence, _fc218AnsweredAt(_relay, 'analyst'));
+    if (br.review)   setRead('judgeRead', 'judgeMeta',
+      (br.review.signal || '--') + (br.review.phase ? ' · ' + br.review.phase : ''), br.review.confidence, _fc218AnsweredAt(_relay, 'review'));
     if (br.narrative) {
       const e = document.getElementById('narrativeRead');
-      if (e) e.textContent = publicCardText(br.narrative.headline, '--');
+      if (e) e.textContent = _fc218NarrativeCall(br.narrative);
       const m = document.getElementById('narrativeMeta');
-      if (m) m.textContent = (br.narrative.confidence != null) ? `conf ${(br.narrative.confidence * 100).toFixed(0)}%` : '--';
+      if (m) m.textContent = _fc218ConfText(br.narrative.confidence, _fc218AnsweredAt(_relay, 'narrative'));
     }
     if (br.analyst)   addForward('analystMeta', br.analyst.next_move);
     if (br.review)     addForward('judgeMeta', br.review.next_move);
@@ -10520,7 +10631,7 @@ async function fetchBrains() {
       }
       const lm = document.getElementById('legacyMeta');
       if (lm && (lm.textContent === '--' || !lm.textContent)) {
-        lm.textContent = [br.legacy.score != null ? `score ${br.legacy.score}` : '', br.legacy.phase || ''].filter(Boolean).join(' · ');
+        lm.textContent = [br.legacy.score != null ? `Cycle Score ${br.legacy.score}` : '', br.legacy.phase || ''].filter(Boolean).join(' · ');
       }
       addForward('legacyMeta', br.legacy.next_move);
     }
