@@ -4026,6 +4026,7 @@ async function fetchBrainForward() {
     const sp = d.splits_7d || null;
     if (!fresh && sp && (sp.hold_record || sp.move_record)) {
       html += bar('HOLD calls right', pctOf(sp.hold_record), sp.hold_record, '#00e5a0');
+      if (sp.hold_baseline_pct != null) html += `<div style="font-size:0.7em;color:var(--muted);margin-top:5px;">HOLD calls right ${pctOf(sp.hold_record) != null ? pctOf(sp.hold_record) + '%' : '--'} (${_escapeHtml(sp.hold_record || '0/0')}) · Always-HOLD would score ${Math.round(sp.hold_baseline_pct)}%</div>`;
       html += bar('MOVE calls right', pctOf(sp.move_record), sp.move_record, '#ff4d6a');
       if (sp.mover_windows_7d != null && sp.windows_7d)
         html += `<div style="font-size:0.7em;color:var(--muted);margin-top:5px;">Score moved in ${sp.mover_windows_7d} of ${sp.windows_7d} windows.${sp.mover_windows_7d === 0 ? ' With no moves, a HOLD call could not miss.' : ''}</div>`;
