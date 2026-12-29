@@ -520,6 +520,31 @@
     }
 
 
+    #phaseHeroCard {
+      --phase-hero-secondary: #94a3b8;
+      --phase-hero-time-gap: 4px;
+      --phase-hero-time-size: 12px;
+      --phase-hero-time-line: 16px;
+    }
+    #phaseHeroCard .cycle-advice,
+    #phaseHeroCard .cycle-pct,
+    #phaseHeroCard .cycle-called {
+      color: var(--phase-hero-secondary);
+    }
+    #phaseHeroCard .cycle-pct { font-size: 0.7em; }
+    #phaseHeroCard .cycle-called {
+      display: block;
+      margin-top: var(--phase-hero-time-gap);
+      min-height: var(--phase-hero-time-line);
+      font-family: var(--font-mono);
+      font-size: var(--phase-hero-time-size);
+      font-weight: 500;
+      line-height: var(--phase-hero-time-line);
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+    }
+    #phaseHeroCard .cycle-called[hidden] { display: none; }
+
     .cycle-status-forward {
       border-color: color-mix(in srgb, var(--blue) 40%, var(--border));
       background: color-mix(in srgb, var(--blue) 6%, var(--surface2));
@@ -1531,7 +1556,7 @@
     </div>
 
     <!-- Cycle status -->
-    <div class="cycle-status">
+    <div class="cycle-status" id="phaseHeroCard" data-jos-region="phase-hero">
       <div class="cycle-index-wrap">
         <div class="cycle-index" id="cycleIndex">--</div>
         <div class="cycle-pct" id="cyclePctTag" title="Cycle number since the Aug 1, 2016 low: every completed low to top to next low run (major or minor, from data/cycle_turns.json) plus the current open cycle."></div>
@@ -1539,7 +1564,8 @@
       <div class="cycle-info">
         <div class="cycle-phase" id="cyclePhase">Loading...</div>
         <div class="cycle-advice" id="cycleAdvice">Live crypto market cycle read for BTC, ETH, and SOL: emotional phase, blow-off top risk, and graded directional calls. Fetching market data...</div>
-        <div class="cycle-bar">
+        <time class="cycle-called" id="cycleCalledAt" data-jos-metric="phase-called-at"></time>
+        <div class="cycle-bar" role="img" title="Phase position on the 13-step ladder" aria-label="Phase position on the 13-step ladder">
           <div class="cycle-bar-fill" id="cycleBarFill" style="width:0%"></div>
         </div>
       </div>
@@ -3211,7 +3237,59 @@ async function renderForwardCard(nextMove, phaseCall) {
   }
 }
 
+function formatPhaseCalledAt(calledAt, nowMs) {
+  if (typeof calledAt !== 'string' || !calledAt.trim()) return '';
+  const raw = calledAt.trim();
+  const now = (typeof nowMs === 'number') ? nowMs : Date.now();
+  const partsOf = ms => {
+    const out = {};
+    new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York', year: 'numeric', month: 'numeric', day: 'numeric',
+      hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
+    }).formatToParts(new Date(ms)).forEach(p => { out[p.type] = p.value; });
+    return out;
+  };
+  let ms;
+  const naive = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)(\.\d+)?$/.exec(raw);
+  if (naive) {
+    // A timestamp without an offset is read as Eastern Time, like Flow's own clock.
+    const wall = Date.parse(naive[1] + 'T' + naive[2] + 'Z');
+    if (!Number.isFinite(wall)) return '';
+    ms = wall;
+    for (let i = 0; i < 2; i++) {
+      const p = partsOf(ms);
+      const h = (Number(p.hour) % 12) + (p.dayPeriod === 'PM' ? 12 : 0);
+      const asUtc = Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), h, Number(p.minute), Number(p.second));
+      ms += wall - asUtc;
+    }
+  } else {
+    ms = Date.parse(raw);
+  }
+  if (!Number.isFinite(ms) || !Number.isFinite(now)) return '';
+
+  const age = now - ms;
+  if (age >= 72 * 3600 * 1000) return 'Called ' + Math.floor(age / (24 * 3600 * 1000)) + 'd ago';
+  const p = partsOf(ms);
+  const n = partsOf(now);
+  const time = p.hour + ':' + p.minute + ' ' + p.dayPeriod + ' ET';
+  if (p.year === n.year && p.month === n.month && p.day === n.day) return 'Called ' + time;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  return 'Called ' + months[Number(p.month) - 1] + ' ' + Number(p.day) + ', ' + time;
+}
+
+function renderPhaseCalledAt(phaseCall) {
+  const el = document.getElementById('cycleCalledAt');
+  if (!el) return;
+  const validPhase = phaseCall && PHASE_ORDER.indexOf(phaseCall.value) >= 0;
+  const label = validPhase ? formatPhaseCalledAt(phaseCall.called_at) : '';
+  el.textContent = label;
+  el.hidden = !label;
+  if (label) el.setAttribute('datetime', phaseCall.called_at.trim());
+  else el.removeAttribute('datetime');
+}
+
 function renderPhaseBar(phaseCall, score, nextMove) {
+  renderPhaseCalledAt(phaseCall);
   const pills   = document.querySelectorAll('.phase-pill');
   const fill    = document.getElementById('cycleBarFill');
   const phaseEl = document.getElementById('cyclePhase');
