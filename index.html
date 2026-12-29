@@ -9025,7 +9025,6 @@ function updateNextTurnsPanel(events) {
   for (const e of sorted) {
     _rows.push({ e });
   }
-  const _daThesisTxt = (typeof window !== 'undefined' && window._daThesis) ? String(window._daThesis).trim() : '';
   if (!sorted.some(e => _whoOf(e) === 'DA')) {
     // FC-205: Devil's Advocate always shows a score + date (never a bare range).
     // Derive DA's own top and bottom from its curve when the 6-point walk found none.
@@ -9035,13 +9034,6 @@ function updateNextTurnsPanel(events) {
     const _daT = _daDisplayTurns(_daSrc);
     if (_daT.top) _rows.push({ e: { label: 'DA TOP', score: Math.round(_daT.top.value), date: _formatPeakDate(_daT.top.date), weeksOut: _daT.top.weeks, color: '#a855f7' } });
     if (_daT.bottom) _rows.push({ e: { label: 'DA BOTTOM', score: Math.round(_daT.bottom.value), date: _formatPeakDate(_daT.bottom.date), weeksOut: _daT.bottom.weeks, color: '#a855f7' } });
-  } else if (_daThesisTxt) {
-    _rows.push(
-      '<div class="next-turn-row" style="display: flex; flex-wrap: wrap; align-items: center; padding: 6px 4px 8px 20px; border-bottom: 1px solid var(--border); font-size: 0.72em; color: var(--muted);">' +
-      '<span style="color:#a855f7; font-weight:600; margin-right:6px;">DA thesis:</span>' +
-      '<span>' + _escapeHtml(_daThesisTxt) + '</span>' +
-      '</div>'
-    );
   }
   host.innerHTML = _rows.map(r => {
     if (typeof r === 'string') return r;
@@ -9618,8 +9610,8 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
       const peakValue = j6Max.value;
       const w = j6Max.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Max.idx);
       const j6MaxDate = _formatPeakDate(peakDate);
-      ann.j6_next_top = _peakDotAnnotation(`J6 · Top ${Math.round(peakValue)}`, peakDate, peakValue, J6C, -28, j6MaxDate, w);
-      events.push({ label: 'J6 TOP', score: Math.round(peakValue), date: j6MaxDate, weeksOut: w, color: J6C });
+      ann.j6_next_top = _peakDotAnnotation(`J6 · Top ${Math.round(peakValue)}`, peakDate, peakValue, RED, -28, j6MaxDate, w);
+      events.push({ label: 'J6 TOP', score: Math.round(peakValue), date: j6MaxDate, weeksOut: w, color: RED });
     }
     const _j6Eng = _engineBottomOnCurve(j6Line, _engineTurns && _engineTurns.j6, anchorDate);
     if (_j6Eng || j6Min) {
@@ -11017,7 +11009,6 @@ async function fetchForecastCurve() {
     setDS('fcBandLower', bandLo); setDS('fcBandUpper', bandHi);
     chart.update('none');
 
-    window._daThesis = data.da_thesis || (data.devils_advocate_meta && data.devils_advocate_meta.da_thesis) || window._daThesis || '';
     // Keep the Next-Turns / peak markers fed (they accept {x,y} arrays).
     try { renderNextPeakMarkers(fcData, daData, null); } catch(e) {}
     try { fetchPriceProjections(); } catch(e) {}
@@ -11071,9 +11062,6 @@ async function fetchRaceStandings() {
     const _names = { forecast: 'Forecast', j6: 'J6', devils: "Devil's Advocate", tie: 'Tie' };
 
     const unscored = false;
-    if (d.da_thesis && !window._daThesis) {
-      window._daThesis = String(d.da_thesis);
-    }
     const _canonInfo = (typeof _cycleCountSince2016 === 'function' && typeof _cycleTurns !== 'undefined' && _cycleTurns)
       ? _cycleCountSince2016(_cycleTurns) : null;
     const _raceCid = d.cycle_id || (_canonInfo && _canonInfo.cycle) || null;
