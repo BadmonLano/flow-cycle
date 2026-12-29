@@ -1919,30 +1919,25 @@
       <div id="priceForecastBody">
         <div style="color:var(--muted)">Projections populate after next sweep.</div>
       </div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Daily path and 7-day likely range for BTC, ETH and SOL. ETH and SOL follow BTC's projected move, scaled by their measured beta. <span id="catalystState"></span>
-      </div>
       <details class="how-details">
         <summary>How the 7-Day Price Projection works</summary>
         <div class="how-details-body">
-          Starts from today's live price and blends calibrated history analogs, 7-day momentum, Flow's market read, and the Forecast curve when both point the same way. ETH and SOL scale BTC's move by their measured beta (half long-run cycle-adjusted, half 90-day realized). Active news catalysts adjust BTC and flow through to ETH and SOL by beta, with any coin-specific catalyst added on top. The likely range is the 7-day target plus or minus the 75th percentile of past 7-day misses.
+          Daily path and 7-day likely range for BTC, ETH and SOL. <span id="catalystState"></span> Starts from today's live price and blends calibrated history analogs, 7-day momentum, Flow's market read, and the Forecast curve when both point the same way. ETH and SOL scale BTC's move by their measured beta (half long-run cycle-adjusted, half 90-day realized). Active news catalysts adjust BTC and flow through to ETH and SOL by beta, with any coin-specific catalyst added on top. The likely range is the 7-day target plus or minus the 75th percentile of past 7-day misses.
         </div>
       </details>
     </div>
 
     <!-- COIN CALLS (BTC/ETH/SOL leverage calls + graded record) -->
-    <div class="card">
+    <div class="card" data-jos-region="coin-calls">
       <div class="card-label">Coin Calls · BTC / ETH / SOL · live tickets</div>
       <div id="coinCallsBody">
         <div style="color:var(--muted)">Calls populate after next sweep.</div>
       </div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        1h to 3d calls set by editorial direction; entry, TP, and SL lock when opened.
-      </div>
       <details class="how-details">
         <summary>How Coin Calls works</summary>
         <div class="how-details-body">
-          Shows 1-hour to 3-day directional calls for BTC, ETH and SOL based on the Editorial team's view. Entry, take-profit and stop-loss levels lock when a call opens. Finished calls are graded and added to the card's record.
+          <div>1-hour to 3-day directional calls for BTC, ETH and SOL set by the Editorial team. Entry, take-profit (TP) and stop-loss (SL) lock when a call opens. Finished calls are graded as Win (hit TP), Loss (hit SL), or Timed out (expired before hitting either). Win rate counts wrong-way timeouts as losses: W / (W + L + wrong-way timeouts). Sit-out (OUT) rows are not graded.</div>
+          <div id="coinCallsFootnoteDetails" style="margin-top:8px;"></div>
         </div>
       </details>
     </div>
@@ -10850,37 +10845,37 @@ function _ccPrettyTimes(s) {
 }
 function renderCoinCallsCard(calls, hist) {
   const card = document.getElementById('coinCallsBody');
+  const foot = document.getElementById('coinCallsFootnoteDetails');
   if (!card) return;
   const C = (calls && calls.calls) || {};
   const fmt = v => v == null ? '--' : (v >= 1000 ? '$' + Math.round(v).toLocaleString() : '$' + (+v).toFixed(2));
+  const SRC_MAP = {
+    'editorial':                  { chip: 'editorial', color: 'var(--green)', title: 'Explicit editorial call, levels locked until changed' },
+    'editorial_committed':        { chip: 'committed', color: '#a78bfa',      title: 'Matches the committed 12h editorial direction' },
+    'editorial_committed_mirror': { chip: 'committed', color: '#a78bfa',      title: 'Mirrors the committed editorial direction' },
+    'mechanical':                 { chip: 'mech',      color: 'var(--muted)', title: 'Mechanical confluence read' },
+    'awaiting_editorial':         { chip: 'awaiting',  color: '#f5c518',      title: 'No live call yet, awaiting editorial update' },
+  };
   let html = '';
   ['BTC','ETH','SOL'].forEach(sym => {
     const c = C[sym];
     if (!c) return;
-    const dir = c.direction || 'FLAT';
+    const rawDir = String(c.direction || 'OUT').toUpperCase();
+    const isSitOut = rawDir === 'FLAT' || rawDir === 'OUT';
+    const dir = isSitOut ? 'OUT' : rawDir;
     const dirColor = dir === 'LONG' ? 'var(--green)' : dir === 'SHORT' ? 'var(--red)' : 'var(--muted)';
-    // Two different meanings, one label, on the same page.
-    const SRC_MAP = {
-      'editorial':                  { chip: 'editorial',    color: 'var(--green)',  title: 'explicit editorial override - his own levels, frozen until he changes them' },
-      'editorial_committed':        { chip: 'committed', color: '#a78bfa',       title: "echoes the editorial committed 12h stance - his direction, projection levels" },
-      'editorial_committed_mirror': { chip: 'committed', color: '#a78bfa',       title: "mirrors the editorial committed stance" },
-      'mechanical':              { chip: 'mech',      color: 'var(--muted)',  title: 'confluence formula - no Editorial voice on this one' },
-      'awaiting_editorial':       { chip: 'awaiting',  color: '#f5c518',       title: 'no committed stance live - awaiting his call' },
-    };
     const _sm = SRC_MAP[c.source] || { chip: c.source || '?', color: 'var(--muted)', title: '' };
     const src = _sm.chip, srcColor = _sm.color, srcTitle = _sm.title;
-    if (dir === 'FLAT') {
-      // FC-112: an overdue auto-refresh FLAT is not a live stillness read
+    if (isSitOut) {
       const _overdueFlat = c.auto_refreshed === true || String(c.note || '').toLowerCase().includes('overdue refresh');
-      html += `<div class="etf-row" style="margin-bottom:8px;">
+      html += `<div class="etf-row" style="margin-bottom:8px;font-variant-numeric:tabular-nums;">
         <span class="etf-name">${sym} <span style="color:${srcColor};font-size:0.7em" title="${_escapeHtml(srcTitle)}">${src}</span></span>
-        <span style="color:var(--muted)">FLAT${_overdueFlat ? ` <span style="font-size:0.75em;color:var(--muted);opacity:0.8" title="${_escapeHtml(c.flat_reason || 'overdue auto-refresh, not a live stillness read')}">(overdue auto-refresh)</span>` : ''}</span></div>`;
+        <span style="color:var(--muted)" title="Sit-out, no active ticket (not graded)">OUT${_overdueFlat ? ` <span style="font-size:0.75em;color:var(--muted);opacity:0.8" title="${_escapeHtml(c.flat_reason || 'overdue auto-refresh, not a live stillness read')}">(overdue auto-refresh)</span>` : ''}</span></div>`;
     } else {
-      // countdown: opened_at + horizon_hours -> time remaining, ticks live
       const openedAt = c.opened_at || null;
       const horizonH = c.horizon_hours || (String(c.horizon||'3d').includes('d') ? parseInt(c.horizon)*24 : parseInt(c.horizon)||72);
       const cdAttr = openedAt ? `data-opened="${openedAt}" data-horizon-h="${horizonH}"` : '';
-      html += `<div style="margin-bottom:10px;">
+      html += `<div style="margin-bottom:8px;font-variant-numeric:tabular-nums;">
         <div class="etf-row" style="font-weight:600">
           <span class="etf-name">${sym} <span style="color:${srcColor};font-size:0.7em" title="${_escapeHtml(srcTitle)}">${src}</span></span>
           <span style="color:${dirColor}">${dir} <span class="coin-call-countdown" ${cdAttr} style="font-size:0.8em;color:var(--muted)">[${c.horizon||'3d'}]</span></span>
@@ -10890,32 +10885,51 @@ function renderCoinCallsCard(calls, hist) {
         </div></div>`;
     }
   });
-  // card. The card's job is the live call; the record lives in Track Record and
-  // that can disagree. Kept behind a flag rather than deleted so the data path
-  // stays intact if you want it back.
-  // FC-112: ticket record is visible. Counts cover every graded ticket in the log
-  // (editorial, committed and mechanical), with the editorial-voice subset beside it.
+
   const SHOW_COIN_CALL_RECORD = true;
   const graded = (hist && hist.graded) || [];
-  if (SHOW_COIN_CALL_RECORD && graded.length) {
-    const cnt = (arr, r) => arr.filter(g => g.result === r).length;
-    const ed = graded.filter(g => g.source === 'editorial' || g.source === 'editorial_committed' || g.source === 'editorial_committed_mirror');
-    const w = cnt(graded, 'win'), l = cnt(graded, 'loss'), t = cnt(graded, 'timeout'), sp = cnt(graded, 'superseded');
-    const decided = w + l;
-    const pct = decided ? ` (${(w / decided * 100).toFixed(1)}% of decided)` : '';
-    html += `<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:0.8em;">
-      <div style="color:var(--muted);margin-bottom:4px;">Ticket record (${graded.length} graded): <b style="color:var(--green)">${w}W</b> / <b style="color:var(--red)">${l}L</b> / ${t} timeout${sp ? ` / ${sp} superseded` : ''}${pct}</div>
-      <div style="color:var(--muted);margin-bottom:4px;font-size:0.92em;">Editorial voice (${ed.length}): <b style="color:var(--green)">${cnt(ed,'win')}W</b> / <b style="color:var(--red)">${cnt(ed,'loss')}L</b> / ${cnt(ed,'timeout')} timeout${cnt(ed,'superseded') ? ` / ${cnt(ed,'superseded')} superseded` : ''}</div>`;
-    graded.slice(-5).reverse().forEach(g => {
-      const mark = g.result === 'win' ? '✓' : g.result === 'loss' ? '✗' : '≈';
-      const mc = g.result === 'win' ? 'var(--green)' : g.result === 'loss' ? 'var(--red)' : 'var(--muted)';
-      const whenIso = g.opened_at || g.graded_at;
-      const when = whenIso ? new Date(whenIso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) : '';
-      html += `<div style="color:var(--muted);font-size:0.92em;"><span style="color:${mc}">${mark}</span> ${when} ${_escapeHtml(g.asset)} ${_escapeHtml(g.direction)} (${_escapeHtml(g.source || '?')}): ${_escapeHtml(_ccPrettyTimes(String(g.detail||'')).slice(0,90))}</div>`;
-    });
-    html += `</div>`;
+  const sum = (hist && hist.summary) || {};
+  const edSum = sum.editorial || null;
+  const legSum = sum.legacy_mechanical || null;
+  const allSum = sum.all || null;
+  let footHtml = '';
+  if (SHOW_COIN_CALL_RECORD && ((edSum && edSum.total) || graded.length)) {
+    const ew = edSum ? edSum.wins : 0;
+    const el = edSum ? edSum.losses : 0;
+    const et = edSum ? edSum.timeouts : 0;
+    const esp = edSum ? (edSum.superseded || 0) : 0;
+    const eww = edSum ? (edSum.wrong_way_timeouts || 0) : 0;
+    const eTotal = edSum ? edSum.total : graded.length;
+    const eHwr = edSum && edSum.honest_win_rate_pct != null ? ` · ${Number(edSum.honest_win_rate_pct).toFixed(1)}% win rate` : '';
+    html += `<div style="border-top:1px solid var(--border);margin-top:8px;padding-top:8px;font-size:0.8em;color:var(--muted);font-variant-numeric:tabular-nums;">
+      Track record: <b style="color:var(--green)">${ew}W</b> / <b style="color:var(--red)">${el}L</b> / ${et} timed out${esp ? ` / ${esp} replaced` : ''}${eHwr}
+    </div>`;
+
+    const eHwrNote = edSum && edSum.honest_win_rate_pct != null ? ` · ${Number(edSum.honest_win_rate_pct).toFixed(1)}% win rate (wrong-way timeouts count as losses)` : '';
+    const legHwr = legSum && legSum.honest_win_rate_pct != null ? ` · ${Number(legSum.honest_win_rate_pct).toFixed(1)}% win rate` : '';
+    const allHwr = allSum && allSum.honest_win_rate_pct != null ? ` · ${Number(allSum.honest_win_rate_pct).toFixed(1)}% win rate` : '';
+    footHtml += `<div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;font-variant-numeric:tabular-nums;">
+      <div><b style="color:#e2e8f0">Editorial calls (${eTotal}):</b> <b style="color:var(--green)">${ew}W</b> / <b style="color:var(--red)">${el}L</b> / ${et} timed out (${eww} wrong-way)${esp ? ` / ${esp} replaced` : ''}${eHwrNote}</div>
+      ${legSum && legSum.total ? `<div style="margin-top:4px;opacity:0.85;">Legacy mechanical calls (${legSum.total}, archived): ${legSum.wins}W / ${legSum.losses}L / ${legSum.timeouts} timed out (${legSum.wrong_way_timeouts || 0} wrong-way)${legHwr}</div>` : ''}
+      ${allSum && allSum.total ? `<div style="margin-top:4px;opacity:0.85;">All graded tickets (${allSum.total}): ${allSum.wins}W / ${allSum.losses}L / ${allSum.timeouts} timed out (${allSum.wrong_way_timeouts || 0} wrong-way)${allHwr}</div>` : ''}
+    </div>`;
+
+    if (graded.length) {
+      footHtml += `<div style="border-top:1px solid rgba(255,255,255,0.08);margin-top:8px;padding-top:8px;">
+        <div style="font-weight:600;color:#e2e8f0;margin-bottom:4px;">Recent graded tickets</div>`;
+      graded.slice(-5).reverse().forEach(g => {
+        const label = g.result === 'win' ? 'WIN' : g.result === 'loss' ? 'LOSS' : g.result === 'superseded' ? 'REPLACED' : 'TIMED OUT';
+        const mc = g.result === 'win' ? 'var(--green)' : g.result === 'loss' ? 'var(--red)' : 'var(--muted)';
+        const whenIso = g.opened_at || g.graded_at;
+        const when = whenIso ? new Date(whenIso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }) : '';
+        const srcChip = (SRC_MAP[g.source] && SRC_MAP[g.source].chip) || g.source || '?';
+        footHtml += `<div style="margin-top:4px;line-height:1.4;"><span style="color:${mc};font-weight:600;">${label}</span> · ${when} ${_escapeHtml(g.asset)} ${_escapeHtml(g.direction)} (${_escapeHtml(srcChip)}): ${_escapeHtml(_ccPrettyTimes(String(g.detail||'')))}</div>`;
+      });
+      footHtml += `</div>`;
+    }
   }
   card.innerHTML = html || '<div style="color:var(--muted)">Calls populate after next sweep.</div>';
+  if (foot) foot.innerHTML = footHtml;
   tickCoinCallCountdowns();  // update immediately after render
 }
 
