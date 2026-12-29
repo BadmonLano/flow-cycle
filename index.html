@@ -1936,7 +1936,7 @@
       <details class="how-details">
         <summary>How Coin Calls works</summary>
         <div class="how-details-body">
-          <div>1-hour to 3-day directional calls for BTC, ETH and SOL set by the Editorial team. Entry, take-profit (TP) and stop-loss (SL) lock when a call opens. Finished calls are graded as Win (hit TP), Loss (hit SL), or Timed out (expired before hitting either). Win rate counts wrong-way timeouts as losses: W / (W + L + wrong-way timeouts). Sit-out (OUT) rows are not graded.</div>
+          <div>72-hour directional calls for BTC, ETH and SOL set by the Editorial team (sit out when a coin's 24h range is under 2.0%). Entry, take-profit (TP) and stop-loss (SL) are sized symmetrically at 0.5x realized 72h volatility and lock when a call opens. Finished calls are graded as Win (hit TP), Loss (hit SL), or Timed out (expired before hitting either). Win rate counts wrong-way timeouts as losses: W / (W + L + wrong-way timeouts). Sit-out (OUT) rows are not graded.</div>
           <div id="coinCallsFootnoteDetails" style="margin-top:8px;"></div>
         </div>
       </details>
@@ -10906,12 +10906,16 @@ function renderCoinCallsCard(calls, hist) {
     </div>`;
 
     const eHwrNote = edSum && edSum.honest_win_rate_pct != null ? ` · ${Number(edSum.honest_win_rate_pct).toFixed(1)}% win rate (wrong-way timeouts count as losses)` : '';
-    const legHwr = legSum && legSum.honest_win_rate_pct != null ? ` · ${Number(legSum.honest_win_rate_pct).toFixed(1)}% win rate` : '';
+    const legDedup = legSum && legSum.duplicate_regrades ? ' (duplicate regrades removed)' : '';
+    const legWwt = legSum && legSum.timeouts ? ` (${legSum.wrong_way_timeouts || 0} wrong-way)` : '';
+    const legUnv = legSum && legSum.unverified ? ` / ${legSum.unverified} unverified` : '';
+    const legHwr = legSum && !legSum.unverified && legSum.honest_win_rate_pct != null ? ` · ${Number(legSum.honest_win_rate_pct).toFixed(1)}% win rate` : '';
+    const allUnv = allSum && allSum.unverified ? ` / ${allSum.unverified} unverified` : '';
     const allHwr = allSum && allSum.honest_win_rate_pct != null ? ` · ${Number(allSum.honest_win_rate_pct).toFixed(1)}% win rate` : '';
     footHtml += `<div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:8px;font-variant-numeric:tabular-nums;">
       <div><b style="color:#e2e8f0">Editorial calls (${eTotal}):</b> <b style="color:var(--green)">${ew}W</b> / <b style="color:var(--red)">${el}L</b> / ${et} timed out (${eww} wrong-way)${esp ? ` / ${esp} replaced` : ''}${eHwrNote}</div>
-      ${legSum && legSum.total ? `<div style="margin-top:4px;opacity:0.85;">Legacy mechanical calls (${legSum.total}, archived): ${legSum.wins}W / ${legSum.losses}L / ${legSum.timeouts} timed out (${legSum.wrong_way_timeouts || 0} wrong-way)${legHwr}</div>` : ''}
-      ${allSum && allSum.total ? `<div style="margin-top:4px;opacity:0.85;">All graded tickets (${allSum.total}): ${allSum.wins}W / ${allSum.losses}L / ${allSum.timeouts} timed out (${allSum.wrong_way_timeouts || 0} wrong-way)${allHwr}</div>` : ''}
+      ${legSum && legSum.total ? `<div style="margin-top:4px;opacity:0.85;">Legacy mechanical: ${legSum.total} calls, archived${legDedup}: ${legSum.wins}W / ${legSum.losses}L / ${legSum.timeouts} timed out${legWwt}${legUnv}${legHwr}</div>` : ''}
+      ${allSum && allSum.total ? `<div style="margin-top:4px;opacity:0.85;">All graded tickets (${allSum.total}): ${allSum.wins}W / ${allSum.losses}L / ${allSum.timeouts} timed out (${allSum.wrong_way_timeouts || 0} wrong-way)${allUnv}${allHwr}</div>` : ''}
     </div>`;
 
     if (graded.length) {
