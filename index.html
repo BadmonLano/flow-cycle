@@ -545,6 +545,24 @@
     }
     #phaseHeroCard .cycle-called[hidden] { display: none; }
 
+    #empireReadCard {
+      --empire-read-secondary: #94a3b8;
+    }
+    #empireReadCard > .card-label {
+      flex-wrap: wrap;
+    }
+    #empireReadCard > .card-label,
+    #empireReadCard [style*="color:var(--muted)"],
+    #empireReadCard [style*="color: var(--muted)"] {
+      color: var(--empire-read-secondary) !important;
+    }
+    #trackRecordStats > div {
+      min-width: 0;
+    }
+    #trackRecordStats > div > div {
+      overflow-wrap: anywhere;
+    }
+
     .cycle-status-forward {
       border-color: color-mix(in srgb, var(--blue) 40%, var(--border));
       background: color-mix(in srgb, var(--blue) 6%, var(--surface2));
@@ -9793,7 +9811,9 @@ async function fetchDailyRead() {
 //   3. abort banner (if abort_conditions or regime_break)
 //   4. context grid (phase, cliff, forecast targets, horse race)
 //   5. exit priority signals list (if any)
+var _empireReadRenderSeq = 0;
 function renderEmpireReadPanel(data) {
+  const renderSeq = ++_empireReadRenderSeq;
   const tr = data.trade_recommendation || {};
   const fc = data.forecast || {};
   const hr = data.horse_race || {};
@@ -9804,7 +9824,7 @@ function renderEmpireReadPanel(data) {
     const updated = data._updated ? new Date(data._updated) : null;
     const ago = updated ? _readableAgo(updated) : 'Unknown';
     const ampBlend = fc.amplitude_blend;
-    const confLabel = ampBlend >= 0.5 ? 'High confidence' : ampBlend >= 0.25 ? 'Moderate confidence' : 'Low confidence';
+    const confLabel = 'Forecast confidence: ' + (ampBlend >= 0.5 ? 'High' : ampBlend >= 0.25 ? 'Moderate' : 'Low');
     status.textContent = `${ago} · ${confLabel}`;
   }
 
@@ -9821,16 +9841,25 @@ function renderEmpireReadPanel(data) {
     // signal, not a contradiction. Reads call_cycle.json for his live call.
     (async () => {
       let jCall = null;
+      const editorialPromise = (async () => {
+        try {
+          const er = await fetch('data/editorial_calls.json?t=' + Date.now());
+          if (er.ok) return await er.json();
+        } catch(e) {}
+        return null;
+      })();
       try {
         const ccRes = await fetch('data/call_cycle.json?t=' + Date.now());
         if (ccRes.ok) { const cc = await ccRes.json(); jCall = cc.live_call; }
       } catch(e) {}
+      const editorialCalls = await editorialPromise;
+      if (_empireReadRenderSeq !== renderSeq) return;
       tilesEl.innerHTML = _leverageTile(tr.perps || 'neutral', jCall, tr);
-      reasoningEl.textContent = humanize(_empireReadText(data, jCall));  // v5.48.1
+      reasoningEl.textContent = _empireBtcPrices(humanize(_empireReadText(data, jCall, editorialCalls)));  // v5.48.1
       _renderExitBlock(data, jCall);
     })();
     // v5.48.1: Empire Read shows the live editorial read, never a stale 'Awaiting direction.'.
-    reasoningEl.textContent = humanize(_empireReadText(data, null));
+    reasoningEl.textContent = _empireBtcPrices(humanize(_empireReadText(data, null)));
     headlineEl.style.display = 'block';
   }
 
@@ -9885,7 +9914,7 @@ function renderEmpireReadPanel(data) {
     }
     ctxEl.innerHTML = `
       ${_ctxBox('Phase', _fc157PhaseTile(data))}
-      ${_ctxBox('Next turn', _formatCliff(data.cliff_proximity, data))}
+      ${_ctxBox('Next turn', _formatCliff(data.cliff_proximity, data) + '<span id="empireReadBottomDate"></span>')}
       ${_ctxBox('7-Day Outlook', _outlookHtml(fc))}
       ${_ctxBox('The Race', _formatHorseRace(hr))}
     `;
@@ -9897,6 +9926,25 @@ function renderEmpireReadPanel(data) {
       ctxEl.parentNode.insertBefore(nmContainer, ctxEl.nextSibling);
     }
     nmContainer.innerHTML = nextMoveRow;
+    const bottomDateEl = document.getElementById('empireReadBottomDate');
+    const cliff = String(data.cliff_proximity == null ? '' : data.cliff_proximity).trim().toLowerCase();
+    if (bottomDateEl && ['extreme_cliff_risk','extreme_bottom_proximity','high','high_bottom_proximity','moderate','medium','low','far'].includes(cliff)) {
+      _loadEngineTurns().then(function (turns) {
+        if (_empireReadRenderSeq !== renderSeq || document.getElementById('empireReadBottomDate') !== bottomDateEl) return;
+        const forecast = turns && turns.forecast;
+        const day = forecast && _isoDay(forecast.bottom_date);
+        const match = day && /^(\d{4})-(\d{2})-(\d{2})$/.exec(day);
+        if (!match) return;
+        const year = Number(match[1]), month = Number(match[2]), date = Number(match[3]);
+        const dt = new Date(Date.UTC(year, month - 1, date));
+        if (dt.getUTCFullYear() !== year || dt.getUTCMonth() !== month - 1 || dt.getUTCDate() !== date) return;
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const side = /bottom/.test(cliff) ? 'Bottom' : (/cliff/.test(cliff) ? 'Top' : _nextTurnSide(data));
+        bottomDateEl.style.color = 'var(--muted)';
+        bottomDateEl.textContent = ' \u00b7 ' + (side === 'Bottom' ? '' : 'Bottom ') + months[month - 1] + String.fromCharCode(160) + date;
+        bottomDateEl.title = 'Forecast bottom: ' + months[month - 1] + ' ' + date + ', ' + year;
+      }).catch(function () {});
+    }
   }
 
   // 5. Exit trigger / direction block (v5.34.0). Rendered again once the live call is known.
@@ -9909,7 +9957,61 @@ function renderEmpireReadPanel(data) {
 // trade_recommendation.empire_read, else the editorial read). With no live call, show the
 // mechanical reasoning unless it is blank or 'Awaiting direction.', then fall back to
 // empire_read / the editorial read so the card never sits on 'Awaiting direction.'.
-function _empireReadText(data, jCall) {
+// Only BTC-sized dollar prices: leave smaller coins and flow amounts alone.
+function _empireBtcPrices(text) {
+  if (!text || typeof text !== 'string') return text;
+  return text.replace(/([+-]?)\$(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/g, function (match, sign, whole, frac, offset, full) {
+    const rest = full.slice(offset + match.length);
+    const before = full.slice(0, offset);
+    if (/^(?:[a-zA-Z]|,\d|\.\d)/.test(rest) || /^\s*(?:million|billion|trillion|thousand|mn|bn)\b/i.test(rest)) return match;
+    if (sign === '-' || sign === '+') return match;
+    if (/\b(?:ETH|SOL|BNB|XRP|Ethereum|Solana)\b[^.$]{0,12}$/i.test(before)) return match;
+    const n = Number(whole.replace(/,/g, '') + (frac || ''));
+    if (n < 10000 || n >= 1000000) return match;
+    return String(Number((n / 1000).toFixed(1))) + 'k';
+  });
+}
+function _empireShortSummary(text) {
+  const t = String(text || '').trim();
+  const parts = [];
+  let start = 0;
+  const end = /[.!?]+["')\]]*(?=\s|$)/g;
+  let m;
+  while ((m = end.exec(t)) !== null) {
+    const stop = m.index + m[0].length;
+    const part = t.slice(start, stop).trim();
+    if (part) parts.push(part);
+    start = stop;
+  }
+  if (t.slice(start).trim()) parts.push(t.slice(start).trim());
+  if (parts.length < 2) return t;
+  const pair = parts[0] + ' ' + parts[1];
+  return pair.length <= 200 ? pair : parts[0];
+}
+// File timestamps advance every sweep. Use each editorial item's own called_at,
+// because the live call is stamped when the daily editorial call is applied.
+function _empireCurrentVoice(data, jCall, editorialCalls) {
+  const clean = function (t) { return typeof t === 'string' ? t.replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim() : ''; };
+  const voice = clean(data && data.editorial_voice);
+  if (!voice || /awaiting direction/i.test(voice)) return '';
+  const calls = (editorialCalls && editorialCalls.calls) || {};
+  const voiceCall = calls.voice;
+  if (!voiceCall || clean(voiceCall.value) !== voice) return '';
+  const when = function (v) { return v ? Date.parse(v) : NaN; };
+  const voiceAt = when(voiceCall.called_at);
+  if (!Number.isFinite(voiceAt)) return '';
+  const liveAt = when(jCall.stamped_at || jCall.as_of || jCall.window_start_iso);
+  if (Number.isFinite(liveAt) && voiceAt >= liveAt) return voice;
+  // A later revision of the live thesis wins over an older daily voice.
+  if (jCall.is_revision) return '';
+  const source = jCall.call_source === 'leverage_bias_fallback' ? 'leverage_bias' : (jCall.call_source || 'daily_call');
+  const origin = calls[source];
+  let callAt = when(origin && origin.called_at);
+  if (!Number.isFinite(callAt)) callAt = when(jCall.window_start_iso);
+  if (!Number.isFinite(callAt)) return '';
+  return voiceAt >= callAt ? voice : '';
+}
+function _empireReadText(data, jCall, editorialCalls) {
   data = data || {};
   const tr = data.trade_recommendation || {};
   const clean = function (t) { return String(t || '').replace(/\u2014/g, ', ').replace(/\s+/g, ' ').trim(); };
@@ -9919,11 +10021,15 @@ function _empireReadText(data, jCall) {
   const callTxt = liveDir ? clean(jCall.thesis_text) : '';
   const engineTxt = clean(tr.empire_read);
   const edTxt = clean(data.editorial_read);
+  if (liveDir) {
+    const voice = _empireCurrentVoice(data, jCall, editorialCalls);
+    if (voice) return _empireShortSummary(voice);
+  }
   if (liveDir || awaiting) {
     const pick = callTxt || engineTxt || edTxt;
-    if (pick && !/awaiting direction/i.test(pick)) return pick;
+    if (pick && !/awaiting direction/i.test(pick)) return _empireShortSummary(pick);
   }
-  return mech || 'No reasoning provided.';
+  return _empireShortSummary(mech || 'No reasoning provided.');
 }
 function _cleanExitText(s) {
   if (s === null || s === undefined) return '';
@@ -10245,6 +10351,18 @@ function _formatCliff(cliff, data) {
   return '<span style="color:' + color + ';' + weight + '">' + (side ? side + ' \u00b7 ' + dist : dist.charAt(0).toUpperCase() + dist.slice(1)) + '</span>';
 }
 
+var _RACE_STATE_LABELS = {
+  forecast_winning_decisive: { detail: 'Forecast is clearly ahead - the pure data read is tracking the market best.' },
+  devils_winning_decisive: { detail: "Devil's Advocate is clearly ahead: the adaptive skeptic path is playing out." },
+  j6_winning_decisive: { detail: "J6 is clearly ahead - Editorial read is beating the pure data forecast." },
+  forecast_leading: { detail: 'Forecast holds a mild edge right now.' },
+  devils_leading: { detail: "Devil's Advocate holds a mild edge right now." },
+  j6_leading: { detail: "J6 holds a small edge right now." },
+  convergence: { short: 'Lines agree', detail: 'The lines agree - a rare alignment.' },
+  both_wrong: { detail: "Forecast and Devil's Advocate are both off the mark right now." },
+  all_three_wrong: { detail: 'All three lines are off the mark right now.' },
+  mixed: { short: 'No clear winner', detail: 'No clear winner right now.' },
+};
 function _formatHorseRace(hr) {
   // Four branches: both_wrong / forecast / da / convergence. `j6_winning_decisive`,
   // `j6_leading` and `all_three_wrong` all fell through to a muted raw slug - so
@@ -10272,8 +10390,10 @@ function _formatHorseRace(hr) {
     return '<span style="color:var(--yellow);">Forecast</span>';
   if (state.startsWith('devils') || state.startsWith('da_'))
     return '<span style="color:#a855f7;">Devil&#39;s Advocate</span>';
-  if (state === 'convergence' || state.includes('mixed'))
-    return '<span style="color:var(--muted);">Mixed</span>' + resid;
+  if (state === 'convergence' || state.includes('mixed')) {
+    const raceKey = state === 'convergence' ? 'convergence' : 'mixed';
+    return '<span style="color:var(--muted);">' + _escapeHtml(_RACE_STATE_LABELS[raceKey].short) + '</span>' + resid;
+  }
   return `<span style="color:var(--muted);">${_escapeHtml(state)}</span>` + resid;
 }
 
@@ -11226,19 +11346,8 @@ async function fetchRaceStandings() {
 
 function _prettyState(state) {
   if (!state) return '';
-  const map = {
-    forecast_winning_decisive: 'Forecast is clearly ahead - the pure data read is tracking the market best.',
-    devils_winning_decisive: "Devil's Advocate is clearly ahead: the adaptive skeptic path is playing out.",
-    j6_winning_decisive: "J6 is clearly ahead - Editorial read is beating the pure data forecast.",
-    forecast_leading: 'Forecast holds a mild edge right now.',
-    devils_leading: "Devil's Advocate holds a mild edge right now.",
-    j6_leading: "J6 holds a small edge right now.",
-    convergence: 'The lines agree - a rare alignment.',
-    both_wrong: "Forecast and Devil's Advocate are both off the mark right now.",
-    all_three_wrong: 'All three lines are off the mark right now.',
-    mixed: 'No clear winner right now.',
-  };
-  return map[state] || state.replace(/_/g, ' ');
+  const entry = Object.prototype.hasOwnProperty.call(_RACE_STATE_LABELS, state) ? _RACE_STATE_LABELS[state] : null;
+  return entry ? entry.detail : state.replace(/_/g, ' ');
 }
 // Same anchor logic as fetchForecastCurve but reads j6_curve.json and writes
 // to the j6Line dataset. No bridge-back (per Phase 2 spec) - line starts

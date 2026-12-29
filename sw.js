@@ -3,7 +3,7 @@
    data/*.json and all cross-origin requests are never intercepted or cached. */
 var CACHE = 'fci-shell-v1';
 var SHELL = ['/', '/about/', '/site.webmanifest', '/assets/i18n.js', '/assets/extras.js', '/assets/analytics-config.js',
-  '/assets/favicon.ico', '/assets/favicon-32.png', '/assets/apple-touch-icon.png', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/logo.png',
+  '/assets/favicon.ico', '/assets/favicon-32.png', '/assets/apple-touch-icon.png', '/assets/icon-192.png', '/assets/icon-512.png', '/assets/logo.png', '/assets/logo-80.png', '/assets/logo-120.png', '/assets/icon-maskable-512.png',
   '/assets/flow_chart_tools.js', '/assets/flow_cycle_percentile.js'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).catch(function () {}).then(function () { return self.skipWaiting(); }));
