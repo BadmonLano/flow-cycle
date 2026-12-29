@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-29T16:40:13.612735-05:00",
+  "_updated": "2026-12-29T16:53:35.569648-05:00",
   "current_state": {
     "score": 37,
     "trend": "flat",
@@ -43,11 +43,210 @@
     }
   },
   "blowoff_tracker": {
+    "alarm": {
+      "source": "per_cycle_blowoff_risk",
+      "model": "per_cycle_diminishing_200w_stretch",
+      "state": "quiet",
+      "fired": false,
+      "stage": "BTC_LED",
+      "btc_200w_ratio": 0.697,
+      "threshold": 1.71,
+      "cycle_era": 4.67,
+      "btc_extended": false,
+      "btc_at_floor": true,
+      "backtest_hits": "6/6",
+      "confirmation_source": "cycle_tops",
+      "cycle_tops_tier": "MACRO",
+      "cycle_tops_arm_active": false,
+      "cycle_tops_confirm_active": false,
+      "cycle_tops_macro_active": true,
+      "cycle_tops_macro_top_date": "2025-10-06",
+      "cycle_tops_macro_days_since_top": 449,
+      "background_heat_composite": 10.8,
+      "background_heat_tier": "quiet",
+      "rotation_updated": "2026-12-29T16:53:04.959753-05:00"
+    },
+    "cycle_tops": {
+      "version": "ct1-structure-baseline",
+      "as_of": "2026-12-29",
+      "btc": 47992.0,
+      "tier": "MACRO",
+      "tier_meaning": {
+        "ARM": "warning - big leg near its high; heat, not a timing call",
+        "CONFIRM": "actionable - the leg rolled over (-10% off the high and below the 50d MA)",
+        "MACRO": "regime - an ATH-zone top held 240d+; about an 8-month lag by design"
+      },
+      "arm": {
+        "active": false,
+        "fired_today": false,
+        "last_armed_on": "2026-08-23",
+        "cooldown_until": "2026-09-22",
+        "needs": "up-leg with gain >= 30% off the cycle low and a close within 8% of the leg high, 2 closes running"
+      },
+      "confirm": {
+        "active": false,
+        "last": {
+          "date": "2026-10-29",
+          "top_date": "2026-09-21",
+          "top_px": 86620.0,
+          "px": 77264.46,
+          "lag_days": 38,
+          "giveback_pct": 10.8,
+          "outcome": "true_top",
+          "resolved_on": "2026-11-13",
+          "confirm_in_macro": true
+        }
+      },
+      "macro": {
+        "status": "confirmed",
+        "active": true,
+        "top_date": "2025-10-06",
+        "top_px": 124752.53,
+        "days_since_top": 449,
+        "confirmed_on": "2026-06-03",
+        "invalidated_on": null,
+        "regime_ended_on": null,
+        "rebound_high_ratio": 0.85,
+        "needs": null
+      },
+      "confirm_in_macro": false,
+      "structure": {
+        "state": "down",
+        "cycle_low": 43078.71,
+        "cycle_low_date": "2026-12-05",
+        "gain_off_low_pct": 11.4,
+        "leg_high": null,
+        "leg_high_date": null,
+        "pct_of_leg_high": null,
+        "last_confirmed_top": 86620.0,
+        "last_confirmed_top_date": "2026-09-21",
+        "ath": 124752.53,
+        "pct_of_ath": 38.5,
+        "ma50": 54461.86,
+        "ma140": 70114.78,
+        "last_close_interpolated": false
+      },
+      "context_heat": {
+        "gating_weight": 0,
+        "heat_count": 0,
+        "stretch": false,
+        "sentiment": false,
+        "vertical": false,
+        "exhaustion": false,
+        "z_leg": 0.74,
+        "z_ma20w": -2.14,
+        "z_roc30": -1.38,
+        "fg7": 13.7,
+        "fg7_pct_730d": 13.8,
+        "flow_index7": 34.4,
+        "flow_index7_pct_730d": 4.5,
+        "rsi14": 44.0,
+        "rsi_divergence": false,
+        "fg_divergence": false,
+        "funding_pctile": null,
+        "_note": "context only - zero gating weight. Funding percentile is live-only (btc_funding from 2026-06-22), not backtestable, so it is not scored.",
+        "stablecoin": {
+          "gating_weight": 0,
+          "min_rows": 30,
+          "window_rows": 60,
+          "source": "defillama_all_pegged",
+          "rows_same_source": 44,
+          "level": 278726974580.0,
+          "chg_60rows_pct": -3.14,
+          "available": true,
+          "status": "measured"
+        }
+      },
+      "recent_events": [
+        {
+          "type": "CONFIRM",
+          "date": "2024-12-27",
+          "top_date": "2024-12-17",
+          "top_px": 106140.6,
+          "outcome": "true_top",
+          "confirm_in_macro": false
+        },
+        {
+          "type": "CONFIRM",
+          "date": "2025-02-24",
+          "top_date": "2025-01-21",
+          "top_px": 106146.27,
+          "outcome": "true_top",
+          "confirm_in_macro": false
+        },
+        {
+          "type": "ARM",
+          "date": "2025-05-09",
+          "px": 102970.85
+        },
+        {
+          "type": "CONFIRM",
+          "date": "2025-08-25",
+          "top_date": "2025-08-13",
+          "top_px": 123344.06,
+          "outcome": "true_top",
+          "confirm_in_macro": false
+        },
+        {
+          "type": "CONFIRM",
+          "date": "2025-10-11",
+          "top_date": "2025-10-06",
+          "top_px": 124752.53,
+          "outcome": "true_top",
+          "confirm_in_macro": false
+        },
+        {
+          "type": "MACRO_CONFIRMED",
+          "date": "2026-06-03",
+          "top_date": "2025-10-06",
+          "top_px": 124752.53
+        },
+        {
+          "type": "ARM",
+          "date": "2026-08-23",
+          "px": 77081.02
+        },
+        {
+          "type": "CONFIRM",
+          "date": "2026-10-29",
+          "top_date": "2026-09-21",
+          "top_px": 86620.0,
+          "outcome": "true_top",
+          "confirm_in_macro": true
+        }
+      ],
+      "counts_since_start": {
+        "start": "2017-01-01",
+        "arm": 30,
+        "confirm": 20,
+        "confirm_true_top": 14,
+        "confirm_failed": 6,
+        "macro_confirmed": 2
+      },
+      "params": {
+        "zigzag": 0.2,
+        "g_min": 0.3,
+        "near_high": 0.92,
+        "confirm_closes": 2,
+        "cooldown_d": 30,
+        "reset_dd": 0.15,
+        "confirm_dd": 0.1,
+        "confirm_ma_d": 50,
+        "macro_ath_zone": 0.98,
+        "macro_days": 240,
+        "macro_rebound": 0.92,
+        "macro_ma_d": 140
+      },
+      "_note": "separate from the composite and strict gate (both unchanged). Closes are calendar-daily from indicator_history btc_price, chart_history btc fills nulls, gaps up to 20 days interpolated. Backtest: flow-notes/blowoff_patch/BACKTEST.md."
+    },
     "composite": {
       "composite": 10.8,
       "alert": "quiet",
       "strict_fire": false,
       "signatures_above_70": 0,
+      "role": "background_heat_only",
+      "deprecated_as_alarm": true,
+      "deprecated_note": "Demoted to background heat score on 2026-12-29 (missed 2017 and 2021 tops in PIT backtest). Primary alarm is blowoff_tracker.alarm (per-cycle BLOWOFF_RISK) with cycle_tops confirmation.",
       "strict_conditions": {
         "required_above_70": 4,
         "current_above_70": 0,
@@ -61,10 +260,10 @@
         "score": 0.0,
         "status": "flat_or_down",
         "metrics": {
-          "gain_7d": 1.99,
-          "gain_30d": -20.05,
-          "gain_60d": -37.75,
-          "gain_90d": -42.62,
+          "gain_7d": 2.01,
+          "gain_30d": -20.03,
+          "gain_60d": -37.74,
+          "gain_90d": -42.61,
           "acceleration": 0
         }
       },
@@ -91,14 +290,14 @@
           "fg_max_30d": 19,
           "fg_days_above_75": 0,
           "fg_days_above_85": 0,
-          "btc_funding": 0.0092,
-          "funding_score": 18.4,
+          "btc_funding": 0.0091,
+          "funding_score": 18.2,
           "legs_used": [
             "fear_greed",
             "funding"
           ],
           "_funding_missing_note": null,
-          "funding_raw": 0.0092,
+          "funding_raw": 0.0091,
           "funding_unit": "percent_per_8h (0.05 = 0.05% = 5bps)",
           "funding_unit_ok": true,
           "funding_unit_note": null
@@ -127,27 +326,27 @@
         }
       },
       "breadth": {
-        "score": 47.6,
+        "score": 47.9,
         "status": "mixed_leadership",
         "partial": false,
         "label": null,
         "metrics": {
-          "eth_btc_score": 88.1,
-          "sol_btc_score": 10.6,
+          "eth_btc_score": 88.3,
+          "sol_btc_score": 11.2,
           "btc_dom_score": 34.6,
           "btc_dom_available": true,
           "btc_dom_source": "live",
           "btc_dom_age_days": 0,
           "btc_dom_value": 54.23,
-          "score_before_partial_cap": 47.6,
+          "score_before_partial_cap": 47.9,
           "legs_used": [
             "eth_btc",
             "sol_btc",
             "btc_dom"
           ],
           "_dom_note": null,
-          "eth_btc_chg_30d": 14.56,
-          "sol_btc_chg_30d": 1.06
+          "eth_btc_chg_30d": 14.62,
+          "sol_btc_chg_30d": 1.12
         }
       },
       "shape": {
@@ -170,7 +369,7 @@
         "label": "FOMC Minutes",
         "when_et": "Wed Dec 30 02:00 PM ET",
         "iso": "2026-12-30T14:00:00-05:00",
-        "hours_until": 21.3,
+        "hours_until": 21.1,
         "tier": "medium",
         "impact": "medium",
         "source": "official",
@@ -182,7 +381,7 @@
         "label": "JOLTS job openings",
         "when_et": "Tue Jan 05 10:00 AM ET",
         "iso": "2027-01-05T10:00:00-05:00",
-        "hours_until": 161.3,
+        "hours_until": 161.1,
         "tier": "medium",
         "impact": "medium",
         "source": "official",
@@ -194,7 +393,7 @@
         "label": "ISM Manufacturing",
         "when_et": "Tue Jan 05 10:00 AM ET",
         "iso": "2027-01-05T10:00:00-05:00",
-        "hours_until": 161.3,
+        "hours_until": 161.1,
         "tier": "medium",
         "impact": "medium",
         "source": "official_saved",
@@ -206,7 +405,7 @@
         "label": "ISM Services",
         "when_et": "Thu Jan 07 10:00 AM ET",
         "iso": "2027-01-07T10:00:00-05:00",
-        "hours_until": 209.3,
+        "hours_until": 209.1,
         "tier": "medium",
         "impact": "medium",
         "source": "official_saved",
@@ -228,6 +427,8 @@
     "patterns_firing": [],
     "rotation_stage": "BTC_LED",
     "btc_at_floor": true,
+    "blowoff_alarm_state": "quiet",
+    "cycle_tops_tier": "MACRO",
     "prior_trigger_status": "pending"
   },
   "sources": {
