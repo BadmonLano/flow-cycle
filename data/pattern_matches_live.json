@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-30T05:26:25.268051-05:00",
+  "_updated": "2026-12-30T06:27:55.531400-05:00",
   "_doctrine": "Patterns matching today's macro bins using frozen thresholds from pattern_discoveries_MINED.json. firing[] = patterns with 5+ separate historical turns (tier='5+ past turns', observational, not forward-validated). watching[] = thin patterns (3-4 separate turns). Never alters live cycle score.",
   "firing": [],
   "watching": [
@@ -56,7 +56,7 @@
         {
           "factor": "stablecoin_total",
           "method": "pct_chg_180d",
-          "current_value": 5.928,
+          "current_value": 5.93,
           "current_bin": "mid low",
           "needed_bin": "mid low",
           "needed_range": [
@@ -210,7 +210,7 @@
         {
           "factor": "stablecoin_total",
           "method": "pct_chg_180d",
-          "current_value": 5.928,
+          "current_value": 5.93,
           "current_bin": "mid low",
           "needed_bin": "mid low",
           "needed_range": [
@@ -260,7 +260,7 @@
   "threshold_drift": {},
   "threshold_drift_count": 0,
   "mine_ran_at": "2026-12-29T12:18:05.161093-05:00",
-  "mine_age_days": 0.7,
+  "mine_age_days": 0.8,
   "unresolved_factors": [],
   "today_bins": {
     "copper": "high",
@@ -269,7 +269,7 @@
     "fed_balance": "mid high",
     "lumber": "mid low",
     "nasdaq": "low",
-    "oil": "high",
+    "oil": "mid high",
     "russell": "low",
     "sp500": "low",
     "stablecoin_total": "mid low",
@@ -448,7 +448,7 @@
         {
           "factor": "stablecoin_total",
           "method": "pct_chg_180d",
-          "current_value": 5.928,
+          "current_value": 5.93,
           "current_bin": "mid low",
           "needed_bin": "mid low",
           "needed_range": [
@@ -525,7 +525,7 @@
         {
           "factor": "stablecoin_total",
           "method": "pct_chg_180d",
-          "current_value": 5.928,
+          "current_value": 5.93,
           "current_bin": "mid low",
           "needed_bin": "mid low",
           "needed_range": [
@@ -627,83 +627,6 @@
       "matched_today": false
     },
     {
-      "description": "When etf_net_total = high AND oil = high, a BTC top followed within 30 days (65% precision, 5 separate turns, 54 total days, 3.1x lift)",
-      "precedes": "BTC top",
-      "precision": 0.648,
-      "lift": 3.13,
-      "distinct_events": 5,
-      "support": 54,
-      "conditions": [
-        {
-          "factor": "etf_net_total",
-          "bin": "high",
-          "method": "level",
-          "thresholds": [
-            -131400000.0,
-            38500000.0,
-            242238213.36
-          ],
-          "range": [
-            242238213.36,
-            null
-          ]
-        },
-        {
-          "factor": "oil",
-          "bin": "high",
-          "method": "level",
-          "thresholds": [
-            51.08,
-            64.01,
-            76.96
-          ],
-          "range": [
-            76.96,
-            null
-          ]
-        }
-      ],
-      "condition_details": [
-        {
-          "factor": "etf_net_total",
-          "method": "level",
-          "current_value": -12620000.0,
-          "current_bin": "mid low",
-          "needed_bin": "high",
-          "needed_range": [
-            242238213.36,
-            null
-          ],
-          "matched": false
-        },
-        {
-          "factor": "oil",
-          "method": "level",
-          "current_value": 77.22,
-          "current_bin": "high",
-          "needed_bin": "high",
-          "needed_range": [
-            76.96,
-            null
-          ],
-          "matched": true
-        }
-      ],
-      "conditions_met": 1,
-      "conditions_total": 2,
-      "tier": "5+ past turns",
-      "proven": true,
-      "last_fired_date": "2026-12-24",
-      "retired": false,
-      "cycle_turns_record": {
-        "episodes": 6,
-        "hits": 3,
-        "hit_rate": 50.0,
-        "major_hits": 0
-      },
-      "matched_today": false
-    },
-    {
       "description": "When fear_greed = mid low AND lumber = mid low, a BTC bottom followed within 30 days (61% precision, 5 separate turns, 41 total days, 2.8x lift)",
       "precedes": "BTC bottom",
       "precision": 0.61,
@@ -777,6 +700,83 @@
         "hits": 4,
         "hit_rate": 57.1,
         "major_hits": 1
+      },
+      "matched_today": false
+    },
+    {
+      "description": "When etf_net_total = high AND oil = high, a BTC top followed within 30 days (65% precision, 5 separate turns, 54 total days, 3.1x lift)",
+      "precedes": "BTC top",
+      "precision": 0.648,
+      "lift": 3.13,
+      "distinct_events": 5,
+      "support": 54,
+      "conditions": [
+        {
+          "factor": "etf_net_total",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            -131400000.0,
+            38500000.0,
+            242238213.36
+          ],
+          "range": [
+            242238213.36,
+            null
+          ]
+        },
+        {
+          "factor": "oil",
+          "bin": "high",
+          "method": "level",
+          "thresholds": [
+            51.08,
+            64.01,
+            76.96
+          ],
+          "range": [
+            76.96,
+            null
+          ]
+        }
+      ],
+      "condition_details": [
+        {
+          "factor": "etf_net_total",
+          "method": "level",
+          "current_value": -12620000.0,
+          "current_bin": "mid low",
+          "needed_bin": "high",
+          "needed_range": [
+            242238213.36,
+            null
+          ],
+          "matched": false
+        },
+        {
+          "factor": "oil",
+          "method": "level",
+          "current_value": 76.86,
+          "current_bin": "mid high",
+          "needed_bin": "high",
+          "needed_range": [
+            76.96,
+            null
+          ],
+          "matched": false
+        }
+      ],
+      "conditions_met": 0,
+      "conditions_total": 2,
+      "tier": "5+ past turns",
+      "proven": true,
+      "last_fired_date": "2026-12-24",
+      "retired": false,
+      "cycle_turns_record": {
+        "episodes": 6,
+        "hits": 3,
+        "hit_rate": 50.0,
+        "major_hits": 0
       },
       "matched_today": false
     },
@@ -1372,8 +1372,8 @@
         {
           "factor": "oil",
           "method": "level",
-          "current_value": 77.22,
-          "current_bin": "high",
+          "current_value": 76.86,
+          "current_bin": "mid high",
           "needed_bin": "mid low",
           "needed_range": [
             51.08,
@@ -1437,7 +1437,7 @@
         {
           "factor": "stablecoin_total",
           "method": "pct_chg_180d",
-          "current_value": 5.928,
+          "current_value": 5.93,
           "current_bin": "mid low",
           "needed_bin": "mid high",
           "needed_range": [
