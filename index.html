@@ -6252,7 +6252,31 @@ function renderBlowoffDetector(data) {
     strictText.textContent = 'Top watch: near the leg high';
     strictText.style.color = 'var(--yellow)';
   } else if (ctTier === 'MACRO') {
-    strictText.textContent = macroDays != null ? `Cycle top was ${macroDays} days ago` : 'Past the cycle top';
+    // Count from the most recent confirmed cycle top.
+    const parseDay = value => {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+      const [y, m, d] = value.split('-').map(Number);
+      const ms = Date.UTC(y, m - 1, d);
+      return new Date(ms).toISOString().slice(0, 10) === value ? ms : null;
+    };
+    const ctStructure = ct.structure || {};
+    const ctLast = (ct.confirm && ct.confirm.last) || {};
+    const macroTopDate = parseDay(ctMacro.top_date) != null ? ctMacro.top_date : alarm.cycle_tops_macro_top_date;
+    const topDates = [ctStructure.last_confirmed_top_date, ctLast.top_date, macroTopDate]
+      .filter(value => parseDay(value) != null).sort();
+    let days = macroDays;
+    if (topDates.length) {
+      let asOf = parseDay(ct.as_of);
+      if (asOf == null) {
+        const parts = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit'
+        }).formatToParts(new Date());
+        const part = type => Number(parts.find(p => p.type === type).value);
+        asOf = Date.UTC(part('year'), part('month') - 1, part('day'));
+      }
+      days = Math.floor((asOf - parseDay(topDates[topDates.length - 1])) / 86400000);
+    }
+    strictText.textContent = days != null ? "Cycle top was " + days + (days === 1 ? " day ago" : " days ago") : 'Past the cycle top';
     strictText.style.color = 'var(--muted)';
   } else {
     strictText.textContent = 'Tops: Quiet';
