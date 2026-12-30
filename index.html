@@ -1595,6 +1595,41 @@
       }
       #editorCallsCard .ec-row[data-ec-source="mechanical"] > .ec-val { grid-column: 1; grid-row: 2; }
     }
+    /* FC-257: remaining editorial calls with each call's own last-edited age and ET time. */
+    #editorCallsCard #editorCallsMoreList .ec-row {
+      grid-template-columns: 176px minmax(0, 1fr) 176px;
+    }
+    #editorCallsCard #editorCallsMoreList .ec-ago {
+      color: #a0aec0; font-size: 0.68em; line-height: 1.5; white-space: normal;
+    }
+    #editorCallsCard #editorCallsMoreList .ec-relative,
+    #editorCallsCard #editorCallsMoreList .ec-stamp,
+    #editorCallsCard #editorCallsMoreList .ec-original { display: block; }
+    #editorCallsCard #editorCallsMoreList .ec-row[data-ec-age="aging"] .ec-ago,
+    #editorCallsCard #editorCallsMoreList .ec-row[data-ec-age="unknown"] .ec-ago { color: var(--yellow); }
+    #editorCallsCard #editorCallsMoreList .ec-row[data-ec-age="stale"] { background: rgba(255,77,106,0.07); }
+    #editorCallsCard #editorCallsMoreList .ec-row[data-ec-age="stale"] .ec-ago { color: #ff7287; }
+    @media (min-width: 701px) {
+      #editorCallsCard #editorCallsMoreList:has(> .ec-row[data-ec-source="mechanical"]) > .ec-row {
+        grid-template-columns: 240px minmax(0, 1fr) 176px;
+      }
+      #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] .ec-label { white-space: normal; }
+    }
+    @media (max-width: 700px) {
+      #editorCallsCard #editorCallsMoreList .ec-row { grid-template-columns: minmax(0, 1fr) auto; }
+      #editorCallsCard #editorCallsMoreList .ec-ago { max-width: 190px; }
+      #editorCallsCard #editorCallsMoreList .ec-val { overflow-wrap: anywhere; }
+      #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] .ec-name {
+        grid-column: 1; grid-row: 1; padding-right: 0; white-space: normal;
+      }
+      #editorCallsCard #editorCallsDetails > summary { padding: 8px 0; }
+      #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] > .ec-label {
+        display: block; grid-column: 1; grid-row: 1;
+      }
+      #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] .ec-name { display: inline; font-size: inherit; }
+      #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] .ec-pill { margin-left: 6px; }
+      #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] > .ec-val { grid-column: 1 / -1; grid-row: 2; }
+    }
   </style>
 </head>
 <body>
@@ -2135,12 +2170,6 @@
       <div class="card-label">Editor's Calls · Live</div>
       <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Editorial calls lead. Mechanical takes over only after 72 hours.</div>
       <div id="editorCallsList"></div>
-      <details class="how-details">
-        <summary>How Editor's Calls works</summary>
-        <div class="how-details-body">
-          Editorial calls lead. Open Details for full text. Mechanical updates appear only if a call is missing or at least 72 hours old.
-        </div>
-      </details>
     </div>
 
   </div>
@@ -5923,7 +5952,7 @@ async function fetchMacro() {
     fetch('data/editorial_calls.json?t=' + Date.now()).then(r => r.json()).then(ec => {
       const calls = (ec && ec.calls) || {};
       const mechEdits = (ec && ec.mechanical_edits) || {};
-      // FC-256: display only the public editorial calls. Data and engine fields stay unchanged.
+      // FC-257: the main calls stay on the face; every other call goes into More.
       const publicKeys = new Set([
         'phase', 'next_phase', 'next_phase_conviction', 'leverage_bias',
         'daily_call', 'btc_call', 'eth_call', 'sol_call',
@@ -5933,7 +5962,8 @@ async function fetchMacro() {
       const card = document.getElementById('editorCallsCard');
       const list = document.getElementById('editorCallsList');
       if (!card || !list) return;
-      if (!allKeys.length) { card.style.display = 'none'; return; }
+      const moreKeys = Array.from(new Set([...Object.keys(calls), ...Object.keys(mechEdits)])).filter(k => !publicKeys.has(k));
+      if (!allKeys.length && !moreKeys.length) { card.style.display = 'none'; return; }
       card.style.display = '';
 
       const LABELS = {
@@ -5944,6 +5974,7 @@ async function fetchMacro() {
         invariants_firing: 'Invariants Firing', exit_priority_signal: 'Exit Trigger',
         detections: 'Detections', data_gaps: 'Data Health', surprise_index: 'Surprise Index',
         daily_call: 'Daily Call', btc_call: 'BTC Call', eth_call: 'ETH Call', sol_call: 'SOL Call',
+        news_read: 'News Read', market_drivers: 'Market Drivers', reset_euphoria: 'Reset Euphoria',
       };
       const pretty = k => LABELS[k] || k.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
 
@@ -5956,7 +5987,7 @@ async function fetchMacro() {
         return `${Math.floor(mins/1440)}d ago`;
       };
 
-      const rows = allKeys.map(k => {
+      const buildRows = keys => keys.map(k => {
         const ed = calls[k] || null;
         const me = mechEdits[k] || null;
         const edTs = ed && ed.called_at ? Date.parse(ed.called_at) : 0;
@@ -5976,6 +6007,7 @@ async function fetchMacro() {
           meSafe: (meVal && meVal !== '[object Object]') ? String(meVal) : null,
         };
       }).sort((a, b) => b.sortTs - a.sortTs);
+      const rows = buildRows(allKeys);
 
       // FC-253: Editorial is the default on this card, so it gets no pill. Only a Mechanical fallback (72h rule) is badged.
       const pill = kind => kind === 'mechanical' ? '<span class="ec-pill">Mechanical</span>' : '';
@@ -5999,37 +6031,86 @@ async function fetchMacro() {
           </div>`;
       }).join('');
 
-      const detailsRows = rows.map(r => {
-        const both = r.edStale72 && r.edSafe && r.meSafe;
-        const edSafeP = r.edSafe ? plainIds(r.edSafe) : r.edSafe;
-        const meSafeP = r.meSafe ? plainIds(r.meSafe) : r.meSafe;
-        if (both) {
-          return `<div style="padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
-            <div style="font-size:0.74em; color:#4f9eff; margin-bottom:4px;">${_escapeHtml(r.label)}</div>
-            <div class="ec-cmp">
-              <div style="padding:6px; border-radius:4px; background:rgba(79,158,255,0.06); border:1px solid rgba(79,158,255,0.18);">
-                <div style="color:#7cb7ff; font-size:0.88em; margin-bottom:2px;">Editorial (${ago(r.ed.called_at) || 'held'})</div>
-                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(edSafeP)}</div>
-              </div>
-              <div style="padding:6px; border-radius:4px; background:rgba(148,163,184,0.06); border:1px solid rgba(148,163,184,0.2);">
-                <div style="color:#94a3b8; font-size:0.88em; margin-bottom:2px;">Mechanical (${ago(r.me.changed_at) || 'read'})</div>
-                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(meSafeP)}</div>
-              </div>
-            </div>
-          </div>`;
+      // FC-257: use each call's own edit time, never the file-level _updated clock.
+      const moreRows = buildRows(moreKeys);
+      const validTime = v => {
+        if (v == null || v === '' || (typeof v !== 'string' && typeof v !== 'number')) return null;
+        const t = typeof v === 'string' ? Date.parse(v) : v;
+        return Number.isFinite(t) ? new Date(t).toISOString() : null;
+      };
+      const firstTime = (entry, fields) => {
+        if (!entry || typeof entry !== 'object') return null;
+        for (const f of fields) {
+          const t = validTime(entry[f]);
+          if (t) return t;
         }
-        return `<div style="padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.74em;">
-          <span style="color:#4f9eff;">${_escapeHtml(r.label)}</span>${pill(r.primary)}
-          <div style="color:#cbd5e0; margin-top:2px; white-space:normal; overflow-wrap:break-word;">${_escapeHtml(plainIds(r.safeVal))}</div>
-        </div>`;
+        return null;
+      };
+      const etStamp = iso => {
+        const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+          timeZone: 'America/New_York', month: 'short', day: 'numeric', year: 'numeric',
+          hour: 'numeric', minute: '2-digit', hour12: true
+        }).formatToParts(new Date(iso)).map(p => [p.type, p.value]));
+        const nowYear = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric' }).format(new Date(serverNow()));
+        const date = parts.month + ' ' + parts.day + (parts.year !== nowYear ? ', ' + parts.year : '');
+        return date + ', ' + parts.hour + ':' + parts.minute + ' ' + parts.dayPeriod + ' ET';
+      };
+      const moreHtml = moreRows.map(r => {
+        const entry = r.primary === 'mechanical' ? r.me : r.ed;
+        const editorialFields = ['called_at', 'last_edited_at', 'edited_at', 'updated_at', 'stamped_at'];
+        const edIso = firstTime(r.ed, editorialFields);
+        const iso = r.primary === 'mechanical'
+          ? firstTime(r.me, ['changed_at', 'updated_at', 'edited_at', 'last_edited_at', 'stamped_at'])
+          : edIso;
+        const ages = ec && ec.content_age_hours && typeof ec.content_age_hours === 'object' ? ec.content_age_hours : {};
+        const recordedAge = Object.prototype.hasOwnProperty.call(ages, r.k) ? ages[r.k] : null;
+        let hours = iso ? Math.max(0, (serverNow() - Date.parse(iso)) / 3600000) : null;
+        if (!iso && r.primary !== 'mechanical' && typeof recordedAge === 'number' && Number.isFinite(recordedAge)) hours = Math.max(0, recordedAge);
+        const ageText = hours == null ? '' : ago(iso || new Date(serverNow() - hours * 3600000).toISOString());
+        const staleHours = r.primary === 'mechanical' && edIso ? Math.max(0, (serverNow() - Date.parse(edIso)) / 3600000) : hours;
+        const ageState = staleHours == null ? 'unknown' : staleHours >= 72 ? 'stale' : staleHours >= 24 ? 'aging' : 'fresh';
+        let value = r.safeVal;
+        const hasDisplay = entry && [entry.display, entry.display_text].some(v => typeof v === 'string' && v && v !== '[object Object]');
+        if (!hasDisplay) {
+          const raw = entry && typeof entry === 'object' ? entry.value : r.ed;
+          if (raw == null || raw === '') {
+            value = entry && entry.reasoning ? String(entry.reasoning) : 'Awaiting';
+          } else if (typeof raw === 'object') {
+            const formatted = fmtEditorialValue(r.k, { value: raw });
+            let direct = '';
+            if (Array.isArray(raw)) {
+              direct = raw.map(it => {
+                if (it == null) return '';
+                if (typeof it !== 'object') return String(it);
+                const h = it.headline || it.driver || it.direction || '';
+                const e = it.effect || it.note || '';
+                if (!h && !e) return JSON.stringify(it);
+                return h && e ? h + ': ' + e : String(h || e);
+              }).filter(Boolean).join(' | ');
+            } else if (raw.direction || raw.entry != null || raw.sl != null || raw.tp != null || raw.horizon || raw.note) {
+              direct = formatted;
+            }
+            value = direct || (Array.isArray(raw) && !raw.length ? 'None' : JSON.stringify(raw));
+          } else {
+            value = String(raw);
+          }
+        }
+        let timeHtml = '<span class="ec-relative">' + _escapeHtml((ageText || 'No edit time') + (ageState === 'stale' && !(r.primary === 'mechanical' && r.ed) ? ' · Stale' : '')) + '</span>';
+        if (iso) timeHtml += '<time class="ec-stamp" datetime="' + _escapeHtml(iso) + '">' + _escapeHtml(etStamp(iso)) + '</time>';
+        else if (ageText) timeHtml += '<span class="ec-stamp">No edit time</span>';
+        if (r.primary === 'mechanical' && r.ed) {
+          timeHtml += '<span class="ec-original">Editorial: ' + _escapeHtml(edIso ? ago(edIso) + (ageState === 'stale' ? ' · Stale' : '') : 'No edit time') + '</span>';
+          if (edIso) timeHtml += '<span class="ec-original">' + _escapeHtml(etStamp(edIso)) + '</span>';
+        }
+        const title = (r.primary === 'mechanical' ? 'Mechanical edit: ' : 'Last edited: ') + (iso ? etStamp(iso) : 'unknown');
+        return '<div class="ec-row" data-ec-key="' + _escapeHtml(r.k) + '" data-ec-source="' + r.primary + '" data-ec-age="' + ageState + '">' +
+          '<span class="ec-label"><span class="ec-name">' + _escapeHtml(r.label) + '</span>' + pill(r.primary) + '</span>' +
+          '<span class="ec-val">' + _escapeHtml(plainIds(value)) + '</span>' +
+          '<span class="ec-ago" title="' + _escapeHtml(title) + '">' + timeHtml + '</span></div>';
       }).join('');
 
       const isOpen = !!window._edCallsDetailsOpen;
-      list.innerHTML = mainHtml + `
-        <details id="editorCallsDetails" ${isOpen ? 'open' : ''} style="margin-top:8px;">
-          <summary style="cursor:pointer; font-size:0.72em; color:var(--muted); user-select:none;">Details</summary>
-          <div style="margin-top:6px;">${detailsRows}</div>
-        </details>`;
+      list.innerHTML = mainHtml + (moreRows.length ? '<details id="editorCallsDetails" ' + (isOpen ? 'open' : '') + ' style="margin-top:8px;"><summary style="cursor:pointer; font-size:0.78em; color:#94a3b8; user-select:none;">More</summary><div id="editorCallsMoreList" style="margin-top:6px;">' + moreHtml + '</div></details>' : '');
       const detEl = document.getElementById('editorCallsDetails');
       if (detEl) detEl.addEventListener('toggle', () => { window._edCallsDetailsOpen = detEl.open; });
     }).catch(() => { const c=document.getElementById('editorCallsCard'); if(c) c.style.display='none'; });
