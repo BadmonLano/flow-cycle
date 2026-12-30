@@ -1023,7 +1023,7 @@
 
     .blowoff-composite {
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto minmax(0, 1fr) auto;
       align-items: center;
       gap: 18px;
       margin: 12px 0;
@@ -1085,6 +1085,51 @@
     }
 
     .meter-track.big { height: 10px; margin-bottom: 16px; }
+    /* FC-249: keep the unfilled part of the blow-off meter visible.
+       The site's light mode inverts the whole page, so these carry over. */
+    .blowoff-detector-card {
+      --surface-active: #252d40;
+      --border-strong: rgba(255, 255, 255, 0.16);
+    }
+    .blowoff-detector-card .meter-track {
+      background: var(--surface-active);
+      border: 1px solid var(--border-strong);
+      box-sizing: border-box;
+    }
+
+    /* FC-248: at phone widths the 3-column header squeezed the status text to 0px
+       behind the cycle-tops badge. Stack the text and badge under the number. */
+    @media (max-width: 700px) {
+      /* The big number alone takes about 237px of the 300px row, so the status
+         text gets its own full-width row under it. */
+      .blowoff-composite {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+      }
+      .blowoff-composite .composite-meta { width: 100%; }
+      .blowoff-composite .strict-status {
+        grid-column: 1 / -1;
+        justify-self: start;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        max-width: 100%;
+      }
+      .blowoff-composite .strict-dot { margin: 0; flex: none; }
+    }
+
+    .blowoff-heat-line {
+      margin-top: 10px;
+      font-size: 0.72em;
+      color: var(--muted);
+    }
+    .how-details .sig-grid { margin: 8px 0 4px; }
+    .how-details .blowoff-footnote {
+      margin-top: 8px;
+      padding-top: 0;
+      border-top: 0;
+    }
 
     .sig-grid {
       display: grid;
@@ -1991,62 +2036,56 @@
 
       <div class="meter-track big"><div class="meter-fill" id="compositeMeter" style="width:0%"></div></div>
 
-      <!-- 6 signature tiles -->
-      <div class="sig-grid">
-        <div class="sig-tile" data-sig="parabolic">
-          <div class="sig-name">Parabolic</div>
-          <div class="sig-score" id="sig_parabolic_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_parabolic_bar"></div></div>
-          <div class="sig-status" id="sig_parabolic_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="magnitude">
-          <div class="sig-name">Magnitude</div>
-          <div class="sig-score" id="sig_magnitude_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_magnitude_bar"></div></div>
-          <div class="sig-status" id="sig_magnitude_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="retail">
-          <div class="sig-name">Retail Mania</div>
-          <div class="sig-score" id="sig_retail_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_retail_bar"></div></div>
-          <div class="sig-status" id="sig_retail_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="macro">
-          <div class="sig-name">Macro Align</div>
-          <div class="sig-score" id="sig_macro_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_macro_bar"></div></div>
-          <div class="sig-status" id="sig_macro_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="breadth">
-          <div class="sig-name">Mania Breadth</div>
-          <div class="sig-score" id="sig_breadth_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_breadth_bar"></div></div>
-          <div class="sig-status" id="sig_breadth_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="shape">
-          <div class="sig-name">Shape Match</div>
-          <div class="sig-score" id="sig_shape_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_shape_bar"></div></div>
-          <div class="sig-status" id="sig_shape_status">--</div>
-        </div>
-      </div>
+      <div class="blowoff-heat-line" id="blowoffHeatLine">Background heat --/100</div>
 
       <!-- F4/F8: the three "top" products that are NOT this card, in one line -->
       <div id="blowoffCollisionStrip" style="display:none;font-size:0.7em;color:var(--muted);
            margin-top:8px;padding:6px;background:rgba(255,255,255,0.02);border-left:2px solid var(--grid);"></div>
-      <!-- FC-126: price-only cycle peak confirm, one short line; details collapsed -->
-      <div id="blowoffPeakConfirm" style="display:none;font-size:0.72em;color:var(--muted);margin-top:6px;"></div>
-      <details id="blowoffPeakDetails" style="display:none;font-size:0.68em;color:var(--muted);margin-top:4px;">
-        <summary style="cursor:pointer;">Peak confirm details</summary>
-        <div id="blowoffPeakDetailsBody" style="margin-top:4px;line-height:1.5;"></div>
-      </details>
-      <div class="blowoff-footnote" id="blowoffFootnote">
-        Primary alarm tracks BTC vs its 200-week average. Cycle tops confirms rollovers. The 6 tiles below are background heat.
-      </div>
       <details class="how-details">
         <summary>How the Blow-Off Detector works</summary>
         <div class="how-details-body">
+          <div class="blowoff-footnote" id="blowoffAlarmConditions">The alarm fires only when BTC reaches the cycle's alarm level, alts are leading hard, and BTC is off its floor.</div>
           Primary alarm watches BTC stretch above its 200-week average alongside altcoin rotation (hit 6/6 past cycle peaks). Cycle tops confirms when price rolls over 10% below the 50-day average. The 6 tiles track background heat only.
+          <!-- 6 signature tiles: background heat, kept in the footnote (FC-248) -->
+      <div class="sig-grid">
+        <div class="sig-tile" data-sig="parabolic">
+          <div class="sig-name">Parabolic</div>
+          <div class="sig-score" id="sig_parabolic_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_parabolic_bar"></div></div>
+          <div class="sig-status" id="sig_parabolic_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="magnitude">
+          <div class="sig-name">Magnitude</div>
+          <div class="sig-score" id="sig_magnitude_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_magnitude_bar"></div></div>
+          <div class="sig-status" id="sig_magnitude_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="retail">
+          <div class="sig-name">Retail Mania</div>
+          <div class="sig-score" id="sig_retail_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_retail_bar"></div></div>
+          <div class="sig-status" id="sig_retail_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="macro">
+          <div class="sig-name">Macro Align</div>
+          <div class="sig-score" id="sig_macro_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_macro_bar"></div></div>
+          <div class="sig-status" id="sig_macro_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="breadth">
+          <div class="sig-name">Mania Breadth</div>
+          <div class="sig-score" id="sig_breadth_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_breadth_bar"></div></div>
+          <div class="sig-status" id="sig_breadth_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="shape">
+          <div class="sig-name">Shape Match</div>
+          <div class="sig-score" id="sig_shape_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_shape_bar"></div></div>
+          <div class="sig-status" id="sig_shape_status">--</div>
+        </div>
+      </div>
+
         </div>
       </details>
     </div>
@@ -6207,13 +6246,13 @@ function renderBlowoffDetector(data) {
   const strictText = document.getElementById('strictText');
   dot.classList.toggle('fired', alarmFired || ctTier === 'CONFIRM');
   if (ctTier === 'CONFIRM') {
-    strictText.textContent = 'CONFIRM: Top rolled over';
+    strictText.textContent = 'Top confirmed: price rolled over';
     strictText.style.color = 'var(--red)';
   } else if (ctTier === 'ARM') {
-    strictText.textContent = 'ARM: Near leg high';
+    strictText.textContent = 'Top watch: near the leg high';
     strictText.style.color = 'var(--yellow)';
   } else if (ctTier === 'MACRO') {
-    strictText.textContent = macroDays != null ? `MACRO: ${macroDays}d past top` : 'MACRO: Post-top';
+    strictText.textContent = macroDays != null ? `Cycle top was ${macroDays} days ago` : 'Past the cycle top';
     strictText.style.color = 'var(--muted)';
   } else {
     strictText.textContent = 'Tops: Quiet';
@@ -6254,7 +6293,14 @@ function renderBlowoffDetector(data) {
                              : score >= 30 ? 'var(--blue)' : 'var(--muted)';
     }
     if (statusEl) {
-      statusEl.textContent = (k === 'breadth' && sig.label) ? sig.label : (sig.status || '').replace(/_/g, ' ');
+      if (k === 'breadth' && sig.partial === true && sig.label) {
+        statusEl.textContent = sig.label;
+      } else if (k === 'shape' && (sig.metrics || {}).best_kind === 'bottom') {
+        const bm = String(sig.metrics.best_match || '').replace(/_/g, ' ');
+        statusEl.textContent = bm ? `closest match is a bottom (${bm}), not a top` : 'closest match is a bottom, not a top';
+      } else {
+        statusEl.textContent = (sig.status || '').replace(/_/g, ' ');
+      }
     }
     if (tile) {
       tile.classList.toggle('hot', score >= 70 && !isPartial);
@@ -6262,86 +6308,19 @@ function renderBlowoffDetector(data) {
     }
   });
 
-  // Three different products use "top" language and only ONE of them is this
-  // card. The dangerous pair: HUNTING_TOP means BOTTOM IS IN - it is a LONG bias
-  // that shifts the projection analogs and votes long on every coin call. This
-  // detector saying "quiet" and the marker saying HUNTING_TOP are both correct
-  // and mean opposite things, and the site has never put them in one frame.
-  //
-  // One line, so a glance cannot conflate them.
-  try {
-    const strip = [];
-    const mac = (typeof MACRO_DATA !== 'undefined' && MACRO_DATA) || {};
-    const fi = mac.flow_index != null ? mac.flow_index : mac.blowoff_score;
-    if (fi != null)
-      strip.push(`Flow index <b>${fi}</b> ${_escapeHtml(String(mac.flow_index_signal || mac.blowoff_signal || '').replace(/_/g, ' ').toLowerCase())}`);
-    const cyc = ((typeof PRICE_PROJ !== 'undefined' && PRICE_PROJ) || {}).cycle_position || {};
-    if (cyc.marker) {
-      const isTopHunt = String(cyc.marker).includes('TOP');
-      strip.push(isTopHunt
-        ? `<b style="color:#00e5a0">Bottom appears in</b> <span style="opacity:.7">(long bias, not a top warning)</span>`
-        : `<b style="color:#f5c518">Bottom still ahead</b> <span style="opacity:.7">(short bias)</span>`);
-    }
-    const eu = (typeof EUPHORIA_STATE !== 'undefined' && EUPHORIA_STATE) || {};
-    strip.push(`Lock: <b>${eu.euphoria_hit ? 'on' : 'off'}</b>`);
-    const rot = (typeof ROTATION_STATE !== 'undefined' && ROTATION_STATE) || {};
-    if (rot.stage) strip.push(`rotation <b>${_escapeHtml(rot.stage)}</b>`);
-    const el = document.getElementById('blowoffCollisionStrip');
-    if (el && strip.length) {
-      el.innerHTML = strip.join(' &nbsp;·&nbsp; ');
-      el.style.display = 'block';
-    }
-  } catch (e) { /* collision strip is best-effort */ }
+  // FC-248: collision strip removed from the face. Its marker line raced the projection
+  // load, its Lock read a global that is never set, and it printed the raw rotation code.
+  const stripEl = document.getElementById('blowoffCollisionStrip');
+  if (stripEl) { stripEl.style.display = 'none'; stripEl.innerHTML = ''; }
 
-  // FC-126: peak confirm line (read-only cycle_peak_confirm from blowoff_tracker.json)
-  try {
-    const pc = data.cycle_peak_confirm;
-    const pcEl = document.getElementById('blowoffPeakConfirm');
-    const pdEl = document.getElementById('blowoffPeakDetails');
-    const pbEl = document.getElementById('blowoffPeakDetailsBody');
-    if (pcEl && pc && pc.status && pc.status !== 'error') {
-      const st = String(pc.status);
-      const word = st === 'armed' ? 'Armed' : st === 'confirmed' ? 'Confirmed' : 'Quiet';
-      const col = st === 'confirmed' ? 'var(--red)' : st === 'armed' ? 'var(--yellow)' : 'var(--text)';
-      let extra = `${pc.heat_count != null ? pc.heat_count : 0}/6 heat`;
-      if (st === 'armed' && pc.armed_date) extra += `, since ${_escapeHtml(pc.armed_date)}`;
-      if (st === 'confirmed' && pc.peak_date) extra += `, top ${_escapeHtml(pc.peak_date)}`;
-      pcEl.innerHTML = `Peak confirm: <b style="color:${col}">${word}</b> <span style="opacity:.8">(${extra})</span>`;
-      pcEl.style.display = 'block';
-      if (pdEl && pbEl) {
-        const names = { near_90d_high: 'Near 90d high', rsi14: 'RSI 14 at 65+', ma50_ratio: '12% above 50d avg',
-                        ret30: 'Up 10% in 30d', leg_gain: 'Up 25% from cycle low', mayer_pct: 'Price vs 200d avg in top 20%' };
-        const rows = Object.keys(pc.checks || {}).map(k => {
-          const c = pc.checks[k] || {};
-          const mark = c.pass == null ? 'no data' : (c.pass ? 'yes' : 'no');
-          return `${names[k] || _escapeHtml(k)}: ${mark}`;
-        });
-        const lp = pc.last_confirmed_peak || {};
-        const body = [
-          'Arms when 3 of 6 heat checks hold for 2 days. Confirms when price closes 10% below the high after arming.',
-          rows.join(' &nbsp;&middot;&nbsp; '),
-          lp.peak_date ? `Last confirmed top: ${_escapeHtml(lp.peak_date)}${lp.confirm_date ? `, confirmed ${_escapeHtml(lp.confirm_date)}` : ''}` : '',
-          `Backtest: caught ${_escapeHtml(pc.in_sample_recall || '15/15')} past cycle tops, ${_escapeHtml(pc.loo_recall || '13/15')} out of sample.`,
-        ].filter(Boolean);
-        pbEl.innerHTML = body.join('<br>');
-        pdEl.style.display = 'block';
-      }
-    } else if (pcEl) {
-      pcEl.style.display = 'none';
-      if (pdEl) pdEl.style.display = 'none';
-    }
-  } catch (e) { /* peak confirm line is best-effort */ }
+  const heatEl = document.getElementById('blowoffHeatLine');
+  if (heatEl) heatEl.textContent = `Background heat ${Math.round(compScore)}/100`;
 
-  // Update footnote with current context (primary alarm + background heat)
-  const footEl = document.getElementById('blowoffFootnote');
-  if (footEl) {
-    if (alarmFired) {
-      footEl.innerHTML =
-        `<strong style="color:var(--red)">Per-cycle alarm fired.</strong> BTC is past this cycle's 200-week stretch threshold with alt rotation hot. Background heat: ${Math.round(compScore)}/100.`;
-    } else {
-      footEl.textContent =
-        `Primary alarm tracks BTC vs its 200-week average. Cycle tops confirms rollovers. The 6 tiles below are background heat (${Math.round(compScore)}/100).`;
-    }
+  const condEl = document.getElementById('blowoffAlarmConditions');
+  if (condEl) {
+    const condThresh = alarm.threshold != null && alarm.threshold !== '' ? Number(alarm.threshold) : NaN;
+    const level = isFinite(condThresh) && condThresh > 0 ? ' (' + condThresh.toFixed(2) + 'x now)' : '';
+    condEl.textContent = "The alarm fires only when BTC reaches the cycle's alarm level" + level + ', alts are leading hard, and BTC is off its floor.';
   }
 }
 
