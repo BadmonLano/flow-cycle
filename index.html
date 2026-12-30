@@ -1554,6 +1554,47 @@
     body .card .how-details[open] > summary::before { content: '- '; color: #94a3b8; }
     body .card .how-details-body { margin-top: 7px; font-size: 12.5px; color: #a0aec0; line-height: 1.48; }
 
+
+    /* FC-253: Editor's Calls rows on a fixed grid. Label, value and age keep one left edge.
+       Editorial is the default, so only a Mechanical fallback row carries a pill. */
+    #editorCallsCard .ec-row {
+      display: grid;
+      grid-template-columns: 176px minmax(0, 1fr) auto;
+      column-gap: 12px;
+      align-items: start;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    #editorCallsCard .ec-label { color: #4f9eff; font-size: 0.8em; line-height: 1.45; min-width: 0; overflow-wrap: break-word; }
+    #editorCallsCard .ec-val { color: #cbd5e0; font-size: 0.8em; line-height: 1.45; min-width: 0; white-space: normal; overflow-wrap: break-word; }
+    #editorCallsCard .ec-ago { font-size: 0.68em; line-height: 1.7; color: var(--muted); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+    #editorCallsCard .ec-pill { display: inline-block; margin-left: 6px; font-size: 0.78em; padding: 0 6px; border-radius: 999px; background: rgba(148,163,184,0.16); color: #94a3b8; border: 1px solid rgba(148,163,184,0.3); vertical-align: 1px; }
+    #editorCallsCard .ec-pill { white-space: nowrap; }
+    #editorCallsCard .ec-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 0.74em; }
+    /* FC-256: give Mechanical pills room without letting them drop under the label. */
+    @media (min-width: 701px) {
+      #editorCallsCard #editorCallsList:has(> .ec-row[data-ec-source="mechanical"]) > .ec-row {
+        grid-template-columns: 280px minmax(0, 1fr) auto;
+      }
+      #editorCallsCard .ec-row[data-ec-source="mechanical"] .ec-label { white-space: nowrap; }
+    }
+    @media (max-width: 700px) {
+      #editorCallsCard .ec-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 2px; }
+      #editorCallsCard .ec-label { grid-column: 1; grid-row: 1; }
+      #editorCallsCard .ec-ago { grid-column: 2; grid-row: 1; }
+      #editorCallsCard .ec-val { grid-column: 1 / -1; grid-row: 2; }
+      #editorCallsCard .ec-cmp { grid-template-columns: 1fr; }
+      #editorCallsCard .ec-row[data-ec-source="mechanical"] > .ec-label { display: contents; }
+      #editorCallsCard .ec-row[data-ec-source="mechanical"] .ec-name {
+        grid-column: 1 / -1; grid-row: 1; color: #4f9eff; font-size: 0.8em; line-height: 1.45;
+        padding-right: 64px; white-space: nowrap;
+      }
+      #editorCallsCard .ec-row[data-ec-source="mechanical"] .ec-pill {
+        grid-column: 2; grid-row: 2; justify-self: end; align-self: start;
+        margin-left: 0; white-space: nowrap;
+      }
+      #editorCallsCard .ec-row[data-ec-source="mechanical"] > .ec-val { grid-column: 1; grid-row: 2; }
+    }
   </style>
 </head>
 <body>
@@ -2092,12 +2133,12 @@
 
     <div class="card" id="editorCallsCard" style="display:none;">
       <div class="card-label">Editor's Calls · Live</div>
-      <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Editorial calls stay untouched. Mechanical edits update only when the read changes.</div>
+      <div style="font-size:0.6em; color:var(--muted); margin:4px 0 10px;">Editorial calls lead. Mechanical takes over only after 72 hours.</div>
       <div id="editorCallsList"></div>
       <details class="how-details">
         <summary>How Editor's Calls works</summary>
         <div class="how-details-body">
-          Shows the Editorial team's calls separately from automatic Mechanical updates. Mechanical updates lead only when an Editorial call is missing or at least 72 hours old, and they never overwrite the team's calls. Open Details to read the full text and compare both views.
+          Editorial calls lead. Open Details for full text. Mechanical updates appear only if a call is missing or at least 72 hours old.
         </div>
       </details>
     </div>
@@ -5882,7 +5923,13 @@ async function fetchMacro() {
     fetch('data/editorial_calls.json?t=' + Date.now()).then(r => r.json()).then(ec => {
       const calls = (ec && ec.calls) || {};
       const mechEdits = (ec && ec.mechanical_edits) || {};
-      const allKeys = Array.from(new Set([...Object.keys(calls), ...Object.keys(mechEdits)]));
+      // FC-256: display only the public editorial calls. Data and engine fields stay unchanged.
+      const publicKeys = new Set([
+        'phase', 'next_phase', 'next_phase_conviction', 'leverage_bias',
+        'daily_call', 'btc_call', 'eth_call', 'sol_call',
+        'exit_priority_signal', 'confirmation', 'falsification', 'cliff_proximity'
+      ]);
+      const allKeys = Array.from(new Set([...Object.keys(calls), ...Object.keys(mechEdits)])).filter(k => publicKeys.has(k));
       const card = document.getElementById('editorCallsCard');
       const list = document.getElementById('editorCallsList');
       if (!card || !list) return;
@@ -5924,47 +5971,56 @@ async function fetchMacro() {
         const meVal = me ? fmtEditorialValue(k, me) : null;
         return {
           k, label: pretty(k), primary, activeIso, sortTs: activeIso ? (Date.parse(activeIso) || 0) : 0,
-          safeVal, ed, me,
+          safeVal, ed, me, edStale72,
           edSafe: (edVal && edVal !== '[object Object]') ? String(edVal) : null,
           meSafe: (meVal && meVal !== '[object Object]') ? String(meVal) : null,
         };
       }).sort((a, b) => b.sortTs - a.sortTs);
 
-      const pill = kind => kind === 'mechanical'
-        ? '<span style="font-size:0.62em; padding:1px 6px; border-radius:999px; background:rgba(148,163,184,0.16); color:#94a3b8; border:1px solid rgba(148,163,184,0.3); flex-shrink:0;">Mechanical</span>'
-        : '<span style="font-size:0.62em; padding:1px 6px; border-radius:999px; background:rgba(79,158,255,0.14); color:#7cb7ff; border:1px solid rgba(79,158,255,0.35); flex-shrink:0;">Editorial</span>';
+      // FC-253: Editorial is the default on this card, so it gets no pill. Only a Mechanical fallback (72h rule) is badged.
+      const pill = kind => kind === 'mechanical' ? '<span class="ec-pill">Mechanical</span>' : '';
+
+      // FC-253: raw pattern ids (bottom_2022_nov) render as the site's plain-English pattern names.
+      const plainIds = s => String(s == null ? '' : s).replace(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g, id => {
+        if (typeof _PM_DISPLAY_NAMES === 'object' && _PM_DISPLAY_NAMES[id]) return _PM_DISPLAY_NAMES[id];
+        if (/^(bottom|top|grind|chop|rollover|transition|midterm|auto|mini)_[a-z0-9_]*\d{4}/.test(id) && typeof _pmDisplayName === 'function') {
+          try { return _pmDisplayName(id, {}); } catch (e) { return id; }
+        }
+        return id;
+      });
 
       const mainHtml = rows.map(r => {
-        const escFull = _escapeHtml(r.safeVal);
+        const escFull = _escapeHtml(plainIds(r.safeVal));
         return `
-          <div style="display:flex; align-items:center; gap:8px; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.04); min-width:0;">
-            <span style="color:#4f9eff; font-size:0.8em; flex-shrink:0; min-width:110px;">${_escapeHtml(r.label)}</span>
-            ${pill(r.primary)}
-            <span title="${escFull}" style="color:#cbd5e0; font-size:0.8em; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escFull}</span>
-            <span style="font-size:0.68em; color:var(--muted); flex-shrink:0;">${ago(r.activeIso)}</span>
+          <div class="ec-row" data-ec-source="${r.primary}">
+            <span class="ec-label"><span class="ec-name">${_escapeHtml(r.label)}</span>${pill(r.primary)}</span>
+            <span class="ec-val">${escFull}</span>
+            <span class="ec-ago">${ago(r.activeIso)}</span>
           </div>`;
       }).join('');
 
       const detailsRows = rows.map(r => {
-        const both = r.edSafe && r.meSafe;
+        const both = r.edStale72 && r.edSafe && r.meSafe;
+        const edSafeP = r.edSafe ? plainIds(r.edSafe) : r.edSafe;
+        const meSafeP = r.meSafe ? plainIds(r.meSafe) : r.meSafe;
         if (both) {
           return `<div style="padding:7px 0; border-bottom:1px solid rgba(255,255,255,0.05);">
             <div style="font-size:0.74em; color:#4f9eff; margin-bottom:4px;">${_escapeHtml(r.label)}</div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.74em;">
+            <div class="ec-cmp">
               <div style="padding:6px; border-radius:4px; background:rgba(79,158,255,0.06); border:1px solid rgba(79,158,255,0.18);">
                 <div style="color:#7cb7ff; font-size:0.88em; margin-bottom:2px;">Editorial (${ago(r.ed.called_at) || 'held'})</div>
-                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(r.edSafe)}</div>
+                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(edSafeP)}</div>
               </div>
               <div style="padding:6px; border-radius:4px; background:rgba(148,163,184,0.06); border:1px solid rgba(148,163,184,0.2);">
                 <div style="color:#94a3b8; font-size:0.88em; margin-bottom:2px;">Mechanical (${ago(r.me.changed_at) || 'read'})</div>
-                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(r.meSafe)}</div>
+                <div style="color:#cbd5e0; white-space:normal; word-break:break-word;">${_escapeHtml(meSafeP)}</div>
               </div>
             </div>
           </div>`;
         }
         return `<div style="padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); font-size:0.74em;">
-          <span style="color:#4f9eff;">${_escapeHtml(r.label)}</span> ${pill(r.primary)}
-          <div style="color:#cbd5e0; margin-top:2px; white-space:normal; word-break:break-word;">${_escapeHtml(r.safeVal)}</div>
+          <span style="color:#4f9eff;">${_escapeHtml(r.label)}</span>${pill(r.primary)}
+          <div style="color:#cbd5e0; margin-top:2px; white-space:normal; overflow-wrap:break-word;">${_escapeHtml(plainIds(r.safeVal))}</div>
         </div>`;
       }).join('');
 
