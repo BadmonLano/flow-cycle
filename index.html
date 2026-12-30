@@ -9292,9 +9292,13 @@ function _invRowHtml(inv, side, isProvisional) {
   }
   const nCount = inv.sample_count || (inv.fingerprint_values || []).length;
   const provTag = isProvisional ? ' <span style="font-size:0.82em;color:#94a3b8;opacity:0.85;">(provisional, n=' + nCount + ')</span>' : '';
-  return '<div class="inv-row" style="display:flex; justify-content:space-between; align-items:baseline; gap:10px; padding:6px 8px; margin-bottom:4px; background:' + bg + '; border-left:2px solid ' + border + '; opacity:' + (isProvisional ? '0.78' : '1') + ';">'
-    + '<span style="font-family:\'Space Mono\',monospace; font-size:0.78em; color:' + labelColor + '; flex-shrink:0;">' + _escapeHtml(inv.label || _invHumanName(inv.factor)) + provTag + '</span>'
-    + '<span style="font-size:0.74em; color:#cbd5e0; text-align:right; min-width:0; overflow-wrap:anywhere;">' + _escapeHtml(curTxt) + ' &middot; ' + ruleTxt + ' &middot; ' + _invDist(inv, side) + '</span>'
+  // FC-260: label + status on line 1, value and threshold on line 2, so no orphan 'below'/'above' wraps in the narrow card column.
+  return '<div class="inv-row" style="padding:6px 8px; margin-bottom:4px; background:' + bg + '; border-left:2px solid ' + border + '; opacity:' + (isProvisional ? '0.78' : '1') + ';">'
+    + '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">'
+    + '<span style="font-family:\'Space Mono\',monospace; font-size:0.78em; color:' + labelColor + '; min-width:0;">' + _escapeHtml(inv.label || _invHumanName(inv.factor)) + provTag + '</span>'
+    + '<span style="font-size:0.74em; white-space:nowrap; flex-shrink:0; text-align:right;">' + _invDist(inv, side) + '</span>'
+    + '</div>'
+    + '<div style="margin-top:2px; font-size:0.74em; color:#94a3b8; white-space:nowrap; font-variant-numeric:tabular-nums;">' + _escapeHtml(curTxt) + ' &middot; ' + ruleTxt + '</div>'
     + '</div>';
 }
 
@@ -9398,7 +9402,12 @@ async function fetchInvariants() {
                  || (data.confirmed_top_invariants || []).find(i => i.firing_now) || {});
       if (_one.factor) _interp += ' (single factor firing: ' + _invHumanName(_one.factor) + ')';
     }
-    document.getElementById('invariantsInterpretation').textContent = _interp;
+    const _interpEl = document.getElementById('invariantsInterpretation');
+    _interpEl.textContent = _interp;
+    // FC-260: hide the plain 'No regime active (...)' line; the status box and Editorial Read above already say it.
+    // Regime-active interpretations and the single-factor caveat still show.
+    const _interpDup = /^No regime active\b/.test(String(_interp || '').trim()) && String(_interp || '').indexOf('single factor firing') === -1;
+    _interpEl.style.display = _interpDup ? 'none' : '';
 
     const cal = data.calibrated_one_sided || null;
     const mEl = document.getElementById('invariantsMethod');
