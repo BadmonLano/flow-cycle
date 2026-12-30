@@ -2551,12 +2551,6 @@
         <summary style="cursor:pointer; user-select:none; color:#94a3b8;">Calibration &amp; method details</summary>
         <div id="invariantsMethod" style="margin-top:6px; padding:7px 9px; background:rgba(255,255,255,0.02); border-left:2px solid var(--grid); line-height:1.55;"></div>
       </details>
-      <details class="how-details">
-        <summary>How Invariants Firing works</summary>
-        <div class="how-details-body">
-          Checks whether today's market readings match conditions seen near past major tops and bottoms. A top or bottom setup appears when at least three of its four conditions are met. The card also compares these signals with the Blow-Off Detector's price-based top confirmation.
-        </div>
-      </details>
     </div>
     <div class="card" id="dataGapsCard">
       <div class="card-label">Data Health</div>
@@ -9229,7 +9223,7 @@ const _INV_LABELS = {
   ma200w_ratio: '200W MA Ratio',
   ma50r: '50D MA Ratio',
   mayer_multiple: 'Mayer Multiple',
-  rsi14: 'RSI-14',
+  rsi14: 'RSI-14 (SMA)',
   pct_hi90: '90D High Ratio',
   ma_50w_factor: '50W MA Floor',
   pi_cycle_factor: 'Pi Cycle',
@@ -9295,7 +9289,7 @@ function _invRowHtml(inv, side, isProvisional) {
   // FC-260: label + status on line 1, value and threshold on line 2, so no orphan 'below'/'above' wraps in the narrow card column.
   return '<div class="inv-row" style="padding:6px 8px; margin-bottom:4px; background:' + bg + '; border-left:2px solid ' + border + '; opacity:' + (isProvisional ? '0.78' : '1') + ';">'
     + '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">'
-    + '<span style="font-family:\'Space Mono\',monospace; font-size:0.78em; color:' + labelColor + '; min-width:0;">' + _escapeHtml(inv.label || _invHumanName(inv.factor)) + provTag + '</span>'
+    + '<span style="font-family:\'Space Mono\',monospace; font-size:0.78em; color:' + labelColor + '; min-width:0;">' + _escapeHtml(side === 'bottom' && (inv.factor === 'rsi14' || inv.label === 'RSI-14') ? 'RSI-14 (SMA)' : (inv.label || _invHumanName(inv.factor))) + provTag + '</span>'
     + '<span style="font-size:0.74em; white-space:nowrap; flex-shrink:0; text-align:right;">' + _invDist(inv, side) + '</span>'
     + '</div>'
     + '<div style="margin-top:2px; font-size:0.74em; color:#94a3b8; white-space:nowrap; font-variant-numeric:tabular-nums;">' + _escapeHtml(curTxt) + ' &middot; ' + ruleTxt + '</div>'
@@ -9371,25 +9365,11 @@ async function fetchInvariants() {
                       : sy.combined_tone === 'warn'   ? '#f5c518'
                       : sy.combined_tone === 'bull'   ? '#00e5a0'
                       : '#94a3b8';
-      const pt = sy.price_trigger || {};
-      const stLabel = pt.status ? (pt.status.charAt(0).toUpperCase() + pt.status.slice(1)) : 'Quiet';
       syncEl.style.borderLeftColor = toneColor;
-      const calBot = (data.calibrated_one_sided && data.calibrated_one_sided.bottom) || null;
-      const tags = [];
-      if (calBot) {
-        tags.push('<span style="padding:1px 6px; border-radius:3px; font-size:0.84em; background:'
-          + (calBot.floor_gate_active ? 'rgba(0,229,160,0.14); color:#00e5a0;' : 'rgba(255,255,255,0.05); color:#94a3b8;')
-          + '">Floor gate ' + (calBot.floor_gate_count ?? 0) + '/' + (calBot.floor_gate_total ?? 2) + '</span>');
-        tags.push('<span style="padding:1px 6px; border-radius:3px; font-size:0.84em; background:'
-          + (calBot.capitulation_4of4 ? 'rgba(0,229,160,0.22); color:#00e5a0; font-weight:600;' : 'rgba(255,255,255,0.05); color:#94a3b8;')
-          + '">Capitulation 4/4: ' + (calBot.capitulation_4of4 ? 'ON' : 'off') + '</span>');
-      }
       syncEl.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap;">'
         + '<span style="font-weight:700; color:' + toneColor + ';">' + _escapeHtml(sy.combined_label) + '</span>'
-        + '<span style="font-size:0.88em; color:var(--muted);">Peak Confirm: ' + _escapeHtml(stLabel) + ' (' + (pt.heat_count ?? 0) + '/' + (pt.heat_total ?? 6) + ' heat)</span>'
         + '</div>'
-        + '<div style="margin-top:2px; font-size:0.9em; color:#cbd5e0; opacity:0.88;">' + _escapeHtml(sy.combined_detail || '') + '</div>'
-        + (tags.length ? '<div style="margin-top:5px; display:flex; gap:6px; flex-wrap:wrap;">' + tags.join('') + '</div>' : '');
+        + '<div style="margin-top:2px; font-size:0.9em; color:#cbd5e0; opacity:0.88;">' + _escapeHtml(sy.combined_detail || '') + '</div>';
       syncEl.style.display = 'block';
     }
 
@@ -9413,14 +9393,26 @@ async function fetchInvariants() {
     const mEl = document.getElementById('invariantsMethod');
     if (mEl) {
       const meth = [];
+      const liveBot = cal && cal.bottom;
+      if (liveBot) {
+        const gateCount = liveBot.floor_gate_count;
+        const gateTotal = liveBot.floor_gate_total ?? 2;
+        const gateTxt = gateCount != null ? _escapeHtml(gateCount) + '/' + _escapeHtml(gateTotal) : 'No data';
+        const capTxt = liveBot.capitulation_4of4 == null ? 'No data' : (liveBot.capitulation_4of4 ? 'ON' : 'off');
+        const activeStyle = 'color:#00e5a0;font-weight:600;';
+        meth.push('<div style="margin-bottom:6px; overflow-wrap:anywhere;">'
+          + '<div><b>Floor gate:</b> <span style="' + (liveBot.floor_gate_active ? activeStyle : '') + '">' + gateTxt + '</span> (200W &amp; 50D MA)</div>'
+          + '<div><b>Capitulation (4/4):</b> <span style="' + (liveBot.capitulation_4of4 ? activeStyle : '') + '">' + capTxt + '</span></div>'
+          + '</div>');
+      }
       if (cal && cal.bottom && cal.top) {
         const cb = cal.bottom;
         const ct = cal.top;
         meth.push('<div><b>Bottoms (3/4):</b> ' + _escapeHtml(cb.loo_recall) + ' LOO &middot; ' + cb.day_fp_pct + '% day FP &middot; ' + cb.ep_per_yr + '/yr &middot; +' + cb.median_lead_days + 'd median lead</div>');
         if (cb.floor_gate_stats && cb.capitulation_stats) {
-          meth.push('<div><b>Bottom sub-gates:</b> Floor gate 2/2 (' + cb.floor_gate_stats.loo_recall + ' LOO, ' + cb.floor_gate_stats.day_fp_pct + '% FP) &middot; Capitulation 4/4 (' + cb.capitulation_stats.day_fp_pct + '% FP)</div>');
+          meth.push('<div><b>Historical sub-gate results:</b> Floor gate 2/2 (' + cb.floor_gate_stats.loo_recall + ' LOO, ' + cb.floor_gate_stats.day_fp_pct + '% FP) &middot; Capitulation 4/4 (' + cb.capitulation_stats.day_fp_pct + '% FP)</div>');
         }
-        meth.push('<div><b>Major Bull Tops (3/4):</b> ' + _escapeHtml(ct.loo_recall) + ' LOO &middot; ' + ct.day_fp_pct + '% day FP &middot; ' + ct.ep_per_yr + '/yr &middot; +' + ct.median_lead_days + 'd median lead &middot; Peak Confirm covers all 15 peaks</div>');
+        meth.push('<div><b>Major Bull Tops (3/4):</b> ' + _escapeHtml(ct.loo_recall) + ' LOO &middot; ' + ct.day_fp_pct + '% day FP &middot; ' + ct.ep_per_yr + '/yr &middot; +' + ct.median_lead_days + 'd median lead</div>');
         const sh = cal.short_history_excluded || [];
         if (sh.length) {
           const shTxt = sh.map(x => _escapeHtml(x.label || _invHumanName(x.factor)) + ' (' + _escapeHtml(x.coverage || 'short') + (x.current != null ? ', live ' + x.current : '') + ')').join(', ');
