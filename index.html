@@ -929,61 +929,229 @@
     .macro-row .label { color: var(--muted); }
     .macro-row .value { font-weight: 700; }
 
-    /* gork card (preserved) */
+    /* Community Pin Token Spotlight (FC-239: DexScreener-style, 100% CA-driven) */
     .gork-card {
-      background: linear-gradient(135deg, #0d1a2e, #0d1219);
+      background: linear-gradient(180deg, #101724 0%, #0b1018 100%);
       border: 1px solid rgba(79,158,255,0.2);
       container-type: inline-size;
     }
-
-    /* FC-127: logo sits in the header row; price scales to the card width */
-    .gork-logo {
-      width: 28px;
-      height: 28px;
-      flex: 0 0 28px;
-      border-radius: 50%;
+    .pin-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pin-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .pin-avatar {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      border-radius: 8px;
       overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: #05070b;
-      border: 1px solid rgba(79,158,255,0.25);
+      background: #06090f;
+      border: 1px solid rgba(255,255,255,0.12);
     }
-    .gork-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .gork-logo .gork-mono {
+    .pin-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pin-mono {
       font-family: var(--font-head);
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 800;
+      color: var(--blue);
       letter-spacing: 0;
-      color: var(--blue);
     }
-    .gork-chain { opacity: .6; font-weight: 400; }
-
-    .gork-price {
+    .pin-title-wrap { min-width: 0; }
+    .pin-name {
       font-family: var(--font-head);
-      font-size: min(2rem, 7.6cqi);
-      font-weight: 800;
-      color: var(--blue);
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.2;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pin-sub-sym {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.2;
+    }
+    .pin-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pin-badge {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(79,158,255,0.14);
+      border: 1px solid rgba(79,158,255,0.28);
+      border-radius: 999px;
+      padding: 3px 9px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .pin-ca-btn {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--muted);
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 3px 7px;
+      line-height: 1.3;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+    .pin-ca-btn:hover { color: #f1f5f9; border-color: rgba(79,158,255,0.45); background: rgba(79,158,255,0.08); }
+    .pin-ca-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .pin-pair-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.025);
+      border: 1px solid rgba(255,255,255,0.06);
+      text-align: center;
+    }
+    .pin-pair-title {
+      font-family: var(--font-head);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.01em;
+    }
+    .pin-pair-slash { color: var(--muted); font-weight: 400; margin: 0 3px; }
+    .pin-dex-line {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .pin-banner-wrap {
+      display: none;
+      margin-top: 10px;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #06090f;
+      aspect-ratio: 3 / 1;
+    }
+    .pin-banner-wrap.has-banner { display: block; }
+    .pin-banner-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pin-actions:empty { display: none; }
+    .pin-btn {
+      flex: 1 1 88px;
+      min-height: 32px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      background: #141c29;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 5px 10px;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+    }
+    .pin-btn:hover { background: #1b2638; border-color: rgba(79,158,255,0.45); color: #ffffff; }
+    .pin-btn:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    .pin-btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+    .pin-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .pin-stat-row { display: grid; gap: 6px; }
+    .pin-stat-row.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .pin-stat-row.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pin-tile {
+      background: #0d131d;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 0;
+    }
+    .pin-tile-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .pin-tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .pin-tile-val {
+      font-family: var(--font-mono);
+      font-size: clamp(0.7rem, 4.1cqi, 0.84rem);
+      font-weight: 700;
+      color: #f8fafc;
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .pin-chg {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.25;
       font-variant-numeric: tabular-nums;
     }
-
-    .gork-meta { font-size: 0.72em; color: var(--muted); margin-top: 6px; line-height: 1.8; }
-    .gork-src { opacity: .75; font-size: 0.9em; }
-    .gork-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .gork-links:empty { display: none; }
-    .gork-link {
+    .pin-chg.up { color: #00e5a0; background: rgba(0,229,160,0.12); }
+    .pin-chg.down { color: #ff4d6a; background: rgba(255,77,106,0.14); }
+    .pin-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
       font-family: var(--font-mono);
-      font-size: 0.62em;
-      color: var(--blue);
-      text-decoration: none;
-      border: 1px solid rgba(79,158,255,0.25);
-      border-radius: 999px;
-      padding: 2px 9px;
-      line-height: 1.6;
-      white-space: nowrap;
+      font-size: 0.64rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
     }
-    .gork-link:hover { border-color: var(--blue); }
+    .pin-age { color: #f5c518; }
+    @media (max-width: 420px) {
+      .pin-tile { padding: 7px 6px; }
+      .pin-tile-val { font-size: 0.74rem; }
+    }
 
     /* blow-off meter (preserved, enhanced with dual signal) */
     .blowoff-meter { margin-top: 8px; }
@@ -1630,6 +1798,123 @@
       #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] .ec-pill { margin-left: 6px; }
       #editorCallsCard #editorCallsMoreList .ec-row[data-ec-source="mechanical"] > .ec-val { grid-column: 1 / -1; grid-row: 2; }
     }
+    /* FC-258: Fleet PnL by Cycle, directly below Editor's Calls. */
+    #fleetPnlCard {
+      --fp-space-xs: 4px; --fp-space-sm: 8px; --fp-space-md: 12px; --fp-space-lg: 16px;
+      --fp-radius-tile: 8px; --fp-radius-item: 12px;
+      --fp-secondary: #94a3b8;
+      --fp-blue-bg: rgba(79,158,255,0.10);
+      --fp-warn-bg: rgba(245,197,24,0.12);
+      --fp-icon-ink: #080b10;
+      --fp-ease: cubic-bezier(0.2,0,0,1);
+      min-width: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    #fleetPnlCard .fp-heading {
+      color: var(--fp-secondary);
+      margin: 0 0 var(--fp-space-lg);
+      font-family: inherit; font-weight: inherit; line-height: 1.45;
+    }
+    #fleetPnlCard .fp-icon {
+      display: inline-flex; align-items: center; justify-content: center; flex: none;
+      width: 24px; height: 24px; border-radius: var(--fp-radius-tile);
+      background: var(--green); color: var(--fp-icon-ink);
+    }
+    #fleetPnlCard .fp-icon svg { width: 16px; height: 16px; }
+    #fleetPnlCard .fp-meta {
+      order: 2; color: var(--fp-secondary); font-size: 12px; letter-spacing: 0;
+      text-transform: none; line-height: 1.45; text-align: right;
+    }
+    #fleetPnlCard .fp-meta:empty { display: none; }
+    #fleetPnlCard[data-jos-state="empty"] .fp-meta {
+      color: var(--yellow); background: var(--fp-warn-bg);
+      border-radius: var(--fp-radius-tile); padding: var(--fp-space-xs) var(--fp-space-sm);
+    }
+    #fleetPnlCard .fp-empty {
+      min-height: 112px; display: flex; flex-direction: column; justify-content: center;
+      gap: var(--fp-space-md); background: var(--surface2);
+      border: 1px solid var(--border); border-radius: var(--fp-radius-item);
+      padding: var(--fp-space-lg);
+    }
+    #fleetPnlCard .fp-message { font-size: 14px; line-height: 1.45; color: var(--text); }
+    #fleetPnlCard .fp-bots { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--fp-space-sm); }
+    #fleetPnlCard .fp-bot {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--fp-radius-tile); padding: var(--fp-space-sm) var(--fp-space-md);
+      font-family: var(--font-head); font-size: 14px; font-weight: 600; color: var(--fp-secondary);
+      overflow-wrap: anywhere;
+    }
+    #fleetPnlCard .fp-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--fp-space-sm); }
+    #fleetPnlCard .fp-kpi {
+      min-width: 0; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: var(--fp-radius-item); padding: var(--fp-space-md) var(--fp-space-lg);
+    }
+    #fleetPnlCard .fp-kpi-name { font-family: var(--font-head); font-size: 14px; font-weight: 600; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+    #fleetPnlCard .fp-kpi-value { margin: var(--fp-space-xs) 0; font-family: var(--font-head); font-size: 24px; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+    #fleetPnlCard .fp-kpi[data-fp-bot="fleet"] { background: var(--fp-blue-bg); }
+    #fleetPnlCard .fp-kpi[data-fp-bot="fleet"] .fp-kpi-value { font-size: 28px; }
+    #fleetPnlCard .fp-sub { font-size: 12px; line-height: 1.45; color: var(--fp-secondary); overflow-wrap: anywhere; }
+    #fleetPnlCard .fp-tablewrap { margin-top: var(--fp-space-lg); min-width: 0; }
+    #fleetPnlCard table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0 4px; font-size: 13px; line-height: 1.45; }
+    #fleetPnlCard th, #fleetPnlCard td { padding: var(--fp-space-sm) var(--fp-space-md); text-align: right; overflow-wrap: anywhere; }
+    #fleetPnlCard th:first-child { text-align: left; }
+    #fleetPnlCard thead th { color: var(--fp-secondary); font-size: 12px; font-weight: 400; }
+    #fleetPnlCard tbody th, #fleetPnlCard tbody td { background: var(--surface2); }
+    #fleetPnlCard tbody th { color: var(--text); font-weight: 400; border-radius: var(--fp-radius-tile) 0 0 var(--fp-radius-tile); }
+    #fleetPnlCard tbody td:last-child { border-radius: 0 var(--fp-radius-tile) var(--fp-radius-tile) 0; font-weight: 700; }
+    #fleetPnlCard tr.fp-current th, #fleetPnlCard tr.fp-current td { background: var(--fp-blue-bg); }
+    #fleetPnlCard .fp-now { margin-left: var(--fp-space-sm); color: var(--blue); font-size: 11px; }
+    #fleetPnlCard .fp-pos { color: var(--green); }
+    #fleetPnlCard .fp-neg { color: var(--red); }
+    #fleetPnlCard .fp-missing { color: var(--fp-secondary); font-weight: 400; }
+    #fleetPnlCard .fp-cell-label { display: none; }
+    #fleetPnlCard .fp-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--fp-space-md); min-height: 112px; padding: var(--fp-space-lg); background: var(--surface2); border-radius: var(--fp-radius-item); }
+    #fleetPnlCard .fp-retry {
+      min-height: 44px; padding: var(--fp-space-sm) var(--fp-space-lg); border: 1px solid var(--border-hi);
+      border-radius: var(--fp-radius-tile); background: var(--surface); color: var(--text);
+      font-family: var(--font-mono); font-size: 13px; cursor: pointer;
+      transition: filter 120ms var(--fp-ease), transform 120ms var(--fp-ease);
+    }
+    #fleetPnlCard .fp-retry:hover { filter: brightness(1.08); background: var(--surface2); }
+    #fleetPnlCard .fp-retry:active { transform: scale(0.98); }
+    #fleetPnlCard .fp-retry:disabled { opacity: 0.45; cursor: default; }
+    #fleetPnlCard .fp-retry:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    @media (max-width: 700px) {
+      #fleetPnlCard { padding: var(--fp-space-lg); }
+      #fleetPnlCard .fp-heading { display: grid; grid-template-columns: auto 1fr auto; gap: var(--fp-space-xs) var(--fp-space-sm); letter-spacing: 0.08em; }
+      #fleetPnlCard .fp-heading::after { display: none; }
+      #fleetPnlCard .fp-meta { grid-column: 3; grid-row: 1; }
+      #fleetPnlCard[data-jos-state="ready"] .fp-meta { grid-column: 2 / -1; grid-row: 2; text-align: left; }
+      #fleetPnlCard .fp-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      #fleetPnlCard .fp-kpi { padding: var(--fp-space-md); }
+      #fleetPnlCard .fp-kpi-value, #fleetPnlCard .fp-kpi[data-fp-bot="fleet"] .fp-kpi-value { font-size: 20px; }
+      #fleetPnlCard .fp-bots { gap: var(--fp-space-xs); }
+      #fleetPnlCard .fp-bot { padding: var(--fp-space-sm) var(--fp-space-xs); text-align: center; font-size: 12px; }
+      #fleetPnlCard table, #fleetPnlCard tbody { display: block; }
+      #fleetPnlCard thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+      #fleetPnlCard tbody tr {
+        display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: var(--fp-space-xs) var(--fp-space-sm);
+        margin-bottom: var(--fp-space-sm); padding: var(--fp-space-sm) var(--fp-space-md);
+        border-radius: var(--fp-radius-tile); background: var(--surface2);
+      }
+      #fleetPnlCard tbody tr.fp-current { background: var(--fp-blue-bg); }
+      #fleetPnlCard tbody th, #fleetPnlCard tbody td {
+        display: block; background: transparent; padding: 0;
+        text-align: left; font-size: 12px; min-width: 0;
+      }
+      #fleetPnlCard tbody th { grid-column: 1 / 4; grid-row: 1; font-size: 13px; font-weight: 700; }
+      #fleetPnlCard tbody td { grid-row: 2; grid-column: span 2; }
+      #fleetPnlCard tbody td[data-fp-bot="fleet"] { grid-column: 4 / 7; grid-row: 1; text-align: right; }
+      #fleetPnlCard td[data-fp-bot="fleet"] .fp-cell-label { display: inline; margin-right: var(--fp-space-xs); }
+      #fleetPnlCard .fp-cell-label { color: var(--fp-secondary); font-size: 11px; font-weight: 400; }
+      #fleetPnlCard .fp-cell-label { display: block; }
+      #fleetPnlCard td[data-fp-bot="fleet"] .fp-cell-label { display: inline; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #fleetPnlCard .fp-retry { transition: none; }
+      #fleetPnlCard .fp-retry:active { transform: none; }
+    }
+
   </style>
 </head>
 <body>
@@ -2172,6 +2457,16 @@
       <div id="editorCallsList"></div>
     </div>
 
+    <section class="card" id="fleetPnlCard" aria-labelledby="fleetPnlTitle" data-jos-region="fleet-pnl" data-jos-state="loading" aria-busy="true">
+      <h2 class="card-label fp-heading"><span class="fp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15v-4M12 15V5M17 15V8"/></svg></span><span id="fleetPnlTitle">Fleet PnL by Cycle</span><span class="fp-meta" id="fleetPnlMeta"></span></h2>
+      <div id="fleetPnlBody">
+        <div class="fp-empty">
+          <div class="fp-message">Loading PnL...</div>
+          <div class="fp-bots"><div class="fp-bot">Perps</div><div class="fp-bot">Meme Sniper</div><div class="fp-bot">Line Bookie</div></div>
+        </div>
+      </div>
+    </section>
+
   </div>
 
 
@@ -2179,25 +2474,57 @@
   <div class="sidebar-col">
 
 
-    <!-- Community pin (FC-127: content comes from data/community_pin.json + DexScreener) -->
-    <div class="card gork-card" id="communityPinCard">
-      <div class="card-label">
-        <span class="gork-logo" id="gorkLogoWrap" aria-hidden="true"><span class="gork-mono" id="gorkMono"></span></span>
-        <span id="gorkSymbol">Community pin</span>&nbsp;<span class="gork-chain" id="gorkChain"></span>
-      </div>
-      <div style="font-size:0.62em;color:var(--muted);letter-spacing:0.04em;margin-top:-2px;">
-        community pin &middot; not a flow factor &middot;
-        <span id="gorkShortCa" title="" style="font-family:monospace;"></span>
-      </div>
-      <div class="gork-price" id="gorkPrice">--</div>
-      <div class="gork-meta" id="gorkMeta">Loading...</div>
-      <div class="gork-links" id="gorkLinks"></div>
-      <details class="how-details">
-        <summary>How the Community pin works</summary>
-        <div class="how-details-body">
-          Shows the price, market cap and trading activity of the pinned community token, using its most liquid trading market on DexScreener. If that source is unavailable, the card tries a backup source or shows the last saved price. This token is for information only and does not affect the cycle score.
+    <!-- Community Pin Token Spotlight (FC-239: auto-driven from data/community_pin.json + DexScreener) -->
+    <div class="card gork-card" id="communityPinCard" data-jos-region="community-pin" data-jos-state="loading">
+      <div class="pin-head">
+        <div class="pin-id">
+          <span class="pin-avatar" id="gorkLogoWrap" aria-hidden="true"><span class="pin-mono" id="gorkMono"></span></span>
+          <div class="pin-title-wrap">
+            <div class="pin-name" id="gorkSymbol">Community Pin</div>
+            <div class="pin-sub-sym" id="pinSubSym"></div>
+          </div>
         </div>
-      </details>
+        <div class="pin-badges">
+          <span class="pin-badge" id="pinBadgeLabel">Community Pin</span>
+          <button type="button" class="pin-ca-btn" id="gorkShortCa" data-jos-action="copy-pin-ca" title="Copy contract address" aria-label="Copy contract address">--</button>
+        </div>
+      </div>
+      <div class="pin-pair-bar" id="pinPairBar">
+        <div class="pin-pair-title" id="pinPairTitle">--</div>
+        <div class="pin-dex-line" id="gorkChain">Loading...</div>
+      </div>
+      <div class="pin-banner-wrap" id="pinBannerWrap"></div>
+      <div class="pin-actions" id="gorkLinks"></div>
+      <div class="pin-stats">
+        <div class="pin-stat-row cols-2">
+          <div class="pin-tile" data-jos-metric="price_usd">
+            <div class="pin-tile-head"><span class="pin-tile-label">Price USD</span><span class="pin-chg" id="pinChg24h" style="display:none;"></span></div>
+            <div class="pin-tile-val" id="gorkPrice">--</div>
+          </div>
+          <div class="pin-tile" data-jos-metric="price_native">
+            <div class="pin-tile-label" id="pinNativeLabel">Price</div>
+            <div class="pin-tile-val" id="pinNativeVal">--</div>
+          </div>
+        </div>
+        <div class="pin-stat-row cols-3">
+          <div class="pin-tile" data-jos-metric="liquidity_usd">
+            <div class="pin-tile-label">Liquidity</div>
+            <div class="pin-tile-val" id="pinLiqVal">--</div>
+          </div>
+          <div class="pin-tile" data-jos-metric="fdv">
+            <div class="pin-tile-label">FDV</div>
+            <div class="pin-tile-val" id="pinFdvVal">--</div>
+          </div>
+          <div class="pin-tile" data-jos-metric="market_cap">
+            <div class="pin-tile-label">Mkt Cap</div>
+            <div class="pin-tile-val" id="pinMcapVal">--</div>
+          </div>
+        </div>
+      </div>
+      <div class="pin-foot" id="gorkMeta">
+        <span id="pinVol24h">24h Vol: --</span>
+        <span id="gorkAgeChip" class="pin-age"></span>
+      </div>
     </div>
 
     <div class="card" id="invariantsCard">
@@ -5009,24 +5336,48 @@ async function fetchFearGreed() {
   } catch(e) {}
 }
 
-// FC-127 community pin: single source of truth is data/community_pin.json ("ca",
-// optional "chain"). Everything on the card (symbol, chain label, short CA, logo,
-// socials, links, price, MC, 24h vol, 24h change) comes from DexScreener for that
-// CA. Fallback order: DexScreener, CoinGecko by contract (Solana only), saved
-// last good for this same CA, then "Data unavailable". Informational only,
-// never a flow factor.
+// FC-239 Community Pin Token Spotlight: single source of truth is data/community_pin.json
+// (updated via bots/json_relay/community_pin_request.json -> flow_cycle.py) + live DexScreener refresh.
+// Everything on the card (name, symbol, pair, chain, DEX, banner, avatar, socials, USD/quote price,
+// 24h change, liquidity, FDV, market cap, 24h volume) is 100% auto-driven from the CA.
 const COMMUNITY_PIN_FALLBACK_CA = '76EDL5qNcte2ZH29quTaFzagXjWAEY83CATEjyA6pump';
-const _pinChainLabels = {
-  solana: 'SPL token on Solana',
-  base: 'ERC-20 on Base',
-  ethereum: 'ERC-20 on Ethereum',
-  bsc: 'BEP-20 on BNB Chain',
-  arbitrum: 'ERC-20 on Arbitrum',
-  polygon: 'ERC-20 on Polygon',
-  optimism: 'ERC-20 on Optimism',
-  avalanche: 'ERC-20 on Avalanche',
+const _pinChainNames = {
+  solana: 'Solana',
+  base: 'Base',
+  ethereum: 'Ethereum',
+  bsc: 'BNB Chain',
+  arbitrum: 'Arbitrum',
+  polygon: 'Polygon',
+  optimism: 'Optimism',
+  avalanche: 'Avalanche',
+  sui: 'Sui',
+  ton: 'TON',
+  tron: 'Tron',
+};
+const _pinDexNames = {
+  pumpswap: 'PumpSwap',
+  pumpfun: 'Pump.fun',
+  raydium: 'Raydium',
+  orca: 'Orca',
+  meteora: 'Meteora',
+  jupiter: 'Jupiter',
+  uniswap: 'Uniswap',
+  aerodrome: 'Aerodrome',
+  pancakeswap: 'PancakeSwap',
+  sushiswap: 'SushiSwap',
+  velodrome: 'Velodrome',
+  camelot: 'Camelot',
+  baseswap: 'BaseSwap',
+};
+const _pinIcons = {
+  twitter: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  telegram: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 3.6a1.1 1.1 0 0 0-1.1-.2L2.8 10.6a1 1 0 0 0 .1 1.9l4.5 1.4 1.7 5.3a1 1 0 0 0 1.7.4l2.5-2.5 4.4 3.2a1.1 1.1 0 0 0 1.7-.7l3-14.9a1.1 1.1 0 0 0-.5-1.1zM9.7 13.7l8.6-6.2-6.8 7.5-.3 2.7-1.5-4z"/></svg>',
+  website: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
+  dexscreener: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  coingecko: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><path d="M8 15c1.5 1.2 4.5 1.2 6.5 0"/></svg>',
 };
 let _pinState = { ca: null, fetchedAt: null, cached: false, rateLimited: false, source: null, rendered: false };
+let _pinCopyTimer = null;
 
 function _pinEsc(s) {
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
@@ -5038,27 +5389,59 @@ function _pinHttps(u) {
 }
 function _pinShortCa(ca) {
   ca = String(ca || '');
-  return ca.length > 10 ? ca.slice(0, 4) + '\u2026' + ca.slice(-4) : ca;
+  return ca.length > 10 ? ca.slice(0, 4) + '…' + ca.slice(-4) : ca;
 }
-function _pinChainLabel(chainId) {
-  const c = String(chainId || '').toLowerCase();
+function _pinTitleCase(s) {
+  s = String(s || '').trim();
+  if (!s) return '';
+  return s.replace(/[_-]+/g, ' ').replace(/\w/g, c => c.toUpperCase());
+}
+function _pinChainName(chainId) {
+  const c = String(chainId || '').trim().toLowerCase();
   if (!c) return '';
-  return _pinChainLabels[c] || (c.toUpperCase() + ' token');
+  return _pinChainNames[c] || _pinTitleCase(c);
+}
+function _pinDexName(dexId, labels) {
+  const d = String(dexId || '').trim().toLowerCase();
+  const base = d ? (_pinDexNames[d] || _pinTitleCase(d)) : '';
+  const extra = Array.isArray(labels) ? labels.filter(x => typeof x === 'string' && x.trim()).join(' ') : '';
+  return [base, extra].filter(Boolean).join(' ');
 }
 function _pinNum(v) {
   if (v === null || v === undefined || v === '') return null;
   const n = Number(v);
   return isFinite(n) ? n : null;
 }
-function _pinFmtPrice(p) {
+function _pinFmtPrice(p, rawStr) {
+  if (typeof rawStr === 'string' && rawStr.trim() && isFinite(Number(rawStr))) {
+    const num = Number(rawStr);
+    if (num >= 1) return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+    return '$' + rawStr.trim();
+  }
   p = _pinNum(p);
   if (p == null) return '--';
-  if (p >= 1) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  if (p >= 0.001) return '$' + p.toFixed(6);
-  let s = (p < 0.00001 ? p.toFixed(10) : p.toFixed(8)).replace(/0+$/, '');
-  const dec = (s.split('.')[1] || '').length;
-  if (dec < 6) s = p.toFixed(6);
-  return '$' + s;
+  if (p >= 1) return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+  if (p >= 0.001) return '$' + p.toFixed(6).replace(/0+$/, '');
+  return '$' + (p < 0.00001 ? p.toFixed(10) : p.toFixed(8)).replace(/0+$/, '');
+}
+function _pinFmtCompactUsd(v) {
+  const n = _pinNum(v);
+  if (n == null) return '--';
+  const abs = Math.abs(n);
+  if (abs >= 1e9) return '$' + (n / 1e9).toFixed(2).replace(/\.00$/, '') + 'B';
+  if (abs >= 1e6) return '$' + (n / 1e6).toFixed(2).replace(/\.00$/, '') + 'M';
+  if (abs >= 1e3) {
+    const k = n / 1e3;
+    return '$' + (abs >= 1e5 ? Math.round(k) : k.toFixed(1).replace(/\.0$/, '')) + 'K';
+  }
+  return '$' + n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+function _pinFmtNative(raw, quoteSym) {
+  if (raw == null || raw === '') return '--';
+  const s = String(raw).trim();
+  if (!s || !isFinite(Number(s))) return '--';
+  const q = quoteSym ? ' ' + String(quoteSym).trim().toUpperCase() : '';
+  return s + q;
 }
 function _pinAgeText(ms) {
   const mins = Math.max(0, ms) / 60000;
@@ -5067,19 +5450,54 @@ function _pinAgeText(ms) {
   if (mins < 1440) return (mins / 60).toFixed(1) + 'h ago';
   return Math.round(mins / 1440) + 'd ago';
 }
-function _pinCacheKey(ca) { return 'community_pin_cache_' + String(ca).toLowerCase(); }
+function _pinCacheKey(ca) { return 'community_pin_cache_v2_' + String(ca).toLowerCase(); }
 function _pinReadCache(ca) {
   try {
     const raw = localStorage.getItem(_pinCacheKey(ca));
     if (!raw) return null;
     const o = JSON.parse(raw);
     if (!o || String(o.ca || '').toLowerCase() !== String(ca).toLowerCase()) return null;
-    if (_pinNum(o.price) == null || _pinNum(o.fetchedAt) == null) return null;
+    if (_pinNum(o.priceUsd) == null || _pinNum(o.fetchedAt) == null) return null;
     return o;
   } catch (e) { return null; }
 }
 function _pinWriteCache(rec) {
   try { localStorage.setItem(_pinCacheKey(rec.ca), JSON.stringify(rec)); } catch (e) {}
+}
+
+function _pinFromServerSnapshot(cfg) {
+  if (!cfg || typeof cfg !== 'object' || _pinNum(cfg.price_usd) == null) return null;
+  const soc = (cfg.socials && typeof cfg.socials === 'object') ? cfg.socials : {};
+  const links = [];
+  if (_pinHttps(soc.twitter)) links.push({ key: 'twitter', label: 'Twitter', url: _pinHttps(soc.twitter) });
+  if (_pinHttps(soc.telegram)) links.push({ key: 'telegram', label: 'Telegram', url: _pinHttps(soc.telegram) });
+  if (_pinHttps(soc.website)) links.push({ key: 'website', label: 'Website', url: _pinHttps(soc.website) });
+  if (_pinHttps(cfg.pair_url)) links.push({ key: 'dexscreener', label: 'DexScreener', url: _pinHttps(cfg.pair_url) });
+  if (_pinHttps(cfg.coingecko_url)) links.push({ key: 'coingecko', label: 'CoinGecko', url: _pinHttps(cfg.coingecko_url) });
+  const ts = cfg.updated_at ? Date.parse(cfg.updated_at) : NaN;
+  return {
+    ca: cfg.ca,
+    label: (typeof cfg.label === 'string' && cfg.label.trim()) ? cfg.label.trim() : 'Community Pin',
+    chainId: String(cfg.chain_id || cfg.chain || '').toLowerCase(),
+    dexId: String(cfg.dex_id || '').toLowerCase(),
+    dexLabels: Array.isArray(cfg.dex_labels) ? cfg.dex_labels : [],
+    baseSymbol: String(cfg.base_symbol || '').trim(),
+    baseName: String(cfg.base_name || '').trim(),
+    quoteSymbol: String(cfg.quote_symbol || '').trim(),
+    imageUrl: _pinHttps(cfg.image_url),
+    bannerUrl: _pinHttps(cfg.banner_url),
+    priceUsd: _pinNum(cfg.price_usd),
+    priceUsdStr: typeof cfg.price_usd_str === 'string' ? cfg.price_usd_str : null,
+    priceNative: cfg.price_native != null ? String(cfg.price_native) : null,
+    chg24h: _pinNum(cfg.price_change_24h),
+    liquidityUsd: _pinNum(cfg.liquidity_usd),
+    fdv: _pinNum(cfg.fdv),
+    marketCap: _pinNum(cfg.market_cap) != null ? _pinNum(cfg.market_cap) : _pinNum(cfg.fdv),
+    volume24h: _pinNum(cfg.volume_24h),
+    links: links,
+    source: 'snapshot',
+    fetchedAt: isFinite(ts) ? ts : Date.now(),
+  };
 }
 
 async function _pinLoadConfig() {
@@ -5090,20 +5508,22 @@ async function _pinLoadConfig() {
     const ca = cfg && typeof cfg.ca === 'string' ? cfg.ca.trim() : '';
     if (!/^[A-Za-z0-9]{20,80}$/.test(ca)) throw new Error('pin_cfg_bad_ca');
     const chain = cfg && typeof cfg.chain === 'string' && cfg.chain.trim() ? cfg.chain.trim().toLowerCase() : null;
-    return { ca: ca, chain: chain };
+    const label = cfg && typeof cfg.label === 'string' && cfg.label.trim() ? cfg.label.trim() : 'Community Pin';
+    const coingeckoUrl = _pinHttps(cfg && cfg.coingecko_url);
+    return { ca: ca, chain: chain, label: label, coingeckoUrl: coingeckoUrl, snapshot: _pinFromServerSnapshot(cfg) };
   } catch (e) {
-    return { ca: COMMUNITY_PIN_FALLBACK_CA, chain: null };
+    return { ca: COMMUNITY_PIN_FALLBACK_CA, chain: null, label: 'Community Pin', coingeckoUrl: null, snapshot: null };
   }
 }
 
-async function _pinFetchDex(ca, chain) {
+async function _pinFetchDex(ca, cfg) {
   const res = await fetch('https://api.dexscreener.com/latest/dex/tokens/' + encodeURIComponent(ca));
   if (!res.ok) { const err = new Error('dex_http_' + res.status); err.status = res.status; throw err; }
   const d = await res.json();
   const want = ca.toLowerCase();
   let pairs = ((d && d.pairs) || []).filter(p => p && p.baseToken && p.baseToken.address
     && String(p.baseToken.address).toLowerCase() === want && _pinNum(p.priceUsd) != null);
-  if (chain) pairs = pairs.filter(p => String(p.chainId || '').toLowerCase() === chain);
+  if (cfg && cfg.chain) pairs = pairs.filter(p => String(p.chainId || '').toLowerCase() === cfg.chain);
   if (!pairs.length) throw new Error('dex_no_pair');
   const liq = p => { const l = p.liquidity && _pinNum(p.liquidity.usd); return l == null ? -1 : l; };
   const vol = p => { const v = p.volume && _pinNum(p.volume.h24); return v == null ? -1 : v; };
@@ -5113,66 +5533,51 @@ async function _pinFetchDex(ca, chain) {
   if (!info) { const q = pairs.find(x => x.info); info = q ? q.info : null; }
   info = info || {};
   const links = [];
-  (Array.isArray(info.websites) ? info.websites : []).forEach(w => {
-    const u = _pinHttps(typeof w === 'string' ? w : (w && w.url));
-    if (u) links.push({ label: 'Website', url: u });
-  });
+  const seenKey = new Set();
   (Array.isArray(info.socials) ? info.socials : []).forEach(s => {
     const u = _pinHttps(s && s.url);
     if (!u) return;
     const t = String((s && s.type) || '').toLowerCase();
-    const label = (t === 'twitter' || t === 'x') ? 'X' : t === 'telegram' ? 'Telegram' : t === 'discord' ? 'Discord'
-      : t ? t.charAt(0).toUpperCase() + t.slice(1) : 'Social';
-    links.push({ label: label, url: u });
+    if ((t === 'twitter' || t === 'x') && !seenKey.has('twitter')) {
+      seenKey.add('twitter');
+      links.push({ key: 'twitter', label: 'Twitter', url: u });
+    } else if (t === 'telegram' && !seenKey.has('telegram')) {
+      seenKey.add('telegram');
+      links.push({ key: 'telegram', label: 'Telegram', url: u });
+    }
+  });
+  (Array.isArray(info.websites) ? info.websites : []).forEach(w => {
+    const u = _pinHttps(typeof w === 'string' ? w : (w && w.url));
+    if (u && !seenKey.has('website')) {
+      seenKey.add('website');
+      links.push({ key: 'website', label: 'Website', url: u });
+    }
   });
   const dexUrl = _pinHttps(p.url);
-  if (dexUrl) links.push({ label: 'DexScreener', url: dexUrl });
+  if (dexUrl) links.push({ key: 'dexscreener', label: 'DexScreener', url: dexUrl });
+  if (cfg && cfg.coingeckoUrl) links.push({ key: 'coingecko', label: 'CoinGecko', url: cfg.coingeckoUrl });
   const chainId = String(p.chainId || '').toLowerCase();
-  if (chainId === 'solana') links.push({ label: 'CoinGecko', url: 'https://www.coingecko.com/en/coins/solana/contract/' + encodeURIComponent(ca) });
   return {
     ca: ca,
+    label: (cfg && cfg.label) ? cfg.label : 'Community Pin',
     chainId: chainId,
-    symbol: String(p.baseToken.symbol || '').trim(),
-    name: String(p.baseToken.name || '').trim(),
+    dexId: String(p.dexId || '').toLowerCase(),
+    dexLabels: Array.isArray(p.labels) ? p.labels : [],
+    baseSymbol: String((p.baseToken && p.baseToken.symbol) || '').trim(),
+    baseName: String((p.baseToken && p.baseToken.name) || '').trim(),
+    quoteSymbol: String((p.quoteToken && p.quoteToken.symbol) || '').trim(),
     imageUrl: _pinHttps(info.imageUrl),
-    price: _pinNum(p.priceUsd),
-    mc: _pinNum(p.marketCap) != null ? _pinNum(p.marketCap) : _pinNum(p.fdv),
-    vol: vol(p) >= 0 ? vol(p) : null,
-    chg: p.priceChange ? _pinNum(p.priceChange.h24) : null,
+    bannerUrl: _pinHttps(info.header),
+    priceUsd: _pinNum(p.priceUsd),
+    priceUsdStr: typeof p.priceUsd === 'string' ? p.priceUsd : null,
+    priceNative: p.priceNative != null ? String(p.priceNative) : null,
+    chg24h: p.priceChange ? _pinNum(p.priceChange.h24) : null,
+    liquidityUsd: liq(p) >= 0 ? liq(p) : null,
+    fdv: _pinNum(p.fdv),
+    marketCap: _pinNum(p.marketCap) != null ? _pinNum(p.marketCap) : _pinNum(p.fdv),
+    volume24h: vol(p) >= 0 ? vol(p) : null,
     links: links,
     source: 'dexscreener',
-  };
-}
-
-async function _pinFetchCgMeta(ca) {
-  // Cold start with DexScreener down: recover symbol, name and logo from
-  // CoinGecko's contract lookup (Solana). Failure just leaves the neutral header.
-  try {
-    const res = await fetch('https://api.coingecko.com/api/v3/coins/solana/contract/' + encodeURIComponent(ca));
-    if (!res.ok) return null;
-    const c = await res.json();
-    if (!c || typeof c !== 'object') return null;
-    const img = c.image && (c.image.small || c.image.large || c.image.thumb);
-    return { symbol: typeof c.symbol === 'string' ? c.symbol.trim() : '', name: typeof c.name === 'string' ? c.name.trim() : '', imageUrl: _pinHttps(img) };
-  } catch (e) { return null; }
-}
-
-async function _pinFetchCoinGecko(ca) {
-  // Solana only. Light fetch (no cgFetch stale side-channel) so a cached answer
-  // can never pass as live here.
-  const url = 'https://api.coingecko.com/api/v3/simple/token_price/solana?contract_addresses=' + encodeURIComponent(ca)
-    + '&vs_currencies=usd&include_market_cap=true&include_24hr_vol=true&include_24hr_change=true';
-  const res = await fetch(url);
-  if (!res.ok) { const err = new Error('cg_http_' + res.status); err.status = res.status; throw err; }
-  const d = await res.json();
-  const g = d && (d[ca] || d[ca.toLowerCase()]);
-  const price = g && _pinNum(g.usd);
-  if (price == null) throw new Error('cg_empty');
-  return {
-    price: price,
-    mc: _pinNum(g.usd_market_cap),
-    vol: _pinNum(g.usd_24h_vol),
-    chg: _pinNum(g.usd_24h_change),
   };
 }
 
@@ -5180,7 +5585,7 @@ function _pinSetLogo(rec) {
   const wrap = document.getElementById('gorkLogoWrap');
   const mono = document.getElementById('gorkMono');
   if (!wrap || !mono) return;
-  const letter = (rec && rec.symbol ? String(rec.symbol).replace(/^[^A-Za-z0-9]+/, '').charAt(0) : '') || '?';
+  const letter = (rec && (rec.baseSymbol || rec.baseName) ? String(rec.baseSymbol || rec.baseName).replace(/^[^A-Za-z0-9]+/, '').charAt(0) : '') || '?';
   mono.textContent = letter.toUpperCase();
   const old = wrap.querySelector('img');
   if (old) old.remove();
@@ -5188,7 +5593,7 @@ function _pinSetLogo(rec) {
   const src = rec && _pinHttps(rec.imageUrl);
   if (!src) return;
   const img = document.createElement('img');
-  img.alt = '';
+  img.alt = (rec.baseName || rec.baseSymbol || 'Token') + ' avatar';
   img.loading = 'lazy';
   img.decoding = 'async';
   img.onload = () => { mono.style.display = 'none'; };
@@ -5197,59 +5602,150 @@ function _pinSetLogo(rec) {
   wrap.appendChild(img);
 }
 
+function _pinSetBanner(rec) {
+  const wrap = document.getElementById('pinBannerWrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  wrap.classList.remove('has-banner');
+  const src = rec && _pinHttps(rec.bannerUrl);
+  if (!src) return;
+  const img = document.createElement('img');
+  img.alt = (rec.baseName || rec.baseSymbol || 'Token') + ' banner';
+  img.decoding = 'async';
+  img.onerror = () => { img.remove(); wrap.classList.remove('has-banner'); };
+  img.src = src;
+  wrap.appendChild(img);
+  wrap.classList.add('has-banner');
+}
+
+function _pinWireCopy(ca) {
+  const btn = document.getElementById('gorkShortCa');
+  if (!btn) return;
+  const shortTxt = _pinShortCa(ca);
+  btn.textContent = shortTxt;
+  btn.title = 'Copy CA: ' + ca;
+  btn.dataset.ca = ca;
+  btn.onclick = () => {
+    const full = btn.dataset.ca || '';
+    if (!full) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(full).catch(() => {});
+    }
+    btn.textContent = 'Copied';
+    if (_pinCopyTimer) clearTimeout(_pinCopyTimer);
+    _pinCopyTimer = setTimeout(() => { btn.textContent = _pinShortCa(btn.dataset.ca || ''); }, 1500);
+  };
+}
+
 function _pinRender(rec) {
+  const card = document.getElementById('communityPinCard');
   const symEl = document.getElementById('gorkSymbol');
+  const subSymEl = document.getElementById('pinSubSym');
+  const badgeEl = document.getElementById('pinBadgeLabel');
+  const pairEl = document.getElementById('pinPairTitle');
   const chainEl = document.getElementById('gorkChain');
-  const shortEl = document.getElementById('gorkShortCa');
   const priceEl = document.getElementById('gorkPrice');
-  const metaEl = document.getElementById('gorkMeta');
+  const chgEl = document.getElementById('pinChg24h');
+  const natLabelEl = document.getElementById('pinNativeLabel');
+  const natValEl = document.getElementById('pinNativeVal');
+  const liqEl = document.getElementById('pinLiqVal');
+  const fdvEl = document.getElementById('pinFdvVal');
+  const mcapEl = document.getElementById('pinMcapVal');
+  const volEl = document.getElementById('pinVol24h');
   const linksEl = document.getElementById('gorkLinks');
-  if (!symEl || !priceEl || !metaEl) return;
-  const sym = rec.symbol ? '$' + String(rec.symbol).replace(/^\$+/, '').toUpperCase() : 'Community pin';
-  symEl.textContent = sym;
-  symEl.title = rec.name || '';
-  if (chainEl) chainEl.textContent = _pinChainLabel(rec.chainId);
-  if (shortEl) { shortEl.textContent = _pinShortCa(rec.ca); shortEl.title = rec.ca; }
-  priceEl.textContent = _pinFmtPrice(rec.price);
-  const chg = _pinNum(rec.chg);
-  const srcNote = rec.source === 'coingecko' ? ' <span class="gork-src">via CoinGecko</span>' : '';
-  metaEl.innerHTML = 'MC: ' + _pinEsc(fmt(rec.mc)) + '<br>'
-    + '24h Vol: ' + _pinEsc(fmt(rec.vol)) + srcNote + ' &nbsp; <span class="' + ((chg ?? 0) >= 0 ? 'up' : 'down') + '">'
-    + (chg != null ? chg.toFixed(2) : '--') + '%</span>';
+  if (!symEl || !priceEl) return;
+
+  if (card) {
+    card.setAttribute('data-jos-state', 'ready');
+    card.setAttribute('data-jos-entity-id', rec.ca || '');
+  }
+  const cleanSym = rec.baseSymbol ? String(rec.baseSymbol).replace(/^\$+/, '') : '';
+  const displayName = rec.baseName || (cleanSym ? '$' + cleanSym.toUpperCase() : 'Community Pin');
+  symEl.textContent = displayName;
+  symEl.title = rec.baseName || cleanSym || '';
+  if (subSymEl) {
+    const ticker = cleanSym ? '$' + cleanSym.toUpperCase() : '';
+    subSymEl.textContent = (ticker && ticker.toLowerCase() !== displayName.toLowerCase()) ? ticker : '';
+  }
+  if (badgeEl) badgeEl.textContent = rec.label || 'Community Pin';
+  _pinWireCopy(rec.ca);
+
+  if (pairEl) {
+    const b = cleanSym || displayName;
+    const q = rec.quoteSymbol ? String(rec.quoteSymbol).toUpperCase() : '';
+    pairEl.innerHTML = q
+      ? _pinEsc(b) + '<span class="pin-pair-slash">/</span>' + _pinEsc(q)
+      : _pinEsc(b);
+  }
+  if (chainEl) {
+    const ch = _pinChainName(rec.chainId);
+    const dx = _pinDexName(rec.dexId, rec.dexLabels);
+    chainEl.textContent = (ch && dx) ? (ch + ' > ' + dx) : (ch || dx || '');
+  }
+
+  priceEl.textContent = _pinFmtPrice(rec.priceUsd, rec.priceUsdStr);
+  const chg = _pinNum(rec.chg24h);
+  if (chgEl) {
+    if (chg != null) {
+      const isUp = chg >= 0;
+      chgEl.className = 'pin-chg ' + (isUp ? 'up' : 'down');
+      chgEl.textContent = (isUp ? '↑ ' : '↓ ') + Math.abs(chg).toFixed(2) + '%';
+      chgEl.style.display = 'inline-block';
+    } else {
+      chgEl.style.display = 'none';
+    }
+  }
+  if (natLabelEl) natLabelEl.textContent = rec.quoteSymbol ? ('Price ' + String(rec.quoteSymbol).toUpperCase()) : 'Price';
+  if (natValEl) natValEl.textContent = _pinFmtNative(rec.priceNative, rec.quoteSymbol);
+  if (liqEl) liqEl.textContent = _pinFmtCompactUsd(rec.liquidityUsd);
+  if (fdvEl) fdvEl.textContent = _pinFmtCompactUsd(rec.fdv);
+  if (mcapEl) mcapEl.textContent = _pinFmtCompactUsd(rec.marketCap);
+  if (volEl) volEl.textContent = '24h Vol: ' + _pinFmtCompactUsd(rec.volume24h);
+
   if (linksEl) {
     const seen = new Set();
     linksEl.innerHTML = (Array.isArray(rec.links) ? rec.links : []).map(l => {
       const u = _pinHttps(l && l.url);
       if (!u || seen.has(u)) return '';
       seen.add(u);
-      return '<a class="gork-link" href="' + _pinEsc(u) + '" target="_blank" rel="noopener noreferrer">' + _pinEsc(l.label || 'Link') + '</a>';
+      const ico = _pinIcons[l.key] || '';
+      return '<a class="pin-btn" href="' + _pinEsc(u) + '" target="_blank" rel="noopener noreferrer">' + ico + '<span>' + _pinEsc(l.label || 'Link') + '</span></a>';
     }).join('');
   }
   _pinSetLogo(rec);
+  _pinSetBanner(rec);
   _pinState.rendered = true;
   _gorkRenderAge();
 }
 
-function _pinShowIdentityOnly(ca) {
-  const shortEl = document.getElementById('gorkShortCa');
-  if (shortEl) { shortEl.textContent = _pinShortCa(ca); shortEl.title = ca; }
+function _pinResetForSwap(ca) {
+  _pinState = { ca: ca, fetchedAt: null, cached: false, rateLimited: false, source: null, rendered: false };
+  const ids = ['gorkPrice', 'pinNativeVal', 'pinLiqVal', 'pinFdvVal', 'pinMcapVal', 'pinPairTitle'];
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '--'; });
+  const le = document.getElementById('gorkLinks'); if (le) le.innerHTML = '';
+  const bw = document.getElementById('pinBannerWrap'); if (bw) { bw.innerHTML = ''; bw.classList.remove('has-banner'); }
+  const ch = document.getElementById('pinChg24h'); if (ch) ch.style.display = 'none';
 }
 
 async function fetchGork() {
   const cfg = await _pinLoadConfig();
   const ca = cfg.ca;
   if (_pinState.ca && _pinState.ca.toLowerCase() !== ca.toLowerCase()) {
-    // CA swapped: drop the previous token's paint so nothing old lingers.
-    _pinState = { ca: ca, fetchedAt: null, cached: false, rateLimited: false, source: null, rendered: false };
-    const pe = document.getElementById('gorkPrice'); if (pe) pe.textContent = '--';
-    const le = document.getElementById('gorkLinks'); if (le) le.innerHTML = '';
+    _pinResetForSwap(ca);
   }
   _pinState.ca = ca;
-  _pinShowIdentityOnly(ca);
+  _pinWireCopy(ca);
+
+  if (cfg.snapshot && !_pinState.rendered) {
+    _pinState.fetchedAt = cfg.snapshot.fetchedAt;
+    _pinState.cached = false;
+    _pinState.source = 'snapshot';
+    _pinRender(cfg.snapshot);
+  }
+
   let rateLimited = false;
-  let dexErr = null;
   try {
-    const rec = await _pinFetchDex(ca, cfg.chain);
+    const rec = await _pinFetchDex(ca, cfg);
     rec.fetchedAt = Date.now();
     _pinWriteCache(rec);
     _pinState.fetchedAt = rec.fetchedAt;
@@ -5259,40 +5755,21 @@ async function fetchGork() {
     _pinRender(rec);
     return;
   } catch (e) {
-    dexErr = e;
     if (e && e.status === 429) rateLimited = true;
   }
-  const isSol = !cfg.chain || cfg.chain === 'solana';
-  if (isSol) {
-    try {
-      const cg = await _pinFetchCoinGecko(ca);
-      const saved = _pinReadCache(ca) || {};
-      if (!saved.symbol) {
-        const m = await _pinFetchCgMeta(ca);
-        if (m) { saved.symbol = m.symbol || saved.symbol; saved.name = m.name || saved.name; saved.imageUrl = m.imageUrl || saved.imageUrl; }
-      }
-      const rec = Object.assign({}, saved, cg, {
-        ca: ca,
-        chainId: saved.chainId || 'solana',
-        links: (saved.links && saved.links.length) ? saved.links
-          : [{ label: 'CoinGecko', url: 'https://www.coingecko.com/en/coins/solana/contract/' + encodeURIComponent(ca) }],
-        source: 'coingecko',
-        fetchedAt: Date.now(),
-      });
-      _pinWriteCache(rec);
-      _pinState.fetchedAt = rec.fetchedAt;
-      _pinState.cached = false;
-      _pinState.rateLimited = false;
-      _pinState.source = 'coingecko';
-      _pinRender(rec);
-      return;
-    } catch (e) {
-      if (e && e.status === 429) rateLimited = true;
-    }
+
+  if (cfg.snapshot) {
+    _pinState.fetchedAt = cfg.snapshot.fetchedAt;
+    _pinState.cached = true;
+    _pinState.rateLimited = rateLimited;
+    _pinState.source = 'snapshot';
+    _pinRender(cfg.snapshot);
+    return;
   }
+
   const saved = _pinReadCache(ca);
   if (saved) {
-    _pinState.fetchedAt = saved.fetchedAt;   // real time of the last live response
+    _pinState.fetchedAt = saved.fetchedAt;
     _pinState.cached = true;
     _pinState.rateLimited = rateLimited;
     _pinState.source = saved.source || null;
@@ -5305,26 +5782,22 @@ async function fetchGork() {
     _gorkRenderAge();
     return;
   }
-  const metaEl = document.getElementById('gorkMeta');
-  if (metaEl) metaEl.innerHTML = '<span style="color:var(--muted)">Data unavailable</span>';
+  const card = document.getElementById('communityPinCard');
+  if (card) card.setAttribute('data-jos-state', 'error');
+  const volEl = document.getElementById('pinVol24h');
+  if (volEl) volEl.textContent = 'Data unavailable';
 }
 
 function _gorkRenderAge() {
   try {
-    const metaEl = document.getElementById('gorkMeta');
-    if (!metaEl || _pinState.fetchedAt == null) return;
-    const old = document.getElementById('gorkAgeChip');
-    if (old) old.remove();
+    const chip = document.getElementById('gorkAgeChip');
+    if (!chip || _pinState.fetchedAt == null) return;
     const age = Date.now() - _pinState.fetchedAt;
-    if (!_pinState.cached && age < 10 * 60000) return;   // live and fresh: say nothing
-    const chip = document.createElement('div');
-    chip.id = 'gorkAgeChip';
-    chip.style.cssText = 'font-size:0.72em;color:#f5c518;margin-top:2px;';
-    const when = 'updated ' + _pinAgeText(age);
+    if (!_pinState.cached && age < 10 * 60000) { chip.textContent = ''; return; }
+    const when = 'Updated ' + _pinAgeText(age);
     chip.textContent = _pinState.cached
-      ? (_pinState.rateLimited ? 'cached, rate-limited, ' : 'cached, ') + when
+      ? (_pinState.rateLimited ? 'Cached (rate-limited), ' : 'Cached, ') + when
       : when;
-    metaEl.appendChild(chip);
   } catch (e) {}
 }
 setInterval(_gorkRenderAge, 60000);
@@ -8321,6 +8794,7 @@ async function init() {
     fetchJ6Curve(),
     fetchCurrentState(),
     fetchDailyRead(),
+    fetchFleetPnl(),
   ]);
 }
 
@@ -12134,6 +12608,164 @@ function tickEventCountdowns() {
 fetchUpcomingEvents();
 setInterval(fetchUpcomingEvents, 600000);              // 10 min (file changes once per sweep)
 setInterval(tickEventCountdowns, 30000);
+// FLEET PNL BY CYCLE: same live-data contract as /fleet-pnl/.
+let _fleetPnlRequest = 0;
+function renderFleetPnl(data) {
+  const card = document.getElementById('fleetPnlCard');
+  const body = document.getElementById('fleetPnlBody');
+  const meta = document.getElementById('fleetPnlMeta');
+  if (!card || !body || !meta) return;
+  const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  const num = v => typeof v === 'number' && Number.isFinite(v);
+  const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k) ? o[k] : undefined;
+  const el = (tag,cls,text) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = String(text);
+    return n;
+  };
+  const d = obj(data);
+  const totals = obj(d.totals), byPhase = obj(d.by_phase);
+  const sourceBots = Object.keys(obj(d.bots)).length ? obj(d.bots) : {perps:'Perps',meme_sniper:'Meme Sniper',line_bookie:'Line Bookie'};
+  const bots = Object.keys(sourceBots).filter(k => k !== 'fleet').map(k => [k, typeof sourceBots[k] === 'string' && sourceBots[k] ? sourceBots[k] : k]);
+  const columns = bots.concat([['fleet','Fleet']]);
+  const phases = Array.isArray(d.phase_order) && d.phase_order.length
+    ? Array.from(new Set(d.phase_order.filter(p => typeof p === 'string')))
+    : ['Anger','Depression','Capitulation','Panic','Denial','Anxiety','Complacency','Disbelief','Hope','Optimism','Belief','Thrill','Euphoria'];
+  Object.keys(byPhase).forEach(p => { if (!phases.includes(p)) phases.push(p); });
+  const unit = typeof d.unit === 'string' ? d.unit.trim() : '';
+  const total = k => own(totals,k);
+  const phaseValue = (p,k) => typeof p === 'string' ? own(obj(own(byPhase,p)),k) : undefined;
+  const current = typeof d.current_phase === 'string' && d.current_phase ? d.current_phase : null;
+  const hasData = d.status === 'live' && columns.some(([k]) => num(total(k)) || phases.some(p => num(phaseValue(p,k))));
+
+  function value(tag,v,cls,includeUnit) {
+    const n = el(tag,cls || '');
+    if (!num(v)) {
+      n.textContent = 'n/a';
+      n.classList.add('fp-missing');
+      n.setAttribute('aria-label','No data');
+      n.title = 'No data';
+      return n;
+    }
+    const formatted = Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:2});
+    n.textContent = (v > 0 ? '+' : v < 0 ? '-' : '') + formatted + (includeUnit && unit ? ' ' + unit : '');
+    if (v > 0) n.classList.add('fp-pos');
+    if (v < 0) n.classList.add('fp-neg');
+    n.setAttribute('data-jos-value',String(v));
+    return n;
+  }
+  function updatedText(v) {
+    if (typeof v !== 'string' || !v.trim()) return '';
+    const raw = v.trim();
+    const zoned = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw);
+    const date = new Date(raw);
+    if (zoned && !Number.isNaN(date.getTime())) {
+      return 'Updated ' + new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(date) + ' ET';
+    }
+    const m = raw.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+    if (m) {
+      const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      const h=Number(m[4]), month=Number(m[2]);
+      if (month>=1 && month<=12 && h<24) return 'Updated ' + months[month-1] + ' ' + Number(m[3]) + ', ' + (h%12 || 12) + ':' + m[5] + ' ' + (h>=12?'PM':'AM') + ' ET';
+    }
+    return '';
+  }
+  const frag = document.createDocumentFragment();
+  if (!hasData) {
+    const empty = el('div','fp-empty');
+    empty.appendChild(el('div','fp-message','Awaiting live PnL.'));
+    const list = el('div','fp-bots');
+    bots.forEach(([k,name]) => {
+      const b=el('div','fp-bot',name);
+      b.setAttribute('data-jos-entity-id',k);
+      list.appendChild(b);
+    });
+    empty.appendChild(list);
+    frag.appendChild(empty);
+    meta.textContent = 'Coming soon';
+    card.setAttribute('data-jos-state','empty');
+  } else {
+    const summary=el('div','fp-summary');
+    [['fleet','Fleet total']].concat(bots).forEach(([k,name]) => {
+      const tile=el('div','fp-kpi');
+      tile.setAttribute('data-fp-bot',k);
+      tile.setAttribute('data-jos-entity-id',k);
+      tile.setAttribute('data-jos-metric','total-pnl');
+      tile.appendChild(el('div','fp-kpi-name',k === 'fleet' ? 'Fleet' : name));
+      tile.appendChild(el('div','fp-sub','Total PnL'));
+      const v=value('div',total(k),'fp-kpi-value',true);
+      if (num(total(k))) tile.setAttribute('data-jos-value',String(total(k)));
+      tile.appendChild(v);
+      if (current) {
+        const sub=el('div','fp-sub',current + ': ');
+        sub.appendChild(value('span',phaseValue(current,k),'',false));
+        tile.appendChild(sub);
+      }
+      summary.appendChild(tile);
+    });
+    frag.appendChild(summary);
+    const wrap=el('div','fp-tablewrap');
+    const table=el('table');
+    table.setAttribute('role','table');
+    table.setAttribute('aria-label','PnL by cycle phase' + (unit ? ' in ' + unit : ''));
+    const head=el('thead'), hr=el('tr'), tbody=el('tbody');
+    head.setAttribute('role','rowgroup'); tbody.setAttribute('role','rowgroup'); hr.setAttribute('role','row');
+    const ph=el('th','', 'Phase'); ph.scope='col'; ph.setAttribute('role','columnheader'); hr.appendChild(ph);
+    columns.forEach(([,name]) => {
+      const th=el('th','',name); th.scope='col'; th.setAttribute('role','columnheader'); hr.appendChild(th);
+    });
+    head.appendChild(hr); table.appendChild(head);
+    phases.forEach(p => {
+      const tr=el('tr',p===current?'fp-current':'');
+      tr.setAttribute('role','row');
+      tr.setAttribute('data-jos-entity-id',p);
+      const th=el('th','',p); th.scope='row'; th.setAttribute('role','rowheader');
+      if (p===current) { th.appendChild(el('span','fp-now','Now')); tr.setAttribute('aria-current','true'); }
+      tr.appendChild(th);
+      columns.forEach(([k,name]) => {
+        const v=phaseValue(p,k);
+        const td=value('td',v,'',false);
+        td.setAttribute('role','cell');
+        td.setAttribute('data-fp-phase',p);
+        td.setAttribute('data-fp-bot',k);
+        td.prepend(el('span','fp-cell-label',name));
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody); wrap.appendChild(table); frag.appendChild(wrap);
+    meta.textContent=[unit,updatedText(d.updated)].filter(Boolean).join(' · ');
+    card.setAttribute('data-jos-state','ready');
+  }
+  body.replaceChildren(frag);
+  card.setAttribute('aria-busy','false');
+}
+async function fetchFleetPnl() {
+  const request=++_fleetPnlRequest;
+  try {
+    const res=await fetch('data/bot_pnl.json?t=' + Date.now());
+    if (!res.ok) throw new Error('PnL unavailable');
+    const data=await res.json();
+    if (request!==_fleetPnlRequest) return;
+    renderFleetPnl(data);
+  } catch(e) {
+    if (request!==_fleetPnlRequest) return;
+    const card=document.getElementById('fleetPnlCard');
+    const body=document.getElementById('fleetPnlBody');
+    const meta=document.getElementById('fleetPnlMeta');
+    if (!card || !body || !meta) return;
+    const box=document.createElement('div'); box.className='fp-error';
+    const msg=document.createElement('div'); msg.className='fp-message'; msg.textContent='PnL unavailable right now.';
+    const btn=document.createElement('button'); btn.type='button'; btn.className='fp-retry'; btn.textContent='Retry';
+    btn.setAttribute('data-jos-action','retry-fleet-pnl');
+    btn.addEventListener('click',() => { btn.disabled=true; fetchFleetPnl(); });
+    box.append(msg,btn); body.replaceChildren(box);
+    meta.textContent='';
+    card.setAttribute('data-jos-state','error');
+    card.setAttribute('aria-busy','false');
+  }
+}
 </script>
 <footer class="fci-footer" id="fciFooter"><a href="/about/">About</a>·<a href="/hitrate/">Hit rate by cycle</a>·<a href="/fleet-pnl/">Fleet PnL by cycle</a>·<a href="https://x.com/BadmonLano" rel="noopener">X @BadmonLano</a>·<a href="https://github.com/BadmonLano/flow-cycle" rel="noopener">GitHub</a>·Data provided by <a href="https://www.coingecko.com" rel="noopener">CoinGecko</a>·<a id="fciEtfCredit" href="https://farside.co.uk/" rel="noopener">ETF flows: Farside Investors</a><span id="fciEtfCredit2">·<a href="https://www.tftc.io/bitcoin-etf-flows" rel="noopener">ETF flows: TFTC (CC BY 4.0)</a></span></footer>
 <script src="assets/i18n.js" defer></script>
