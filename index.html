@@ -1950,7 +1950,7 @@
       <details class="how-details">
         <summary>How Price Accuracy works</summary>
         <div class="how-details-body">
-          Compares each published 7-day price target with the actual price exactly seven days later. It also checks whether the forecast did better than simply assuming the price would stay the same. Very small moves are treated as flat and are not scored for direction.
+          Compares one published 7-day price target per coin per day with the actual price seven days later. It also checks whether the forecast did better than assuming the price stays the same. Very small moves are treated as flat and are not scored for direction.
         </div>
       </details>
     </div>
@@ -1963,25 +1963,11 @@
       <details class="how-details">
         <summary>How Mechanical vs Editorial works</summary>
         <div class="how-details-body">
-          Compares the automatic model's 24-hour direction calls with the Editorial team's calls for BTC, ETH and SOL. Each round is graded once the 24 hours have passed. The scoreboard covers the current cycle and starts fresh when a new cycle low is confirmed.
+          Compares the locked mechanical daily call with Editorial's 24-hour direction calls for BTC, ETH and SOL. OUT sits out and is excluded from win rates; UP and DOWN inside &plusmn;1.5% are scratched. Pre-lock history (Dec 7 to Dec 29, sit-outs excluded, direction calls only): Mechanical 2W/2L, Editorial 1W/8L.
         </div>
       </details>
     </div>
 
-
-    <!-- WEIGHT FIT (back-tester suggestion) -->
-    <div class="card">
-      <div class="card-label">Weight Fit · back-tester</div>
-      <div id="weightFitBody">
-        <div style="color:var(--muted)">Checked daily. Waiting for the next fit.</div>
-      </div>
-      <details class="how-details">
-        <summary>How Weight Fit works</summary>
-        <div class="how-details-body">
-          Checks once a day how much the forecast should rely on similar moments from past cycles. It tests that setting on recent weeks that were held back from the tuning. The setting changes only when a new value clearly improves accuracy on those weeks.
-        </div>
-      </details>
-    </div>
 
     <div class="card blowoff-detector-card">
       <div class="card-label">
@@ -3847,7 +3833,7 @@ async function fetchMechVsJordan() {
 
     // Since: current cycle start (cycle-based board), else the oldest saved receipt.
     const cyc = (d.cycle && typeof d.cycle === 'object') ? d.cycle : null;
-    let since = (cyc && cyc.saved_rows_from) ? cyc.saved_rows_from : (cyc && cyc.cycle_start ? cyc.cycle_start : null);
+    let since = (cyc && cyc.rule_lock_at) ? cyc.rule_lock_at : (cyc && cyc.saved_rows_from) ? cyc.saved_rows_from : (cyc && cyc.cycle_start ? cyc.cycle_start : null);
     if (!since && resolved.length) {
       since = resolved.map(r => String(r.opened_at || '')).filter(Boolean).sort()[0] || null;
     }
@@ -3855,26 +3841,31 @@ async function fetchMechVsJordan() {
 
     // Per-coin records: prefer the cycle tally, fall back to summary.
     const rec = {};
+    let totalDecided = 0;
     for (const c of coins) {
       const t = tally[c] || {};
       const s = summary[c] || {};
       const mw = t.mech ? t.mech.win : null, mt = t.mech ? t.mech.total : null;
       const ew = t.editorial ? t.editorial.win : null, et = t.editorial ? t.editorial.total : null;
+      totalDecided += (mt || 0) + (et || 0);
       const mWr = (mt != null && mt > 0) ? mw / mt * 100 : s.mechanical_wr;
       const eWr = (et != null && et > 0) ? ew / et * 100 : s.editorial_wr;
       rec[c] = { mw, mt, ew, et, mWr: (mWr == null ? null : Number(mWr)), eWr: (eWr == null ? null : Number(eWr)), s };
-      const R = rec[c];
-      const mLead = R.mWr != null && R.eWr != null && R.mWr > R.eWr && R.mWr >= 50;
-      const eLead = R.mWr != null && R.eWr != null && R.eWr > R.mWr && R.eWr >= 50;
-      html += `<div style="display:flex;gap:10px;font-size:0.86em;margin-top:3px;">
-        <span style="min-width:34px;font-weight:600;color:var(--text);">${c}</span>
-        <span style="color:${mLead ? 'var(--green)' : 'var(--text)'};">Mechanical ${pct(R.mWr)}</span>
-        <span style="color:var(--muted);">&middot;</span>
-        <span style="color:${eLead ? 'var(--green)' : 'var(--text)'};">Editorial ${pct(R.eWr)}</span>
-      </div>`;
     }
-    if (!resolved.length) {
-      html += `<div style="font-size:0.74em;color:var(--muted);margin-top:5px;">No graded calls yet this cycle.</div>`;
+    if (totalDecided === 0) {
+      html += `<div style="font-size:0.78em;color:var(--muted);margin-top:4px;">No graded direction calls since the Dec 29 rule lock yet.</div>`;
+    } else {
+      for (const c of coins) {
+        const R = rec[c];
+        const mLead = R.mWr != null && R.eWr != null && R.mWr > R.eWr && R.mWr >= 50;
+        const eLead = R.mWr != null && R.eWr != null && R.eWr > R.mWr && R.eWr >= 50;
+        html += `<div style="display:flex;gap:10px;font-size:0.86em;margin-top:3px;">
+          <span style="min-width:34px;font-weight:600;color:var(--text);">${c}</span>
+          <span style="color:${mLead ? 'var(--green)' : 'var(--text)'};">Mechanical ${pct(R.mWr)}</span>
+          <span style="color:var(--muted);">&middot;</span>
+          <span style="color:${eLead ? 'var(--green)' : 'var(--text)'};">Editorial ${pct(R.eWr)}</span>
+        </div>`;
+      }
     }
 
     // Live round, from open rows (newest per coin).
@@ -3934,7 +3925,7 @@ async function fetchMechVsJordan() {
         det += `<div style="${small}padding-left:10px;">${h2h}</div>`;
       }
     }
-    det += `<div style="${small}margin-top:6px;">UP/DOWN inside &plusmn;1.5% is a scratch; OUT wins inside &plusmn;1.5%.</div>`;
+    det += `<div style="${small}margin-top:6px;">UP/DOWN inside &plusmn;1.5% is a scratch; OUT sits out.</div>`;
     const qh = d._queue_health || {};
     if (qh.open_count != null) {
       det += `<div style="${small}">Waiting to grade: ${qh.open_count}${qh.cap ? '/' + qh.cap : ''} open${qh.oldest_open_h != null ? ' &middot; oldest ' + Number(qh.oldest_open_h).toFixed(1) + 'h' : ''}</div>`;
@@ -3954,7 +3945,9 @@ async function fetchMechVsJordan() {
         const mv = (g.moved_pct != null && isFinite(Number(g.moved_pct))) ? `${Number(g.moved_pct) > 0 ? '+' : ''}${Number(g.moved_pct).toFixed(2)}%` : '-';
         const mOk = g.mechanical_result === 'win', eOk = g.editorial_result === 'win';
         const bothScratch = g.mechanical_result === 'scratch' && g.editorial_result === 'scratch';
+        const bothSatOut = g.mechanical_result === 'sat_out' && g.editorial_result === 'sat_out';
         const winner = g.mechanical_result === 'stale' ? 'not graded'
+                     : bothSatOut ? 'sat out'
                      : bothScratch ? 'scratch'
                      : (mOk && !eOk) ? 'Mechanical' : (eOk && !mOk) ? 'Editorial'
                      : (mOk && eOk) ? 'both' : 'neither';
@@ -11240,6 +11233,20 @@ function renderPriceAccuracyCard(acc) {
     shown.push({ sym: sym, c: c, e: e, state: _paEpochState(e), compactRec: faceRec });
     html += _paFaceRow(sym, faceRec);
   });
+  // Tied note: when the model's average miss is within 0.5 points of no-change.
+  const tiedPairs = shown.map(x => {
+    const r = x.compactRec || {};
+    const m = _paNum(r.mae_pct != null ? r.mae_pct : r.j6_avg_err_pct);
+    const h = _paNum(r.hold_mae_pct != null ? r.hold_mae_pct : r.hold_avg_err_pct);
+    return (m != null && h != null) ? { m: m, h: h } : null;
+  }).filter(Boolean);
+  if (tiedPairs.length) {
+    const avgM = tiedPairs.reduce((a, b) => a + b.m, 0) / tiedPairs.length;
+    const avgH = tiedPairs.reduce((a, b) => a + b.h, 0) / tiedPairs.length;
+    if (Math.abs(avgM - avgH) <= 0.5) {
+      html += '<div class="pa-tied" style="font-size:0.7rem;color:var(--muted);margin-top:4px;">About tied with no change.</div>';
+    }
+  }
   // One short shared footer line: graded count, plus pending count and next grade day (or last checked day).
   const pend = _paNum(tr.post_pending_count);
   const preN = _paNum(tr.pre_count);
@@ -11436,7 +11443,7 @@ async function fetchForecastCurve() {
     try { fetchPriceProjections(); } catch(e) {}
     try { fetchCoinCalls(); } catch(e) {}
     try { fetchPriceAccuracy(); } catch(e) {}
-    try { fetchWeightFit(); } catch(e) {}
+    try { if (document.getElementById('weightFitBody')) fetchWeightFit(); } catch(e) {}
     try { renderTodayDot(currentScore != null ? currentScore : (fcData[0]?.y ?? null), null); } catch(e) {}
 
     const contribs = data.contributing_fingerprints || [];
