@@ -3847,7 +3847,7 @@ async function fetchMechVsJordan() {
 
     // Since: current cycle start (cycle-based board), else the oldest saved receipt.
     const cyc = (d.cycle && typeof d.cycle === 'object') ? d.cycle : null;
-    let since = cyc && cyc.cycle_start ? cyc.cycle_start : null;
+    let since = (cyc && cyc.saved_rows_from) ? cyc.saved_rows_from : (cyc && cyc.cycle_start ? cyc.cycle_start : null);
     if (!since && resolved.length) {
       since = resolved.map(r => String(r.opened_at || '')).filter(Boolean).sort()[0] || null;
     }
@@ -3864,8 +3864,8 @@ async function fetchMechVsJordan() {
       const eWr = (et != null && et > 0) ? ew / et * 100 : s.editorial_wr;
       rec[c] = { mw, mt, ew, et, mWr: (mWr == null ? null : Number(mWr)), eWr: (eWr == null ? null : Number(eWr)), s };
       const R = rec[c];
-      const mLead = R.mWr != null && R.eWr != null && R.mWr > R.eWr;
-      const eLead = R.mWr != null && R.eWr != null && R.eWr > R.mWr;
+      const mLead = R.mWr != null && R.eWr != null && R.mWr > R.eWr && R.mWr >= 50;
+      const eLead = R.mWr != null && R.eWr != null && R.eWr > R.mWr && R.eWr >= 50;
       html += `<div style="display:flex;gap:10px;font-size:0.86em;margin-top:3px;">
         <span style="min-width:34px;font-weight:600;color:var(--text);">${c}</span>
         <span style="color:${mLead ? 'var(--green)' : 'var(--text)'};">Mechanical ${pct(R.mWr)}</span>
@@ -3878,7 +3878,7 @@ async function fetchMechVsJordan() {
     }
 
     // Live round, from open rows (newest per coin).
-    const dirWord = (x) => { const u = String(x || 'FLAT').toUpperCase(); return u === 'LONG' ? 'UP' : u === 'SHORT' ? 'DOWN' : u; };
+    const dirWord = (x) => { const u = String(x || 'OUT').toUpperCase(); return u === 'LONG' ? 'UP' : u === 'SHORT' ? 'DOWN' : u === 'FLAT' ? 'OUT' : u; };
     const byCoin = {};
     for (const o of (d.open || [])) {
       if (!o || !o.asset) continue;
@@ -3887,14 +3887,15 @@ async function fetchMechVsJordan() {
     const live = ['BTC', 'ETH', 'SOL'].map(k => byCoin[k]).filter(Boolean);
     if (live.length) {
       const grades = live.map(o => o.opened_at ? Date.parse(o.opened_at) + 24 * 3600000 : null).filter(x => x && !isNaN(x));
-      const gTxt = grades.length ? ' &middot; grades ' + esc(timeLabel(Math.min(...grades))) : '';
-      const allSame = live.every(o => String(o.mechanical_direction) === String(o.editorial_direction));
-      const allFlat = live.every(o => String(o.mechanical_direction) === 'FLAT' && String(o.editorial_direction) === 'FLAT');
+      const gTxt = grades.length ? esc(timeLabel(Math.min(...grades))) : '';
+      const mDirs = live.map(o => dirWord(o.mechanical_direction));
+      const eDirs = live.map(o => dirWord(o.editorial_direction));
+      const allSame = live.every((_, i) => mDirs[i] === eDirs[i] && mDirs[i] === mDirs[0]);
       let line;
-      if (allFlat && live.length === 3) line = 'Now: both FLAT on all 3' + gTxt;
-      else if (allSame && live.every(o => String(o.mechanical_direction) === String(live[0].mechanical_direction))) line = `Now: both ${esc(dirWord(live[0].mechanical_direction))} on all ${live.length}` + gTxt;
-      else line = 'Now: ' + live.map(o => `${esc(o.asset)} Mechanical ${esc(dirWord(o.mechanical_direction))}, Editorial ${esc(dirWord(o.editorial_direction))}${o.editorial_voice === 'explicit_probe' ? ' (probe)' : ''}`).join(' &middot; ') + gTxt;
+      if (allSame && live.length === 3) line = `Now: all 3 ${esc(mDirs[0])}`;
+      else line = 'Now: ' + live.map((o, i) => mDirs[i] === eDirs[i] ? `${esc(o.asset)} ${esc(mDirs[i])}` : `${esc(o.asset)} Mech ${esc(mDirs[i])} / Ed ${esc(eDirs[i])}`).join(' &middot; ');
       html += `<div style="font-size:0.76em;color:var(--text);margin-top:8px;line-height:1.45;">${line}</div>`;
+      if (gTxt) html += `<div style="font-size:0.72em;color:var(--muted);margin-top:2px;">Grades ${gTxt}</div>`;
     }
 
     // Details (collapsed): records, head-to-head, scratch rule, queue, receipts, pointer.
@@ -3933,7 +3934,7 @@ async function fetchMechVsJordan() {
         det += `<div style="${small}padding-left:10px;">${h2h}</div>`;
       }
     }
-    det += `<div style="${small}margin-top:6px;">LONG/SHORT inside &plusmn;1.5% is a scratch; FLAT wins inside &plusmn;1.5%.</div>`;
+    det += `<div style="${small}margin-top:6px;">UP/DOWN inside &plusmn;1.5% is a scratch; OUT wins inside &plusmn;1.5%.</div>`;
     const qh = d._queue_health || {};
     if (qh.open_count != null) {
       det += `<div style="${small}">Waiting to grade: ${qh.open_count}${qh.cap ? '/' + qh.cap : ''} open${qh.oldest_open_h != null ? ' &middot; oldest ' + Number(qh.oldest_open_h).toFixed(1) + 'h' : ''}</div>`;
@@ -3941,9 +3942,8 @@ async function fetchMechVsJordan() {
     if (live.length) {
       det += `<div style="${small}margin-top:6px;text-transform:uppercase;letter-spacing:0.06em;">Live round</div>`;
       for (const o of live) {
-        const probe = o.editorial_voice === 'explicit_probe' ? ' (probe)' : '';
-        const agree = String(o.mechanical_direction) === String(o.editorial_direction);
-        det += `<div style="${small}"><b style="color:var(--text)">${esc(o.asset)}</b> Mechanical ${esc(o.mechanical_direction || '?')} &middot; Editorial ${esc(o.editorial_direction || '?')}${probe} &middot; ${agree ? 'agree' : 'disagree'}</div>`;
+        const md = dirWord(o.mechanical_direction), ed = dirWord(o.editorial_direction);
+        det += `<div style="${small}"><b style="color:var(--text)">${esc(o.asset)}</b> Mechanical ${esc(md)} &middot; Editorial ${esc(ed)} &middot; ${md === ed ? 'agree' : 'disagree'}</div>`;
       }
     }
     const recent = resolved.slice(-9).reverse();
@@ -3958,8 +3958,7 @@ async function fetchMechVsJordan() {
                      : bothScratch ? 'scratch'
                      : (mOk && !eOk) ? 'Mechanical' : (eOk && !mOk) ? 'Editorial'
                      : (mOk && eOk) ? 'both' : 'neither';
-        const probe = g.editorial_voice === 'explicit_probe' ? ' (probe)' : '';
-        det += `<div style="${small}">${esc(dt)} <span style="color:var(--text)">${esc(g.asset || '')}</span> Mechanical ${esc(g.mechanical_direction || '?')} &middot; Editorial ${esc(g.editorial_direction || '?')}${probe} &middot; price ${mv} &middot; ${winner}</div>`;
+        det += `<div style="${small}">${esc(dt)} <span style="color:var(--text)">${esc(g.asset || '')}</span> Mechanical ${esc(dirWord(g.mechanical_direction))} &middot; Editorial ${esc(dirWord(g.editorial_direction))} &middot; price ${mv} &middot; ${winner}</div>`;
       }
     }
     det += `<div style="${small}margin-top:6px;">24h direction only. 7d price targets: Price Accuracy. Score accuracy: The Race.</div>`;
@@ -11030,7 +11029,7 @@ function _paDateTimeET(iso) {
   if (!iso) return null;
   const d = new Date(String(iso));
   if (isNaN(d.getTime())) return null;
-  const day = new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }).format(d);
+  const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' }).format(d);
   const tm = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).format(d);
   return day + ', ' + tm + ' ET';
 }
@@ -11190,10 +11189,9 @@ function _paFaceRow(sym, rec) {
     + '<span class="etf-name" style="min-width:2.4em;font-weight:600;color:var(--text);">' + sym + ' </span>'
     + '<span style="text-align:right;">' + right + '</span></div>';
 }
-// "Thu Dec 24" in ET (no comma, no clock time).
+// "Dec 29, 10:52 PM ET" (no weekday name).
 function _paWeekdayShort(iso) {
-  const t = _paDateTimeET(iso);
-  return t ? t.replace(/, \d{1,2}:\d{2} [AP]M ET$/, '').replace(',', '') : null;
+  return _paDateTimeET(iso);
 }
 function renderPriceAccuracyCard(acc) {
   const card = document.getElementById('priceAccuracyBody');
@@ -11203,7 +11201,7 @@ function renderPriceAccuracyCard(acc) {
   const coins = (tr && tr.coins) || {};
   const has = ['BTC','ETH','SOL'].some(s => coins[s] && coins[s].all && coins[s].all.mae_pct != null);
   if (!has) { card.innerHTML = '<div style="color:var(--muted)">Builds as predictions mature (7d).</div>'; return; }
-  let html = '<div style="font-size:0.7rem;color:var(--text);margin-bottom:6px;">J6 7-day target vs real price 7 days later.</div>';
+  let html = '<div style="font-size:0.7rem;color:var(--text);margin-bottom:6px;">7-day price target vs actual price 7 days later.</div>';
   let details = '';
   const shown = [];
   ['BTC','ETH','SOL'].forEach(sym => {
@@ -11247,11 +11245,9 @@ function renderPriceAccuracyCard(acc) {
   const preN = _paNum(tr.pre_count);
   const postN = _paNum(tr.post_count);
   let gradedN = null;
-  if (preN != null || postN != null) gradedN = (preN || 0) + (postN || 0);
-  else {
-    const ns = shown.map(x => _paNum((x.compactRec || {}).n)).filter(n => n != null);
-    if (ns.length) gradedN = Math.max.apply(null, ns);
-  }
+  const ns = shown.map(x => _paNum((x.compactRec || {}).n)).filter(n => n != null);
+  if (ns.length) gradedN = Math.max.apply(null, ns);
+  else if (preN != null || postN != null) gradedN = (preN || 0) + (postN || 0);
   let foot = gradedN != null ? gradedN + ' graded' : '';
   if (pend != null && pend > 0) {
     foot += (foot ? ' \u00b7 ' : '') + pend + ' pending';
@@ -11339,9 +11335,11 @@ function renderWeightFitCard(fit) {
   let line1;
   if (changing) {
     const d = Math.round((best - live) * 10) / 10;
-    line1 = 'Analog lean: ' + trust(best) + ' of 10 suggested (live ' + trust(live) + ', ' + (d > 0 ? '+' : '') + d + ')';
+    line1 = 'Past-cycle blend: ' + trust(best) + ' of 10 suggested (live ' + trust(live) + ', ' + (d > 0 ? '+' : '') + d + ')';
+  } else if (live === 0) {
+    line1 = 'Past-cycle blend: off (no change)';
   } else {
-    line1 = 'Analog lean: ' + trust(live) + ' of 10, no change';
+    line1 = 'Past-cycle blend: ' + trust(live) + ' of 10, no change';
   }
   const dayET = (iso) => {
     if (!iso) return '';
@@ -11351,13 +11349,13 @@ function renderWeightFitCard(fit) {
     return d.toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
   };
   const last = dayET(fit.last_fit_at || fit._updated);
-  const line2 = 'Checked daily' + (last ? ', last ' + last : '');
+  const line2 = 'Checked daily' + (last ? ' \u00b7 last ' + last : '');
 
   const bc = num(fit.holdout_mae_live_bias_corrected);
   const raw = num(fit.holdout_mae_raw != null ? fit.holdout_mae_raw : lf.holdout_mae_current);
   const fc = num(fit.baseline_forecast_mae != null ? fit.baseline_forecast_mae : lf.holdout_mae_forecast);
   const flat = num(fit.baseline_flat_mae);
-  let miss = 'Held-out miss: live J6 ' + (bc != null ? one(bc) : one(raw) + ' (before bias correction)');
+  let miss = 'Held-out error: current blend ' + (bc != null ? one(bc) : one(raw) + ' (before bias correction)');
   if (fc != null) miss += ', Forecast ' + one(fc);
   if (flat != null) miss += ', flat ' + one(flat);
   const n = num(lf.holdout_n);
