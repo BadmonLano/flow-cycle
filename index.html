@@ -1950,7 +1950,8 @@
       <details class="how-details">
         <summary>How Price Accuracy works</summary>
         <div class="how-details-body">
-          Compares one published 7-day price target per coin per day with the actual price seven days later. It also checks whether the forecast did better than assuming the price stays the same. Very small moves are treated as flat and are not scored for direction.
+          Compares one published 7-day price target per coin per day with the actual price seven days later. It also checks whether the forecast did better than assuming the price stays the same. Very small moves are treated as flat and are not scored for direction.<br>
+          Direction shows correct calls out of scored calls until a coin has 10 graded days, then as a percentage.
         </div>
       </details>
     </div>
@@ -10842,7 +10843,7 @@ function renderCoinCallsCard(calls, hist) {
   const C = (calls && calls.calls) || {};
   const fmt = v => v == null ? '--' : (v >= 1000 ? '$' + Math.round(v).toLocaleString() : '$' + (+v).toFixed(2));
   const SRC_MAP = {
-    'editorial':                  { chip: 'editorial', color: 'var(--green)', title: 'Explicit editorial call, levels locked until changed' },
+    'editorial':                  { chip: '', color: 'var(--green)', title: 'Explicit editorial call, levels locked until changed' },
     'editorial_committed':        { chip: 'committed', color: '#a78bfa',      title: 'Matches the committed 12h editorial direction' },
     'editorial_committed_mirror': { chip: 'committed', color: '#a78bfa',      title: 'Mirrors the committed editorial direction' },
     'mechanical':                 { chip: 'mech',      color: 'var(--muted)', title: 'Mechanical confluence read' },
@@ -10861,7 +10862,7 @@ function renderCoinCallsCard(calls, hist) {
     if (isSitOut) {
       const _overdueFlat = c.auto_refreshed === true || String(c.note || '').toLowerCase().includes('overdue refresh');
       html += `<div class="etf-row" style="margin-bottom:8px;font-variant-numeric:tabular-nums;">
-        <span class="etf-name">${sym} <span style="color:${srcColor};font-size:0.7em" title="${_escapeHtml(srcTitle)}">${src}</span></span>
+        <span class="etf-name">${sym}${src ? ` <span style="color:${srcColor};font-size:0.7em" title="${_escapeHtml(srcTitle)}">${src}</span>` : ''}</span>
         <span style="color:var(--muted)" title="Sit-out, no active ticket (not graded)">OUT${_overdueFlat ? ` <span style="font-size:0.75em;color:var(--muted);opacity:0.8" title="${_escapeHtml(c.flat_reason || 'overdue auto-refresh, not a live stillness read')}">(overdue auto-refresh)</span>` : ''}</span></div>`;
     } else {
       const openedAt = c.opened_at || null;
@@ -10869,7 +10870,7 @@ function renderCoinCallsCard(calls, hist) {
       const cdAttr = openedAt ? `data-opened="${openedAt}" data-horizon-h="${horizonH}"` : '';
       html += `<div style="margin-bottom:8px;font-variant-numeric:tabular-nums;">
         <div class="etf-row" style="font-weight:600">
-          <span class="etf-name">${sym} <span style="color:${srcColor};font-size:0.7em" title="${_escapeHtml(srcTitle)}">${src}</span></span>
+          <span class="etf-name">${sym}${src ? ` <span style="color:${srcColor};font-size:0.7em" title="${_escapeHtml(srcTitle)}">${src}</span>` : ''}</span>
           <span style="color:${dirColor}">${dir} <span class="coin-call-countdown" ${cdAttr} style="font-size:0.8em;color:var(--muted)">[${c.horizon||'3d'}]</span></span>
         </div>
         <div style="font-size:0.78em;color:var(--muted);margin-top:2px;">
@@ -11177,10 +11178,22 @@ function _paFaceRow(sym, rec) {
   const hold = _paPct(rec.hold_mae_pct != null ? rec.hold_mae_pct : rec.hold_avg_err_pct);
   const dir = _paNum(rec.dir_hit_pct != null ? rec.dir_hit_pct : rec.j6_dir_hit_pct);
   let right = 'Off <b>' + mae + '</b>' + (hold != null ? ' <span style="color:var(--muted)">(flat ' + hold + ')</span>' : '');
-  if (dir != null) right += ' \u00b7 Direction ' + Math.round(dir) + '%';
+  const days = _paNum(rec.n);
+  const scored = _paNum(rec.j6_dir_scored_count);
+  const j6Dir = _paNum(rec.j6_dir_hit_pct);
+  if (dir != null) {
+    // Small samples: hits out of scored direction calls (flat calls excluded).
+    // The rate is rounded to 0.1%, which gives the exact hit count with fewer than 10 scored calls.
+    if (days != null && days < 10 && scored != null && scored > 0 && j6Dir != null) {
+      const hits = Math.round(j6Dir * scored / 100);
+      right += ' \u00b7 <span style="white-space:nowrap;">Direction ' + hits + ' of ' + scored + '</span>';
+    } else {
+      right += ' \u00b7 Direction ' + Math.round(dir) + '%';
+    }
+  }
   return '<div class="pa-row" data-pa-sym="' + sym + '" style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:3px;font-size:0.8rem;">'
     + '<span class="etf-name" style="min-width:2.4em;font-weight:600;color:var(--text);">' + sym + ' </span>'
-    + '<span style="text-align:right;">' + right + '</span></div>';
+    + '<span style="text-align:' + ((days != null && days < 10 && scored != null && scored > 0 && j6Dir != null) ? 'left' : 'right') + ';">' + right + '</span></div>';
 }
 // "Dec 29, 10:52 PM ET" (no weekday name).
 function _paWeekdayShort(iso) {
