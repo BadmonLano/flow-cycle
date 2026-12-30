@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-27T19:18:05.863931-05:00",
+  "_updated": "2026-12-30T18:00:20.312856-05:00",
   "schema": 1,
   "source": "indicator_history.json btc_price (daily), 2015-06-04 onward",
   "method": "top = max of +-30d with >=10% rise from the prior 60d low and >=10% fall within 60d; low = min of +-30d with >=15% fall from the prior 60d high and >=15% rise within 60d; a same-type turn within 90d is dropped only if a neighbour is >2% more extreme. kind = major if the price is the highest (top) / lowest (low) within +-365d, else minor. move_pct = size of the move that qualified it (rise into a top, fall into a low). A turn needs 30 days after it to confirm, so the newest 30 days never carry one.",
@@ -344,5 +344,51 @@
   "current_bottom_date": "2026-12-10",
   "current_bottom_state": "forming",
   "current_bottom_active": true,
-  "current_bottom_rule": "recent low = lowest chart_history.json index on/after the latest confirmed top in cycle_turns.json; active = bottom forming (stage bottom_watch, no confirmed low after that top) or a confirmed low not yet moved away (42+ days and score 8+ pts above the recent low = moved away). Display only (site Upcoming turns, one bottom per line). v5.47.1"
+  "current_bottom_rule": "recent low = lowest chart_history.json index on/after the latest confirmed top in cycle_turns.json; active = bottom forming (stage bottom_watch, no confirmed low after that top) or a confirmed low not yet moved away (42+ days and score 8+ pts above the recent low = moved away). Display only (site Upcoming turns, one bottom per line). v5.47.1",
+  "turn_state": {
+    "schema": 1,
+    "basis": "indicator_history btc_price daily, causal",
+    "as_of": "2026-12-30",
+    "bottom": {
+      "state": "forming",
+      "candidate_date": "2026-12-05",
+      "candidate_price": 43078.71,
+      "since": "2026-12-06",
+      "confirmed_on": null,
+      "last_reset": {
+        "date": "2026-06-24",
+        "reason": "lower_low"
+      }
+    },
+    "top": {
+      "state": "formed",
+      "candidate_date": "2026-09-21",
+      "candidate_price": 86620.0,
+      "since": "2026-10-29",
+      "confirmed_on": "2026-10-29",
+      "last_reset": {
+        "date": "2026-09-19",
+        "reason": "higher_high"
+      }
+    },
+    "attention": {
+      "bottom": "next_after_upcoming_top",
+      "top": "next_after_upcoming_bottom"
+    },
+    "params": {
+      "low_move": 0.15,
+      "top_move": 0.1,
+      "confirm_days": 30,
+      "lookback": 60,
+      "low_watch": 0.1,
+      "top_watch": 0.07,
+      "low_bounce": 0.07,
+      "top_pullback": 0.05,
+      "low_score_max": 35,
+      "top_score_min": 55,
+      "release_bounce": 0.15,
+      "release_pullback": 0.1,
+      "watch_hold_days": 2
+    }
+  }
 }
