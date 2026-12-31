@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T23:24:09.104089-05:00",
+  "updated_at": "2026-12-31T00:25:57.067820-05:00",
   "doctrine": "Suspected invariants we don't have data sources for yet. Each one is a possible blind spot in the discovery engine. REALITY-CHECKED each sweep against live data - a factor that IS being fetched/computed will not be listed here, so this list can't go stale and send you chasing data you already have.",
   "unknown_factors": [
     {
@@ -82,17 +82,23 @@
       "gold",
       "etf_flows"
     ],
-    "suppressed_feeds": [],
-    "as_of": "2026-12-30"
+    "suppressed_feeds": [
+      {
+        "feed": "us10y",
+        "group_id": "rates_10y",
+        "reason": "repeated_values"
+      }
+    ],
+    "as_of": "2026-12-31"
   },
   "monitor": {
     "version": "fc273",
-    "checked_at": "2026-12-30T23:24:09.544092-05:00",
-    "sweep_at": "2026-12-30T23:23:57.515345-05:00",
+    "checked_at": "2026-12-31T00:25:57.646858-05:00",
+    "sweep_at": "2026-12-31T00:25:31.703160-05:00",
     "card_stale_after_min": 150,
     "counts": {
-      "live": 33,
-      "backup": 5,
+      "live": 32,
+      "backup": 6,
       "problem": 0,
       "total": 38
     },
@@ -108,66 +114,66 @@
         "id": "btc_price",
         "label": "Bitcoin price",
         "group": "prices",
-        "status": "live",
-        "source": "coingecko",
+        "status": "backup",
+        "source": "binance",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
-        "note": null,
-        "value": 51283
+        "note": "Backup price source.",
+        "value": 51220.08
       },
       {
         "id": "eth_price",
         "label": "Ethereum price",
         "group": "prices",
-        "status": "live",
-        "source": "coingecko",
+        "status": "backup",
+        "source": "binance",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
-        "note": null,
-        "value": 1647.23
+        "note": "Backup price source.",
+        "value": 1644.76
       },
       {
         "id": "sol_price",
         "label": "Solana price",
         "group": "prices",
-        "status": "live",
-        "source": "coingecko",
+        "status": "backup",
+        "source": "binance",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
-        "note": null,
-        "value": 61.3
+        "note": "Backup price source.",
+        "value": 61.21
       },
       {
         "id": "btc_dom",
         "label": "Bitcoin dominance",
         "group": "prices",
-        "status": "held",
-        "source": "CoinGecko global (saved copy)",
-        "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "status": "live",
+        "source": "CoinGecko global",
+        "observed_at": "2026-12-31T00:24:56.885612-05:00",
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
-        "note": "CoinGecko rate limited (HTTP 429); using the saved copy.",
-        "value": 54.983979225142534
+        "note": null,
+        "value": 54.95681051316925
       },
       {
         "id": "total_mcap",
         "label": "Total market cap",
         "group": "prices",
-        "status": "held",
-        "source": "CoinGecko global (saved copy)",
-        "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "status": "live",
+        "source": "CoinGecko global",
+        "observed_at": "2026-12-31T00:24:56.885612-05:00",
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
-        "note": "CoinGecko rate limited (HTTP 429); using the saved copy.",
-        "value": 1874806943227.0667
+        "note": null,
+        "value": 1873982220835.8303
       },
       {
         "id": "exchange_netflow",
@@ -175,12 +181,12 @@
         "group": "flows",
         "status": "live",
         "source": "DeFiLlama",
-        "observed_at": "2026-12-30T23:23:19.824887-05:00",
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "observed_at": "2026-12-31T00:24:47.254768-05:00",
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "6h",
         "note": null,
-        "value": -958736931.06
+        "value": -983062094.07
       },
       {
         "id": "exchange_reserves",
@@ -189,11 +195,11 @@
         "status": "live",
         "source": "DeFiLlama",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:22.370542-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:49.950491-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": null,
-        "value": 1311894.73
+        "value": 1311894.32
       },
       {
         "id": "etf_btc",
@@ -202,8 +208,8 @@
         "status": "backup",
         "source": "CoinMarketCap",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:15.520045-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:24:41.792091-05:00",
+        "age_h": 24.43,
         "limit": "2 trading days",
         "note": "Farside blocked (HTTP 403). Backup source, print current.",
         "value": 59.7
@@ -215,8 +221,8 @@
         "status": "backup",
         "source": "CoinMarketCap",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:19.962467-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:24:47.348772-05:00",
+        "age_h": 24.43,
         "limit": "2 trading days",
         "note": "Farside blocked (HTTP 403). Backup source, print current.",
         "value": 7.3
@@ -228,8 +234,8 @@
         "status": "backup",
         "source": "CoinMarketCap",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:19.962467-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:24:47.348772-05:00",
+        "age_h": 24.43,
         "limit": "2 trading days",
         "note": "Farside blocked (HTTP 403). Backup source, print current.",
         "value": 5.4
@@ -241,11 +247,11 @@
         "status": "live",
         "source": "defillama all pegged",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.452483-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:47.985453-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": null,
-        "value": 278697803570.0
+        "value": 278704891158.0
       },
       {
         "id": "funding",
@@ -253,12 +259,12 @@
         "group": "flows",
         "status": "reduced",
         "source": "okx live",
-        "observed_at": "2026-12-30T23:23:27.739351-05:00",
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "observed_at": "2026-12-31T00:24:55.807112-05:00",
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": "4 venues (bitget, deribit, gate, okx); Binance and Bybit geo-block this PC.",
-        "value": 0.0077
+        "value": 0.0054
       },
       {
         "id": "long_short_ratio",
@@ -267,11 +273,11 @@
         "status": "live",
         "source": "OKX",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": "BTC, ETH and SOL all reporting.",
-        "value": 1.54
+        "value": 1.49
       },
       {
         "id": "cvd_btc",
@@ -280,11 +286,11 @@
         "status": "live",
         "source": "OKX",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": null,
-        "value": 81.8
+        "value": 81.9
       },
       {
         "id": "options_skew",
@@ -293,11 +299,11 @@
         "status": "live",
         "source": "Deribit",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": null,
-        "value": 6.34
+        "value": 6.21
       },
       {
         "id": "realized_vol",
@@ -306,11 +312,11 @@
         "status": "live",
         "source": "Daily Bitcoin closes",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 0.0,
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 0.01,
         "limit": "3h",
         "note": "7-day and 30-day both computed.",
-        "value": 62.77
+        "value": 66.89
       },
       {
         "id": "mvrv",
@@ -319,8 +325,8 @@
         "status": "live",
         "source": "BGeometrics",
         "observed_at": "2026-12-30T21:41:03.889287-05:00",
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 1.72,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 2.75,
         "limit": "3 days",
         "note": null,
         "value": -0.0062
@@ -332,8 +338,8 @@
         "status": "live",
         "source": "alternative.me",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": "Provider time not stored; checked at sweep.",
         "value": 19
@@ -345,8 +351,8 @@
         "status": "live",
         "source": "Yahoo Finance",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 24.43,
         "limit": "4 days",
         "note": null,
         "value": 7331.44
@@ -358,8 +364,8 @@
         "status": "live",
         "source": "Yahoo Finance",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 24.43,
         "limit": "4 days",
         "note": null,
         "value": 24729.82
@@ -371,8 +377,8 @@
         "status": "live",
         "source": "Yahoo Finance",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 24.43,
         "limit": "4 days",
         "note": null,
         "value": 16.82
@@ -383,9 +389,9 @@
         "group": "macro",
         "status": "live",
         "source": "Yahoo Finance",
-        "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "observed_at": "2026-12-31T00:00:00-05:00",
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 0.43,
         "limit": "4 days",
         "note": null,
         "value": 107.0
@@ -396,12 +402,12 @@
         "group": "macro",
         "status": "live",
         "source": "Yahoo Finance",
-        "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "observed_at": "2026-12-31T00:00:00-05:00",
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 0.43,
         "limit": "4 days",
         "note": null,
-        "value": 3587.8
+        "value": 3588.0
       },
       {
         "id": "yahoo_oil",
@@ -409,12 +415,12 @@
         "group": "macro",
         "status": "live",
         "source": "Yahoo Finance",
-        "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "observed_at": "2026-12-31T00:00:00-05:00",
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 0.43,
         "limit": "4 days",
         "note": null,
-        "value": 79.18
+        "value": 79.19
       },
       {
         "id": "yahoo_us10y",
@@ -423,8 +429,8 @@
         "status": "live",
         "source": "Yahoo Finance",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 24.43,
         "limit": "4 days",
         "note": null,
         "value": 5.06
@@ -435,12 +441,12 @@
         "group": "macro",
         "status": "live",
         "source": "Yahoo Finance",
-        "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "observed_at": "2026-12-31T00:00:00-05:00",
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 0.43,
         "limit": "4 days",
         "note": null,
-        "value": 6.41
+        "value": 6.42
       },
       {
         "id": "yahoo_silver",
@@ -448,12 +454,12 @@
         "group": "macro",
         "status": "live",
         "source": "Yahoo Finance",
-        "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 23.4,
+        "observed_at": "2026-12-31T00:00:00-05:00",
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 0.43,
         "limit": "4 days",
         "note": null,
-        "value": 42.24
+        "value": 42.35
       },
       {
         "id": "copper_gold_ratio",
@@ -462,11 +468,11 @@
         "status": "live",
         "source": "Yahoo Finance",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:58.409329-05:00",
-        "age_h": 0.0,
+        "fetched_at": "2026-12-31T00:25:32.418158-05:00",
+        "age_h": 0.01,
         "limit": "3h",
         "note": null,
-        "value": 1.7866
+        "value": 1.7893
       },
       {
         "id": "fed_liquidity",
@@ -475,8 +481,8 @@
         "status": "live",
         "source": "FRED",
         "observed_at": "2026-12-23T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 191.4,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 192.43,
         "limit": "10 days",
         "note": "Weekly series.",
         "value": 5884.1
@@ -488,8 +494,8 @@
         "status": "live",
         "source": "coinmetrics AdrActCnt",
         "observed_at": "2026-12-30T00:00:00-05:00",
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 23.4,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 24.43,
         "limit": "3 days",
         "note": null,
         "value": 671128
@@ -501,8 +507,8 @@
         "status": "live",
         "source": "rotation_state.json",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:59.643352-05:00",
-        "age_h": 0.0,
+        "fetched_at": "2026-12-31T00:25:34.360200-05:00",
+        "age_h": 0.01,
         "limit": "3h",
         "note": null,
         "value": 1
@@ -514,8 +520,8 @@
         "status": "live",
         "source": "onchain.json",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:58.497361-05:00",
-        "age_h": 0.0,
+        "fetched_at": "2026-12-31T00:25:32.513160-05:00",
+        "age_h": 0.01,
         "limit": "3h",
         "note": null,
         "value": 1
@@ -527,7 +533,7 @@
         "status": "live",
         "source": "invariants.json",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:24:05.625849-05:00",
+        "fetched_at": "2026-12-31T00:25:52.948032-05:00",
         "age_h": 0.0,
         "limit": "3h",
         "note": null,
@@ -539,9 +545,9 @@
         "group": "news",
         "status": "reduced",
         "source": "Flow Crucix reader",
-        "observed_at": "2026-12-30T23:20:19.701164-05:00",
-        "fetched_at": "2026-12-30T23:20:19.701164-05:00",
-        "age_h": 0.06,
+        "observed_at": "2026-12-31T00:20:19.779815-05:00",
+        "fetched_at": "2026-12-31T00:20:19.779815-05:00",
+        "age_h": 0.09,
         "limit": "30 min",
         "note": "26 of 35 sources healthy, 6 degraded, 3 not set up.",
         "value": 26
@@ -552,9 +558,9 @@
         "group": "news",
         "status": "live",
         "source": "News Catalyst",
-        "observed_at": "2026-12-30T23:23:08.622271-05:00",
-        "fetched_at": "2026-12-30T23:24:08.643108-05:00",
-        "age_h": 0.02,
+        "observed_at": "2026-12-31T00:21:56.957731-05:00",
+        "fetched_at": "2026-12-31T00:25:57.051845-05:00",
+        "age_h": 0.07,
         "limit": "30 min",
         "note": "Alive. Last scan time shown as observed.",
         "value": null
@@ -566,8 +572,8 @@
         "status": "live",
         "source": "Kalshi",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.772484-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:56.882609-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": "7 markets.",
         "value": 7
@@ -578,9 +584,9 @@
         "group": "news",
         "status": "live",
         "source": "Polymarket snapshot",
-        "observed_at": "2026-12-30T23:22:32.655249-05:00",
-        "fetched_at": "2026-12-30T23:22:32.655249-05:00",
-        "age_h": 0.03,
+        "observed_at": "2026-12-31T00:22:05.839208-05:00",
+        "fetched_at": "2026-12-31T00:22:05.839208-05:00",
+        "age_h": 0.06,
         "limit": "60 min",
         "note": "48 markets.",
         "value": 48
@@ -592,8 +598,8 @@
         "status": "live",
         "source": "Stocktwits",
         "observed_at": null,
-        "fetched_at": "2026-12-30T23:23:20.548511-05:00",
-        "age_h": 0.01,
+        "fetched_at": "2026-12-31T00:24:48.027450-05:00",
+        "age_h": 0.02,
         "limit": "3h",
         "note": "90 posts sampled.",
         "value": 90
