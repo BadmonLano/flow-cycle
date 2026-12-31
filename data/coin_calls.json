@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-31T13:49:58.185454-05:00",
+  "_updated": "2026-12-31T14:50:56.410697-05:00",
   "calls": {
     "BTC": {
       "direction": "LONG",
@@ -68,20 +68,18 @@
       },
       "opened_at": "2026-12-30T19:52:42.793096-05:00",
       "advisory": {
-        "size_hint": 1.0,
-        "flags": [
-          "chop_caution"
-        ],
-        "regime_24h": "chop",
+        "size_hint": 1.5,
+        "flags": [],
+        "regime_24h": "trend",
         "phase": "Depression",
         "committed": true,
         "why": [
-          "chop tape: committed calls lost over 24h in chop"
+          "committed in Depression / trend tape"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade"
       },
-      "age_hours": 17.95,
-      "hours_left": 54.05,
+      "age_hours": 18.97,
+      "hours_left": 53.03,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
@@ -152,26 +150,24 @@
       },
       "opened_at": "2026-12-30T20:40:42.858199-05:00",
       "advisory": {
-        "size_hint": 1.0,
-        "flags": [
-          "chop_caution"
-        ],
-        "regime_24h": "chop",
+        "size_hint": 1.5,
+        "flags": [],
+        "regime_24h": "trend",
         "phase": "Depression",
         "committed": true,
         "why": [
-          "chop tape: committed calls lost over 24h in chop"
+          "committed in Depression / trend tape"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade"
       },
-      "age_hours": 17.15,
-      "hours_left": 54.85,
+      "age_hours": 18.17,
+      "hours_left": 53.83,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
     "SOL": {
       "direction": "OUT",
-      "entry": 59.13,
+      "entry": 59.34,
       "tp": null,
       "sl": null,
       "levels_from": "j6",
@@ -191,50 +187,59 @@
       "decision_grade": true,
       "amber_coins": [],
       "amber_now": [],
-      "tp_mode": "none_flat_call",
-      "tp_distance_pct": null,
+      "tp_mode": "vol_sized",
+      "tp_distance_pct": 3.74,
       "horizon": "3d",
       "horizon_hours": 72,
       "source": "awaiting_editorial",
       "conviction": "high",
-      "confluence_score": 3.24,
+      "confluence_score": 4.24,
       "confluence_votes": [
-        "SOL 200wk 0.513x BELOW FLOOR \u2192 long",
+        "SOL 200wk 0.515x BELOW FLOOR \u2192 long",
         "top not in yet (HUNTING_TOP, conf 0.95) \u2192 long",
+        "SOL funding negative (squeeze fuel) \u2192 long",
         "pi cycle far from top \u2192 room to run long",
         "projection -0.6% \u2192 flat"
       ],
       "reason": "no committed stance live - awaiting the editorial call; no formula substitutes for his voice",
-      "confluence_centered": 0.445,
-      "confluence_baseline": 2.796,
-      "projection_tp": null,
-      "projection_sl": null,
+      "confluence_centered": 1.431,
+      "confluence_baseline": 2.809,
+      "projection_tp": 61.12,
+      "projection_sl": 58.15,
+      "vol_daily_pct": 4.319,
+      "vol_horizon_pct": 7.481,
+      "sl_distance_pct": 3.74,
       "mechanical_confluence": {
-        "direction": "OUT",
+        "direction": "LONG",
         "conviction": null,
-        "score": 3.24,
-        "centered_score": 0.445,
+        "score": 4.24,
+        "centered_score": 1.431,
         "votes": [
-          "SOL 200wk 0.513x BELOW FLOOR \u2192 long",
+          "SOL 200wk 0.515x BELOW FLOOR \u2192 long",
           "top not in yet (HUNTING_TOP, conf 0.95) \u2192 long",
+          "SOL funding negative (squeeze fuel) \u2192 long",
           "pi cycle far from top \u2192 room to run long",
           "projection -0.6% \u2192 flat"
         ]
       },
-      "opened_at": "2026-12-31T13:49:58.185454-05:00",
+      "opened_at": "2026-12-31T14:50:56.410697-05:00",
       "advisory": {
         "size_hint": null,
-        "flags": [],
+        "flags": [
+          "drop_reference_only"
+        ],
         "regime_24h": "chop",
         "phase": "Depression",
         "committed": false,
-        "why": [],
+        "why": [
+          "mechanical-only long on SOL or F&G>=60 lost in the backtest"
+        ],
         "_rule": "advisory only - never sizes, opens or closes a trade"
       }
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-31T13:49:58.415430-05:00",
+    "_updated": "2026-12-31T14:50:56.612730-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
