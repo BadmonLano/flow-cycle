@@ -1626,6 +1626,26 @@
     .cd-rev-item { padding: 3px 0; border-top: 1px solid rgba(255,255,255,0.05); }
     .cd-rev-item:first-child { border-top: none; }
     .cd-foot { font-size: 0.72em; color: var(--cd-dim); margin-top: 9px; border-top: 1px solid var(--cd-grid); padding-top: 6px; line-height: 1.4; }
+    /* FC-287: Called Dates readability, Race-matched colors, agreement read */
+    #calledDatesCard .card-label { color: #aeb9cc; font-size: 12px; }
+    #calledDatesBody { font-size: 14px; }
+    #calledDatesCard .cd-head { font-size: 14px; }
+    #calledDatesCard .cd-tb-lbl, #calledDatesCard .cd-meta, #calledDatesCard .cd-jump, #calledDatesCard .cd-details > summary,
+    #calledDatesCard .cd-details-body, #calledDatesCard .cd-tl-title, #calledDatesCard .cd-tl-lbl, #calledDatesCard .cd-tl-axis,
+    #calledDatesCard .cd-tl-legend, #calledDatesCard .cd-foot, #calledDatesCard .cd-pill { font-size: 12px; }
+    #calledDatesCard .cd-date { font-size: 15px; }
+    #calledDatesCard .cd-summary, #calledDatesCard .cd-foot, #calledDatesCard .cd-tl-axis, #calledDatesCard .cd-tl-title, #calledDatesCard .cd-tb-lbl { color: #a3b0c4; }
+    .cd-agree { margin: 10px 0 4px; padding: 8px; border: 1px solid var(--cd-grid); border-radius: 6px; }
+    .cd-agree-title { font-size: 12px; color: #a3b0c4; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    .cd-ag-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 13px; padding: 2px 0; }
+    .cd-ag-kind { color: #a3b0c4; min-width: 52px; font-size: 12px; text-transform: uppercase; }
+    .cd-ag-ok { color: #00e5a0; font-weight: 600; }
+    .cd-ag-dep { color: #f5c518; font-weight: 600; }
+    .cd-ag-none { color: var(--cd-muted); }
+    .cd-ag-note { color: #f5c518; font-size: 12px; }
+    .cd-tl-win { color: rgba(255,255,255,0.45); }
+    .cd-tl-ag { color: #cbd5e1; }
+    .cd-tl-marker { position: absolute; top: 26px; height: 62px; border-left: 2px dashed; opacity: 0.85; pointer-events: auto; }
     /* News card (FC-163): high-contrast mobile-first typography and collapsed drawers */
     #newsCard #newsBody { font-size: 14px; line-height: 1.45; color: #e2e8f0; }
     #newsCard .news-meta-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -2765,7 +2785,7 @@
       <details class="how-details">
         <summary>How Called Dates works</summary>
         <div class="how-details-body">
-          Mechanical model dates are shown separately from the Editorial team's call, so you can compare the two. Each line tracks its Top and Bottom dates independently and shows how those dates have moved over time. The team's call changes only when real cycle evidence shifts, and every date is later graded against actual Bitcoin turns.
+          Mechanical model dates are shown separately from the Editorial team's call, so you can compare the two. Each line tracks its Top and Bottom dates independently and shows how those dates have moved over time. The team's call changes only when real cycle evidence shifts, and every date is later graded against actual Bitcoin turns. Agreement counts lines within 7 days. J6 builds on Forecast, so Forecast and J6 agreeing is weaker evidence than a pair that includes Devil's Advocate. Agreement is logged every sweep and graded when each turn confirms.
         </div>
       </details>
     </div>
@@ -4727,7 +4747,7 @@ async function fetchCalledDates() {
       }
       return out;
     };
-    const ruleRows = (() => { const r = logRows.filter(e => e && ['forecast','j6'].some(k => e[k] && e[k].turn_rule === 'forward_walk_6pt')); return r.length ? r : logRows; })();
+    const ruleRows = (() => { const r = logRows.filter(e => e && ['forecast','j6'].some(k => e[k] && e[k].turn_rule === 'turn_state_forward_walk_6pt_3pt_hold2d')); return r.length ? r : logRows; })();
 
     const lineStats = (statKey, lineKey, turnKey) => {
       const st = Object.assign({}, s[statKey] || {});
@@ -4789,6 +4809,13 @@ async function fetchCalledDates() {
       jb: lineStats('j6_bottom', 'j6', 'bottom_date'),
     };
 
+    // FC-287: headline dates = live held turn (current_turns), the same source as the J6 "apart"
+    // line, the agreement read and The Race. stats.* only feed the conviction lines.
+    const ct = (d && d.current_turns) || {};
+    const useCur = (st, iso) => { const o = Object.assign({}, st || {}); if (iso) o.latest = String(iso).slice(0, 10); return o; };
+    if (ct.forecast) { lines.ft = useCur(lines.ft, ct.forecast.top_date); lines.fb = useCur(lines.fb, ct.forecast.bottom_date); }
+    if (ct.j6) { lines.jt = useCur(lines.jt, ct.j6.top_date); lines.jb = useCur(lines.jb, ct.j6.bottom_date); }
+
     const spread = (a, b) => (a && b) ? Math.abs(dayNum(a) - dayNum(b)) : null;
     const agreeOf = (kind, f, j) => {
       const ag = d.agreement;
@@ -4805,7 +4832,15 @@ async function fetchCalledDates() {
       return '';
     };
 
-    const modelLineHtml = (name, topSt, botSt, headerNote) => {
+    const conv = (d && d.conviction) || null;
+    const heldTxt = (c) => {
+      if (!c) return '';
+      const bits = [];
+      if (c.top && c.top.date) bits.push('top ' + (c.top.held_days != null ? (c.top.held_days + 'd') : '?') + (c.top.held_sweeps ? (', ' + c.top.held_sweeps + ' sweeps') : ''));
+      if (c.bottom && c.bottom.date) bits.push('bottom ' + (c.bottom.held_days != null ? (c.bottom.held_days + 'd') : '?') + (c.bottom.held_sweeps ? (', ' + c.bottom.held_sweeps + ' sweeps') : ''));
+      return bits.length ? ('Held: ' + bits.join(' · ')) : '';
+    };
+    const modelLineHtml = (name, topSt, botSt, headerNote, convLine) => {
       if (!topSt && !botSt) return '';
       const hasTop = !!(topSt && topSt.latest);
       const hasBot = !!(botSt && botSt.latest);
@@ -4819,46 +4854,18 @@ async function fetchCalledDates() {
       } else {
         h += '<div class="cd-meta">No dated turn</div>';
       }
-      const meta = [];
-      const convBits = [];
-      if (topSt && topSt.day_mode_week && topSt.unique_days) {
-        if (topSt.current_week && topSt.day_mode_week !== topSt.current_week)
-          convBits.push((topSt.day_mode_label || ('wk ' + topSt.day_mode_week.split('-W')[1])) + ' top (' + topSt.day_mode_days + '/' + topSt.unique_days + 'd)');
-        else
-          convBits.push('top ' + topSt.day_mode_days + '/' + topSt.unique_days + 'd');
-      }
-      if (botSt && botSt.day_mode_week && botSt.unique_days) {
-        if (botSt.current_week && botSt.day_mode_week !== botSt.current_week)
-          convBits.push((botSt.day_mode_label || ('wk ' + botSt.day_mode_week.split('-W')[1])) + ' bottom (' + botSt.day_mode_days + '/' + botSt.unique_days + 'd)');
-        else
-          convBits.push('bottom ' + botSt.day_mode_days + '/' + botSt.unique_days + 'd');
-      }
-      if (convBits.length) meta.push('Most days: ' + convBits.join(', '));
-      const hTop = topSt && topSt.current_hold_sweeps;
-      const hBot = botSt && botSt.current_hold_sweeps;
-      if (hTop && hBot) {
-        meta.push(hTop === hBot ? ('Held ' + pluralSw(hTop)) : ('Held ' + pluralSw(hTop) + ' top · ' + pluralSw(hBot) + ' bottom'));
-      } else if (hTop || hBot) {
-        meta.push('Held ' + pluralSw(hTop || hBot));
-      }
-      if (meta.length) h += '<div class="cd-meta">' + escH(meta.join(' · ')) + '</div>';
-      const topJ = topSt && topSt.last_jump_ts_et && (topSt.last_jump_recent || (topSt.current_week && isoWeek(topSt.last_jump_to_date) === topSt.current_week));
-      const botJ = botSt && botSt.last_jump_ts_et && (botSt.last_jump_recent || (botSt.current_week && isoWeek(botSt.last_jump_to_date) === botSt.current_week));
-      if (topJ || botJ) {
-        const jTs = topJ ? topSt.last_jump_ts_et : botSt.last_jump_ts_et;
-        const froms = [];
-        if (topJ) froms.push((topSt.last_jump_from_label || fmtD(topSt.last_jump_from_date)) + ' top');
-        if (botJ) froms.push((botSt.last_jump_from_label || fmtD(botSt.last_jump_from_date)) + ' bottom');
-        h += '<div class="cd-jump">Changed ' + escH(jTs) + ', from ' + escH(froms.join(' / ')) + '</div>';
-      }
+      if (convLine) h += '<div class="cd-meta">' + escH(convLine) + '</div>';
       h += '</div>';
       return h;
     };
 
     const j6Note = (() => {
       if (!lines.ft && !lines.fb) return '';
-      const agT = agreeOf('top', lines.ft, lines.jt);
-      const agB = agreeOf('bottom', lines.fb, lines.jb);
+      // FC-287: spreads from the displayed dates, so the "apart" line matches the dates under it.
+      const spT = spread(lines.ft && lines.ft.latest, lines.jt && lines.jt.latest);
+      const spB = spread(lines.fb && lines.fb.latest, lines.jb && lines.jb.latest);
+      const agT = { agree: spT != null && spT <= 7, spread: spT };
+      const agB = { agree: spB != null && spB <= 7, spread: spB };
       const bothAgree = agT.agree && agB.agree;
       const gapParts = [];
       if (agT.spread != null) gapParts.push('Top ' + agT.spread + 'd apart');
@@ -4903,7 +4910,49 @@ async function fetchCalledDates() {
       } catch (e) { da = null; }
     }
 
+    if (da && ct.da_real) {
+      if (ct.da_real.top_date) da.top_date = ct.da_real.top_date;
+      if (ct.da_real.bottom_date) da.bottom_date = ct.da_real.bottom_date;
+      da.has_turn = !!(da.top_date || da.bottom_date);
+    }
+    const daHeld = heldTxt(conv && conv.da_real);
+
     const ftc = d.flow_top_call || null;
+
+    // FC-287: Top and Bottom agreement across Forecast, J6 and Devil's Advocate (+/-7 days).
+    const agreeRead = (kind) => {
+      const a3 = d.agreement_3line;
+      if (a3 && a3[kind] && a3[kind].level) return a3[kind];
+      const key = kind + '_date';
+      const vals = { forecast: ct.forecast && ct.forecast[key], j6: ct.j6 && ct.j6[key], da: (ct.da_real && ct.da_real[key]) || (da && da[key]) };
+      const names = { forecast: 'Forecast', j6: 'J6', da: "Devil's Advocate" };
+      const lines2 = new Set();
+      [['forecast','j6'], ['forecast','da'], ['j6','da']].forEach(([a, b]) => {
+        const sp = spread(vals[a], vals[b]);
+        if (sp != null && sp <= 7) { lines2.add(a); lines2.add(b); }
+      });
+      const ls = [...lines2].sort();
+      const lvl = ls.length === 3 ? '3/3' : (ls.length === 2 ? '2/3' : 'none');
+      const ds = ls.map(k => vals[k]).filter(Boolean).map(dayNum).sort((a, b) => a - b);
+      const mid = ds.length ? new Date(ds[Math.floor(ds.length / 2)] * 86400000).toISOString().slice(0, 10) : null;
+      let txt;
+      if (lvl === '3/3') txt = '3 of 3 agree: ' + clusterLabel(mid) + ' ' + mid.slice(0, 4);
+      else if (lvl === '2/3') txt = '2 of 3 agree: ' + ls.map(k => names[k]).join(' and ') + ', ' + clusterLabel(mid) + ' ' + mid.slice(0, 4);
+      else txt = 'No 2 lines agree within 7 days';
+      return { level: lvl, lines: ls, agreed_date: mid, dependent_pair: ls.join() === 'forecast,j6', text: txt };
+    };
+    const agTop = agreeRead('top');
+    const agBot = agreeRead('bottom');
+    const agreeHtml = () => {
+      const row = (lbl, a) => {
+        const cls = a.level === 'none' ? 'cd-ag-none' : (a.dependent_pair ? 'cd-ag-dep' : 'cd-ag-ok');
+        const dep = a.dependent_pair ? ' <span class="cd-ag-note">partly dependent</span>' : '';
+        return '<div class="cd-ag-row"><span class="cd-ag-kind">' + lbl + '</span><span class="' + cls + '">' + escH(a.text) + '</span>' + dep + '</div>';
+      };
+      let h = '<div class="cd-agree"><div class="cd-agree-title">Agreement <span>within 7 days</span></div>';
+      h += row('Top', agTop) + row('Bottom', agBot);
+      return h + '</div>';
+    };
 
     // Mini shared horizontal timeline strip (Forecast, J6, DA when dated, Flow's Call + shaded windows)
     const buildTimelineHtml = () => {
@@ -4950,37 +4999,45 @@ async function fetchCalledDates() {
       }
       if (!rows.length) return '';
 
-      let t = '<div class="cd-tl-wrap">';
+      let t = '<div class="cd-tl-wrap" style="position:relative">';
       t += '<div class="cd-tl-title"><span>Shared Timeline</span><span>Top &amp; Bottom turns</span></div>';
       for (const r of rows) {
         t += '<div class="cd-tl-row"><span class="cd-tl-lbl">' + escH(r.lbl) + '</span><div class="cd-tl-track">';
         if (r.tw) {
           const l = pct(r.tw[0]), r2 = pct(r.tw[1]);
-          if (l != null && r2 != null && r2 > l) t += '<span class="cd-tl-band" style="left:' + l.toFixed(1) + '%;width:' + (r2 - l).toFixed(1) + '%;background:rgba(0,229,160,0.22)" title="Flow top window"></span>';
+          if (l != null && r2 != null && r2 > l) t += '<span class="cd-tl-band" style="left:' + l.toFixed(1) + '%;width:' + (r2 - l).toFixed(1) + '%;background:rgba(255,77,106,0.22)" title="Flow top window"></span>';
         }
         if (r.bw) {
           const l = pct(r.bw[0]), r2 = pct(r.bw[1]);
-          if (l != null && r2 != null && r2 > l) t += '<span class="cd-tl-band" style="left:' + l.toFixed(1) + '%;width:' + (r2 - l).toFixed(1) + '%;background:rgba(255,77,106,0.22)" title="Flow bottom window"></span>';
+          if (l != null && r2 != null && r2 > l) t += '<span class="cd-tl-band" style="left:' + l.toFixed(1) + '%;width:' + (r2 - l).toFixed(1) + '%;background:rgba(0,229,160,0.22)" title="Flow bottom window"></span>';
         }
         if (r.top) {
           const p = pct(r.top);
-          if (p != null) t += '<span class="cd-tl-dot" style="left:' + p.toFixed(1) + '%;background:#00e5a0" title="' + escH(r.lbl + ' Top: ' + fmtD(r.top)) + '"></span>';
+          if (p != null) t += '<span class="cd-tl-dot" style="left:' + p.toFixed(1) + '%;background:#ff4d6a" title="' + escH(r.lbl + ' Top: ' + fmtD(r.top)) + '"></span>';
         }
         if (r.bot) {
           const p = pct(r.bot);
-          if (p != null) t += '<span class="cd-tl-dot" style="left:' + p.toFixed(1) + '%;background:#ff4d6a" title="' + escH(r.lbl + ' Bottom: ' + fmtD(r.bot)) + '"></span>';
+          if (p != null) t += '<span class="cd-tl-dot" style="left:' + p.toFixed(1) + '%;background:#00e5a0" title="' + escH(r.lbl + ' Bottom: ' + fmtD(r.bot)) + '"></span>';
         }
         t += '</div></div>';
       }
+      const marker = (a, kind) => {
+        if (!a || a.level === 'none' || !a.agreed_date) return '';
+        const p = pct(a.agreed_date);
+        if (p == null) return '';
+        const col = kind === 'top' ? '#ff4d6a' : '#00e5a0';
+        return '<span class="cd-tl-marker" style="left:calc(60px + (100% - 60px) * ' + (p / 100).toFixed(4) + ');border-color:' + col + '" title="' + escH((kind === 'top' ? 'Top' : 'Bottom') + ' agreement: ' + a.text) + '"></span>';
+      };
+      t = t.replace('<div class="cd-tl-title">', marker(agTop, 'top') + marker(agBot, 'bottom') + '<div class="cd-tl-title">');
       t += '<div class="cd-tl-axis"><span>' + escH(fmtMonthYr(isoFromNum(minD))) + '</span><span>' + escH(fmtMonthYr(midIso)) + '</span><span>' + escH(fmtMonthYr(isoFromNum(maxD))) + '</span></div>';
-      t += '<div class="cd-tl-legend"><span><b style="color:#00e5a0">●</b> Top</span><span><b style="color:#ff4d6a">●</b> Bottom</span><span><b style="color:#6eb0ff">▬</b> Flow windows</span></div>';
+      t += '<div class="cd-tl-legend"><span><b style="color:#ff4d6a">●</b> Top</span><span><b style="color:#00e5a0">●</b> Bottom</span><span><b class="cd-tl-win">▬</b> Flow windows</span><span><b class="cd-tl-ag">┃</b> Agreement</span></div>';
       t += '</div>';
       return t;
     };
 
     let html = '';
-    html += modelLineHtml('Forecast', lines.ft, lines.fb, '');
-    html += modelLineHtml('J6', lines.jt, lines.jb, j6Note);
+    html += modelLineHtml('Forecast', lines.ft, lines.fb, '', heldTxt(conv && conv.forecast));
+    html += modelLineHtml('J6', lines.jt, lines.jb, j6Note, heldTxt(conv && conv.j6));
 
     // Devil's Advocate (always renders when da exists, even if Forecast/J6 are empty)
     if (da) {
@@ -4990,6 +5047,7 @@ async function fetchCalledDates() {
         html += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Top</span><span class="cd-date">' + escH(da.top_date ? fmtD(da.top_date) : 'None') + '</span></div>';
         html += '<div class="cd-tb-cell"><span class="cd-tb-lbl">Bottom</span><span class="cd-date">' + escH(da.bottom_date ? fmtD(da.bottom_date) : 'None') + '</span></div>';
         html += '</div>';
+        if (daHeld) html += '<div class="cd-meta">' + escH(daHeld) + '</div>';
       } else {
         const rngShort = (da.score_min != null && da.score_max != null) ? ('flat ' + Math.round(da.score_min) + ' to ' + Math.round(da.score_max)) : 'flat';
         html += '<div class="cd-meta" style="color:var(--text);font-size:0.86em;">No clear turn <span style="color:var(--cd-muted)">(' + escH(rngShort) + ')</span></div>';
@@ -5006,6 +5064,7 @@ async function fetchCalledDates() {
     }
 
     // Shared timeline strip
+    html += agreeHtml();
     html += buildTimelineHtml();
 
     // FLOW'S CALL (always renders, even if Forecast/J6 are empty)
@@ -5101,7 +5160,7 @@ async function fetchCalledDates() {
     }
     const age = d._updated ? ((serverNow() - Date.parse(d._updated)) / 3600000) : null;
     html += '<div class="cd-foot">' +
-      'Turn dates from the score curve, graded against real BTC price turns 90 days after each date passes' +
+      'Graded against real BTC turns 90 days after each date' +
       (g && g.total_rows != null ? ' (' + g.total_rows + ' tracked, ' + g.graded_rows + ' graded)' : '') + '. ' +
       (age != null && !isNaN(age) ? 'Updated ' + age.toFixed(1) + 'h ago.' + (age > 3 ? ' <span style="color:#f5c518">Writer may be stale.</span>' : '') : '') +
       '</div>';
