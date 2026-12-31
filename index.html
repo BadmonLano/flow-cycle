@@ -1677,6 +1677,13 @@
     #newsCard .news-auto-hl { font-size: 13px; font-weight: 500; color: #e2e8f0; line-height: 1.4; }
     #newsCard .card-label { font-size: 12px; color: #a0aec0; }
     #newsCard .news-now-line { font-size: 13px; color: #cbd5e1; line-height: 1.4; margin: 0 0 10px; }
+    #newsCard .news-item .news-headline { overflow-wrap: anywhere; }
+    #newsCard .news-item .news-effect { margin-top: 2px; overflow-wrap: anywhere; }
+    #newsCard .news-now-line { display: flex; flex-wrap: wrap; column-gap: 12px; row-gap: 2px; }
+    #newsCard .news-now-line > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+    #newsCard .news-item, #newsCard .news-now-line { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; }
+    #newsCard .news-item .news-headline { font-size: 14px; font-weight: 600; }
+    #newsCard .news-item .news-effect { font-size: 13px; }
     #newsCard .news-meta-line a, #newsCard .news-feed-line a { color: #8ec5ff; text-decoration: none; border-bottom: 1px solid rgba(142,197,255,0.42); }
     #newsCard .news-chip { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-right: 6px; vertical-align: middle; background: rgba(142,197,255,0.14); color: #8ec5ff; }
     #newsCard .news-chip-regulation { background: rgba(245,197,24,0.15); color: #f5c518; }
@@ -4078,7 +4085,7 @@ function _newsNowLine(mfc) {
     bits.push('BTC ' + (px >= 1000 ? (px / 1000).toFixed(1) + 'k' : px.toFixed(0)));
   }
   if (typeof mfc.exchange_netflow_24h_usd === 'number' && mfc.exchange_netflow_status !== 'unavailable') {
-    bits.push('exchanges ' + _newsFlowUsd(mfc.exchange_netflow_24h_usd) + ' 24h');
+    bits.push('24h exchanges ' + _newsFlowUsd(mfc.exchange_netflow_24h_usd));
   }
   if (mfc.etf_as_of && typeof mfc.btc_etf_1d_musd === 'number') {
     const day = String(mfc.etf_as_of);
@@ -4090,10 +4097,15 @@ function _newsNowLine(mfc) {
     }
     const v = mfc.btc_etf_1d_musd;
     const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
-    bits.push(label + ' ETFs ' + sign + '$' + Math.abs(v).toFixed(1) + 'M BTC');
+    bits.push(label + ' BTC ETF ' + sign + '$' + Math.abs(v).toFixed(1) + 'M');
   }
   if (!bits.length) return '';
-  return '<div class="news-now-line">Now: ' + _escapeHtml(bits.join(' · ')) + '</div>';
+  const groups = bits.length === 3
+    ? ['Now: ' + bits[0] + ' · ' + bits[1], bits[2]]
+    : [ 'Now: ' + bits.join(' · ') ];
+  return '<div class="news-now-line">' + groups.map(group =>
+    '<span>' + _escapeHtml(group) + '</span>'
+  ).join('') + '</div>';
 }
 
 async function fetchNews() {
@@ -4212,10 +4224,17 @@ async function fetchNews() {
       const hlHtml = renderHeadlineLink(it.headline || '', it.url);
       const eff = String(it.effect || '').trim();
       const effCls = _newsEffectClass(eff);
+      const fullHeadline = _stripNewsPrefix(it.headline || '').text;
+      const cleanDisplay = value => {
+        const clean = String(value || '').replace(/\s+/g, ' ').trim();
+        return clean.split(/(?<=[.!?])\s+(?=[A-Z])/ )[0] || clean;
+      };
+      const shownHeadline = cleanDisplay(fullHeadline).replace(/,\s+led by\s+.+$/i, '');
+      const shownEffect = cleanDisplay(eff);
+      const shownHeadlineHtml = renderHeadlineLink(shownHeadline, it.url);
       html += '<div class="news-item">'
-        + '<div class="news-headline">' + hlHtml
-        + (eff ? ' <span class="news-effect ' + effCls + '">' + _escapeHtml(eff) + '</span>' : '')
-        + '</div>'
+        + '<div class="news-headline" title="' + _escapeHtml(fullHeadline) + '">' + shownHeadlineHtml + '</div>'
+        + (eff ? '<div class="news-effect ' + effCls + '" title="' + _escapeHtml(eff) + '">' + _escapeHtml(shownEffect) + '</div>' : '')
         + '</div>';
     }
     html += _newsNowLine((nr && nr.money_flow_context) || d.money_flow_context);
