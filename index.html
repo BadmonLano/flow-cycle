@@ -1550,7 +1550,7 @@
       border-radius: 6px;
       cursor: pointer;
       font-family: var(--font-mono);
-      font-size: 0.7em;
+      font-size: 12px;
       transition: border-color 0.2s, opacity 0.2s;
     }
 
@@ -1563,13 +1563,13 @@
 
     .nav-btn-latest {
       padding: 5px 9px;
-      font-size: 0.65em;
+      font-size: 12px;
       color: var(--blue);
       border-color: rgba(56, 189, 248, 0.35);
     }
 
-    .summary-date { font-size: 0.74em; color: var(--text); font-weight: 600; }
-    .summary-counter { font-size: 0.64em; color: var(--muted); opacity: 0.85; font-family: var(--font-mono); }
+    .summary-date { font-size: 12px; color: var(--text); font-weight: 600; }
+    .summary-counter { font-size: 12px; color: var(--muted); opacity: 0.85; font-family: var(--font-mono); }
     .summary-meta-row {
       display: flex;
       flex-wrap: wrap;
@@ -1580,7 +1580,9 @@
       font-family: var(--font-mono);
       color: var(--muted);
     }
-    .summary-context { color: var(--muted); }
+    .summary-context { color: var(--muted); font-size: 12px; }
+    .macro-row .value { text-align: right; }
+    @media (max-width: 480px) { .macro-row { flex-wrap: wrap; gap: 2px 8px; } .macro-row .value { margin-left: auto; } }
     .summary-stale {
       padding: 2px 7px;
       border-radius: 999px;
@@ -1589,7 +1591,7 @@
       color: #fbbf24;
       font-size: 0.92em;
     }
-    .summary-body { font-size: 0.75em; line-height: 1.7; color: #94a3b8; }
+    .summary-body { font-size: 13px; line-height: 1.7; color: #94a3b8; }
     .summary-body.summary-error { color: #f87171; }
     .summary-body strong { color: var(--text); }
 
@@ -2977,17 +2979,11 @@
       <div class="macro-row"><span class="label">BTC CVD 24h</span><span class="value" id="cvdBtc">--</span></div>
       <div class="macro-row"><span class="label">Options Skew</span><span class="value" id="optSkew">--</span></div>
       <div class="macro-row" id="dvolRow" style="display:none"><span class="label">DVOL</span><span class="value" id="dvolBtc">--</span></div>
-      <div class="macro-row" id="btcVolRow"><span class="label">BTC Vol (7d / 30d)</span><span class="value" id="btcVol">--</span></div>
+      <div class="macro-row" id="btcVolRow"><span class="label">BTC Vol (7d / 30d, annualized)</span><span class="value" id="btcVol">--</span></div>
       <div class="macro-row"><span class="label">BTC on Exchanges</span><span class="value" id="btcReserves">--</span></div>
       <div class="macro-row"><span class="label">Stablecoin Supply</span><span class="value" id="stableSupply">--</span></div>
-      <div class="macro-row"><span class="label">Stablecoin 7d</span><span class="value" id="stableChg">--</span></div>
+      <div class="macro-row"><span class="label">Stablecoin 1d / 7d</span><span class="value" id="stableChg">--</span></div>
       <div class="macro-row"><span class="label">Active Addr 24h</span><span class="value" id="activeAddr">--</span></div>
-      <details class="how-details">
-        <summary>How On-Chain / Derivatives works</summary>
-        <div class="how-details-body">
-          Tracks leverage, options positioning, exchange coin balances, stablecoin liquidity, and daily Bitcoin network activity. Funding shows the 8-hour perpetual swap rate on OKX (colored only at extremes). BTC OI sums open interest across 5 live exchanges in USD and BTC with its 90-day coin percentile (the cycle score keeps OKX OI for continuity). L/S ratios show OKX account positioning (not size-weighted) plus each asset's 30-day percentile. BTC CVD 24h is OKX spot taker buys minus sells with its 30-day percentile. Options Skew is Deribit out-of-the-money put IV minus call IV (a 7-30d moneyness proxy, not 25-delta): +5 vol pts or higher reads Fear, -5 or lower reads Greed. BTC Vol (7d / 30d) shows annualized realized volatility (replacing DVOL while DVOL is off). BTC on Exchanges sums BTC held across 8 major exchanges with its 7-day change: +0.5% or more is Distribution (red), +0.1% to +0.5% is Mild inflow, within +/-0.1% is Flat, -0.1% to -0.5% is Mild outflow, and -0.5% or less is Accumulation (green). Stablecoin Supply tracks all USD-pegged stablecoins on DeFiLlama, and Active Addr 24h tracks daily active Bitcoin addresses from CoinMetrics.
-        </div>
-      </details>
     </div>
 
     <!-- Daily summary (preserved) -->
@@ -3007,14 +3003,10 @@
       <div class="summary-meta-row" id="summaryMetaRow" style="display:none;">
         <span class="summary-context" id="summaryContext"></span>
         <span class="summary-stale" id="summaryStale" style="display:none;"></span>
+        <span class="summary-context" id="summaryCall" style="display:none;"></span>
+        <span class="summary-context" id="summaryGap" style="display:none;"></span>
       </div>
       <div class="summary-body" id="summaryBody">Loading today's summary...</div>
-      <details class="how-details">
-        <summary>How Daily Summary works</summary>
-        <div class="how-details-body">
-          Daily Summary stores Editorial's committed daily market read keyed to the actual day it was called. Carried reads stay under their original call date and never forge a new date. Use Prev and Next to browse up to 60 days of past reads alongside that day's Cycle Score, phase, BTC close, and Fear &amp; Greed.
-        </div>
-      </details>
     </div>
 
   </div>
@@ -6778,6 +6770,13 @@ async function fetchMacro() {
       set('fedLiqFactorSub', data.fed_liquidity_status === 'missing' ? '4w change missing' : 'From 4w change');
     })();
 
+    function _fc308DayTag(iso) {
+      const m = typeof iso === 'string' ? iso.match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+      if (!m) return '';
+      const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return ' · ' + mon[Number(m[2]) - 1] + ' ' + Number(m[3]);
+    }
+
     function fmtOrdinal(n) {
       const v = Math.round(Number(n));
       if (!Number.isFinite(v)) return '--';
@@ -6794,14 +6793,14 @@ async function fetchMacro() {
     if (data.btc_funding != null) {
       const el = document.getElementById('funding');
       const v = data.btc_funding;
-      el.textContent = (v >= 0 ? '+' : '') + v.toFixed(4) + '% (8h)';
+      el.textContent = (v >= 0 ? '+' : '') + v.toFixed(4) + '% (8h) · OKX';
       el.className = 'value' + (v >= 0.05 ? ' down' : v <= -0.02 ? ' up' : '');
       el.title = 'OKX 8-hour perpetual funding rate (colored only at extremes: >= +0.05% or <= -0.02%)';
     }
     if (data.eth_funding != null) {
       const el = document.getElementById('ethFunding');
       const v = data.eth_funding;
-      el.textContent = (v >= 0 ? '+' : '') + v.toFixed(4) + '% (8h)';
+      el.textContent = (v >= 0 ? '+' : '') + v.toFixed(4) + '% (8h) · OKX';
       el.className = 'value' + (v >= 0.05 ? ' down' : v <= -0.02 ? ' up' : '');
       el.title = 'OKX 8-hour perpetual funding rate (colored only at extremes: >= +0.05% or <= -0.02%)';
     }
@@ -6815,11 +6814,15 @@ async function fetchMacro() {
         : (mvCoin != null && data.btc_price != null ? mvCoin * data.btc_price : null);
       const mvVenues = data.btc_oi_multivenue_venues || 5;
       if (mvCoin != null && mvUsd != null) {
+        const oiSamples = data.btc_oi_coin_pct_90d_samples;
+        const oiRank = coinPct != null
+          ? '  ·  OKX 90d ' + fmtOrdinal(coinPct) + (oiSamples != null ? ' · ' + oiSamples + ' days' : '')
+          : '';
         oiEl.textContent = fmt(mvUsd)
           + ' (' + Math.round(mvCoin).toLocaleString() + ' BTC)'
-          + (coinPct != null ? '  ·  ' + fmtOrdinal(coinPct) : '');
+          + oiRank;
         oiEl.title = mvVenues + '-venue BTC OI: ' + fmt(mvUsd) + ' (' + Math.round(mvCoin).toLocaleString() + ' BTC)'
-          + (coinPct != null ? ' | 90d coin pct: ' + fmtOrdinal(coinPct) : '')
+          + (coinPct != null ? ' | rank is OKX coin OI' + (coinOi != null ? ' ' + Math.round(coinOi).toLocaleString() + ' BTC' : '') + ', ' + fmtOrdinal(coinPct) + ' of its own 90 days' + (oiSamples != null ? ' (' + oiSamples + ' days with data)' : '') : '')
           + (data.btc_oi_total != null ? ' | OKX scored OI: ' + fmt(data.btc_oi_total) + (coinOi != null ? ' (' + Math.round(coinOi).toLocaleString() + ' BTC)' : '') : '');
       } else if (data.btc_oi_total != null) {
         oiEl.textContent = fmt(data.btc_oi_total)
@@ -6835,12 +6838,28 @@ async function fetchMacro() {
     if (data.stablecoin_7d_chg != null) {
       const el = document.getElementById('stableChg');
       const v = data.stablecoin_7d_chg;
-      el.textContent = (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
-      el.className = 'value ' + (v >= 0 ? 'up' : 'down');
+      const d1 = data.stablecoin_1d_usd;
+      let txt = '';
+      if (d1 != null && isFinite(Number(d1))) {
+        const m1 = Number(d1) / 1e6;
+        txt += '1d ' + (m1 >= 0 ? '+' : '-') + '$' + Math.abs(m1).toFixed(0) + 'M · ';
+      }
+      txt += '7d ' + (v >= 0 ? '+' : '') + v.toFixed(2) + '%';
+      const win = typeof data.stablecoin_7d_window === 'string' ? data.stablecoin_7d_window : '';
+      const wm = win.match(/^(\d{4})-(\d{2})-(\d{2}) to (\d{4})-(\d{2})-(\d{2})/);
+      if (wm) {
+        const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        txt += ' (' + mon[Number(wm[2]) - 1] + ' ' + Number(wm[3]) + ' to ' + mon[Number(wm[5]) - 1] + ' ' + Number(wm[6]) + ' UTC)';
+      } else {
+        txt += ' (daily chart)';
+      }
+      el.textContent = txt;
+      el.className = 'value ' + (d1 != null && isFinite(Number(d1)) ? (Number(d1) >= 0 ? 'up' : 'down') : (v >= 0 ? 'up' : 'down'));
+      el.title = '1d: live DeFiLlama, dead coins excluded' + (data.stablecoin_1d_as_of ? ', fetched ' + data.stablecoin_1d_as_of : '') + '. 7d: DeFiLlama daily chart' + (win ? ', ' + win : '') + '.';
     }
     if (data.active_addresses_24h != null) {
       const aaEl = document.getElementById('activeAddr');
-      aaEl.textContent = fmtPlain(data.active_addresses_24h, 0);
+      aaEl.textContent = fmtPlain(data.active_addresses_24h, 0) + _fc308DayTag(data.active_addresses_asof);
       if (data.active_addresses_asof || data.active_addresses_src) {
         aaEl.title = 'Daily active Bitcoin addresses'
           + (data.active_addresses_asof ? ' as of ' + data.active_addresses_asof : '')
@@ -6867,7 +6886,8 @@ async function fetchMacro() {
           return;
         }
         const pct = a.pct_30d;
-        el.textContent = a.ratio.toFixed(2) + '  ·  ' + fmtOrdinal(pct);
+        el.textContent = a.ratio.toFixed(2) + '  ·  ' + fmtOrdinal(pct)
+          + (pct >= 90 ? ' · crowded long' : pct <= 10 ? ' · crowded short' : '');
         el.className = 'value ' + (pct >= 90 ? 'down' : pct <= 10 ? 'up' : '');
         el.title = (a.read || '') +
                    '  |  30d range ' + a.min_30d + '-' + a.max_30d +
@@ -6966,7 +6986,8 @@ async function fetchMacro() {
         const pctTag = data.btc_exchange_reserves_pct_30d != null ? '30d pct: ' + fmtOrdinal(data.btc_exchange_reserves_pct_30d) + ' (high = inflow/distribution/bearish) | ' : '';
         setv('btcReserves',
           Math.round(total).toLocaleString() +
-            (d7 != null ? '  ·  ' + (d7 >= 0 ? '+' : '') + Math.round(d7).toLocaleString() + ' 7d' : '') + dirTag,
+            (d7 != null ? '  ·  ' + (d7 >= 0 ? '+' : '') + Math.round(d7).toLocaleString() + ' 7d' : '') + dirTag
+            + _fc308DayTag(data.btc_exchange_reserves_as_of_day),
           dirCls,
           pctTag + (data.btc_exchange_reserves_read || '') +
             (data.exchange_netflow_24h_usd != null
@@ -9275,8 +9296,11 @@ function _formatSummaryDayContext(key) {
   if (row.phase) {
     parts.push(String(row.phase));
   }
-  if (row.btc != null && Number.isFinite(Number(row.btc)) && Number(row.btc) > 0) {
-    parts.push('BTC $' + Math.round(Number(row.btc)).toLocaleString('en-US'));
+  const cbClose = (iso && window._fc308CbCloses) ? window._fc308CbCloses[iso] : null;
+  if (cbClose != null && Number.isFinite(Number(cbClose)) && Number(cbClose) > 0) {
+    parts.push('BTC $' + Math.round(Number(cbClose)).toLocaleString('en-US') + ' close');
+  } else if (row.btc != null && Number.isFinite(Number(row.btc)) && Number(row.btc) > 0) {
+    parts.push('BTC $' + Math.round(Number(row.btc)).toLocaleString('en-US') + ' last reading');
   }
   if (row.fg != null && Number.isFinite(Number(row.fg))) {
     parts.push('F&G ' + Math.round(Number(row.fg)));
@@ -9306,6 +9330,110 @@ function _formatSummaryStaleness(key, metaEntry, nowMs) {
     ageText = '<1h ago';
   }
   return 'Held since ' + shortDate + ' (' + ageText + ')';
+}
+
+// FC-308: Coinbase UTC daily closes, so the Daily Summary price is the real close for that date.
+window._fc308CbCloses = window._fc308CbCloses || null;
+async function _fc308LoadCloses() {
+  if (window._fc308CbCloses) return;
+  try {
+    const rows = await fetch('https://api.exchange.coinbase.com/products/BTC-USD/candles?granularity=86400').then(r => r.ok ? r.json() : null);
+    if (!Array.isArray(rows)) return;
+    const todayUtc = new Date().toISOString().slice(0, 10);
+    const map = {};
+    rows.forEach(c => {
+      if (!Array.isArray(c) || c.length < 5) return;
+      const day = new Date(Number(c[0]) * 1000).toISOString().slice(0, 10);
+      if (day >= todayUtc) return; // today's UTC candle is not closed yet
+      const px = Number(c[4]);
+      if (Number.isFinite(px) && px > 0) map[day] = px;
+    });
+    window._fc308CbCloses = map;
+    if (typeof renderSummary === 'function' && Array.isArray(summaryKeys) && summaryKeys.length) renderSummary();
+  } catch (e) {}
+}
+
+// FC-308: graded daily calls from the track record, keyed by date.
+window._fc308Grades = window._fc308Grades || null;
+async function _fc308LoadGrades() {
+  if (window._fc308Grades) return;
+  try {
+    const t = await fetch('data/track_record.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
+    const map = {};
+    const add = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(g => {
+        if (g && typeof g.date === 'string' && g.grade && g.predicted) map[g.date] = g;
+      });
+    };
+    if (t) add(t.recent);
+    window._fc308Grades = map;
+    if (typeof renderSummary === 'function' && Array.isArray(summaryKeys) && summaryKeys.length) renderSummary();
+  } catch (e) {}
+}
+
+function _fc308ShortDate(iso) {
+  const m = typeof iso === 'string' ? iso.match(/^(\d{4})-(\d{2})-(\d{2})/) : null;
+  if (!m) return '';
+  const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return mon[Number(m[2]) - 1] + ' ' + Number(m[3]);
+}
+
+function _fc308DayShift(iso, days) {
+  const d = new Date(iso + 'T00:00:00Z');
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+function _fc308DaysBetween(a, b) {
+  return Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);
+}
+
+function _fc308GapText(idx) {
+  const key = summaryKeys[idx];
+  const iso = _summaryKeyToIso(key);
+  if (!iso) return '';
+  const bits = [];
+  if (idx === 0) {
+    const now = new Date();
+    const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const gap = _fc308DaysBetween(iso, todayIso);
+    if (gap === 1) bits.push(_fc308ShortDate(todayIso) + ': no entry yet');
+    else if (gap > 1) bits.push(_fc308ShortDate(_fc308DayShift(iso, 1)) + ' to ' + _fc308ShortDate(todayIso) + ': no entry yet');
+  } else {
+    const newer = _summaryKeyToIso(summaryKeys[idx - 1]);
+    if (newer) {
+      const gap = _fc308DaysBetween(iso, newer);
+      if (gap === 2) bits.push(_fc308ShortDate(_fc308DayShift(iso, 1)) + ': no entry');
+      else if (gap > 2) bits.push(_fc308ShortDate(_fc308DayShift(iso, 1)) + ' to ' + _fc308ShortDate(_fc308DayShift(newer, -1)) + ': no entry');
+    }
+  }
+  if (idx < summaryKeys.length - 1) {
+    const older = _summaryKeyToIso(summaryKeys[idx + 1]);
+    if (older) {
+      const gap = _fc308DaysBetween(older, iso);
+      if (gap === 2) bits.push(_fc308ShortDate(_fc308DayShift(iso, -1)) + ': no entry');
+      else if (gap > 2) bits.push(_fc308ShortDate(_fc308DayShift(older, 1)) + ' to ' + _fc308ShortDate(_fc308DayShift(iso, -1)) + ': no entry');
+    }
+  }
+  return bits.join(' \u00b7 ');
+}
+
+function _fc308CallText(key) {
+  const iso = _summaryKeyToIso(key);
+  const g = iso && window._fc308Grades ? window._fc308Grades[iso] : null;
+  if (!g) return '';
+  const call = String(g.predicted || '').toUpperCase();
+  const grade = String(g.grade || '').toLowerCase();
+  if (!call || !grade) return '';
+  return 'Call ' + call + ' \u00b7 ' + grade;
+}
+
+function _fc308CapFirst(s) {
+  if (typeof s !== 'string' || !s) return s;
+  const i = s.search(/\S/);
+  if (i < 0) return s;
+  return s.slice(0, i) + s.charAt(i).toUpperCase() + s.slice(i + 1);
 }
 
 async function loadSummary() {
@@ -9373,6 +9501,8 @@ async function loadSummary() {
   }
 
   renderSummary();
+  _fc308LoadCloses();
+  _fc308LoadGrades();
   if (prevBtn) {
     prevBtn.onclick = () => {
       if (summaryIdx < summaryKeys.length - 1) { summaryIdx++; renderSummary(); }
@@ -9406,7 +9536,7 @@ function renderSummary() {
   if (counterEl) counterEl.textContent = summaryKeys.length ? (String(summaryIdx + 1) + ' / ' + String(summaryKeys.length)) : '';
   if (bodyEl) {
     bodyEl.classList.remove('summary-error');
-    bodyEl.textContent = (key && typeof summaryHistory[key] === 'string') ? summaryHistory[key] : 'No data';
+    bodyEl.textContent = (key && typeof summaryHistory[key] === 'string') ? _fc308CapFirst(summaryHistory[key]) : 'No data';
   }
   if (prevBtn) prevBtn.disabled = (summaryKeys.length === 0 || summaryIdx >= summaryKeys.length - 1);
   if (nextBtn) nextBtn.disabled = (summaryKeys.length === 0 || summaryIdx <= 0);
@@ -9415,7 +9545,19 @@ function renderSummary() {
   const ctxText = key ? _formatSummaryDayContext(key) : '';
   const metaMap = (summaryHistory && typeof summaryHistory._meta === 'object' && summaryHistory._meta) ? summaryHistory._meta : null;
   const metaEntry = (key && metaMap && typeof metaMap[key] === 'object') ? metaMap[key] : null;
-  const staleText = (summaryIdx === 0 && key) ? _formatSummaryStaleness(key, metaEntry) : '';
+  let staleText = (summaryIdx === 0 && key) ? _formatSummaryStaleness(key, metaEntry) : '';
+  if (summaryIdx === 0 && key && metaEntry && metaEntry.carried === true) {
+    const now = new Date();
+    const todayIso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+    const keyIso = _summaryKeyToIso(key);
+    if (keyIso && keyIso < todayIso) staleText = 'Held, ' + _fc308ShortDate(todayIso) + ' not called yet';
+  }
+  const callText = key ? _fc308CallText(key) : '';
+  const gapText = key ? _fc308GapText(summaryIdx) : '';
+  const callEl = document.getElementById('summaryCall');
+  const gapEl = document.getElementById('summaryGap');
+  if (callEl) { callEl.textContent = callText; callEl.style.display = callText ? '' : 'none'; }
+  if (gapEl) { gapEl.textContent = gapText; gapEl.style.display = gapText ? '' : 'none'; }
 
   if (contextEl) {
     contextEl.textContent = ctxText;
@@ -9426,7 +9568,7 @@ function renderSummary() {
     staleEl.style.display = staleText ? '' : 'none';
   }
   if (metaRowEl) {
-    metaRowEl.style.display = (ctxText || staleText) ? '' : 'none';
+    metaRowEl.style.display = (ctxText || staleText || callText || gapText) ? '' : 'none';
   }
 }
 
