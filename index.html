@@ -1725,7 +1725,7 @@
     #rotationCard .rot-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
     #rotationCard .rot-stage-wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
     #rotationCard .rot-stage { font-size: 16px; font-weight: 700; line-height: 1.25; }
-    #rotationCard .rot-off-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 600; background: rgba(91,192,222,0.16); color: #7dd3fc; border: 1px solid rgba(91,192,222,0.34); }
+    #rotationCard .rot-off-pill { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(91,192,222,0.16); color: #7dd3fc; border: 1px solid rgba(91,192,222,0.34); }
     #rotationCard .rot-off-pill.rot-off-rec { background: rgba(52,211,153,0.16); color: #68d391; border-color: rgba(52,211,153,0.34); }
     #rotationCard .rot-off-pill.rot-off-eth { background: rgba(155,140,255,0.16); color: #c4b5fd; border-color: rgba(155,140,255,0.34); }
     #rotationCard .rot-since { font-size: 12px; color: #8b9bb4; }
@@ -1735,13 +1735,22 @@
     #rotationCard .rot-bar { height: 6px; border-radius: 999px; background: rgba(255,255,255,0.08); transition: background 0.2s; }
     #rotationCard .rot-step.is-done .rot-bar { background: rgba(148,163,184,0.42); }
     #rotationCard .rot-step.is-active .rot-bar { background: var(--rot-accent, #8ec5ff); box-shadow: 0 0 8px rgba(142,197,255,0.35); }
-    #rotationCard .rot-step-lbl { font-size: 11.5px; color: #8b9bb4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #rotationCard .rot-step-lbl { font-size: 12px; color: #8b9bb4; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #rotationCard .rot-step.is-active .rot-step-lbl { color: #f8fafc; font-weight: 700; }
     #rotationCard .rot-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
     #rotationCard .rot-chip { flex: 1 1 118px; padding: 6px 8px; border-radius: 6px; background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
-    #rotationCard .rot-chip-k { font-size: 11.5px; color: #a0aec0; font-weight: 600; margin-bottom: 2px; }
+    #rotationCard .rot-chip-k { font-size: 12px; color: #a0aec0; font-weight: 600; margin-bottom: 2px; }
     #rotationCard .rot-chip-v { font-size: 13px; color: #e2e8f0; font-weight: 600; display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; }
-    #rotationCard .rot-sub-lbl { font-size: 11px; color: #8b9bb4; font-weight: 500; margin-right: 2px; }
+    #rotationCard .rot-sub-lbl { font-size: 12px; color: #8b9bb4; font-weight: 500; margin-right: 2px; }
+
+    #patternDetectionsCard .card-label, #rotationCard .card-label { font-size: 12px; color: #a0aec0; letter-spacing: 0.06em; }
+    #patternDetectionsCard .card-label { flex-wrap: nowrap; white-space: nowrap; }
+    #patternDetectionsCard .pd-cluster-soft { background: rgba(245,197,24,0.14); color: #f5c518; border: 1px solid rgba(245,197,24,0.3); }
+    #rotationCard .rot-step.is-paused .rot-bar { background: rgba(91,192,222,0.55); }
+    #rotationCard .rot-step.is-paused .rot-step-lbl { color: #7dd3fc; font-weight: 700; white-space: normal; }
+    #rotationCard .rot-fresh { font-size: 12px; color: #a0aec0; margin-top: 8px; }
+    #rotationCard .rot-fresh.is-stale { color: #e2c07d; }
+    #rotationCard .rot-blowoff { font-size: 12px; color: #a0aec0; margin-top: 8px; line-height: 1.4; }
     /* Pi Cycle card (FC-169): cycle-calibrated top gauge + compact bottom watch */
     #piCycleCard #piCycleBody { font-size: 14px; line-height: 1.45; color: #e2e8f0; }
     #piCycleCard .pi-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; }
@@ -2834,12 +2843,6 @@
       <div class="markers-list" id="markersList">
         <div class="pd-empty" style="text-align:center;padding:16px 0;">Loading...</div>
       </div>
-      <details class="pd-details">
-        <summary>How pattern matching works</summary>
-        <div class="pd-details-body">
-          Compares today's live market factors against past cycle tops and bottoms. The scaled score sets 0% at a random match, and Clear match only fires when the top analog pulls ahead of the pack; otherwise it is a Mixed cluster. Toggle <b>◌ Pattern Zones</b> on the chart to view shaded historical runs.
-        </div>
-      </details>
     </div>
 
     <div class="card" id="rotationCard">
@@ -2847,14 +2850,6 @@
       <div id="rotationBody">
         <div style="color:#a0aec0;font-size:13px;text-align:center;padding:14px;">Reading SOL/BTC and ETH/BTC ratios...</div>
       </div>
-      <details class="rot-details">
-        <summary>How the ladder works</summary>
-        <div class="rot-details-body">
-          Tracks 21-day and 7-day SOL/BTC and ETH/BTC ratios to see where capital sits in the cycle: BTC leads first, then SOL and memes break out (+8% vs BTC), then ETH joins for broad alt season, and finally blowoff risk when SOL or ETH surges while BTC is stretched far above its 200-week floor.
-          Blow-Off Risk lowers its BTC 200-week stretch threshold each halving cycle because peaks get smaller as Bitcoin matures (6/6 historical cycle peaks, 0 bear-market misfires).
-          <div id="rotationBlowoffContext" hidden style="margin-top:6px;"></div>
-        </div>
-      </details>
     </div>
 
     <div class="card" id="hypothesesCard">
@@ -7897,24 +7892,33 @@ async function renderMarkersFeed() {
     let strip = '';
     const liveSrc = (ps && ps.best_match) ? ps : (mk && mk.best_match ? mk : null);
     if (liveSrc) {
-      const analogName = liveSrc.best_match_display_name || _pmDisplayName(liveSrc.best_match, { role: liveSrc.best_role });
-      const rawScaled = (typeof liveSrc.best_similarity_scaled === 'number') ? liveSrc.best_similarity_scaled
-        : (typeof liveSrc.similarity === 'number' ? liveSrc.similarity : liveSrc.best_similarity);
-      const simPct = (typeof rawScaled === 'number' && isFinite(rawScaled)) ? Math.round(rawScaled * 100) + '% match' : '';
-      const tier = (mk && mk.tier) || (ps && ps.tier) || '';
+      const heldKey = (ps && ps.held_match) ? ps.held_match : null;
+      const analogName = (heldKey && ps.held_display_name) ? ps.held_display_name
+        : (liveSrc.best_match_display_name || _pmDisplayName(liveSrc.best_match, { role: liveSrc.best_role }));
+      const heldScaled = (heldKey && typeof ps.held_similarity_scaled === 'number') ? ps.held_similarity_scaled : null;
+      const rawScaled = (heldScaled != null) ? heldScaled
+        : ((typeof liveSrc.best_similarity_scaled === 'number') ? liveSrc.best_similarity_scaled
+        : (typeof liveSrc.similarity === 'number' ? liveSrc.similarity : liveSrc.best_similarity));
+      const simPct = (typeof rawScaled === 'number' && isFinite(rawScaled)) ? Math.round(rawScaled * 100) + '% above random' : '';
+      let tier = (mk && mk.tier) || (ps && ps.tier) || '';
+      const clusterForTier = String((ps && ps.held_cluster_label) || (ps && ps.cluster_label) || (mk && mk.cluster_label) || '').toLowerCase();
+      if (clusterForTier === 'soft' && (tier === 'HIGH' || tier === 'CRITICAL')) tier = 'MED';
       const tierCol = tier === 'CRITICAL' ? '#ff4d6a' : tier === 'HIGH' ? '#4f9eff'
         : tier === 'MED' ? '#f5c518' : (liveSrc.best_role === 'bottom' ? '#34d399' : liveSrc.best_role === 'top' ? '#f87171' : '#8ec5ff');
-      const clusterRaw = String((ps && ps.cluster_label) || (mk && mk.cluster_label) || '').toLowerCase();
+      const clusterRaw = String((heldKey && ps.held_cluster_label) || (ps && ps.cluster_label) || (mk && mk.cluster_label) || '').toLowerCase();
       const isMixed = clusterRaw === 'ambiguous' || (!clusterRaw && mk && mk.detection_kind === 'regime_rhyme');
-      const clusterLabel = clusterRaw ? (isMixed ? 'Mixed cluster' : 'Clear match') : (isMixed ? 'Mixed cluster' : '');
-      const clusterCls = isMixed ? 'pd-cluster-mixed' : 'pd-cluster-clear';
+      let clusterLabel = '';
+      if (isMixed) clusterLabel = 'Mixed';
+      else if (clusterRaw === 'decisive') clusterLabel = 'Clear match';
+      else if (clusterRaw) clusterLabel = 'Soft match';
+      const clusterCls = isMixed ? 'pd-cluster-mixed' : (clusterRaw === 'decisive' ? 'pd-cluster-clear' : 'pd-cluster-soft');
 
       const usedCnt = (ps && Array.isArray(ps.factors_used)) ? ps.factors_used.length : null;
       const totalCnt = (ps && ps.current_factors && typeof ps.current_factors === 'object') ? Object.keys(ps.current_factors).length : null;
       const covPct = (typeof liveSrc.factor_coverage_pct === 'number') ? liveSrc.factor_coverage_pct : null;
       const covTxt = (usedCnt != null && totalCnt != null)
-        ? `${usedCnt}/${totalCnt} factors` + (covPct != null ? ` (${Math.round(covPct)}%)` : '')
-        : (covPct != null ? `${Math.round(covPct)}% factor coverage` : '');
+        ? `${usedCnt}/${totalCnt} factors scored`
+        : (covPct != null ? `${Math.round(covPct)}% of factors scored` : '');
 
       const tsStr = (ps && ps.computed_at) || (mk && mk.timestamp) || '';
       let timeTxt = '';
@@ -8138,6 +8142,7 @@ function renderInflation(m) {
   }
 }
 
+let _lastGoodRotationHtml = '';
 async function fetchRotation() {
   const host = document.getElementById('rotationBody');
   if (!host) return;
@@ -8177,6 +8182,8 @@ async function fetchRotation() {
       { key: 'BLOWOFF_RISK', label: 'Blowoff' },
     ];
     const activeIdx = ladderSteps.findIndex(s => s.key === stage);
+    const pausedKey = (activeIdx === -1 && stage !== 'UNKNOWN') ? (d.last_ladder_stage || d.prev_stage || '') : '';
+    const pausedIdx = pausedKey ? ladderSteps.findIndex(s => s.key === pausedKey) : -1;
     const offLadder = activeIdx === -1 && stage !== 'UNKNOWN';
     const offCls = stage === 'ALT_LED_RECOVERY' ? 'rot-off-pill rot-off-rec'
       : (stage === 'ETH_LED' ? 'rot-off-pill rot-off-eth' : 'rot-off-pill');
@@ -8197,21 +8204,37 @@ async function fetchRotation() {
 
     let sinceMeta = '';
     const metaParts = [];
-    if (d.stage_since) {
-      const ms = Date.parse(d.stage_since);
-      if (isFinite(ms)) {
-        metaParts.push('Since ' + new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
-      }
+    const spellSrc = d.spell_since || d.stage_since;
+    const fmtWhen = (iso) => {
+      const ms = Date.parse(iso);
+      if (!isFinite(ms)) return '';
+      const dt = new Date(ms);
+      const day = dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+      const tm = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
+      return day + ' ' + tm;
+    };
+    if (spellSrc) {
+      const w = fmtWhen(spellSrc);
+      if (w) metaParts.push('Since ' + w);
     }
-    if (d.prev_stage && stageLabelMap[d.prev_stage]) {
+    const flip = String(d.flip_note || '');
+    if (flip.indexOf('back after ') === 0) {
+      const key = flip.slice('back after '.length);
+      metaParts.push('back after ' + (stageLabelMap[key] || key.replace(/_/g, ' ')));
+    } else if (d.prev_stage && stageLabelMap[d.prev_stage]) {
       metaParts.push('Prev: ' + stageLabelMap[d.prev_stage]);
+    }
+    if (d.stage_since && d.spell_since && d.stage_since !== d.spell_since) {
+      const cur = fmtWhen(d.stage_since);
+      if (cur) metaParts.push('this stretch since ' + cur);
     }
     if (metaParts.length) sinceMeta = `<span class="rot-since">${_escapeHtml(metaParts.join(' · '))}</span>`;
 
     const ladderHtml = `<div class="rot-ladder" style="--rot-accent:${stageColor};" aria-label="Rotation ladder">`
       + ladderSteps.map((st, idx) => {
-          const cls = activeIdx === idx ? 'rot-step is-active' : (activeIdx > idx ? 'rot-step is-done' : 'rot-step');
-          return `<div class="${cls}"><div class="rot-bar"></div><div class="rot-step-lbl">${_escapeHtml(st.label)}</div></div>`;
+          const cls = activeIdx === idx ? 'rot-step is-active' : (pausedIdx === idx ? 'rot-step is-paused' : (activeIdx > idx ? 'rot-step is-done' : 'rot-step'));
+          const pauseBit = pausedIdx === idx ? '<br>Paused' : '';
+          return `<div class="${cls}"><div class="rot-bar"></div><div class="rot-step-lbl">${_escapeHtml(st.label)}${pauseBit}</div></div>`;
         }).join('')
       + `</div>`;
 
@@ -8249,18 +8272,30 @@ async function fetchRotation() {
         </div>
         ${domChip}
       </div>`;
-    const blowoffContext = document.getElementById('rotationBlowoffContext');
-    if (blowoffContext) {
-      const hasRatio = d.btc_200w_ratio != null && d.blowoff_stretch_threshold != null
-        && isFinite(Number(d.btc_200w_ratio)) && isFinite(Number(d.blowoff_stretch_threshold));
-      blowoffContext.textContent = hasRatio
-        ? 'BTC now: ' + Number(d.btc_200w_ratio).toFixed(2) + 'x its 200-week average. Blow-Off Risk starts at '
-          + Number(d.blowoff_stretch_threshold).toFixed(2) + 'x.'
-        : '';
-      blowoffContext.hidden = !hasRatio;
+    const hasRatio = d.btc_200w_ratio != null && d.blowoff_stretch_threshold != null
+      && isFinite(Number(d.btc_200w_ratio)) && isFinite(Number(d.blowoff_stretch_threshold));
+    if (hasRatio) {
+      host.innerHTML += '<div class="rot-blowoff">BTC is ' + Number(d.btc_200w_ratio).toFixed(2) + 'x its 200-week average. Blowoff risk starts at ' + Number(d.blowoff_stretch_threshold).toFixed(2) + 'x.</div>';
     }
+    let freshTxt = '';
+    let stale = false;
+    if (d._updated) {
+      const up = Date.parse(d._updated);
+      if (isFinite(up)) {
+        const ageH = (serverNow() - up) / 3600000;
+        stale = ageH >= 3;
+        const rel = ageH < 1 ? Math.max(1, Math.round(ageH * 60)) + 'm ago' : (ageH < 24 ? ageH.toFixed(1) + 'h ago' : (ageH / 24).toFixed(1) + 'd ago');
+        freshTxt = (stale ? 'Stale · updated ' : 'Updated ') + rel;
+      }
+    }
+    if (freshTxt) host.innerHTML += '<div class="rot-fresh' + (stale ? ' is-stale' : '') + '">' + freshTxt + '</div>';
+    _lastGoodRotationHtml = host.innerHTML;
   } catch (e) {
-    host.innerHTML = '<div style="color:#a0aec0;font-size:13px;text-align:center;padding:14px;">Rotation read populates each sweep.</div>';
+    if (_lastGoodRotationHtml) {
+      host.innerHTML = '<div class="rot-fresh is-stale">Could not refresh. Showing last good read.</div>' + _lastGoodRotationHtml;
+    } else {
+      host.innerHTML = '<div style="color:#a0aec0;font-size:13px;text-align:center;padding:14px;">Rotation read unavailable right now.</div>';
+    }
   }
 }
 
