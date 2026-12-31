@@ -878,7 +878,9 @@
     .fear { color: var(--yellow); } /* FC-134: Fear tone (amber) */
 
     /* FC-275 Macro Indicators: even tiles, one-line subtitles */
-    #macroGrid { align-items: stretch; }
+    #macroGrid { align-items: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (max-width: 700px) { #macroGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    #macroGrid .ind-tile { min-width: 0; }
     #macroGrid .ind-tile { display: flex; flex-direction: column; justify-content: center; min-height: 96px; padding: 12px 8px; }
     #macroGrid .ind-label { min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
     #macroGrid .ind-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
