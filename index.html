@@ -1634,7 +1634,11 @@
     #calledDatesCard .cd-details-body, #calledDatesCard .cd-tl-title, #calledDatesCard .cd-tl-lbl, #calledDatesCard .cd-tl-axis,
     #calledDatesCard .cd-tl-legend, #calledDatesCard .cd-foot, #calledDatesCard .cd-pill { font-size: 12px; }
     #calledDatesCard .cd-date { font-size: 15px; }
-    #calledDatesCard .cd-summary, #calledDatesCard .cd-foot, #calledDatesCard .cd-tl-axis, #calledDatesCard .cd-tl-title, #calledDatesCard .cd-tb-lbl { color: #a3b0c4; }
+    #calledDatesCard .cd-summary { font-size: 13px; }
+    #calledDatesCard .cd-details-body, #calledDatesCard .cd-details-body * { font-size: 12px; }
+    #calledDatesCard .cd-tl-row { grid-template-columns: 76px 1fr; }
+    #calledDatesCard .cd-tl-axis { padding-left: 82px; }
+    #calledDatesCard .cd-foot, #calledDatesCard .cd-tl-axis, #calledDatesCard .cd-tl-title, #calledDatesCard .cd-tb-lbl { color: #a3b0c4; }
     .cd-agree { margin: 10px 0 4px; padding: 8px; border: 1px solid var(--cd-grid); border-radius: 6px; }
     .cd-agree-title { font-size: 12px; color: #a3b0c4; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; display: flex; justify-content: space-between; }
     .cd-ag-row { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline; font-size: 13px; padding: 2px 0; }
@@ -1643,9 +1647,9 @@
     .cd-ag-dep { color: #f5c518; font-weight: 600; }
     .cd-ag-none { color: var(--cd-muted); }
     .cd-ag-note { color: #f5c518; font-size: 12px; }
-    .cd-tl-win { color: rgba(255,255,255,0.45); }
+    .cd-tl-win { display: inline-block; width: 18px; height: 8px; vertical-align: middle; color: transparent; border-radius: 2px; background: linear-gradient(90deg, rgba(255,77,106,0.45) 0 50%, rgba(0,229,160,0.45) 50% 100%); }
     .cd-tl-ag { color: #cbd5e1; }
-    .cd-tl-marker { position: absolute; top: 26px; height: 62px; border-left: 2px dashed; opacity: 0.85; pointer-events: auto; }
+    .cd-tl-marker { position: absolute; top: 0; bottom: 0; border-left: 2px solid; opacity: 0.9; transform: translateX(-1px); pointer-events: auto; }
     /* News card (FC-163): high-contrast mobile-first typography and collapsed drawers */
     #newsCard #newsBody { font-size: 14px; line-height: 1.45; color: #e2e8f0; }
     #newsCard .news-meta-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -4833,11 +4837,12 @@ async function fetchCalledDates() {
     };
 
     const conv = (d && d.conviction) || null;
+    const heldOne = (c) => (c.held_days != null ? (c.held_days + 'd') : '?') + (c.held_sweeps ? ('/' + c.held_sweeps + (c.held_sweeps === 1 ? ' sweep' : ' sweeps')) : '');
     const heldTxt = (c) => {
       if (!c) return '';
       const bits = [];
-      if (c.top && c.top.date) bits.push('top ' + (c.top.held_days != null ? (c.top.held_days + 'd') : '?') + (c.top.held_sweeps ? (', ' + c.top.held_sweeps + ' sweeps') : ''));
-      if (c.bottom && c.bottom.date) bits.push('bottom ' + (c.bottom.held_days != null ? (c.bottom.held_days + 'd') : '?') + (c.bottom.held_sweeps ? (', ' + c.bottom.held_sweeps + ' sweeps') : ''));
+      if (c.top && c.top.date) bits.push('top ' + heldOne(c.top));
+      if (c.bottom && c.bottom.date) bits.push('bottom ' + heldOne(c.bottom));
       return bits.length ? ('Held: ' + bits.join(' · ')) : '';
     };
     const modelLineHtml = (name, topSt, botSt, headerNote, convLine) => {
@@ -4873,7 +4878,7 @@ async function fetchCalledDates() {
       const badge = bothAgree
         ? '<span style="color:var(--green);font-size:0.86em">Matches Forecast within 7 days</span>'
         : '<span style="color:#f5c518;font-size:0.86em">' + escH(gapParts.join(', ') || 'Diverges from Forecast') + '</span>';
-      return ' <span style="font-weight:400">· ' + badge + ' · <span style="color:var(--cd-dim);font-size:0.86em">based on Forecast</span></span>';
+      return ' <span style="font-weight:400">· ' + badge + '</span>';
     })();
 
     // Devil's Advocate: real DA projection only (never hidden even if Forecast/J6 are empty)
@@ -5000,9 +5005,10 @@ async function fetchCalledDates() {
       if (!rows.length) return '';
 
       let t = '<div class="cd-tl-wrap" style="position:relative">';
-      t += '<div class="cd-tl-title"><span>Shared Timeline</span><span>Top &amp; Bottom turns</span></div>';
+      t += '<div class="cd-tl-title"><span>Timeline</span></div>';
       for (const r of rows) {
         t += '<div class="cd-tl-row"><span class="cd-tl-lbl">' + escH(r.lbl) + '</span><div class="cd-tl-track">';
+        if (r.lbl !== "Flow's") t += '<!--cd-agreement-->';
         if (r.tw) {
           const l = pct(r.tw[0]), r2 = pct(r.tw[1]);
           if (l != null && r2 != null && r2 > l) t += '<span class="cd-tl-band" style="left:' + l.toFixed(1) + '%;width:' + (r2 - l).toFixed(1) + '%;background:rgba(255,77,106,0.22)" title="Flow top window"></span>';
@@ -5026,9 +5032,9 @@ async function fetchCalledDates() {
         const p = pct(a.agreed_date);
         if (p == null) return '';
         const col = kind === 'top' ? '#ff4d6a' : '#00e5a0';
-        return '<span class="cd-tl-marker" style="left:calc(60px + (100% - 60px) * ' + (p / 100).toFixed(4) + ');border-color:' + col + '" title="' + escH((kind === 'top' ? 'Top' : 'Bottom') + ' agreement: ' + a.text) + '"></span>';
+        return '<span class="cd-tl-marker" style="left:' + p.toFixed(1) + '%;border-color:' + col + '" title="' + escH((kind === 'top' ? 'Top' : 'Bottom') + ' agreement: ' + a.text) + '"></span>';
       };
-      t = t.replace('<div class="cd-tl-title">', marker(agTop, 'top') + marker(agBot, 'bottom') + '<div class="cd-tl-title">');
+      t = t.replaceAll('<!--cd-agreement-->', marker(agTop, 'top') + marker(agBot, 'bottom'));
       t += '<div class="cd-tl-axis"><span>' + escH(fmtMonthYr(isoFromNum(minD))) + '</span><span>' + escH(fmtMonthYr(midIso)) + '</span><span>' + escH(fmtMonthYr(isoFromNum(maxD))) + '</span></div>';
       t += '<div class="cd-tl-legend"><span><b style="color:#ff4d6a">●</b> Top</span><span><b style="color:#00e5a0">●</b> Bottom</span><span><b class="cd-tl-win">▬</b> Flow windows</span><span><b class="cd-tl-ag">┃</b> Agreement</span></div>';
       t += '</div>';
