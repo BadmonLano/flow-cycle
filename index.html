@@ -862,6 +862,19 @@
     #etfFlowsCard .etf-chart-scale { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; }
     #etfFlowsCard #etfTotalsBody, #etfFlowsCard #etfTotalsBody div { font-size: 12px; color: #cbd5e1; }
     #etfFlowsCard .etf-msg, #patternEngineCard .pm-msg { font-size: 12px; color: #94a3b8; }
+    /* FC-303: Spot ETF Net Flows layout and saved state */
+    #etfFlowsCard .etf-coin { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 8px; row-gap: 2px; align-items: baseline; }
+    #etfFlowsCard .etf-coin .etf-name { white-space: nowrap; }
+    #etfFlowsCard .etf-coin .etf-flow { grid-column: 2; text-align: right; }
+    #etfFlowsCard .etf-coin .etf-score { grid-column: 1 / -1; text-align: left; line-height: 1.4 !important; }
+    #etfFlowsCard .etf-coin .etf-score:empty { display: none; }
+    #etfFlowsCard .etf-prov { white-space: nowrap; }
+    #etfFlowsCard .etf-foot { display: flex; flex-direction: column; align-items: stretch; gap: 2px !important; line-height: 1.4; }
+    #etfFlowsCard .etf-foot > span { text-align: left !important; }
+    #etfFlowsCard .etf-foot #etfDataCredit { margin-top: 6px; }
+    #etfFlowsCard #etfDataCredit, #etfFlowsCard #etfSourceStatus { display: block !important; }
+    #etfFlowsCard .etf-source-line { font-size: 12px; color: #94a3b8; }
+    #etfFlowsCard .etf-saved { font-size: 12px; line-height: 1.45; color: #e2c07d; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
 
     /* price grid (preserved) */
     .price-grid {
@@ -2908,12 +2921,12 @@
     <div class="card" id="etfFlowsCard">
       <div class="card-label">Spot ETF Net Flows <span id="etfStaleTag" style="display:none;color:var(--red,#ff4d6a);font-weight:600">&middot; stale</span></div>
       <div id="etfFlows">
-        <div class="etf-row"><span class="etf-name">BTC ETF</span><span style="text-align:right;"><span class="etf-flow" id="etfBtc">--</span><div class="etf-score" id="etfBtcScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></span></div>
-        <div class="etf-row"><span class="etf-name">ETH ETF</span><span style="text-align:right;"><span class="etf-flow" id="etfEth">--</span><div class="etf-score" id="etfEthScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></span></div>
-        <div class="etf-row"><span class="etf-name">SOL ETF</span><span style="text-align:right;"><span class="etf-flow" id="etfSol">--</span><div class="etf-score" id="etfSolScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></span></div>
+        <div class="etf-row etf-coin"><span class="etf-name">BTC ETF</span><span class="etf-flow" id="etfBtc">--</span><div class="etf-score" id="etfBtcScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></div>
+        <div class="etf-row etf-coin"><span class="etf-name">ETH ETF</span><span class="etf-flow" id="etfEth">--</span><div class="etf-score" id="etfEthScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></div>
+        <div class="etf-row etf-coin"><span class="etf-name">SOL ETF</span><span class="etf-flow" id="etfSol">--</span><div class="etf-score" id="etfSolScore" style="font-size:0.74em;color:var(--muted);line-height:1.25;"></div></div>
         <div id="etfMiniChart" style="margin:8px 0 4px;"></div>
         <div class="etf-row" style="font-size:0.74em;"><span class="etf-name" id="etfDateLabel">Latest session</span><span class="etf-flow" id="etfDate" style="font-weight:400;color:var(--muted);text-align:right;">--</span></div>
-        <div class="etf-row etf-foot" style="gap:8px;"><span>Score 0-100 (50 = flat)</span><span style="text-align:right;"><a id="etfCredit" href="https://www.tftc.io/bitcoin-etf-flows" target="_blank" rel="noopener" style="color:var(--muted)">ETF flows: TFTC (CC BY 4.0)</a><span id="etfDataCredit" style="display:block;font-size:0.95em;opacity:0.85;"></span></span></div>
+        <div class="etf-row etf-foot"><div id="etfSourceStatus"></div><span id="etfDataCredit"></span><span><a id="etfCredit" href="https://www.tftc.io/bitcoin-etf-flows" target="_blank" rel="noopener" style="color:var(--muted)">ETF flows: TFTC (CC BY 4.0)</a></span><span>Score 0-100 (50 = flat)</span></div>
       </div>
       <details class="how-details" id="etfTotalsDetails" style="display:none;">
         <summary>Multi-session totals</summary>
@@ -8676,14 +8689,26 @@ function _pmOutcomeStyle(precedes) {
   if (s.includes('bottom') || s.includes('up')) return { border: 'var(--green,#00d395)', color: 'var(--green,#00d395)', label: 'Bottom signal' };
   return { border: 'var(--amber,#f59e0b)', color: 'var(--amber,#f59e0b)', label: 'Phase shift' };
 }
+function _pmCycleLabel(p) {
+  const ct = p.cycle_turns_record || {};
+  const label = _pmOutcomeStyle(p.precedes).label;
+  const one = label === 'Top warning' ? 'top' : (label === 'Bottom signal' ? 'low' : 'turn');
+  if (ct.episodes) {
+    return ct.hits + ' of ' + ct.episodes + (ct.episodes === 1 ? ' past signal' : ' past signals') + ' near a cycle ' + one;
+  }
+  const n = Number(p.distinct_events || 0);
+  const many = n === 1 ? one : (one === 'top' ? 'tops' : (one === 'low' ? 'lows' : 'turns'));
+  return 'Before ' + n + ' local price ' + many + ' · no cycle-turn record';
+}
 function _pmRenderLibRow(p) {
   const st = _pmOutcomeStyle(p.precedes);
   const details = Array.isArray(p.condition_details) ? p.condition_details : [];
   const met = p.conditions_met != null ? p.conditions_met : 0;
   const tot = p.conditions_total != null ? p.conditions_total : details.length;
-  const tierTxt = p.proven ? '5+ past turns' : 'Thin (3-4 turns)';
+  const tierTxt = p.proven ? '5+ local price turns' : 'Thin match';
   const ct = p.cycle_turns_record || {};
-  const ctTxt = ct.episodes ? (ct.hits + '/' + ct.episodes + ' turns') : '';
+  const ctName = st.label === 'Top warning' ? 'top' : (st.label === 'Bottom signal' ? 'low' : 'turn');
+  const ctTxt = ct.episodes ? ('Cycle ' + ctName + ' near ' + ct.hits + ' of ' + ct.episodes + (ct.episodes === 1 ? ' signal' : ' signals')) : '';
   const lastTxt = p.last_fired_date ? ('Last: ' + p.last_fired_date) : '';
   const retTag = p.retired ? ' · Retired' : '';
   const condLines = details.map(c => {
@@ -8768,31 +8793,27 @@ async function fetchDiscoveries() {
       html += firing.map(p => {
         const st = _pmOutcomeStyle(p.precedes);
         const condTxt = _pmPlainConds(p.condition_details) || _escapeHtml(p.description || '');
-        const ct = p.cycle_turns_record || {};
-        const ctPart = ct.episodes ? (' · ' + ct.hits + '/' + ct.episodes + ' turns') : '';
         return '<div class="discovery-item" style="border-left:3px solid ' + st.border + ';padding-left:8px;">'
-          + '<div class="dname" style="color:' + st.color + '">● ' + _escapeHtml(st.label.toUpperCase()) + ' · 5+ PAST TURNS</div>'
+          + '<div class="dname" style="color:' + st.color + '">● ' + _escapeHtml(st.label.toUpperCase()) + ' · 5+ LOCAL PRICE TURNS</div>'
           + '<div class="ddesc">' + condTxt + '</div>'
-          + '<div class="dmeta">' + _escapeHtml((p.distinct_events || 0) + ' past turns' + ctPart) + '</div></div>';
+          + '<div class="dmeta">' + _escapeHtml(_pmCycleLabel(p)) + '</div></div>';
       }).join('');
     }
     if (watching.length) {
-      html += '<div class="pm-thin-head">Thin matches (3-4 past turns):</div>';
+      html += '<div class="pm-thin-head">Thin matches (few past examples):</div>';
       html += watching.slice(0, 4).map(p => {
         const st = _pmOutcomeStyle(p.precedes);
         const condTxt = _pmPlainConds(p.condition_details) || _escapeHtml(p.description || '');
-        const ct = p.cycle_turns_record || {};
-        const ctPart = ct.episodes ? (' · ' + ct.hits + '/' + ct.episodes + ' turns') : '';
         return '<div class="discovery-item" style="border-left:2px solid ' + st.border + ';padding-left:8px;">'
           + '<div class="ddesc"><span style="color:' + st.color + ';font-weight:600;">' + _escapeHtml(st.label) + ':</span> ' + condTxt + '</div>'
-          + '<div class="dmeta">' + _escapeHtml((p.distinct_events || 0) + ' past turns' + ctPart + ' · not forward-tested') + '</div></div>';
+          + '<div class="dmeta">' + _escapeHtml(_pmCycleLabel(p)) + '<br>Not forward-tested</div></div>';
       }).join('');
     }
     if (!firing.length && !watching.length) {
       const pWord = nMined === 1 ? 'pattern' : 'patterns';
       html += '<div style="color:var(--muted);font-size:0.74em;padding:10px 4px;line-height:1.45;">'
         + '<div style="color:var(--text);font-weight:600;margin-bottom:4px;">No mined patterns match today.</div>'
-        + '<div>' + _escapeHtml(nMined + ' ' + pWord + ' · ' + nSolid + ' with 5+ past turns') + '</div></div>';
+        + '<div>' + _escapeHtml(nMined + ' ' + pWord + ' · ' + nSolid + ' seen before 5+ local price turns') + '</div></div>';
     }
     host.innerHTML = html;
     _lastGoodPatternHtml = html;
@@ -8878,104 +8899,171 @@ function _etfRenderMiniChart(sessions) {
     + bars + '</svg>'
     + '<div class="etf-chart-scale"><span>' + _escapeHtml(_etfFmtSessionDate(sessions[0].date)) + '</span><span>High ' + fmtS(hi) + ' · Low ' + fmtS(lo) + '</span><span>' + _escapeHtml(_etfFmtSessionDate(sessions[sessions.length - 1].date)) + '</span></div>';
 }
+let _etfLastGood = null;
+let _etfInitialHtml = null;
+
+function _etfIsUsable(d) {
+  return !!d && typeof d === 'object' && !Array.isArray(d) &&
+    ('etf_net_total_musd' in d || 'eth_etf_net_musd' in d || 'sol_etf_net_musd' in d || 'etf_status' in d || Array.isArray(d.etf_recent_sessions));
+}
+
+function _etfSnapshot(d) {
+  const keys = ['_updated', 'etf_status', 'etf_source_label', 'etf_5d_usd_m', 'etf_net_total_musd', 'etf_flows_score',
+    'eth_etf_print_status', 'sol_etf_print_status', 'eth_etf_crosscheck_musd', 'sol_etf_crosscheck_musd',
+    'eth_etf_net_musd', 'eth_etf_flows_score', 'etf_status_eth', 'sol_etf_net_musd', 'sol_etf_flows_score',
+    'etf_status_sol', 'etf_as_of', 'etf_flow_date', 'eth_etf_flow_date', 'sol_etf_flow_date',
+    'etf_market_closed_note', 'etf_credit_url', 'etf_credit', 'etf_data_credit', 'etf_source',
+    'etf_source_eth_label', 'etf_source_sol_label', 'eth_etf_confirm_source', 'sol_etf_confirm_source',
+    'btc_etf_print_status', 'etf_recent_sessions', 'etf_30d_usd_m', 'eth_5d_usd_m', 'sol_5d_usd_m'];
+  const out = {};
+  keys.forEach(k => { if (Object.prototype.hasOwnProperty.call(d, k)) out[k] = d[k]; });
+  return out;
+}
+
+function _etfEnsureHost() {
+  const host = document.getElementById('etfFlows');
+  if (host && _etfInitialHtml === null) _etfInitialHtml = host.innerHTML;
+  if (host && !host.querySelector('#etfBtc')) host.innerHTML = _etfInitialHtml;
+  if (host) {
+    const old = host.querySelector('#etfSavedNote');
+    if (old) old.remove();
+  }
+  return host;
+}
+
+function _etfRender(data) {
+  _etfEnsureHost();
+    const stale = data.etf_status === 'excluded_stale';
+    const srcName = data.etf_source_label || '';
+    const fmtM = (m) => (m == null || isNaN(m)) ? '--' : (m >= 0 ? '+$' : '-$') + Math.abs(Number(m)).toFixed(1) + 'M';
+    const fmtB = (m) => (m == null || isNaN(m)) ? '--' : (Math.abs(Number(m)) >= 1000 ? (Number(m) >= 0 ? '+$' : '-$') + (Math.abs(Number(m)) / 1000).toFixed(2) + 'B' : fmtM(m));
+    const setRow = (id, m, sc, status, scoreNote) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const st_ = status || (stale ? 'excluded_stale' : 'fresh');
+      const na = st_ === 'unavailable' || (st_ !== 'excluded_stale' && (m == null || isNaN(m)));
+      el.textContent = st_ === 'excluded_stale' ? 'stale' : (na ? 'n/a' : ('1d ' + fmtM(m)));
+      el.className = 'etf-flow ' + (st_ !== 'fresh' || m == null || isNaN(m) ? '' : (m >= 0 ? 'up' : 'down'));
+      const se = document.getElementById(id + 'Score');
+      if (se) se.textContent = (st_ === 'fresh' && sc != null && !isNaN(sc)) ? ('Score ' + Math.round(sc) + (scoreNote ? ' · ' + scoreNote : '')) : '';
+    };
+    const btc5dPart = (!stale && data.etf_5d_usd_m != null) ? ('5-day ' + fmtM(data.etf_5d_usd_m) + ' (80% of score)') : '5-day trend is 80% of score';
+    setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score, data.etf_status, btc5dPart);
+    const ethProv = data.eth_etf_print_status === 'provisional';
+    const solProv = data.sol_etf_print_status === 'provisional';
+    const ethX = data.eth_etf_crosscheck_musd;
+    const solX = data.sol_etf_crosscheck_musd;
+    let ethNote = '';
+    if (ethProv) ethNote = (ethX != null && !isNaN(ethX)) ? ('uses ' + fmtM(ethX) + ' cross-check') : 'uses cross-check';
+    let solNote = '';
+    if (solProv) solNote = (solX != null && !isNaN(solX)) ? ('uses ' + fmtM(solX) + ' cross-check') : 'uses cross-check';
+    setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score, data.etf_status_eth || (stale ? 'excluded_stale' : null), ethNote);
+    setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score, data.etf_status_sol || (stale ? 'excluded_stale' : null), solNote);
+    const tagProv = (id, prov) => {
+      const el = document.getElementById(id);
+      if (!el || !prov || el.textContent === 'stale' || el.textContent === 'n/a') return;
+      el.insertAdjacentHTML('beforeend', ' <span class="etf-prov">provisional</span>');
+    };
+    tagProv('etfEth', ethProv);
+    tagProv('etfSol', solProv);
+    const st = document.getElementById('etfStaleTag');
+    if (st) { st.style.display = stale ? '' : 'none'; st.textContent = '\u00b7 stale' + (srcName ? ' (' + srcName + ')' : ''); }
+    const lbl = document.getElementById('etfDateLabel');
+    if (lbl) lbl.textContent = stale ? 'Stale - last print' : 'Latest session';
+    const asOfIso = data.etf_as_of || data.etf_flow_date || data.eth_etf_flow_date || data.sol_etf_flow_date;
+    const dEl = document.getElementById('etfDate');
+    if (dEl) {
+      let txt = _etfFmtSessionDate(asOfIso);
+      let closedNote = data.etf_market_closed_note || '';
+      if (!closedNote) { const dow = new Date().getDay(); if (dow === 0 || dow === 6) closedNote = 'Markets closed for weekend'; }
+      if (closedNote && !stale) txt += ' · ' + closedNote;
+      dEl.textContent = txt;
+    }
+    const cr = document.getElementById('etfCredit');
+    const safeUrl = _etfSafeHttpsUrl(data.etf_credit_url);
+    if (cr && data.etf_credit) cr.textContent = data.etf_credit;
+    if (cr) { if (safeUrl) cr.href = safeUrl; else cr.removeAttribute('href'); }
+    const dc = document.getElementById('etfDataCredit');
+    const statusEl = document.getElementById('etfSourceStatus');
+    if (dc) {
+      const lines = [];
+      const sourceLine = (coin, label, status, confirm) => {
+        const name = label || 'source unknown';
+        const by = status === 'confirmed' ? (confirm === 'defillama_farside' ? 'DeFiLlama/Farside' : (confirm === 'tftc_per_fund' ? 'TFTC' : '')) : '';
+        let state = status === 'provisional' ? 'provisional' : (status === 'confirmed' ? 'confirmed' : '');
+        if (by && by !== name) return '<div class="etf-source-line">' + _escapeHtml(coin + ': ' + name) + '<br><span class="etf-source-confirm">' + _escapeHtml('Confirmed by ' + by) + '</span></div>';
+        return '<div class="etf-source-line">' + _escapeHtml(coin + ': ' + name + (state ? ' (' + state + ')' : '')) + '</div>';
+      };
+      if (data.btc_etf_print_status) lines.push(sourceLine('BTC', data.etf_source_label || 'TFTC', data.btc_etf_print_status, null));
+      if (data.etf_source_eth_label || data.eth_etf_print_status) lines.push(sourceLine('ETH', data.etf_source_eth_label, data.eth_etf_print_status, data.eth_etf_confirm_source));
+      if (data.etf_source_sol_label || data.sol_etf_print_status) lines.push(sourceLine('SOL', data.etf_source_sol_label, data.sol_etf_print_status, data.sol_etf_confirm_source));
+      if (statusEl) statusEl.innerHTML = lines.join('');
+      dc.textContent = data.etf_data_credit || (data.etf_source === 'tftc' ? 'Data provided by SoSoValue' : '');
+    }
+    const fc = document.getElementById('fciEtfCredit');
+    if (fc && data.etf_credit) {
+      fc.textContent = data.etf_credit;
+      if (safeUrl) fc.href = safeUrl; else fc.removeAttribute('href');
+      const f2 = document.getElementById('fciEtfCredit2'); if (f2) f2.style.display = 'none';
+    }
+    const chartEl = document.getElementById('etfMiniChart');
+    if (chartEl) chartEl.innerHTML = _etfRenderMiniChart(data.etf_recent_sessions);
+    const totWrap = document.getElementById('etfTotalsDetails');
+    const totBody = document.getElementById('etfTotalsBody');
+    if (totWrap && totBody) {
+      const lines = [];
+      if (data.etf_5d_usd_m != null) lines.push('BTC 5-session total: ' + _escapeHtml(fmtM(data.etf_5d_usd_m)));
+      if (data.etf_30d_usd_m != null) lines.push('BTC 30-session total: ' + _escapeHtml(fmtB(data.etf_30d_usd_m)));
+      if (data.eth_5d_usd_m != null) lines.push('ETH 5-session total: ' + _escapeHtml(fmtM(data.eth_5d_usd_m)));
+      if (data.sol_5d_usd_m != null) lines.push('SOL 5-session total: ' + _escapeHtml(fmtM(data.sol_5d_usd_m)));
+      if (lines.length) { totBody.innerHTML = lines.map(l => '<div>' + l + '</div>').join(''); totWrap.style.display = ''; }
+      else totWrap.style.display = 'none';
+    }
+}
+
+function _etfSavedText(d) {
+  const stamp = d._updated ? new Date(d._updated) : null;
+  let when = '';
+  if (stamp && !isNaN(stamp.getTime())) {
+    const timeTxt = stamp.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
+    const dateTxt = stamp.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+    when = dateTxt + ', ' + timeTxt;
+  } else {
+    const session = d.etf_as_of || d.etf_flow_date || d.eth_etf_flow_date || d.sol_etf_flow_date;
+    if (session) when = 'session of ' + _etfFmtSessionDate(session);
+  }
+  return '<div id="etfSavedNote" class="etf-saved" role="status">Saved · Could not refresh.' + (when ? '<br>Data from ' + _escapeHtml(when) : '<br>Showing last good values.') + '</div>';
+}
+
 function loadETFFlows() {
-  fetch('data/macro.json?t=' + Date.now())
+  const initial = document.getElementById('etfFlows');
+  if (initial && _etfInitialHtml === null) _etfInitialHtml = initial.innerHTML;
+  return fetch('data/macro.json?t=' + Date.now())
     .then(r => {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     })
     .then(data => {
-      const stale = data.etf_status === 'excluded_stale';
-      const srcName = data.etf_source_label || '';
-      const fmtM = (m) => (m == null || isNaN(m)) ? '--' : (m >= 0 ? '+$' : '-$') + Math.abs(Number(m)).toFixed(1) + 'M';
-      const fmtB = (m) => (m == null || isNaN(m)) ? '--' : (Math.abs(Number(m)) >= 1000 ? (Number(m) >= 0 ? '+$' : '-$') + (Math.abs(Number(m)) / 1000).toFixed(2) + 'B' : fmtM(m));
-      const setRow = (id, m, sc, status, scoreNote) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        const st_ = status || (stale ? 'excluded_stale' : 'fresh');
-        const na = st_ === 'unavailable' || (st_ !== 'excluded_stale' && (m == null || isNaN(m)));
-        el.textContent = st_ === 'excluded_stale' ? 'stale' : (na ? 'n/a' : ('1d ' + fmtM(m)));
-        el.className = 'etf-flow ' + (st_ !== 'fresh' || m == null || isNaN(m) ? '' : (m >= 0 ? 'up' : 'down'));
-        const se = document.getElementById(id + 'Score');
-        if (se) se.textContent = (st_ === 'fresh' && sc != null && !isNaN(sc)) ? ('Score ' + Math.round(sc) + (scoreNote ? ' · ' + scoreNote : '')) : '';
-      };
-      const btc5dPart = (!stale && data.etf_5d_usd_m != null) ? ('5-day trend is 80% of score (' + fmtM(data.etf_5d_usd_m) + ')') : '5-day trend is 80% of score';
-      setRow('etfBtc', data.etf_net_total_musd, data.etf_flows_score, data.etf_status, btc5dPart);
-      const ethProv = data.eth_etf_print_status === 'provisional';
-      const solProv = data.sol_etf_print_status === 'provisional';
-      const ethX = data.eth_etf_crosscheck_musd;
-      const solX = data.sol_etf_crosscheck_musd;
-      let ethNote = '1d';
-      if (ethProv) ethNote = (ethX != null && !isNaN(ethX)) ? ('1d · score uses ' + fmtM(ethX) + ' cross-check') : '1d · score uses cross-check';
-      let solNote = '1d';
-      if (solProv) solNote = (solX != null && !isNaN(solX)) ? ('1d · score uses ' + fmtM(solX) + ' cross-check') : '1d · score uses cross-check';
-      setRow('etfEth', data.eth_etf_net_musd, data.eth_etf_flows_score, data.etf_status_eth || (stale ? 'excluded_stale' : null), ethNote);
-      setRow('etfSol', data.sol_etf_net_musd, data.sol_etf_flows_score, data.etf_status_sol || (stale ? 'excluded_stale' : null), solNote);
-      const tagProv = (id, prov) => {
-        const el = document.getElementById(id);
-        if (!el || !prov || el.textContent === 'stale' || el.textContent === 'n/a') return;
-        el.insertAdjacentHTML('beforeend', ' <span class="etf-prov">provisional</span>');
-      };
-      tagProv('etfEth', ethProv);
-      tagProv('etfSol', solProv);
-      const st = document.getElementById('etfStaleTag');
-      if (st) { st.style.display = stale ? '' : 'none'; st.textContent = '\u00b7 stale' + (srcName ? ' (' + srcName + ')' : ''); }
-      const lbl = document.getElementById('etfDateLabel');
-      if (lbl) lbl.textContent = stale ? 'Stale - last print' : 'Latest session';
-      const asOfIso = data.etf_as_of || data.etf_flow_date || data.eth_etf_flow_date || data.sol_etf_flow_date;
-      const dEl = document.getElementById('etfDate');
-      if (dEl) {
-        let txt = _etfFmtSessionDate(asOfIso);
-        let closedNote = data.etf_market_closed_note || '';
-        if (!closedNote) { const dow = new Date().getDay(); if (dow === 0 || dow === 6) closedNote = 'Markets closed for weekend'; }
-        if (closedNote && !stale) txt += ' · ' + closedNote;
-        dEl.textContent = txt;
-      }
-      const cr = document.getElementById('etfCredit');
-      const safeUrl = _etfSafeHttpsUrl(data.etf_credit_url);
-      if (cr && data.etf_credit) cr.textContent = data.etf_credit;
-      if (cr) { if (safeUrl) cr.href = safeUrl; else cr.removeAttribute('href'); }
-      const dc = document.getElementById('etfDataCredit');
-      if (dc) {
-        const parts = [];
-        if (data.etf_data_credit) parts.push(data.etf_data_credit);
-        else if (data.etf_source === 'tftc') parts.push('Data provided by SoSoValue');
-        const srcWord = (label, status, confirm) => {
-          const name = label || 'source unknown';
-          if (status === 'provisional') return name + ' provisional';
-          if (status === 'confirmed') {
-            const by = confirm === 'defillama_farside' ? 'DeFiLlama/Farside' : (confirm === 'tftc_per_fund' ? 'TFTC' : '');
-            return name + ' confirmed' + (by && by !== name ? ' by ' + by : '');
-          }
-          return name;
-        };
-        if (data.etf_source_eth_label || data.eth_etf_print_status) parts.push('ETH: ' + srcWord(data.etf_source_eth_label, data.eth_etf_print_status, data.eth_etf_confirm_source));
-        if (data.etf_source_sol_label || data.sol_etf_print_status) parts.push('SOL: ' + srcWord(data.etf_source_sol_label, data.sol_etf_print_status, data.sol_etf_confirm_source));
-        if (data.btc_etf_print_status) parts.unshift('BTC: ' + (data.etf_source_label || 'TFTC') + ' ' + data.btc_etf_print_status);
-        dc.textContent = parts.join(' · ');
-      }
-      const fc = document.getElementById('fciEtfCredit');
-      if (fc && data.etf_credit) {
-        fc.textContent = data.etf_credit;
-        if (safeUrl) fc.href = safeUrl; else fc.removeAttribute('href');
-        const f2 = document.getElementById('fciEtfCredit2'); if (f2) f2.style.display = 'none';
-      }
-      const chartEl = document.getElementById('etfMiniChart');
-      if (chartEl) chartEl.innerHTML = _etfRenderMiniChart(data.etf_recent_sessions);
-      const totWrap = document.getElementById('etfTotalsDetails');
-      const totBody = document.getElementById('etfTotalsBody');
-      if (totWrap && totBody) {
-        const lines = [];
-        if (data.etf_5d_usd_m != null) lines.push('BTC 5-session total: ' + _escapeHtml(fmtM(data.etf_5d_usd_m)));
-        if (data.etf_30d_usd_m != null) lines.push('BTC 30-session total: ' + _escapeHtml(fmtB(data.etf_30d_usd_m)));
-        if (data.eth_5d_usd_m != null) lines.push('ETH 5-session total: ' + _escapeHtml(fmtM(data.eth_5d_usd_m)));
-        if (data.sol_5d_usd_m != null) lines.push('SOL 5-session total: ' + _escapeHtml(fmtM(data.sol_5d_usd_m)));
-        if (lines.length) { totBody.innerHTML = lines.map(l => '<div>' + l + '</div>').join(''); totWrap.style.display = ''; }
-        else totWrap.style.display = 'none';
-      }
+      if (!_etfIsUsable(data)) throw new Error('bad ETF data');
+      const snap = _etfSnapshot(data);
+      _etfRender(data);
+      _etfLastGood = snap;
+      try { localStorage.setItem('flow_etf_flows_last_good', JSON.stringify(snap)); } catch (_) {}
     })
     .catch(() => {
       const host = document.getElementById('etfFlows');
+      let keep = _etfLastGood;
+      if (!keep) {
+        try { keep = JSON.parse(localStorage.getItem('flow_etf_flows_last_good') || 'null'); } catch (_) { keep = null; }
+      }
+      if (host && _etfIsUsable(keep)) {
+        try {
+          _etfRender(keep);
+          host.insertAdjacentHTML('afterbegin', _etfSavedText(keep));
+          _etfLastGood = keep;
+          return;
+        } catch (_) {}
+      }
       if (host) host.innerHTML = '<div class="etf-msg" style="text-align:center;padding:12px;">ETF data unavailable right now.</div>';
     });
 }
