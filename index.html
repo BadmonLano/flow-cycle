@@ -2133,6 +2133,31 @@
       #fleetPnlCard .fp-retry:active { transform: none; }
     }
 
+
+    /* FC-308 */
+    #fc308DailyCard, #fc308DailyCard * { font-size: 12px !important; }
+    #fc308DailyCard .summary-body { font-size: 13px !important; line-height: 1.7; }
+    #fc308DailyCard .summary-nav-mark { display: block; font-size: 12px !important; margin-top: 2px; }
+    #fc308DailyCard .summary-nav { gap: 4px; }
+    #fc308DailyCard .summary-nav-right { flex-wrap: wrap; justify-content: flex-end; gap: 4px; }
+    #fc308DailyCard .nav-btn { padding: 6px 7px; }
+    #fc308DailyCard .summary-nav { flex-wrap: wrap; }
+    #fc308DailyCard .summary-nav-center { order: -1; flex: 0 0 100%; flex-direction: row; justify-content: center; gap: 8px; }
+    #fc308DailyCard .summary-date { white-space: nowrap; }
+    #fc308DailyCard .nav-btn:disabled { opacity: 0.8; }
+    #fc308DailyCard .summary-nav { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: stretch; }
+    #fc308DailyCard .summary-nav-center { grid-column: 1 / -1; grid-row: 1; }
+    #fc308DailyCard #prevBtn { grid-column: 1; grid-row: 2; }
+    #fc308DailyCard .summary-nav-right { display: contents; }
+    #fc308DailyCard #latestBtn { grid-column: 2; grid-row: 2; align-self: center; }
+    #fc308DailyCard #nextBtn { grid-column: 3; grid-row: 2; }
+    #fc308DailyCard .summary-counter { opacity: 1; }
+
+
+    #fc308OnchainCard .macro-row { flex-wrap: wrap; gap: 2px 12px; }
+    #fc308OnchainCard .macro-row .label { flex: 0 0 auto; max-width: 100%; }
+    #fc308OnchainCard .macro-row .value { flex: 1 1 auto; margin-left: auto; text-align: right; }
+
   </style>
 </head>
 <body>
@@ -2968,7 +2993,7 @@
     </div>
 
     <!-- On-chain (preserved + extended) -->
-    <div class="card">
+    <div class="card" id="fc308OnchainCard">
       <div class="card-label">On-Chain / Derivatives</div>
       <div class="macro-row"><span class="label">BTC Funding</span><span class="value" id="funding">--</span></div>
       <div class="macro-row"><span class="label">ETH Funding</span><span class="value" id="ethFunding">--</span></div>
@@ -2987,7 +3012,7 @@
     </div>
 
     <!-- Daily summary (preserved) -->
-    <div class="card">
+    <div class="card" id="fc308DailyCard">
       <div class="card-label">Daily Summary</div>
       <div class="summary-nav">
         <button class="nav-btn" id="prevBtn" aria-label="Previous daily summary" disabled>← Prev</button>
@@ -6853,8 +6878,21 @@ async function fetchMacro() {
       } else {
         txt += ' (daily chart)';
       }
-      el.textContent = txt;
-      el.className = 'value ' + (d1 != null && isFinite(Number(d1)) ? (Number(d1) >= 0 ? 'up' : 'down') : (v >= 0 ? 'up' : 'down'));
+      el.textContent = '';
+      el.className = 'value';
+      if (d1 != null && isFinite(Number(d1))) {
+        const one = txt.slice(0, txt.indexOf(' · 7d '));
+        const a = document.createElement('span');
+        a.className = Number(d1) >= 0 ? 'up' : 'down';
+        a.textContent = one;
+        el.appendChild(a);
+        el.appendChild(document.createTextNode(' · '));
+        txt = txt.slice(one.length + 3);
+      }
+      const b = document.createElement('span');
+      b.className = v >= 0 ? 'up' : 'down';
+      b.textContent = txt;
+      el.appendChild(b);
       el.title = '1d: live DeFiLlama, dead coins excluded' + (data.stablecoin_1d_as_of ? ', fetched ' + data.stablecoin_1d_as_of : '') + '. 7d: DeFiLlama daily chart' + (win ? ', ' + win : '') + '.';
     }
     if (data.active_addresses_24h != null) {
@@ -9363,7 +9401,7 @@ async function _fc308LoadGrades() {
     const add = (arr) => {
       if (!Array.isArray(arr)) return;
       arr.forEach(g => {
-        if (g && typeof g.date === 'string' && g.grade && g.predicted) map[g.date] = g;
+        if (g && typeof g.date === 'string' && g.predicted && ['hit', 'miss', 'partial'].includes(String(g.grade || '').toLowerCase())) map[g.date] = g;
       });
     };
     if (t) add(t.recent);
@@ -9427,6 +9465,73 @@ function _fc308CallText(key) {
   const grade = String(g.grade || '').toLowerCase();
   if (!call || !grade) return '';
   return 'Call ' + call + ' \u00b7 ' + grade;
+}
+
+// FC-308: display the same day's score, F&G and price in the text and the context line.
+// The stored editorial text is not changed.
+function _fc308AlignText(key, text) {
+  const iso = _summaryKeyToIso(key);
+  const rows = (typeof window !== 'undefined' && Array.isArray(window._chartHistoryRows)) ? window._chartHistoryRows : [];
+  const row = iso ? rows.find(r => r && r.date === iso) : null;
+  if (!row || typeof text !== 'string') return text;
+  let out = text;
+  const close = window._fc308CbCloses ? window._fc308CbCloses[iso] : null;
+  const hasClose = close != null && Number.isFinite(Number(close)) && Number(close) > 0;
+  const rawPrice = hasClose ? Number(close) : Number(row.btc);
+  if (Number.isFinite(rawPrice) && rawPrice > 0) {
+    const price = '$' + Math.round(rawPrice).toLocaleString('en-US');
+    const p = price + (hasClose ? ' (UTC close)' : ' (last reading)');
+    const num = String.raw`\$?(?:\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)(?:k)?`;
+    const explicit = new RegExp(String.raw`\b((?:BTC|Bitcoin)\s+(?:trades\s+near|is\s+at|is|near)\s+|(?:BTC|Bitcoin|spot\s+is)[ ,]+\s*|shelf\s+at\s+)(` + num + String.raw`)(?=\b|[.,]|\s|$)`, 'i');
+    let changed = false;
+    out = out.replace(explicit, (all, prefix, value) => {
+      const n = parseFloat(value.replace(/[$,k]/gi, '')) * (/k$/i.test(value) ? 1000 : 1);
+      if (!(n > rawPrice * 0.5 && n < rawPrice * 1.5)) return all;
+      changed = true;
+      if (/^BTC trades near/i.test(prefix) && hasClose) return 'BTC closed at ' + price;
+      return prefix + p;
+    });
+    if (!changed) {
+      const leading = new RegExp('^(\\s*)(' + num + ')(?=[.,](?:\\s|$))', 'i');
+      out = out.replace(leading, (all, prefix, value) => {
+        const n = parseFloat(value.replace(/[$,k]/gi, '')) * (/k$/i.test(value) ? 1000 : 1);
+        if (!(n > rawPrice * 0.5 && n < rawPrice * 1.5)) return all;
+        return prefix + p;
+      });
+    }
+  }
+  if (row.index != null && Number.isFinite(Number(row.index))) {
+    const score = String(Math.round(Number(row.index)));
+    out = out.replace(/\b((?:cycle\s+)?score(?:\s+(?:at|is|of)|:|,)?\s+)\d{1,3}(?:\.\d+)?\b/ig,
+      (all, prefix) => prefix + score);
+  }
+  if (row.fg != null && Number.isFinite(Number(row.fg))) {
+    const fg = String(Math.round(Number(row.fg)));
+    out = out.replace(/\b((?:fear\s+(?:and|&)\s+greed|F&G|fear|greed)(?:\s+(?:at|is|cooled\s+to|still)|:|,)?\s+)(?:\d{1,3})\b(?!\s*(?:%|k\b))/ig,
+      (all, prefix) => prefix + fg);
+  }
+  return out;
+}
+
+function _fc308NavMark(btn, base, fromIso, toIso, direction) {
+  if (!btn) return;
+  let skipped = 0;
+  if (fromIso && toIso) {
+    skipped = direction < 0 ? _fc308DaysBetween(toIso, fromIso) - 1 : _fc308DaysBetween(fromIso, toIso) - 1;
+  }
+  btn.textContent = base;
+  btn.removeAttribute('title');
+  if (skipped > 0) {
+    const start = direction < 0 ? _fc308DayShift(toIso, 1) : _fc308DayShift(fromIso, 1);
+    const end = direction < 0 ? _fc308DayShift(fromIso, -1) : _fc308DayShift(toIso, -1);
+    const dates = skipped === 1 ? _fc308ShortDate(start) : _fc308ShortDate(start) + ' to ' + _fc308ShortDate(end);
+    const mark = document.createElement('span');
+    mark.className = 'summary-nav-mark';
+    mark.textContent = skipped === 1 ? _fc308ShortDate(start) + ': no entry' : skipped + ' days: no entry';
+    btn.appendChild(mark);
+    btn.title = dates + ': no entry';
+  }
+  btn.setAttribute('aria-label', (direction < 0 ? 'Previous daily summary' : 'Next daily summary') + (btn.title ? '. ' + btn.title : ''));
 }
 
 function _fc308CapFirst(s) {
@@ -9536,7 +9641,9 @@ function renderSummary() {
   if (counterEl) counterEl.textContent = summaryKeys.length ? (String(summaryIdx + 1) + ' / ' + String(summaryKeys.length)) : '';
   if (bodyEl) {
     bodyEl.classList.remove('summary-error');
-    bodyEl.textContent = (key && typeof summaryHistory[key] === 'string') ? _fc308CapFirst(summaryHistory[key]) : 'No data';
+    bodyEl.textContent = (key && typeof summaryHistory[key] === 'string') ? _fc308CapFirst(_fc308AlignText(key, summaryHistory[key])) : 'No data';
+    bodyEl.title = (key && typeof summaryHistory[key] === 'string' && _fc308CapFirst(summaryHistory[key]) !== bodyEl.textContent)
+      ? 'Original call: ' + summaryHistory[key] : '';
   }
   if (prevBtn) prevBtn.disabled = (summaryKeys.length === 0 || summaryIdx >= summaryKeys.length - 1);
   if (nextBtn) nextBtn.disabled = (summaryKeys.length === 0 || summaryIdx <= 0);
@@ -9552,8 +9659,17 @@ function renderSummary() {
     const keyIso = _summaryKeyToIso(key);
     if (keyIso && keyIso < todayIso) staleText = 'Held, ' + _fc308ShortDate(todayIso) + ' not called yet';
   }
+  const navIso = key ? _summaryKeyToIso(key) : '';
+  _fc308NavMark(prevBtn, '← Prev', navIso, summaryIdx < summaryKeys.length - 1 ? _summaryKeyToIso(summaryKeys[summaryIdx + 1]) : '', -1);
+  let nextIso = summaryIdx > 0 ? _summaryKeyToIso(summaryKeys[summaryIdx - 1]) : '';
+  if (summaryIdx === 0 && navIso) {
+    const navNow = new Date();
+    const navToday = navNow.getFullYear() + '-' + String(navNow.getMonth() + 1).padStart(2, '0') + '-' + String(navNow.getDate()).padStart(2, '0');
+    nextIso = _fc308DayShift(navToday, 1);
+  }
+  _fc308NavMark(nextBtn, 'Next →', navIso, nextIso, 1);
   const callText = key ? _fc308CallText(key) : '';
-  const gapText = key ? _fc308GapText(summaryIdx) : '';
+  const gapText = '';
   const callEl = document.getElementById('summaryCall');
   const gapEl = document.getElementById('summaryGap');
   if (callEl) { callEl.textContent = callText; callEl.style.display = callText ? '' : 'none'; }
