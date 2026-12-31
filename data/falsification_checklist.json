@@ -1,28 +1,34 @@
 {
-  "updated_at": "2026-12-31T09:52:29.469458-05:00",
+  "updated_at": "2026-12-31T12:20:45.194506-05:00",
   "current_verdict": "HOLD",
   "current_phase": "Depression",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The S&P 500 Index rises by 5% or more within the next 14 days",
+      "condition": "The S&P 500 index rises by 5% or more within the next 14 days",
       "what_it_would_mean": "A significant upward move in a major index would contradict the current HOLD verdict and suggest a potential reversal out of the Depression phase."
     },
     {
       "id": 2,
-      "condition": "The VIX Volatility Index drops below 15 within the next 14 days",
-      "what_it_would_mean": "A sharp decline in market volatility would indicate reduced fear and increased confidence, invalidating the current bearish signal and suggesting a potential market recovery."
+      "condition": "The VIX volatility index drops below 15 within the next 14 days",
+      "what_it_would_mean": "A sharp decline in market volatility would indicate reduced fear and increased confidence, invalidating the current bearish signal and suggesting a move away from the Depression phase."
     },
     {
       "id": 3,
-      "condition": "The 200-day moving average of the Nasdaq Composite crosses above the 50-day moving average within the next 14 days",
-      "what_it_would_mean": "A bullish crossover in moving averages would signal a shift in trend, directly contradicting the current HOLD and Depression phase call."
+      "condition": "The 200-day moving average of the Nasdaq Composite is crossed above by the price within the next 14 days",
+      "what_it_would_mean": "A breakout above the 200-day moving average would signal a potential shift from a downtrend to an uptrend, directly contradicting the current HOLD and Depression phase verdict."
     }
   ],
-  "confirmed_if_prose": "BTC holds inside 46.5k to 52k with the score staying in the Depression read through the year-end close",
-  "invalidated_if_prose": "BTC closes below 46.5k or above 52k, fear_greed drops under 8, or raw VIX rises above 18",
-  "confirmed_if_triggers": [],
+  "confirmed_if_prose": "BTC holds above 46.5k and the score stays in the Depression read through the year-end close",
+  "invalidated_if_prose": "BTC closes below 46.5k or above 52k, fear_greed drops under 8, or raw VIX rises above 21",
+  "confirmed_if_triggers": [
+    {
+      "metric": "btc_price",
+      "op": ">=",
+      "threshold": 46500.0
+    }
+  ],
   "invalidated_if_triggers": [
     {
       "metric": "btc_price",
@@ -31,13 +37,13 @@
     }
   ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-31T09:52:29.468395-05:00",
+    "evaluated_at": "2026-12-31T12:20:45.192938-05:00",
     "status": "pending",
     "confirmed_hits": [],
     "invalidated_hits": [],
     "pending_count": 1,
     "metrics_snapshot": {
-      "btc_price": 50617.84,
+      "btc_price": 49120,
       "cycle_score": 38,
       "fear_greed": 19
     }
