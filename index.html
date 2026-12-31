@@ -883,7 +883,27 @@
     #cryptoPrices .price-tile .val, #cryptoPrices .price-tile .chg { white-space: nowrap; font-variant-numeric: tabular-nums; }
     #cryptoPrices .chg-window { color: var(--muted); margin-left: 4px; font-size: 0.92em; }
     #cryptoStripNote { font-size: 12px; margin-top: 8px; color: var(--yellow); }
-    #ma200wSaved { font-size: 12px; color: var(--yellow); margin: 0 0 8px; }
+    /* FC-281 200W & 50W MA: readable centered rows */
+    #ma200wCard { --ma-muted: #b4bfce; padding-left: 16px; padding-right: 16px; }
+    #ma200wCard .ma200w-head { display: flex; align-items: center; justify-content: center; gap: 4px 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    #ma200wCard .ma200w-head .card-label { margin: 0; font-size: 12px; letter-spacing: 0.02em; color: var(--ma-muted); }
+    #ma200wCard .ma200w-head .card-label::after { display: none; }
+    #ma200wStatusPill { font-size: 12px; line-height: 1.5; color: var(--ma-muted); background: var(--surface2); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    #ma200wStatusPill[data-state="saved"] { color: #f5c518; }
+    #ma200wBody { font-size: 12px; line-height: 1.5; color: var(--ma-muted); text-align: center; }
+    #ma200wBody .ma-grid { display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr); gap: 4px 8px; align-items: start; text-align: center; }
+    #ma200wBody .ma-head { padding: 0 8px 4px; color: var(--ma-muted); font-size: 12px; }
+    #ma200wBody .ma-row { background: var(--surface2); border-radius: 10px; padding: 8px; margin-bottom: 8px; min-width: 0; }
+    #ma200wBody .ma-row > div { min-width: 0; }
+    #ma200wBody .ma-sym { align-self: center; color: var(--text); font-size: 13px; font-weight: 600; }
+    #ma200wBody .ma-ratio { color: var(--text); font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    #ma200wBody .ma-price, #ma200wBody .ma-side { color: var(--ma-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    #ma200wBody .ma-meta { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0 0; color: var(--ma-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    #ma200wBody .ma-status { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; border: 1px solid var(--border); border-radius: 999px; padding: 0 8px; font-size: 12px; font-weight: 500; }
+    #ma200wBody .ma-low { color: var(--green); }
+    #ma200wBody .ma-high { color: var(--red); }
+    #ma200wBody .ma-mid { color: #e8c46a; }
+    #ma200wHistory { margin: 8px 0; text-align: center; color: var(--ma-muted); font-size: 12px; }
 
     .up   { color: var(--green); }
     .down { color: var(--red); }
@@ -2724,8 +2744,11 @@
 
     <!-- 200-week MA cycle floor (NEW) -->
     <div class="card" id="ma200wCard">
-      <div class="card-label">200W &amp; 50W MA · Cycle Floor</div>
-      <div id="ma200wBody" style="font-size:0.85em;color:var(--muted)">Loading...</div>
+      <div class="ma200w-head">
+        <div class="card-label">200W &amp; 50W MA · Cycle Floor</div>
+        <span id="ma200wStatusPill" style="display:none;"></span>
+      </div>
+      <div id="ma200wBody">Loading...</div>
       <details class="how-details">
         <summary>How Cycle Floor works</summary>
         <div class="how-details-body">
@@ -5089,67 +5112,134 @@ async function fetchCalledDates() {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
+let _ma200wLast = null;
+let _ma200wSeq = 0;
+let _ma200wApplied = 0;
+
+function _ma200wSetPill(d, saved) {
+  const pill = document.getElementById('ma200wStatusPill');
+  if (!pill) return;
+  const stamp = d && d._updated ? _cryptoEt(d._updated) : '';
+  pill.textContent = saved ? ('Saved' + (stamp ? ' · ' + stamp : '')) : (stamp ? 'Sweep · ' + stamp : 'Saved');
+  pill.dataset.state = saved || !stamp ? 'saved' : 'current';
+  pill.style.display = '';
+}
+
+// Until the first sweep publishes closed-week counts, derive them from the same public weekly candles.
+const _ma200wWeekCache = {};
+async function _ma200wFillWeeks(d) {
+  const coins = d.coins || {};
+  const missing = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP'].filter(sym =>
+    coins[sym] && coins[sym].ratio != null && !Object.prototype.hasOwnProperty.call(coins[sym], 'closed_weeks_below_200w') && !coins[sym].last_good);
+  await Promise.all(missing.map(async sym => {
+    const cached = _ma200wWeekCache[sym];
+    if (cached && Date.now() - cached.at < 15 * 60 * 1000) {
+      coins[sym].closed_weeks_below_200w = cached.count;
+      return;
+    }
+    for (const host of ['https://data-api.binance.vision', 'https://api.binance.com']) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      try {
+        const r = await fetch(host + '/api/v3/klines?symbol=' + sym + 'USDT&interval=1w&limit=1000', ctrl ? { signal: ctrl.signal } : undefined);
+        if (!r.ok) continue;
+        const rows = await r.json();
+        if (!Array.isArray(rows) || rows.length < 200) continue;
+        const now = Date.now();
+        let count = 0;
+        let known = false;
+        for (let i = rows.length - 1; i >= 199; i--) {
+          if (!Array.isArray(rows[i]) || !Number.isFinite(Number(rows[i][6]))) break;
+          if (Number(rows[i][6]) >= now) continue;
+          let sum = 0;
+          for (let j = i - 199; j <= i; j++) sum += Number(rows[j][4]);
+          if (Number(rows[i][4]) < sum / 200) count++;
+          else { known = true; break; }
+        }
+        if (known) { coins[sym].closed_weeks_below_200w = count; _ma200wWeekCache[sym] = { at: Date.now(), count }; }
+        break;
+      } catch (e) { /* keep the moving averages even if the week count is unavailable */ }
+      finally { if (timer) clearTimeout(timer); }
+    }
+  }));
+}
+
+function _ma200wRender(d, saved) {
+  const coins = (d && d.coins) || {};
+  const order = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP'];
+  const usd = v => {
+    if (v == null || !Number.isFinite(Number(v))) return '--';
+    return '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+  const ratioText = v => v == null || !Number.isFinite(Number(v)) ? '--' : Number(v).toFixed(3) + 'x';
+  let rows = '';
+  for (const sym of order) {
+    const c = coins[sym];
+    if (!c || c.ratio == null || !Number.isFinite(Number(c.ratio))) continue;
+    const r = Number(c.ratio);
+    const tone = r <= 1.09 ? 'ma-low' : r >= 3 ? 'ma-high' : r >= 2 ? 'ma-mid' : '';
+    const status = r < 1 ? 'Below 200W' : r <= 1.09 ? 'Near 200W' : '';
+    const exact = c.price != null && c.ma_200w != null && Number(c.ma_200w) > 0 && Number.isFinite(Number(c.price))
+      ? Number(c.price) / Number(c.ma_200w) : r;
+    const distance = (exact - 1) * 100;
+    const distanceText = Math.abs(distance) < 0.05 ? 'At 200W price'
+      : Math.abs(distance).toFixed(1) + (distance < 0 ? '% under' : '% over');
+    const has50 = c.ma_50w_ratio != null && c.ma_50w != null && Number.isFinite(Number(c.ma_50w_ratio));
+    const r50 = has50 ? Number(c.ma_50w_ratio) : null;
+    const tone50 = !has50 ? '' : r50 < 1 ? 'ma-low' : r50 > 1 ? 'ma-mid' : '';
+    const side50 = !has50 ? '' : r50 < 1 ? 'Below 50W' : r50 > 1 ? 'Above 50W' : 'At 50W';
+    const weeks = c.closed_weeks_below_200w;
+    let weekText = '';
+    if (Number.isInteger(weeks) && weeks >= 0) {
+      weekText = weeks + (weeks === 1 ? ' closed week' : ' closed weeks') + ' below 200W';
+    } else {
+      weekText = 'Closed weeks --';
+    }
+    rows += '<div class="ma-grid ma-row" data-jos-entity-id="' + sym + '">'
+      + '<div class="ma-sym">' + sym + '</div>'
+      + '<div><div class="ma-ratio ' + tone + '">' + ratioText(r) + '</div><div class="ma-price">' + usd(c.ma_200w) + '</div><div class="ma-side">' + (status ? '<span class="ma-status ma-low">' + status + '</span>' : '&nbsp;') + '</div></div>'
+      + '<div><div class="ma-ratio ' + tone50 + '">' + (has50 ? ratioText(r50) : '--') + '</div><div class="ma-price">' + (has50 ? usd(c.ma_50w) : '--') + '</div>'
+      + (side50 ? '<div class="ma-side">' + side50 + '</div>' : '') + '</div>'
+      + '<div class="ma-meta">'
+      + '<span>' + distanceText + ' · ' + weekText + '</span>'
+      + (c.last_good ? '<span class="ma-status">Saved</span>' : '')
+      + '</div></div>';
+  }
+  if (!rows) throw new Error('no ma rows');
+  const html = '<div class="ma-grid ma-head"><span></span><span>200W MA</span><span>50W MA</span></div>'
+    + rows + '<div id="ma200wHistory">BTC 2022 low: 0.68x weekly close</div>';
+  document.getElementById('ma200wBody').innerHTML = html;
+  _ma200wSetPill(d, saved);
+}
+
 async function fetchMa200w() {
+  const seq = ++_ma200wSeq;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
   try {
-    const res = await fetch('data/ma_200w.json?t=' + Date.now());
+    const res = await fetch('data/ma_200w.json?t=' + Date.now(), ctrl ? { signal: ctrl.signal } : undefined);
     if (!res.ok) throw new Error('no ma file');
     const d = await res.json();
-    const coins = (d && d.coins) || {};
-    const order = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP'];   // FC-152: BNB + XRP rows
-    const usd = (v) => { const n = Number(v); return '$' + n.toLocaleString(undefined, n < 1 ? { minimumFractionDigits: 3, maximumFractionDigits: 4 } : { maximumFractionDigits: 2 }); };
-    const grid = 'display:grid;grid-template-columns:34px 1fr 1fr;gap:6px;align-items:baseline;';
-    let rows = '';
-    for (const sym of order) {
-      const c = coins[sym];
-      if (!c || c.ratio == null) continue;
-      let color = 'var(--muted)';
-      const r = c.ratio;
-      if (r <= 1.15) color = 'var(--green)';
-      else if (r >= 3.0) color = 'var(--red)';
-      else if (r >= 2.0) color = 'var(--gold, #d9a441)';
-      const has50 = c.ma_50w_ratio != null && c.ma_50w != null;
-      let color50 = 'var(--muted)';
-      if (has50) color50 = Number(c.ma_50w_ratio) <= 1.0 ? 'var(--green)' : 'var(--gold, #d9a441)';
-      const st50 = has50 && c.ma_50w_status ? `<span style="font-size:0.72em;color:var(--muted);font-weight:500"> ${c.ma_50w_status}</span>` : '';
-      // FC-152: zones follow _ma_200w_zone: below 1.0x BELOW FLOOR, 1.0x to 1.15x AT FLOOR.
-      const z200 = r < 1.0 ? 'BELOW FLOOR' : r <= 1.15 ? 'AT FLOOR' : String(c.zone || '').replace(/_/g, ' ').toUpperCase();
-      const lg = c.last_good ? ' <span style="font-size:0.68em;color:#f5c518">last good</span>' : '';
-      // FC-153: plain-English MA Regime tag. Cycle Floor first (below 200W), then Bear Regime (below 50W), else Bull Trend.
-      let reg = c.ma_regime_label || ({ CYCLE_FLOOR: 'Cycle Floor', BEAR_REGIME: 'Bear Regime', BULL_TREND: 'Bull Trend' })[c.ma_regime] || '';
-      if (!reg) reg = r < 1.0 ? 'Cycle Floor' : (has50 && Number(c.ma_50w_ratio) < 1.0 ? 'Bear Regime' : 'Bull Trend');
-      const regColor = reg === 'Cycle Floor' ? 'var(--green)' : reg === 'Bear Regime' ? 'var(--gold, #d9a441)' : 'var(--muted)';
-      const regTag = `<span style="display:inline-block;margin-top:2px;padding:0 5px;border:1px solid rgba(255,255,255,0.12);border-radius:8px;font-size:0.66em;font-weight:500;color:${regColor}">${reg}</span>`;
-      rows += `<div style="${grid}margin-bottom:7px;">`
-        + `<span style="font-weight:600">${sym}${lg}<span style="display:block">${regTag}</span></span>`
-        + `<span><span style="color:${color};font-weight:600">${r}x</span> <span style="font-size:0.72em;color:var(--muted)">${z200}</span><span style="display:block;font-size:0.78em;color:var(--muted)">${c.ma_200w != null ? usd(c.ma_200w) : ''}</span></span>`
-        + `<span>${has50 ? `<span style="color:${color50};font-weight:600">${c.ma_50w_ratio}x</span>${st50}<span style="display:block;font-size:0.78em;color:var(--muted)">${usd(c.ma_50w)}</span>` : `<span style="color:var(--muted)">--</span>`}</span>`
-        + `</div>`;
-    }
-    let html = '';
-    if (rows) {
-      html = `<div style="${grid}margin-bottom:6px;font-size:0.72em;letter-spacing:0.04em;color:var(--muted)"><span></span><span>200W MA</span><span>50W MA</span></div>` + rows;
-    }
-    const maUpdated = d && d._updated;
-    const maAgeH = maUpdated && !isNaN(Date.parse(maUpdated)) ? (Date.now() - Date.parse(maUpdated)) / 3600000 : null;
-    const maAllSaved = d && (d.saved === true || order.every(sym => coins[sym] && coins[sym].last_good));
-    if (maAllSaved || (maAgeH != null && maAgeH > 2)) {
-      const maStamp = maUpdated ? _cryptoEt(maUpdated) : '';
-      html = '<div id="ma200wSaved">Saved' + (maStamp ? ' · ' + maStamp : '') + '</div>' + html;
-    }
-    const btc = coins.BTC || {};
-    if (btc.ma_200w) {
-      const read = btc.ratio < 1.0 ? 'below the 4-year floor'
-                 : btc.ratio <= 1.15 ? 'at the 4-year floor'
-                 : btc.ratio >= 3 ? 'well above floor - late cycle'
-                 : 'above floor - mid cycle';
-      const p50 = btc.ma_50w != null ? ` · 50W: ${usd(btc.ma_50w)}` : '';
-      html += `<div style="margin-top:8px;font-size:0.75em;color:var(--muted);border-top:1px solid rgba(255,255,255,0.06);padding-top:6px;">`
-        + `BTC 200W: ${usd(btc.ma_200w)}${p50} · price ${read}`
-        + `</div>`;
-    }
-    document.getElementById('ma200wBody').innerHTML = html || '<span style="color:var(--muted)">Computing 200wk MA...</span>';
+    if (!d || !d.coins || typeof d.coins !== 'object') throw new Error('bad ma file');
+    const order = ['BTC', 'ETH', 'SOL', 'BNB', 'XRP'];
+    if (!order.some(sym => d.coins[sym] && d.coins[sym].ratio != null)) throw new Error('no ma rows');
+    await _ma200wFillWeeks(d);
+    if (seq < _ma200wApplied) return;
+    const t = d._updated ? Date.parse(d._updated) : NaN;
+    const old = !Number.isFinite(t) || (Date.now() - t) / 3600000 > 2;
+    const allSaved = d.saved === true || order.every(sym => d.coins[sym] && d.coins[sym].last_good);
+    _ma200wRender(d, !!(old || allSaved));
+    _ma200wLast = d;
+    _ma200wApplied = seq;
   } catch (e) {
-    document.getElementById('ma200wBody').innerHTML = '<span style="color:var(--muted)">200wk MA updates next sweep.</span>';
+    if (seq < _ma200wApplied) return;
+    if (_ma200wLast) {
+      _ma200wSetPill(_ma200wLast, true);
+    } else {
+      document.getElementById('ma200wBody').innerHTML = '200wk MA updates next sweep.';
+    }
+  } finally {
+    if (timer) clearTimeout(timer);
   }
 }
 
