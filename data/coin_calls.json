@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-31T17:28:45.067332-05:00",
+  "_updated": "2026-12-31T17:51:49.114275-05:00",
   "calls": {
     "BTC": {
       "direction": "LONG",
@@ -70,18 +70,21 @@
       "advisory": {
         "size_hint": 1.0,
         "flags": [
-          "chop_caution"
+          "chop_caution",
+          "same_call_all_3"
         ],
         "regime_24h": "chop",
         "phase": "Depression",
         "committed": true,
         "why": [
-          "chop tape: committed calls lost over 24h in chop"
+          "chop tape: committed calls lost over 24h in chop",
+          "same LONG on all 3 coins: prefer SOL (strongest mechanical agreement)"
         ],
-        "_rule": "advisory only - never sizes, opens or closes a trade"
+        "_rule": "advisory only - never sizes, opens or closes a trade",
+        "preferred": false
       },
-      "age_hours": 21.6,
-      "hours_left": 50.4,
+      "age_hours": 21.99,
+      "hours_left": 50.01,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
@@ -154,7 +157,96 @@
       "advisory": {
         "size_hint": 1.0,
         "flags": [
-          "chop_caution"
+          "chop_caution",
+          "same_call_all_3"
+        ],
+        "regime_24h": "chop",
+        "phase": "Depression",
+        "committed": true,
+        "why": [
+          "chop tape: committed calls lost over 24h in chop",
+          "same LONG on all 3 coins: prefer SOL (strongest mechanical agreement)"
+        ],
+        "_rule": "advisory only - never sizes, opens or closes a trade",
+        "preferred": false
+      },
+      "age_hours": 21.19,
+      "hours_left": 50.81,
+      "locked": true,
+      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
+    },
+    "SOL": {
+      "direction": "LONG",
+      "entry": 60.23,
+      "tp": 62.47,
+      "sl": 57.99,
+      "levels_from": "j6",
+      "levels_note": "levels from j6 (7d race: fc 1.4% vs j6 1.33%) - j6 tighter by 0.07pt",
+      "race_dir_hit_fc": 92.63,
+      "race_dir_hit_j6": 92.63,
+      "race_dir_veto": false,
+      "race_margin_pts": -0.07,
+      "race_epsilon_pts": 0.35,
+      "race_pick_reason": "j6 tighter by 0.07pt",
+      "race_within_epsilon": true,
+      "race_fc_err": 1.4,
+      "race_j6_err": 1.33,
+      "race_da_err": 3.37,
+      "race_n": 171,
+      "race_err_mode": "exponential_blend_0.7_prior_0.3_new",
+      "decision_grade": true,
+      "amber_coins": [],
+      "amber_now": [],
+      "tp_mode": "vol_sized",
+      "tp_distance_pct": 3.71,
+      "horizon": "72h",
+      "horizon_hours": 72.0,
+      "source": "editorial_committed",
+      "conviction": "medium",
+      "confluence_score": 4.16,
+      "confluence_votes": [
+        "SOL 200wk 0.523x BELOW FLOOR \u2192 long",
+        "top not in yet (HUNTING_TOP, conf 0.88) \u2192 long",
+        "SOL funding negative (squeeze fuel) \u2192 long",
+        "pi cycle far from top \u2192 room to run long",
+        "projection -0.6% \u2192 flat"
+      ],
+      "reason": "echoes the editorial committed up_micro - one voice: leverage direction = committed move = coin call. Set an explicit sol_call in the editorial packet to adjust levels/direction.",
+      "confluence_centered": 1.155,
+      "confluence_baseline": 3.005,
+      "projection_tp": 62.04,
+      "projection_sl": 59.03,
+      "vol_daily_pct": 4.288,
+      "vol_horizon_pct": 7.427,
+      "sl_distance_pct": 3.71,
+      "range_24h_pct": 5.649,
+      "range_floor_pct": 2.0,
+      "horizon_policy": "72h horizon, symmetric 0.5x/0.5x 30d daily-vol sizing (FC-240, Dec 29, 2026)",
+      "tp_k": 0.5,
+      "sl_k": 0.5,
+      "mirrored_from": {
+        "live_call": "up_micro",
+        "stamped_at": "2026-12-31T17:29:03.631345-05:00"
+      },
+      "mechanical_confluence": {
+        "direction": "LONG",
+        "conviction": null,
+        "score": 4.16,
+        "centered_score": 1.155,
+        "votes": [
+          "SOL 200wk 0.523x BELOW FLOOR \u2192 long",
+          "top not in yet (HUNTING_TOP, conf 0.88) \u2192 long",
+          "SOL funding negative (squeeze fuel) \u2192 long",
+          "pi cycle far from top \u2192 room to run long",
+          "projection -0.6% \u2192 flat"
+        ]
+      },
+      "opened_at": "2026-12-31T17:51:49.114275-05:00",
+      "advisory": {
+        "size_hint": 1.0,
+        "flags": [
+          "chop_caution",
+          "same_call_all_3"
         ],
         "regime_24h": "chop",
         "phase": "Depression",
@@ -162,55 +254,13 @@
         "why": [
           "chop tape: committed calls lost over 24h in chop"
         ],
-        "_rule": "advisory only - never sizes, opens or closes a trade"
-      },
-      "age_hours": 20.8,
-      "hours_left": 51.2,
-      "locked": true,
-      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
-    },
-    "SOL": {
-      "direction": "OUT",
-      "reason": "SOL lags BTC by about 2.5% over 7 days and the rotation read is BTC-led, so SOL sits out.",
-      "source": "editorial",
-      "opened_at": "2026-12-31T17:28:43.610278-05:00",
-      "mechanical_confluence": {
-        "direction": "LONG",
-        "conviction": "high",
-        "score": 4.18,
-        "centered_score": 1.175,
-        "votes": [
-          "SOL 200wk 0.523x BELOW FLOOR \u2192 long",
-          "top not in yet (HUNTING_TOP, conf 0.9) \u2192 long",
-          "SOL funding negative (squeeze fuel) \u2192 long",
-          "pi cycle far from top \u2192 room to run long",
-          "projection -0.1% \u2192 flat"
-        ]
-      },
-      "horizon": "72h",
-      "horizon_hours": 72.0,
-      "entry": 60.32,
-      "probe_locked": true,
-      "probe_age_hours": 0.0,
-      "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 0.0h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
-      "advisory": {
-        "size_hint": null,
-        "flags": [
-          "drop_reference_only"
-        ],
-        "regime_24h": "chop",
-        "phase": "Depression",
-        "committed": false,
-        "why": [
-          "mechanical-only long on SOL or F&G>=60 lost in the backtest"
-        ],
-        "_rule": "advisory only - never sizes, opens or closes a trade"
+        "_rule": "advisory only - never sizes, opens or closes a trade",
+        "preferred": true
       }
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-31T17:28:45.286306-05:00",
+    "_updated": "2026-12-31T17:51:49.362879-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
@@ -233,13 +283,11 @@
       ],
       "ETH": [
         "levels_stale - direction flipped without a level rebuild"
-      ],
-      "SOL": [
-        "OUT - a stance, not a ticket; there are no levels to ride",
-        "no TP/SL on the row"
       ]
     },
-    "safe_to_size": [],
+    "safe_to_size": [
+      "SOL"
+    ],
     "_rule": "Size only from a call that is locked, directional, carries both levels, and has hours_left > 0. A row existing is not a call being tradeable - awaiting_editorial and FLAT are honest states that must never be sized."
   }
 }
