@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-31T07:34:45.062495-05:00",
+  "_updated": "2026-12-31T08:35:45.414941-05:00",
   "calls": {
     "BTC": {
       "direction": "LONG",
@@ -77,13 +77,13 @@
         "committed": true,
         "why": [
           "committed in Depression / strong tape",
-          "same LONG on all 3 coins: prefer ETH (strongest mechanical agreement)"
+          "same LONG on all 3 coins: prefer SOL (strongest mechanical agreement)"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": false
       },
-      "age_hours": 11.7,
-      "hours_left": 60.3,
+      "age_hours": 12.72,
+      "hours_left": 59.28,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
@@ -162,13 +162,14 @@
         "phase": "Depression",
         "committed": true,
         "why": [
-          "committed in Depression / strong tape"
+          "committed in Depression / strong tape",
+          "same LONG on all 3 coins: prefer SOL (strongest mechanical agreement)"
         ],
         "_rule": "advisory only - never sizes, opens or closes a trade",
-        "preferred": true
+        "preferred": false
       },
-      "age_hours": 10.9,
-      "hours_left": 61.1,
+      "age_hours": 11.92,
+      "hours_left": 60.08,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
@@ -184,40 +185,40 @@
       "mechanical_confluence": {
         "direction": "OUT",
         "conviction": "high",
-        "score": 3.18,
-        "centered_score": 0.458,
+        "score": 3.24,
+        "centered_score": 0.502,
         "votes": [
-          "SOL 200wk 0.536x BELOW FLOOR \u2192 long",
-          "top not in yet (HUNTING_TOP, conf 0.9) \u2192 long",
+          "SOL 200wk 0.543x BELOW FLOOR \u2192 long",
+          "top not in yet (HUNTING_TOP, conf 0.95) \u2192 long",
           "pi cycle far from top \u2192 room to run long",
           "projection -0.4% \u2192 flat"
         ]
       },
       "horizon_hours": 72.0,
-      "age_hours": 20.63,
-      "hours_left": 51.37,
+      "age_hours": 21.65,
+      "hours_left": 50.35,
       "probe_locked": true,
-      "probe_age_hours": 20.6,
+      "probe_age_hours": 21.6,
       "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 20.6h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
+      "probe_note": "explicit override, frozen 21.6h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
       "advisory": {
         "size_hint": 1.0,
         "flags": [
           "same_call_all_3"
         ],
-        "regime_24h": "trend",
+        "regime_24h": "strong",
         "phase": "Depression",
         "committed": false,
-        "why": [
-          "same LONG on all 3 coins: prefer ETH (strongest mechanical agreement)"
-        ],
+        "why": [],
         "_rule": "advisory only - never sizes, opens or closes a trade",
-        "preferred": false
-      }
+        "preferred": true
+      },
+      "resolved": true,
+      "resolved_result": "win"
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-31T07:34:45.280529-05:00",
+    "_updated": "2026-12-31T08:35:45.351938-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
@@ -240,11 +241,12 @@
       ],
       "ETH": [
         "levels_stale - direction flipped without a level rebuild"
+      ],
+      "SOL": [
+        "already_at_or_past_level - awaiting grade"
       ]
     },
-    "safe_to_size": [
-      "SOL"
-    ],
+    "safe_to_size": [],
     "_rule": "Size only from a call that is locked, directional, carries both levels, and has hours_left > 0. A row existing is not a call being tradeable - awaiting_editorial and FLAT are honest states that must never be sized."
   }
 }
