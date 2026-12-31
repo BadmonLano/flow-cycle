@@ -1790,14 +1790,16 @@
     #piCycleCard .pi-details-body { margin-top: 7px; font-size: 12.5px; color: #a0aec0; line-height: 1.48; }
     /* Cycle Signals (Hypotheses) card */
     #hypothesesCard .hyp-head-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-    #hypothesesCard .hyp-fresh { font-size: 11.5px; color: #94a3b8; }
+    #hypothesesCard > .hyp-head-row > .card-label { font-size: 12px; color: #a0aec0; letter-spacing: 0.06em; }
+    #hypothesesCard .hyp-fresh { font-size: 12px; color: #94a3b8; }
+    #hypothesesCard .hyp-fresh.is-stale { color: #e2c07d; }
     #hypothesesCard .hyp-row { padding: 10px 11px; margin-bottom: 8px; border-radius: 8px; background: rgba(255,255,255,0.025); border: 1px solid rgba(148,163,184,0.14); border-left: 3px solid rgba(148,163,184,0.35); }
     #hypothesesCard .hyp-row.hyp-firing-bottom { border-left-color: #34d399; background: rgba(52,211,153,0.07); border-color: rgba(52,211,153,0.28); }
     #hypothesesCard .hyp-row.hyp-firing-top { border-left-color: #f87171; background: rgba(248,113,113,0.07); border-color: rgba(248,113,113,0.28); }
     #hypothesesCard .hyp-row.hyp-near { border-left-color: #fbbf24; }
     #hypothesesCard .hyp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
     #hypothesesCard .hyp-title { font-size: 13.5px; font-weight: 700; color: #e2e8f0; letter-spacing: 0.01em; }
-    #hypothesesCard .hyp-pill { font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
+    #hypothesesCard .hyp-pill { font-size: 12px; font-weight: 700; padding: 2px 7px; border-radius: 999px; letter-spacing: 0.03em; text-transform: uppercase; white-space: nowrap; }
     #hypothesesCard .hyp-pill-bottom { color: #34d399; background: rgba(52,211,153,0.16); border: 1px solid rgba(52,211,153,0.4); }
     #hypothesesCard .hyp-pill-top { color: #f87171; background: rgba(248,113,113,0.16); border: 1px solid rgba(248,113,113,0.4); }
     #hypothesesCard .hyp-pill-near { color: #fbbf24; background: rgba(251,191,36,0.14); border: 1px solid rgba(251,191,36,0.35); }
@@ -1806,11 +1808,12 @@
     #hypothesesCard .hyp-desc { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.4; }
     #hypothesesCard .hyp-progress { font-size: 12px; color: #94a3b8; margin-top: 5px; line-height: 1.38; }
     #hypothesesCard .hyp-progress strong { color: #e2e8f0; font-weight: 600; }
-    #hypothesesCard .hyp-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 11.5px; color: #94a3b8; }
-    #hypothesesCard .hyp-grade { font-size: 10.5px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(148,163,184,0.14); color: #cbd5e1; }
+    #hypothesesCard .hyp-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: #94a3b8; }
+    #hypothesesCard .hyp-grade { font-size: 12px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: rgba(148,163,184,0.14); color: #cbd5e1; }
     #hypothesesCard .hyp-grade-hit { background: rgba(52,211,153,0.15); color: #34d399; }
     #hypothesesCard .hyp-grade-miss { background: rgba(248,113,113,0.15); color: #f87171; }
-    #hypothesesCard .hyp-note { font-size: 11.5px; color: #fbbf24; margin-bottom: 8px; }
+    #hypothesesCard .hyp-note { font-size: 12px; color: #fbbf24; margin-bottom: 8px; }
+    #hypothesesCard .hyp-history { font-size: 12px; color: #94a3b8; margin-top: 3px; }
     #hypothesesCard .hyp-details { margin-top: 10px; border: 1px solid rgba(255,255,255,0.08); border-radius: 8px; padding: 7px 10px; background: rgba(255,255,255,0.02); }
     #hypothesesCard .hyp-details > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; color: #cbd5e1; list-style: none; }
     #hypothesesCard .hyp-details > summary::-webkit-details-marker { display: none; }
@@ -2861,12 +2864,6 @@
       <div id="hypothesisBody">
         <div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:14px;">Loading live cycle signals...</div>
       </div>
-      <details class="hyp-details">
-        <summary>How these signals work</summary>
-        <div class="hyp-details-body" id="hypothesisHowBody">
-          Five live cycle rules checked on every sweep. Euphoria top alerts pause automatically while BTC sits in its bear floor zone. Completed episodes are graded against realized cycle turns within -14 to +60 days.
-        </div>
-      </details>
     </div>
 
     <!-- Pattern engine: mined macro co-occurrence rules checked with frozen thresholds (FC-180) -->
@@ -8403,9 +8400,23 @@ function _hypFmtLeg(leg) {
     if (leg.need >= 95) {
       return leg.ok ? 'BTC at/below 200wk MA' : ('BTC above 200wk MA (score ' + act + ', needs >= 95)');
     }
-    return leg.ok ? ('BTC stretched vs 200wk MA (score ' + act + ')') : ('200wk MA score ' + act + ' (needs ' + op + ' ' + leg.need + ')');
+    const mult = (leg.ratio != null && isFinite(Number(leg.ratio))) ? Number(leg.ratio) : (1 + (95 - act) / 30);
+    const needMult = (leg.needMult != null && isFinite(Number(leg.needMult))) ? Number(leg.needMult) : (1 + (95 - Number(leg.need)) / 30);
+    const multTxt = 'BTC is ' + mult.toFixed(2) + 'x its 200wk average';
+    return leg.ok ? multTxt : (multTxt + ' (needs ' + needMult.toFixed(2) + 'x or more)');
   }
   return String(f).replace(/_/g, ' ') + ' ' + leg.actual + (leg.ok ? '' : (' (needs ' + op + ' ' + leg.need + ')'));
+}
+
+function _hypMonthDay(iso) {
+  return _hypShortDate(iso);
+}
+
+function _hypTurnLabel(t) {
+  if (!t || !t.date) return '';
+  const kind = t.kind ? (String(t.kind) + ' ') : '';
+  const typ = t.type === 'low' ? 'low' : 'top';
+  return kind + typ + ' ' + _hypShortDate(t.date);
 }
 
 function renderHypothesesPayload(d) {
@@ -8416,7 +8427,6 @@ function renderHypothesesPayload(d) {
   }
 
   let html = '';
-  let btLines = [];
   for (const nm of names) {
     const e = entries[nm] || {};
     const meta = _HYP_META[nm] || {};
@@ -8427,6 +8437,10 @@ function renderHypothesesPayload(d) {
     const unavail = e.data_status === 'unavailable';
     const floorGated = Boolean(e.floor_gated);
     const nearMiss = Boolean(e.near_miss);
+    const legs = Array.isArray(e.legs) ? e.legs : [];
+    const stageLeg = legs.find(l => l && l.kind === 'rotation_stage');
+    const stageMet = !stageLeg || Boolean(stageLeg.ok);
+    const floorMuteShown = floorGated && stageMet && !firing;
 
     let rowCls = 'hyp-row';
     let pillCls = 'hyp-pill hyp-pill-watch';
@@ -8438,7 +8452,7 @@ function renderHypothesesPayload(d) {
     } else if (unavail) {
       pillCls = 'hyp-pill hyp-pill-unavail';
       pillTxt = 'Data unavailable';
-    } else if (floorGated) {
+    } else if (floorMuteShown) {
       pillCls = 'hyp-pill hyp-pill-watch';
       pillTxt = 'Paused · Floor';
     } else if (nearMiss) {
@@ -8447,21 +8461,30 @@ function renderHypothesesPayload(d) {
       pillTxt = '1 away';
     }
 
-    const legs = Array.isArray(e.legs) ? e.legs : [];
     const total = typeof e.legs_total === 'number' ? e.legs_total : legs.length;
     const passing = typeof e.legs_passing === 'number' ? e.legs_passing : legs.filter(l => l && l.ok).length;
+    const legsForLabel = legs.map(l => {
+      if (l && l.factor === 'ma_200w_factor') {
+        return Object.assign({}, l, { ratio: e.btc_200w_ratio, needMult: e.ma_need_multiple });
+      }
+      return l;
+    });
     let progressTxt = '';
     if (unavail) {
-      const missParts = legs.filter(l => l && l.missing).map(_hypFmtLeg).filter(Boolean);
+      const missParts = legsForLabel.filter(l => l && l.missing).map(_hypFmtLeg).filter(Boolean);
       progressTxt = '<strong>Data unavailable</strong>' + (missParts.length ? ' · ' + _escapeHtml(missParts.join(', ')) : '');
     } else if (firing) {
-      const okParts = legs.map(_hypFmtLeg).filter(Boolean);
+      const okParts = legsForLabel.map(_hypFmtLeg).filter(Boolean);
       progressTxt = '<strong>' + passing + '/' + total + ' conditions met</strong>' + (okParts.length ? ' · ' + _escapeHtml(okParts.join(', ')) : '');
-    } else if (floorGated) {
+    } else if (floorMuteShown) {
       progressTxt = '<strong>Paused</strong> · BTC is in its bear floor zone (top warnings muted)';
     } else if (total > 0) {
-      const failParts = legs.filter(l => l && !l.ok).map(_hypFmtLeg).filter(Boolean);
+      const failParts = legsForLabel.filter(l => l && !l.ok).map(_hypFmtLeg).filter(Boolean);
       progressTxt = '<strong>' + passing + '/' + total + ' met</strong>' + (failParts.length ? ' · waiting on ' + _escapeHtml(failParts.join(', ')) : '');
+      if (floorGated && stageLeg && !stageLeg.ok) {
+        const actLbl = _HYP_STAGE_LABELS[stageLeg.actual] || String(stageLeg.actual || '').replace(/_/g, ' ');
+        progressTxt = '<strong>Watching</strong> · rotation is ' + _escapeHtml(actLbl);
+      }
     }
 
     const eps = Array.isArray(e.episodes) ? e.episodes : [];
@@ -8477,18 +8500,53 @@ function renderHypothesesPayload(d) {
     } else {
       footParts.push('No live triggers yet');
     }
+    if (eps.some(x => x && x.floor_zone)) footParts.push('fired in floor zone');
 
     let gradePill = '';
     if (eps.length > 0) {
-      const hits = eps.filter(x => x && x.grade === 'hit').length;
-      const misses = eps.filter(x => x && x.grade === 'miss').length;
-      const pend = eps.filter(x => !x || x.grade === 'pending').length;
-      if (hits + misses > 0) {
-        const gCls = hits >= misses ? 'hyp-grade hyp-grade-hit' : 'hyp-grade hyp-grade-miss';
-        gradePill = '<span class="' + gCls + '">' + hits + '/' + (hits + misses) + ' turn hits' + (pend ? ' · ' + pend + ' pending' : '') + '</span>';
-      } else if (pend > 0) {
-        gradePill = '<span class="hyp-grade">' + pend + ' pending grade</span>';
+      const hits = eps.filter(x => x && x.grade === 'hit');
+      const misses = eps.filter(x => x && x.grade === 'miss');
+      const pend = eps.filter(x => !x || x.grade === 'pending');
+      const turnNames = [];
+      hits.forEach(x => {
+        const lbl = _hypTurnLabel(x.grade_turn);
+        if (lbl && turnNames.indexOf(lbl) < 0) turnNames.push(lbl);
+      });
+      const byDates = [];
+      pend.forEach(x => {
+        if (x && x.grade_by) {
+          const lbl = _hypShortDate(x.grade_by);
+          if (byDates.indexOf(lbl) < 0) byDates.push(lbl);
+        }
+      });
+      const bits = [];
+      if (hits.length + misses.length > 0) {
+        bits.push(hits.length + '/' + (hits.length + misses.length) + ' turn hits' + (turnNames.length ? ' · ' + (hits.length > 1 && turnNames.length === 1 ? 'same ' : '') + turnNames.join(', ') : ''));
       }
+      if (pend.length > 0) {
+        bits.push(pend.length + ' pending' + (byDates.length ? ' · grade by ' + byDates.join(', ') : ''));
+      }
+      if (bits.length) {
+        const gCls = (hits.length + misses.length > 0)
+          ? ('hyp-grade ' + (hits.length >= misses.length ? 'hyp-grade-hit' : 'hyp-grade-miss'))
+          : 'hyp-grade';
+        gradePill = '<span class="' + gCls + '">' + _escapeHtml(bits.join(' · ')) + '</span>';
+      }
+    }
+
+    let sinceTxt = '';
+    if (nm === 'generational_bottom' && firing && e.first_fired) {
+      sinceTxt = 'Active since ' + _hypShortDate(e.first_fired) + ' (rule corrected)';
+      if (e.conditions_true_since) sinceTxt += '; conditions true since ' + _hypShortDate(e.conditions_true_since);
+    }
+
+    let histTxt = '';
+    if (e.backtest && typeof e.backtest === 'object') {
+      const bt = e.backtest;
+      const graded = (bt.hits || 0) + (bt.misses || 0);
+      if (graded > 0) histTxt = 'History ' + bt.hits + '/' + graded + ' (' + bt.hit_rate_pct + '%)';
+      else histTxt = 'History 0 graded';
+      if (bt.note && String(bt.note).indexOf('partial') === 0) histTxt += ' · ' + String(bt.note);
     }
 
     html += '<div class="' + rowCls + '">' +
@@ -8498,27 +8556,30 @@ function renderHypothesesPayload(d) {
       '</div>' +
       '<div class="hyp-desc">' + _escapeHtml(desc) + '</div>' +
       (progressTxt ? '<div class="hyp-progress">' + progressTxt + '</div>' : '') +
+      (sinceTxt ? '<div class="hyp-progress">' + _escapeHtml(sinceTxt) + '</div>' : '') +
       '<div class="hyp-foot"><span>' + _escapeHtml(footParts.join(' · ')) + '</span>' + gradePill + '</div>' +
+      (histTxt ? '<div class="hyp-history">' + _escapeHtml(histTxt) + '</div>' : '') +
     '</div>';
-
-    if (e.backtest && typeof e.backtest === 'object') {
-      const bt = e.backtest;
-      const graded = (bt.hits || 0) + (bt.misses || 0);
-      const rateStr = graded > 0 ? (bt.hits + '/' + graded + ' hits (' + bt.hit_rate_pct + '%)') : '0 graded';
-      const pendStr = bt.pending ? (', ' + bt.pending + ' active') : '';
-      const noteStr = bt.note && String(bt.note).indexOf('partial') === 0 ? (' [' + bt.note + ']') : '';
-      btLines.push('<div class="hyp-bt-row"><strong>' + _escapeHtml(title) + ':</strong> ' +
-        _escapeHtml(String(bt.episodes || 0) + ' episodes (' + (bt.days || 0) + 'd) · ' + rateStr + pendStr + noteStr) + '</div>');
-    }
-  }
-
-  let howHtml = '<div>Five live cycle rules checked on every sweep. Euphoria top alerts pause automatically while BTC sits in its bear floor zone. Completed episodes are graded against realized cycle turns within -14 to +60 days.</div>';
-  if (btLines.length) {
-    howHtml += '<div style="margin-top:7px;font-weight:600;color:#e2e8f0;">Historical backtest (indicator_history + cycle_turns):</div>' + btLines.join('');
   }
 
   const fresh = _hypFmtET(d._updated);
-  return { empty: false, html, fresh, howHtml };
+  return { empty: false, html, fresh, howHtml: '', updated: d._updated || '' };
+}
+
+let _lastGoodHypothesesUpdated = '';
+
+function _hypApplyFresh(freshEl, updatedIso, freshTxt, cached) {
+  if (!freshEl) return;
+  let txt = freshTxt || '';
+  let stale = false;
+  const up = Date.parse(updatedIso || '');
+  if (isFinite(up)) {
+    stale = (serverNow() - up) > 60 * 60 * 1000;
+  }
+  if (stale && txt.indexOf('Stale') !== 0) txt = 'Stale · ' + txt.replace(/^Updated /, 'updated ');
+  if (cached) txt += ' (cached)';
+  freshEl.textContent = txt;
+  freshEl.classList.toggle('is-stale', stale || Boolean(cached));
 }
 
 async function fetchHypotheses() {
@@ -8539,13 +8600,13 @@ async function fetchHypotheses() {
     }
     _lastGoodHypothesesHtml = rendered.html;
     _lastGoodHypothesesFresh = rendered.fresh;
+    _lastGoodHypothesesUpdated = rendered.updated || '';
     host.innerHTML = rendered.html;
-    if (freshEl) freshEl.textContent = rendered.fresh;
-    if (howEl && rendered.howHtml) howEl.innerHTML = rendered.howHtml;
+    _hypApplyFresh(freshEl, rendered.updated, rendered.fresh, false);
   } catch (e) {
     if (_lastGoodHypothesesHtml) {
       host.innerHTML = '<div class="hyp-note">Refresh failed; showing last live snapshot.</div>' + _lastGoodHypothesesHtml;
-      if (freshEl && _lastGoodHypothesesFresh) freshEl.textContent = _lastGoodHypothesesFresh + ' (cached)';
+      if (_lastGoodHypothesesFresh) _hypApplyFresh(freshEl, _lastGoodHypothesesUpdated, _lastGoodHypothesesFresh, true);
     } else {
       host.innerHTML = '<div style="color:#94a3b8;font-size:12.5px;text-align:center;padding:14px;">Unable to load live cycle signals right now. Will retry on the next refresh.</div>';
     }
@@ -13088,6 +13149,7 @@ setInterval(fetchCurrentState, 60000);             // 1 min (fresher highlight a
 setInterval(fetchDailyRead, 300000);               // 5 min (synthesizes alongside forecast)
 setInterval(fetchCalledDates, 300000);             // 5 min (lightweight called_dates_summary.json)
 setInterval(fetchPiCycle, 300000);               // 5 min Pi Cycle card
+setInterval(fetchHypotheses, 300000);           // FC-300: 5 min; stale after one hourly sweep
 
 // ── Upcoming market events (official-source dates from data/event_calendar.json) ──
 // Times are shown in Eastern as published; the countdown ticks client-side from each event's ISO time.
