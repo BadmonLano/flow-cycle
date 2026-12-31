@@ -873,6 +873,18 @@
 
     .price-tile .chg { font-size: 0.7em; margin-top: 3px; }
 
+    /* FC-279 Crypto: centered even tiles, one status pill */
+    .crypto-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+    .crypto-head .card-label { margin: 0; }
+    #cryptoStatusPill { font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    #cryptoStatusPill[data-state="saved"], #cryptoStatusPill[data-state="stale"] { color: var(--yellow); }
+    #cryptoPrices { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; grid-auto-rows: 1fr; }
+    #cryptoPrices .price-tile { min-width: 0; min-height: 96px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 12px 8px; }
+    #cryptoPrices .price-tile .val, #cryptoPrices .price-tile .chg { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #cryptoPrices .chg-window { color: var(--muted); margin-left: 4px; font-size: 0.92em; }
+    #cryptoStripNote { font-size: 12px; margin-top: 8px; color: var(--yellow); }
+    #ma200wSaved { font-size: 12px; color: var(--yellow); margin: 0 0 8px; }
+
     .up   { color: var(--green); }
     .down { color: var(--red); }
     .fear { color: var(--yellow); } /* FC-134: Fear tone (amber) */
@@ -2694,22 +2706,20 @@
 
 
     <!-- Crypto (preserved) -->
-    <div class="card">
-      <div class="card-label">Crypto</div>
+    <div class="card" id="cryptoCard">
+      <div class="crypto-head">
+        <div class="card-label">Crypto</div>
+        <span id="cryptoStatusPill">--</span>
+      </div>
       <div class="price-grid" id="cryptoPrices">
         <div class="price-tile"><div class="ticker">BTC</div><div class="val" id="btcPrice">--</div><div class="chg" id="btcChg">--</div></div>
         <div class="price-tile"><div class="ticker">ETH</div><div class="val" id="ethPrice">--</div><div class="chg" id="ethChg">--</div></div>
         <div class="price-tile"><div class="ticker">SOL</div><div class="val" id="solPrice">--</div><div class="chg" id="solChg">--</div></div>
         <div class="price-tile"><div class="ticker">BNB</div><div class="val" id="bnbPrice">--</div><div class="chg" id="bnbChg">--</div></div>
         <div class="price-tile"><div class="ticker">XRP</div><div class="val" id="xrpPrice">--</div><div class="chg" id="xrpChg">--</div></div>
+        <div class="price-tile"><div class="ticker">ETH/BTC</div><div class="val" id="ethBtcPrice">--</div><div class="chg" id="ethBtcChg">--</div></div>
       </div>
-      <div id="cryptoStripNote" style="display:none;font-size:0.62em;margin-top:5px;letter-spacing:0.03em;"></div>
-      <details class="how-details">
-        <summary>How Crypto prices work</summary>
-        <div class="how-details-body">
-          Shows current prices and recent changes for BTC, ETH, SOL, BNB and XRP. If live prices pause, the card falls back to the latest saved prices and marks them as cached. It also flags when live prices differ noticeably from the prices Flow last used for its calls.
-        </div>
-      </details>
+      <div id="cryptoStripNote" style="display:none;"></div>
     </div>
 
     <!-- 200-week MA cycle floor (NEW) -->
@@ -5119,6 +5129,13 @@ async function fetchMa200w() {
     if (rows) {
       html = `<div style="${grid}margin-bottom:6px;font-size:0.72em;letter-spacing:0.04em;color:var(--muted)"><span></span><span>200W MA</span><span>50W MA</span></div>` + rows;
     }
+    const maUpdated = d && d._updated;
+    const maAgeH = maUpdated && !isNaN(Date.parse(maUpdated)) ? (Date.now() - Date.parse(maUpdated)) / 3600000 : null;
+    const maAllSaved = d && (d.saved === true || order.every(sym => coins[sym] && coins[sym].last_good));
+    if (maAllSaved || (maAgeH != null && maAgeH > 2)) {
+      const maStamp = maUpdated ? _cryptoEt(maUpdated) : '';
+      html = '<div id="ma200wSaved">Saved' + (maStamp ? ' · ' + maStamp : '') + '</div>' + html;
+    }
     const btc = coins.BTC || {};
     if (btc.ma_200w) {
       const read = btc.ratio < 1.0 ? 'below the 4-year floor'
@@ -5171,15 +5188,25 @@ let _cgChain = Promise.resolve();
 // which urls are currently being served from last-good. Read by the caller to
 // paint a "cached" chip; never affects what cgFetch returns.
 const _cgServedStale = {};
-function cgFetch(url, { retries = 2, gap = 350 } = {}) {
+const _cgLastGoodAt = {};
+const CG_CACHE_MAX_MS = 5 * 60 * 1000;
+function cgFetch(url, { retries = 2, gap = 350, timeoutMs = 8000 } = {}) {
   const run = async () => {
     for (let attempt = 0; attempt <= retries; attempt++) {
       try {
-        const res = await fetch(url);
+        const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+        let res;
+        try {
+          res = await fetch(url, ctrl ? { signal: ctrl.signal } : undefined);
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
         if (res.status === 429 || res.status >= 500) throw new Error('cg_rate_' + res.status);
         if (!res.ok) throw new Error('cg_http_' + res.status);
         const json = await res.json();
         _cgLastGood[url] = json;
+        _cgLastGoodAt[url] = Date.now();
         // cgFetch serves _cgLastGood on failure with no marker, so a caller cannot
         // distinguish a live payload from a cached one - the SOL tile and the $GORK
         // sticker both render stale numbers as live indefinitely when CoinGecko
@@ -5189,7 +5216,8 @@ function cgFetch(url, { retries = 2, gap = 350 } = {}) {
         return json;
       } catch (e) {
         if (attempt < retries) { await new Promise(r => setTimeout(r, 600 * Math.pow(2, attempt))); continue; }
-        if (_cgLastGood[url] !== undefined) { console.log('cgFetch serving stale for', url); _cgServedStale[url] = true; return _cgLastGood[url]; }
+        if (_cgLastGood[url] !== undefined && (Date.now() - (_cgLastGoodAt[url] || 0)) <= CG_CACHE_MAX_MS) { console.log('cgFetch serving stale for', url); _cgServedStale[url] = true; return _cgLastGood[url]; }
+        if (_cgLastGood[url] !== undefined) { delete _cgLastGood[url]; delete _cgLastGoodAt[url]; }
         throw e;
       }
     }
@@ -5268,126 +5296,214 @@ function _cryptoFooterHTML(tiles, mac, state) {
   return bits.join(' · ');
 }
 
+async function _cryptoBinanceAll() {
+  const symbols = '["BTCUSDT","ETHUSDT","SOLUSDT","BNBUSDT","XRPUSDT"]';
+  for (const host of ['https://data-api.binance.vision', 'https://api.binance.com']) {
+    try {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), 8000) : null;
+      let r;
+      try {
+        r = await fetch(host + '/api/v3/ticker/24hr?symbols=' + encodeURIComponent(symbols), ctrl ? { signal: ctrl.signal } : undefined);
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      if (!r.ok) continue;
+      const rows = await r.json();
+      if (!Array.isArray(rows)) continue;
+      const ids = { BTCUSDT: 'bitcoin', ETHUSDT: 'ethereum', SOLUSDT: 'solana', BNBUSDT: 'binancecoin', XRPUSDT: 'ripple' };
+      const map = {};
+      for (const row of rows) {
+        const id = ids[row && row.symbol];
+        const px = Number(row && row.lastPrice);
+        if (!id || !isFinite(px) || px <= 0) continue;
+        const ch = Number(row.priceChangePercent);
+        map[id] = { id, current_price: px, price_change_percentage_24h: isFinite(ch) ? ch : null, _src: 'binance' };
+      }
+      if (map.bitcoin && map.ethereum && map.solana && map.binancecoin && map.ripple) return map;
+    } catch (e) { /* try next host */ }
+  }
+  return null;
+}
+
+function _cryptoChgHTML(chg) {
+  if (chg === null || chg === undefined || !isFinite(Number(chg))) return '<span class="muted">--</span><span class="chg-window">24h</span>';
+  const n = Number(chg);
+  const cls = n >= 0 ? 'up' : 'down';
+  const sign = n >= 0 ? '+' : '';
+  return '<span class="' + cls + '">' + sign + n.toFixed(2) + '%</span><span class="chg-window">24h</span>';
+}
+
+function _cryptoPaintPair(priceId, chgId, price, chg, dec) {
+  if (price == null || !isFinite(Number(price))) return false;
+  const px = Number(price);
+  const pEl = document.getElementById(priceId), cEl = document.getElementById(chgId);
+  if (pEl) pEl.textContent = fmt(px, dec != null ? dec : (px < 1 ? 4 : px < 10 ? 3 : 2));
+  if (cEl) cEl.innerHTML = _cryptoChgHTML(chg);
+  return true;
+}
+
+function _cryptoClear(priceId, chgId) {
+  const pEl = document.getElementById(priceId), cEl = document.getElementById(chgId);
+  if (pEl) pEl.textContent = '--';
+  if (cEl) cEl.innerHTML = _cryptoChgHTML(null);
+}
+
+function _cryptoEt(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const tz = 'America/New_York';
+  const day = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(d);
+  const today = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(new Date());
+  const tm = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
+  return (day === today ? '' : day + ', ') + tm + ' ET';
+}
+
+function _cryptoEngineChg(mac, key) {
+  if (!mac) return null;
+  const v = mac[key + '_24h'];
+  if (v !== null && v !== undefined && isFinite(Number(v))) return Number(v);
+  return null;
+}
+
+function _cryptoEngineObserved(mac, key) {
+  const meta = mac && mac.crypto_price_meta && mac.crypto_price_meta[key];
+  if (meta && meta.observed_at) return meta.observed_at;
+  if (meta && meta.reused) return null;
+  return mac && mac._updated ? mac._updated : null;
+}
+
+function _cryptoRatio(eth, btc, ethChg, btcChg) {
+  if (!(eth > 0) || !(btc > 0)) return { ratio: null, chg: null };
+  const ratio = eth / btc;
+  let chg = null;
+  if (ethChg != null && btcChg != null && isFinite(Number(ethChg)) && isFinite(Number(btcChg))) {
+    const ethPrev = eth / (1 + Number(ethChg) / 100);
+    const btcPrev = btc / (1 + Number(btcChg) / 100);
+    if (ethPrev > 0 && btcPrev > 0) chg = ((ratio / (ethPrev / btcPrev)) - 1) * 100;
+  }
+  return { ratio, chg };
+}
+
+function _cryptoSetPill(text, state) {
+  const pill = document.getElementById('cryptoStatusPill');
+  if (!pill) return;
+  pill.textContent = text;
+  pill.dataset.state = state || '';
+}
+
 async function fetchCrypto() {
   const _cryptoUrl = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=bitcoin,ethereum,solana,binancecoin,ripple&order=market_cap_desc&per_page=5&page=1&sparkline=false&price_change_percentage=24h';
   const mac = await _cryptoEngineSnapshot();
-  const el = document.getElementById('cryptoStripNote');
-  let state = 'live';
+  const note = document.getElementById('cryptoStripNote');
+  let source = 'none';
+  let observed = null;
   const map = {};
   try {
-    // These tiles are BROWSER CoinGecko, live to the second. Every number the
-    // system actually reasons with - score, projections, call grading, coin-call
-    // entries - comes from the engine's macro snapshot, frozen at the last sweep
-    // (up to ~1h old). The footer says whether the two agree or have drifted.
-    const data = await cgFetch(_cryptoUrl);
+    const data = await cgFetch(_cryptoUrl, { timeoutMs: 8000 });
     if (!Array.isArray(data)) throw new Error('crypto payload not an array');
     data.forEach(c => { if (c && c.id) map[c.id] = c; });
-    if (_cgServedStale[_cryptoUrl] === true) state = 'cached';
+    const ids = ['bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple'];
+    const complete = ids.every(id => map[id] && map[id].current_price != null);
+    if (!complete) throw new Error('crypto payload incomplete');
+    source = _cgServedStale[_cryptoUrl] === true ? 'saved-browser' : 'coingecko';
+    if (source === 'coingecko') observed = new Date().toISOString();
+    else observed = _cgLastGoodAt[_cryptoUrl] ? new Date(_cgLastGoodAt[_cryptoUrl]).toISOString() : null;
   } catch (e) {
-    console.log('crypto fetch failed', e);
-    state = 'paused';
+    source = 'failed';
   }
 
-  let xrp = map['ripple'] || null;
-  if (state !== 'paused' && (!xrp || xrp.current_price == null)) {
-    xrp = await _xrpBinanceFallback();
-  }
-  const coins = [
-    ['BTC', 'btc', map['bitcoin'],     'btcPrice', 'btcChg', 0],
-    ['ETH', 'eth', map['ethereum'],    'ethPrice', 'ethChg', 0],
-    ['SOL', 'sol', map['solana'],      'solPrice', 'solChg', 2],
-    ['BNB', 'bnb', map['binancecoin'], 'bnbPrice', 'bnbChg', 0],
-    ['XRP', 'xrp', xrp,                'xrpPrice', 'xrpChg', null],
-  ];
-  const tiles = [];
-  let fromEngine = 0;
-  for (const [sym, key, live, pid, cid, dec] of coins) {
-    let shown = null;
-    if (state !== 'paused' && live && live.current_price != null) {
-      if (_cryptoPaint(pid, cid, live.current_price, live.price_change_percentage_24h, dec)) shown = Number(live.current_price);
+  if (source !== 'coingecko') {
+    const bn = await _cryptoBinanceAll();
+    if (bn) {
+      Object.keys(map).forEach(k => delete map[k]);
+      Object.assign(map, bn);
+      source = 'binance';
+      observed = new Date().toISOString();
     }
-    if (shown == null && mac && mac[key + '_price'] != null) {
-      // live value missing for this coin: show the engine snapshot number instead
-      if (_cryptoPaint(pid, cid, mac[key + '_price'], mac[key + '_24h'] !== undefined ? mac[key + '_24h'] : undefined, dec)) {
-        shown = Number(mac[key + '_price']);
-        fromEngine++;
+  }
+
+  const coins = [
+    ['BTC', 'btc', 'bitcoin', 'btcPrice', 'btcChg', 0],
+    ['ETH', 'eth', 'ethereum', 'ethPrice', 'ethChg', 0],
+    ['SOL', 'sol', 'solana', 'solPrice', 'solChg', 2],
+    ['BNB', 'bnb', 'binancecoin', 'bnbPrice', 'bnbChg', 0],
+    ['XRP', 'xrp', 'ripple', 'xrpPrice', 'xrpChg', null],
+  ];
+  const shown = {};
+  const liveSource = source === 'coingecko' || source === 'binance';
+  let usedEngine = false;
+  if (liveSource) {
+    for (const [sym, key, id, pid, cid, dec] of coins) {
+      const live = map[id];
+      _cryptoPaintPair(pid, cid, live.current_price, live.price_change_percentage_24h, dec);
+      shown[key] = { price: Number(live.current_price), chg: live.price_change_percentage_24h, src: source };
+    }
+  } else {
+    for (const [sym, key, id, pid, cid, dec] of coins) {
+      if (mac && mac[key + '_price'] != null) {
+        _cryptoPaintPair(pid, cid, mac[key + '_price'], _cryptoEngineChg(mac, key), dec);
+        shown[key] = { price: Number(mac[key + '_price']), chg: _cryptoEngineChg(mac, key), src: 'engine' };
+        usedEngine = true;
+      } else {
+        _cryptoClear(pid, cid);
       }
     }
-    tiles.push([sym, shown, mac ? mac[key + '_price'] : null]);
   }
-  try {
-    if (el) {
-      let html = _cryptoFooterHTML(tiles, mac, state);
-      if (state === 'live' && fromEngine > 0) html = '<span style="color:#f5c518">some tiles from engine snapshot</span> · ' + html;
-      el.innerHTML = html;
-      el.style.display = '';
+
+  const eth = shown.eth, btc = shown.btc;
+  if (eth && btc && eth.src === btc.src) {
+    const rr = _cryptoRatio(eth.price, btc.price, eth.chg, btc.chg);
+    const pEl = document.getElementById('ethBtcPrice');
+    const cEl = document.getElementById('ethBtcChg');
+    if (pEl) pEl.textContent = rr.ratio != null ? rr.ratio.toFixed(5) : '--';
+    if (cEl) cEl.innerHTML = _cryptoChgHTML(rr.chg);
+  } else {
+    _cryptoClear('ethBtcPrice', 'ethBtcChg');
+  }
+
+  let pill = 'Out of date';
+  let state = 'stale';
+  if (liveSource) {
+    const stamp = _cryptoEt(observed);
+    pill = (source === 'binance' ? 'Live · Binance' : 'Live') + (stamp ? ' · ' + stamp : '');
+    state = 'live';
+  } else if (usedEngine) {
+    const times = Object.keys(shown).map(k => _cryptoEngineObserved(mac, k)).filter(Boolean).sort();
+    const stampIso = times.length ? times[0] : (mac && mac._updated) || null;
+    const reused = mac && mac.crypto_price_meta && Object.keys(shown).some(k => mac.crypto_price_meta[k] && mac.crypto_price_meta[k].reused);
+    const stamp = _cryptoEt(stampIso);
+    const ageH = stampIso ? (Date.now() - Date.parse(stampIso)) / 3600000 : null;
+    const sweepAgeH = mac && mac._updated && !isNaN(Date.parse(mac._updated)) ? (Date.now() - Date.parse(mac._updated)) / 3600000 : null;
+    if ((ageH != null && ageH > 2) || (sweepAgeH != null && sweepAgeH > 2) || (!stampIso && reused)) {
+      pill = 'Out of date' + (stamp ? ' · ' + stamp : '');
+      state = 'stale';
+    } else {
+      pill = 'Saved' + (stamp ? ' · ' + stamp : '');
+      state = 'saved';
     }
-  } catch (e) {}
+  }
+  _cryptoSetPill(pill, state);
+
+  let warn = '';
+  if (liveSource && mac) {
+    let worst = 0, worstSym = '';
+    for (const [sym, key] of [['BTC','btc'],['ETH','eth'],['SOL','sol'],['BNB','bnb'],['XRP','xrp']]) {
+      const live = shown[key] && shown[key].price;
+      const eng = mac[key + '_price'];
+      if (live == null || eng == null || !isFinite(Number(eng)) || Number(eng) <= 0) continue;
+      const gap = Math.abs(Number(live) - Number(eng)) / Number(eng) * 100;
+      if (gap > worst) { worst = gap; worstSym = sym; }
+    }
+    if (worst >= 2) warn = worstSym + ' differs ' + worst.toFixed(1) + '% from saved';
+  }
+  if (note) {
+    note.textContent = warn;
+    note.style.display = warn ? '' : 'none';
+  }
 }
 
- // FC-134: when the browser CoinGecko global call fails or is rate-limited, use Flow's engine
- // macro.json values (btc_dom, total_mcap), then the browser's saved last-good value.
- // FC-275: each tile shows its source and time, and a saved value is labeled "Saved" on the tile.
- function _fc275EtStamp(ms) {
-   const d = new Date(ms);
-   if (isNaN(d.getTime())) return '';
-   const tz = 'America/New_York';
-   const day = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(d);
-   const today = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(new Date());
-   const tm = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
-   return (day === today ? '' : day + ', ') + tm + ' ET';
- }
- function _fc275GlobalNote(text) {
-   for (const id of ['btcDomSub', 'totalMcapSub']) {
-     const el = document.getElementById(id);
-     if (el) el.textContent = text;
-   }
- }
- async function _globalFallback() {
-   let dom = null, mc = null, note = '';
-   let engineAt = null;
-   try {
-     const m = await fetch('data/macro.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
-     if (m) {
-       if (m.btc_dom != null && isFinite(m.btc_dom)) dom = Number(m.btc_dom);
-       if (m.total_mcap != null && isFinite(m.total_mcap)) mc = Number(m.total_mcap);
-       if (dom != null || mc != null) { note = 'engine'; engineAt = m._updated || null; }
-     }
-   } catch (e) {}
-   let savedAt = null;
-   try {
-     const saved = JSON.parse(localStorage.getItem('fci_global_last_good') || 'null');
-     if (saved) {
-       if (dom == null && saved.dom != null) { dom = saved.dom; note = 'last good'; savedAt = saved.at || null; }
-       if (mc == null && saved.mc != null) { mc = saved.mc; note = 'last good'; savedAt = saved.at || null; }
-     }
-   } catch (e) {}
-   const dEl = document.getElementById('btcDom'), mEl = document.getElementById('totalMcap');
-   if (dom != null && dEl) { dEl.textContent = dom.toFixed(1) + '%'; dEl.title = note; }
-   if (mc != null && mEl) { mEl.textContent = fmt(mc); mEl.title = note; }
-   if (dom != null || mc != null) {
-     const at = note === 'engine' ? engineAt : savedAt;
-     const stamp = at ? _fc275EtStamp(at) : '';
-     _fc275GlobalNote('Saved' + (stamp ? ' \u00b7 ' + stamp : ''));
-   }
- }
- async function fetchGlobal() {
-   try {
-     const payload = await cgFetch('https://api.coingecko.com/api/v3/global');
-     const data = payload && payload.data;
-     const dom = data && data.market_cap_percentage ? data.market_cap_percentage.btc : null;
-     const mc = data && data.total_market_cap ? data.total_market_cap.usd : null;
-     if (dom == null || mc == null || !isFinite(dom) || !isFinite(mc)) throw new Error('global payload empty');
-     document.getElementById('btcDom').textContent = Number(dom).toFixed(1) + '%';
-     document.getElementById('totalMcap').textContent = fmt(mc);
-     document.getElementById('btcDom').title = '';
-     document.getElementById('totalMcap').title = '';
-     const now = Date.now();
-     const srcT = data && data.updated_at ? Number(data.updated_at) * 1000 : now;
-     _fc275GlobalNote('CoinGecko \u00b7 ' + _fc275EtStamp(srcT));
-     try { localStorage.setItem('fci_global_last_good', JSON.stringify({ dom: Number(dom), mc: Number(mc), at: now })); } catch (e) {}
-   } catch(e) { await _globalFallback(); }
- }
 async function fetchFearGreed() {
   try {
     const res = await fetch('https://api.alternative.me/fng/?limit=1');
