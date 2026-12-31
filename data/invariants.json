@@ -1,10 +1,10 @@
 {
-  "updated_at": "2026-12-31T01:27:49.649193-05:00",
+  "updated_at": "2026-12-31T01:41:17.568913-05:00",
   "calibrated_one_sided": {
     "version": "fc131_loo_one_sided_v1",
     "rule_type": "one_sided",
     "as_of_date": "2026-12-31",
-    "live_btc_price": 51170.0,
+    "live_btc_price": 51157.0,
     "bottom": {
       "regime_name": "Major / Capitulation Bottom",
       "pool_size": 6,
@@ -60,10 +60,10 @@
           "operator": "<=",
           "threshold": 0.863,
           "unit": "x",
-          "current": 0.956,
+          "current": 0.955,
           "firing_now": false,
-          "distance_from_threshold": 0.093,
-          "distance_from_range_edge": 0.093,
+          "distance_from_threshold": 0.092,
+          "distance_from_range_edge": 0.092,
           "firing_rule": "<= 0.863x (one-sided LOO calibrated)",
           "source": "indicator_history.btc_price_50d_sma",
           "provisional": false
@@ -190,7 +190,7 @@
         "status": "short_history",
         "coverage": "117/4,220 days",
         "reason": "Too short for multi-cycle LOO calibration",
-        "current": 0.003
+        "current": 0.0027
       },
       {
         "factor": "btc_dom_fade",
@@ -198,7 +198,7 @@
         "status": "short_history",
         "coverage": "75/4,220 days",
         "reason": "Too short for multi-cycle LOO calibration",
-        "current": 54.92
+        "current": 54.93
       }
     ]
   },
@@ -211,14 +211,46 @@
       "top_2021_apr_first",
       "mini_top_2019_jun",
       "auto_top_2025_oct",
-      "midterm_pump_2026"
+      "midterm_pump_2026",
+      "turn_top_2015_jul",
+      "turn_top_2015_dec",
+      "turn_top_2016_jun",
+      "turn_top_2017_mar",
+      "turn_top_2017_sep",
+      "turn_top_2019_oct",
+      "turn_top_2020_feb",
+      "turn_top_2020_aug",
+      "turn_top_2022_mar",
+      "turn_top_2022_aug",
+      "turn_top_2023_apr",
+      "turn_top_2023_jul",
+      "turn_top_2025_aug",
+      "turn_top_2026_jan",
+      "turn_top_2026_may"
     ],
     "bottoms": [
       "bottom_2018_dec",
       "bottom_2020_mar",
       "bottom_2022_nov",
       "bottom_2024_aug",
-      "grind_2022_jun_post_luna"
+      "grind_2022_jun_post_luna",
+      "turn_low_2015_aug",
+      "turn_low_2016_feb",
+      "turn_low_2016_aug",
+      "turn_low_2017_mar",
+      "turn_low_2017_jul",
+      "turn_low_2018_jun",
+      "turn_low_2020_sep",
+      "turn_low_2021_jul",
+      "turn_low_2022_jan",
+      "turn_low_2023_mar",
+      "turn_low_2023_jun",
+      "turn_low_2023_sep",
+      "turn_low_2024_jan",
+      "turn_low_2024_may",
+      "turn_low_2025_apr",
+      "turn_low_2026_feb",
+      "turn_low_2026_jun"
     ]
   },
   "confirmed_top_invariants": [
@@ -313,10 +345,10 @@
       "operator": "<=",
       "threshold": 0.863,
       "unit": "x",
-      "current": 0.956,
+      "current": 0.955,
       "firing_now": false,
-      "distance_from_threshold": 0.093,
-      "distance_from_range_edge": 0.093,
+      "distance_from_threshold": 0.092,
+      "distance_from_range_edge": 0.092,
       "firing_rule": "<= 0.863x (one-sided LOO calibrated)",
       "source": "indicator_history.btc_price_50d_sma",
       "provisional": false
@@ -360,52 +392,26 @@
         59,
         56,
         66,
-        66
+        66,
+        58,
+        66,
+        53
       ],
-      "sample_count": 4,
-      "spread": 10,
-      "mean": 61.8,
+      "sample_count": 7,
+      "spread": 13,
+      "mean": 60.6,
       "current": 58,
       "firing_now": true,
       "in_range": true,
       "near_mean": true,
       "range": [
-        56,
+        53,
         66
       ],
-      "eps_used": 2.5,
+      "eps_used": 3.25,
       "distance_from_range_edge": 0.0,
-      "distance_from_mean": 3.8,
-      "firing_rule": "in [min-2.5, max+2.5] (scale-aware, positive-range zero guard)",
-      "provisional": false,
-      "_disagrees_with_old_rule": false
-    },
-    {
-      "factor": "fear_greed",
-      "fingerprint_values": [
-        75,
-        88,
-        76,
-        75,
-        95,
-        71,
-        70
-      ],
-      "sample_count": 7,
-      "spread": 25,
-      "mean": 78.6,
-      "current": 19,
-      "firing_now": false,
-      "in_range": false,
-      "near_mean": false,
-      "range": [
-        70,
-        95
-      ],
-      "eps_used": 5.0,
-      "distance_from_range_edge": 51,
-      "distance_from_mean": 59.6,
-      "firing_rule": "in [min-5, max+5] (scale-aware, positive-range zero guard)",
+      "distance_from_mean": 2.6,
+      "firing_rule": "in [min-3.25, max+3.25] (scale-aware, positive-range zero guard)",
       "provisional": false,
       "_disagrees_with_old_rule": false
     },
@@ -440,218 +446,126 @@
   ],
   "fingerprint_bottom_invariants": [
     {
-      "factor": "btc_dom_fade",
+      "factor": "etf_flows",
       "fingerprint_values": [
-        15,
-        10,
-        20,
-        25
+        53,
+        55,
+        46,
+        50,
+        48,
+        47
       ],
-      "sample_count": 4,
-      "spread": 15,
-      "mean": 17.5,
-      "current": 50,
+      "sample_count": 6,
+      "spread": 9,
+      "mean": 49.8,
+      "current": 58,
       "firing_now": false,
       "in_range": false,
-      "near_mean": false,
-      "range": [
-        10,
-        25
-      ],
-      "eps_used": 3.75,
-      "distance_from_range_edge": 25,
-      "distance_from_mean": 32.5,
-      "firing_rule": "in [min-3.75, max+3.75] (scale-aware, positive-range zero guard)",
-      "provisional": false,
-      "_disagrees_with_old_rule": false
-    },
-    {
-      "factor": "fear_greed",
-      "fingerprint_values": [
-        11,
-        14,
-        21,
-        26,
-        6.0
-      ],
-      "sample_count": 5,
-      "spread": 20.0,
-      "mean": 15.6,
-      "current": 19,
-      "firing_now": true,
-      "in_range": true,
       "near_mean": true,
       "range": [
-        6.0,
-        26
+        46,
+        55
       ],
-      "eps_used": 5.0,
-      "distance_from_range_edge": 0.0,
-      "distance_from_mean": 3.4,
-      "firing_rule": "in [min-5, max+5] (scale-aware, positive-range zero guard)",
+      "eps_used": 2.25,
+      "distance_from_range_edge": 3,
+      "distance_from_mean": 8.2,
+      "firing_rule": "in [min-2.25, max+2.25] (scale-aware, positive-range zero guard)",
       "provisional": false,
-      "_disagrees_with_old_rule": false
-    },
-    {
-      "factor": "funding",
-      "fingerprint_values": [
-        20,
-        15,
-        30,
-        35
-      ],
-      "sample_count": 4,
-      "spread": 20,
-      "mean": 25.0,
-      "current": 51,
-      "firing_now": false,
-      "in_range": false,
-      "near_mean": false,
-      "range": [
-        15,
-        35
-      ],
-      "eps_used": 5.0,
-      "distance_from_range_edge": 16,
-      "distance_from_mean": 26.0,
-      "firing_rule": "in [min-5, max+5] (scale-aware, positive-range zero guard)",
-      "provisional": false,
-      "_disagrees_with_old_rule": false
-    },
-    {
-      "factor": "ma_200w_factor",
-      "fingerprint_values": [
-        95,
-        95,
-        82,
-        95
-      ],
-      "sample_count": 4,
-      "spread": 13,
-      "mean": 91.8,
-      "current": 95,
-      "firing_now": true,
-      "in_range": true,
-      "near_mean": true,
-      "range": [
-        82,
-        95
-      ],
-      "eps_used": 3.25,
-      "distance_from_range_edge": 0.0,
-      "distance_from_mean": 3.2,
-      "firing_rule": "in [min-3.25, max+3.25] (scale-aware, positive-range zero guard)",
-      "provisional": false,
-      "_disagrees_with_old_rule": false
+      "_disagrees_with_old_rule": true
     }
   ],
   "provisional_top_invariants": [],
   "provisional_bottom_invariants": [],
   "excluded_invariants": [
     {
-      "factor": "fertilizer",
-      "side": "bottom",
-      "sample_count": 5,
-      "range": [
-        0.8,
-        8.7
-      ],
-      "spread": 7.9,
-      "current": 18.9,
-      "reason": "excluded: 90d NTR equity proxy, non-crypto false-fire on cur=0"
-    },
-    {
-      "factor": "gold_strength",
-      "side": "bottom",
-      "sample_count": 5,
-      "range": [
-        0,
-        0
-      ],
-      "spread": 0,
-      "current": 53,
-      "reason": "excluded: era-clamped 0 pre-2025 on 76.4% of non-low days (PM_EXCLUDE_KEYS)"
-    },
-    {
-      "factor": "pi_cycle_factor",
-      "side": "bottom",
-      "sample_count": 5,
-      "range": [
-        90,
-        90
-      ],
-      "spread": 0,
-      "current": 90,
-      "reason": "excluded: always-on constant 90 on 77.3% of non-low days (PM_EXCLUDE_KEYS)"
-    },
-    {
       "factor": "vix",
       "side": "top",
-      "sample_count": 8,
+      "sample_count": 23,
       "range": [
         9.42,
-        17.22
+        21.35
       ],
-      "spread": 7.8,
+      "spread": 11.93,
       "current": 16.82,
       "reason": "excluded: raw VIX fires on 76.9% of non-peak days (near-zero peak separation)"
     }
   ],
   "divergent_factors": [
     {
+      "factor": "btc_dom_fade",
+      "top_spread": 45,
+      "bot_spread": 36,
+      "current": 50,
+      "interpretation": "different at every cycle top, may not be a true signature"
+    },
+    {
       "factor": "btc_exchange_reserves_pct_30d",
-      "top_spread": 90,
-      "bot_spread": null,
+      "top_spread": 97,
+      "bot_spread": 90,
       "current": 27,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "btc_momentum_30d",
-      "top_spread": 46,
-      "bot_spread": 36,
+      "top_spread": 48,
+      "bot_spread": 38,
       "current": 37,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "copper",
-      "top_spread": 61.2,
-      "bot_spread": 66.7,
+      "top_spread": 95.2,
+      "bot_spread": 96.8,
       "current": 59.6,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "copper_gold_ratio",
-      "top_spread": 89.0,
-      "bot_spread": 25.4,
+      "top_spread": 95.3,
+      "bot_spread": 95.2,
       "current": 97.4,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "eth_etf_flows",
       "top_spread": 39,
-      "bot_spread": null,
+      "bot_spread": 40,
       "current": 53,
+      "interpretation": "different at every cycle top, may not be a true signature"
+    },
+    {
+      "factor": "fear_greed",
+      "top_spread": 49,
+      "bot_spread": 49.0,
+      "current": 19,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "fed_balance",
       "top_spread": 92.4,
-      "bot_spread": 84.7,
+      "bot_spread": 92.4,
       "current": 96.6,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "fed_liquidity",
-      "top_spread": 91,
-      "bot_spread": 83,
+      "top_spread": 96,
+      "bot_spread": 98,
       "current": 69,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "lumber",
-      "top_spread": 42.900000000000006,
-      "bot_spread": 46.8,
+      "top_spread": 65.6,
+      "bot_spread": 90.3,
       "current": 76.3,
+      "interpretation": "different at every cycle top, may not be a true signature"
+    },
+    {
+      "factor": "ma_200w_factor",
+      "top_spread": 88,
+      "bot_spread": 35,
+      "current": 95,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
@@ -663,71 +577,71 @@
     },
     {
       "factor": "nasdaq",
-      "top_spread": 47.00000000000001,
-      "bot_spread": 44.400000000000006,
+      "top_spread": 74.4,
+      "bot_spread": 98.4,
       "current": 37.3,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "natgas",
-      "top_spread": 91.9,
-      "bot_spread": 63.400000000000006,
+      "top_spread": 96.9,
+      "bot_spread": 96.7,
       "current": 3.0,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "oil",
-      "top_spread": 95.2,
-      "bot_spread": 50.800000000000004,
+      "top_spread": 98.4,
+      "bot_spread": 98.4,
       "current": 9.0,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "russell",
       "top_spread": 91.7,
-      "bot_spread": 69.8,
+      "bot_spread": 98.4,
       "current": 9.0,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "silver",
-      "top_spread": 85.9,
-      "bot_spread": 80.9,
+      "top_spread": 96.8,
+      "bot_spread": 98.4,
       "current": 12.7,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "sp500",
-      "top_spread": 29.5,
-      "bot_spread": 71.4,
+      "top_spread": 78.0,
+      "bot_spread": 98.4,
       "current": 37.3,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "stablecoin_growth",
-      "top_spread": 38,
-      "bot_spread": 84,
+      "top_spread": 54,
+      "bot_spread": 100,
       "current": 54,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "uranium",
       "top_spread": 86.7,
-      "bot_spread": 27.0,
+      "bot_spread": 98.4,
       "current": 23.5,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "us02y",
-      "top_spread": 92.80000000000001,
-      "bot_spread": 95.2,
+      "top_spread": 98.60000000000001,
+      "bot_spread": 98.4,
       "current": 88.6,
       "interpretation": "different at every cycle top, may not be a true signature"
     },
     {
       "factor": "us10y",
-      "top_spread": 83.5,
-      "bot_spread": 92.10000000000001,
+      "top_spread": 95.2,
+      "bot_spread": 93.60000000000001,
       "current": 64.5,
       "interpretation": "different at every cycle top, may not be a true signature"
     }
@@ -788,6 +702,81 @@
       "name": "midterm_pump_2026",
       "date": "2026-09-21",
       "type": "bear_market_rally_top"
+    },
+    {
+      "name": "turn_top_2015_jul",
+      "date": "2015-07-11",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2015_dec",
+      "date": "2015-12-17",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2016_jun",
+      "date": "2016-06-15",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2017_mar",
+      "date": "2017-03-03",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2017_sep",
+      "date": "2017-09-01",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2019_oct",
+      "date": "2019-10-27",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2020_feb",
+      "date": "2020-02-12",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2020_aug",
+      "date": "2020-08-17",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2022_mar",
+      "date": "2022-03-29",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2022_aug",
+      "date": "2022-08-13",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2023_apr",
+      "date": "2023-04-14",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2023_jul",
+      "date": "2023-07-13",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2025_aug",
+      "date": "2025-08-13",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2026_jan",
+      "date": "2026-01-14",
+      "type": "mini_top"
+    },
+    {
+      "name": "turn_top_2026_may",
+      "date": "2026-05-10",
+      "type": "mini_top"
     }
   ],
   "bottom_pool": [
@@ -815,13 +804,98 @@
       "name": "grind_2022_jun_post_luna",
       "date": "2022-06-18",
       "type": "capitulation_bottom"
+    },
+    {
+      "name": "turn_low_2015_aug",
+      "date": "2015-08-23",
+      "type": "cycle_bottom"
+    },
+    {
+      "name": "turn_low_2016_feb",
+      "date": "2016-02-02",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2016_aug",
+      "date": "2016-08-01",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2017_mar",
+      "date": "2017-03-24",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2017_jul",
+      "date": "2017-07-16",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2018_jun",
+      "date": "2018-06-28",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2020_sep",
+      "date": "2020-09-08",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2021_jul",
+      "date": "2021-07-20",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2022_jan",
+      "date": "2022-01-22",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2023_mar",
+      "date": "2023-03-10",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2023_jun",
+      "date": "2023-06-14",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2023_sep",
+      "date": "2023-09-11",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2024_jan",
+      "date": "2024-01-22",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2024_may",
+      "date": "2024-05-01",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2025_apr",
+      "date": "2025-04-08",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2026_feb",
+      "date": "2026-02-05",
+      "type": "intermediate_bottom"
+    },
+    {
+      "name": "turn_low_2026_jun",
+      "date": "2026-06-26",
+      "type": "intermediate_bottom"
     }
   ],
   "pool_mix": {
     "cycle_top": 3,
-    "intermediate_top": 5,
-    "top_total": 8,
-    "bottom_total": 5
+    "intermediate_top": 20,
+    "top_total": 23,
+    "bottom_total": 22
   },
   "top_pool_breakdown": {
     "major_bull_tops": 3,
@@ -830,15 +904,30 @@
       "top_2021_nov",
       "auto_top_2025_oct"
     ],
-    "intermediate_tops": 5,
+    "intermediate_tops": 20,
     "intermediate_top_names": [
       "top_2024_mar_etf",
       "top_2025_jan_trump",
       "top_2021_apr_first",
       "mini_top_2019_jun",
-      "midterm_pump_2026"
+      "midterm_pump_2026",
+      "turn_top_2015_jul",
+      "turn_top_2015_dec",
+      "turn_top_2016_jun",
+      "turn_top_2017_mar",
+      "turn_top_2017_sep",
+      "turn_top_2019_oct",
+      "turn_top_2020_feb",
+      "turn_top_2020_aug",
+      "turn_top_2022_mar",
+      "turn_top_2022_aug",
+      "turn_top_2023_apr",
+      "turn_top_2023_jul",
+      "turn_top_2025_aug",
+      "turn_top_2026_jan",
+      "turn_top_2026_may"
     ],
-    "fingerprinted_top_total": 8,
+    "fingerprinted_top_total": 23,
     "confirmed_cycle_peaks_15": 15
   },
   "pool_note": "Major bull top regime calibrated on 5 post-2019 cycle tops (15 peaks tracked by Peak Confirm); bottom regime calibrated on 6 post-2019 major lows.",
@@ -874,7 +963,9 @@
     "vix(raw level)"
   ],
   "raw_enriched_note": "Live values filled from raw-input percentile producer where needed.",
-  "rows_where_rules_disagree": [],
+  "rows_where_rules_disagree": [
+    "etf_flows"
+  ],
   "sync_summary": {
     "combined_label": "Monitoring",
     "combined_tone": "muted",
@@ -910,7 +1001,7 @@
   "doctrine": "One-sided thresholds calibrated leave-one-out on 2019-2026 major cycle turns; extremes stay in range.",
   "editorial_read": "2 of 4 calibrated bottom invariants are firing (the 200-week floor and extreme fear), against 0 of 4 top invariants. The major bottom threshold of 3 of 4 is not yet reached.",
   "editorial_called_at": "2026-12-30T10:56:50.034251-05:00",
-  "editorial_read_age_hours": 14.5,
+  "editorial_read_age_hours": 14.7,
   "editorial_read_stale": false,
   "_editorial_read_note": "Manual editorial read preserved across sweeps."
 }
