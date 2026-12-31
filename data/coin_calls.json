@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-31T08:35:45.414941-05:00",
+  "_updated": "2026-12-31T08:56:37.450657-05:00",
   "calls": {
     "BTC": {
       "direction": "LONG",
@@ -69,21 +69,17 @@
       "opened_at": "2026-12-30T19:52:42.793096-05:00",
       "advisory": {
         "size_hint": 1.5,
-        "flags": [
-          "same_call_all_3"
-        ],
+        "flags": [],
         "regime_24h": "strong",
         "phase": "Depression",
         "committed": true,
         "why": [
-          "committed in Depression / strong tape",
-          "same LONG on all 3 coins: prefer SOL (strongest mechanical agreement)"
+          "committed in Depression / strong tape"
         ],
-        "_rule": "advisory only - never sizes, opens or closes a trade",
-        "preferred": false
+        "_rule": "advisory only - never sizes, opens or closes a trade"
       },
-      "age_hours": 12.72,
-      "hours_left": 59.28,
+      "age_hours": 13.07,
+      "hours_left": 58.93,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
@@ -155,36 +151,63 @@
       "opened_at": "2026-12-30T20:40:42.858199-05:00",
       "advisory": {
         "size_hint": 1.5,
-        "flags": [
-          "same_call_all_3"
-        ],
+        "flags": [],
         "regime_24h": "strong",
         "phase": "Depression",
         "committed": true,
         "why": [
-          "committed in Depression / strong tape",
-          "same LONG on all 3 coins: prefer SOL (strongest mechanical agreement)"
+          "committed in Depression / strong tape"
         ],
-        "_rule": "advisory only - never sizes, opens or closes a trade",
-        "preferred": false
+        "_rule": "advisory only - never sizes, opens or closes a trade"
       },
-      "age_hours": 11.92,
-      "hours_left": 60.08,
+      "age_hours": 12.27,
+      "hours_left": 59.73,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
     "SOL": {
-      "direction": "LONG",
-      "entry": 60.11,
-      "tp": 62.31,
-      "sl": 57.91,
-      "horizon": "72h",
-      "note": "SOL near $60.11 tracks the same floor, with SOL up about 5% versus BTC over 30 days. Engine 72h levels.",
-      "source": "editorial",
-      "opened_at": "2026-12-30T10:56:50.403382-05:00",
+      "direction": "OUT",
+      "entry": 62.47,
+      "tp": null,
+      "sl": null,
+      "levels_from": "j6",
+      "levels_note": "levels from j6 (7d race: fc 1.4% vs j6 1.33%) - j6 tighter by 0.07pt",
+      "race_dir_hit_fc": 92.63,
+      "race_dir_hit_j6": 92.63,
+      "race_dir_veto": false,
+      "race_margin_pts": -0.07,
+      "race_epsilon_pts": 0.35,
+      "race_pick_reason": "j6 tighter by 0.07pt",
+      "race_within_epsilon": true,
+      "race_fc_err": 1.4,
+      "race_j6_err": 1.33,
+      "race_da_err": 3.37,
+      "race_n": 171,
+      "race_err_mode": "exponential_blend_0.7_prior_0.3_new",
+      "decision_grade": true,
+      "amber_coins": [],
+      "amber_now": [],
+      "tp_mode": "none_flat_call",
+      "tp_distance_pct": null,
+      "horizon": "3d",
+      "horizon_hours": 72,
+      "source": "awaiting_editorial",
+      "conviction": "high",
+      "confluence_score": 3.24,
+      "confluence_votes": [
+        "SOL 200wk 0.543x BELOW FLOOR \u2192 long",
+        "top not in yet (HUNTING_TOP, conf 0.95) \u2192 long",
+        "pi cycle far from top \u2192 room to run long",
+        "projection -0.4% \u2192 flat"
+      ],
+      "reason": "no committed stance live - awaiting the editorial call; no formula substitutes for his voice",
+      "confluence_centered": 0.502,
+      "confluence_baseline": 2.738,
+      "projection_tp": null,
+      "projection_sl": null,
       "mechanical_confluence": {
         "direction": "OUT",
-        "conviction": "high",
+        "conviction": null,
         "score": 3.24,
         "centered_score": 0.502,
         "votes": [
@@ -194,31 +217,20 @@
           "projection -0.4% \u2192 flat"
         ]
       },
-      "horizon_hours": 72.0,
-      "age_hours": 21.65,
-      "hours_left": 50.35,
-      "probe_locked": true,
-      "probe_age_hours": 21.6,
-      "probe_agrees_with_live_stance": null,
-      "probe_note": "explicit override, frozen 21.6h - a probe outlives the 12h stance on purpose. No live stance to compare against.",
+      "opened_at": "2026-12-31T08:56:37.450657-05:00",
       "advisory": {
-        "size_hint": 1.0,
-        "flags": [
-          "same_call_all_3"
-        ],
+        "size_hint": null,
+        "flags": [],
         "regime_24h": "strong",
         "phase": "Depression",
         "committed": false,
         "why": [],
-        "_rule": "advisory only - never sizes, opens or closes a trade",
-        "preferred": true
-      },
-      "resolved": true,
-      "resolved_result": "win"
+        "_rule": "advisory only - never sizes, opens or closes a trade"
+      }
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-31T08:35:45.351938-05:00",
+    "_updated": "2026-12-31T08:56:37.659691-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
@@ -243,7 +255,9 @@
         "levels_stale - direction flipped without a level rebuild"
       ],
       "SOL": [
-        "already_at_or_past_level - awaiting grade"
+        "awaiting_editorial - no committed stance, this is a placeholder not a call",
+        "OUT - a stance, not a ticket; there are no levels to ride",
+        "no TP/SL on the row"
       ]
     },
     "safe_to_size": [],
