@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T18:02:14.534461-05:00",
+  "updated_at": "2026-12-30T19:27:08.077251-05:00",
   "current_verdict": "HOLD",
   "current_phase": "Depression",
   "current_signal": "HOLD",
@@ -11,45 +11,35 @@
     },
     {
       "id": 2,
-      "condition": "The VIX Volatility Index drops below 15 within the next 14 days",
-      "what_it_would_mean": "A sharp decline in volatility would suggest reduced fear in the market, which would invalidate the current Depression phase and HOLD signal."
+      "condition": "The VIX volatility index drops below 15 within the next 14 days",
+      "what_it_would_mean": "A sharp decline in market volatility would suggest reduced fear and increased confidence, invalidating the current bearish signal and HOLD verdict."
     },
     {
       "id": 3,
-      "condition": "The blowoff score increases to 60 or higher within the next 14 days",
-      "what_it_would_mean": "A significant increase in the blowoff score would indicate a potential market reversal, invalidating the current HOLD verdict and suggesting a move away from the Depression phase."
+      "condition": "The 200-day moving average of the S&P 500 crosses above the 50-day moving average within the next 14 days",
+      "what_it_would_mean": "A bullish crossover in moving averages would indicate a shift in trend, directly contradicting the current HOLD and Depression phase verdict."
     }
   ],
-  "confirmed_if_prose": "BTC stays inside 46.5k to 52k with Fear and Greed at 8 or above and raw VIX staying under 18 through the year-end close.",
-  "invalidated_if_prose": "BTC closes below 46.5k as exchange outflows flip back to inflows, Fear and Greed drops under 8, or raw VIX rises above 18 (step to Anger), or BTC reclaims 52k with positive USDC and ETF flows (step up to Capitulation).",
+  "confirmed_if_prose": "BTC holds inside 46.5k to 52k with score remaining in Depression and funding staying calm through year-end close",
+  "invalidated_if_prose": "BTC closes below 46.5k or above 52k, fear_greed drops below 8, or raw VIX rises above 18",
   "confirmed_if_triggers": [],
   "invalidated_if_triggers": [
     {
       "metric": "btc_price",
       "op": "<=",
       "threshold": 46500.0
-    },
-    {
-      "metric": "btc_price",
-      "op": ">=",
-      "threshold": 52000.0
-    },
-    {
-      "metric": "fear_greed",
-      "op": "<=",
-      "threshold": 8.0
     }
   ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-30T18:02:14.533407-05:00",
+    "evaluated_at": "2026-12-30T19:27:08.075685-05:00",
     "status": "pending",
     "confirmed_hits": [],
     "invalidated_hits": [],
     "pending_count": 3,
     "metrics_snapshot": {
-      "btc_price": 49575,
+      "btc_price": 50402,
       "cycle_score": 34,
-      "fear_greed": 10
+      "fear_greed": 19
     }
   },
   "doctrine": "If you can't list what would prove your call wrong, you don't have a real call."

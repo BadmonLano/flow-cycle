@@ -1,5 +1,5 @@
 {
-  "_updated": "2026-12-30T19:03:10.546223-05:00",
+  "_updated": "2026-12-30T19:26:44.416749-05:00",
   "calls": {
     "BTC": {
       "direction": "LONG",
@@ -81,10 +81,12 @@
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": true
       },
-      "age_hours": 5.45,
-      "hours_left": 66.55,
+      "age_hours": 5.85,
+      "hours_left": 66.15,
       "locked": true,
-      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
+      "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded.",
+      "resolved": true,
+      "resolved_result": "win"
     },
     "ETH": {
       "direction": "LONG",
@@ -167,8 +169,8 @@
         "_rule": "advisory only - never sizes, opens or closes a trade",
         "preferred": false
       },
-      "age_hours": 5.45,
-      "hours_left": 66.55,
+      "age_hours": 5.85,
+      "hours_left": 66.15,
       "locked": true,
       "lock_note": "frozen until it resolves or expires - entry/TP/SL ride to the outcome. A ticket whose levels move mid-flight cannot be graded."
     },
@@ -187,19 +189,19 @@
         "score": 3.13,
         "centered_score": 0.603,
         "votes": [
-          "SOL 200wk 0.525x BELOW FLOOR \u2192 long",
+          "SOL 200wk 0.529x BELOW FLOOR \u2192 long",
           "top not in yet (HUNTING_TOP, conf 0.86) \u2192 long",
           "pi cycle far from top \u2192 room to run long",
           "projection +0.3% \u2192 flat"
         ]
       },
       "horizon_hours": 72.0,
-      "age_hours": 8.11,
-      "hours_left": 63.89,
+      "age_hours": 8.5,
+      "hours_left": 63.5,
       "probe_locked": true,
-      "probe_age_hours": 8.1,
+      "probe_age_hours": 8.5,
       "probe_agrees_with_live_stance": true,
-      "probe_note": "explicit override, frozen 8.1h - a probe outlives the 12h stance on purpose. Still agrees with your live stance.",
+      "probe_note": "explicit override, frozen 8.5h - a probe outlives the 12h stance on purpose. Still agrees with your live stance.",
       "advisory": {
         "size_hint": 1.0,
         "flags": [
@@ -217,7 +219,7 @@
     }
   },
   "advisory_rules": {
-    "_updated": "2026-12-30T19:03:10.754228-05:00",
+    "_updated": "2026-12-30T19:26:44.359777-05:00",
     "size_hint": "1.5x committed in Panic/Anxiety or strong/trend tape; 1.0x in chop (+chop_caution)",
     "drop_reference_only": "mechanical-only longs on SOL or with F&G >= 60",
     "same_call_all_3": "flag; prefer the coin with the strongest mechanical agreement",
@@ -236,7 +238,8 @@
     ],
     "do_not_size_when": {
       "BTC": [
-        "levels_stale - direction flipped without a level rebuild"
+        "levels_stale - direction flipped without a level rebuild",
+        "already_at_or_past_level - awaiting grade"
       ],
       "ETH": [
         "levels_stale - direction flipped without a level rebuild"
