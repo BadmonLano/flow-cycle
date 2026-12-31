@@ -877,6 +877,13 @@
     .down { color: var(--red); }
     .fear { color: var(--yellow); } /* FC-134: Fear tone (amber) */
 
+    /* FC-275 Macro Indicators: even tiles, one-line subtitles */
+    #macroGrid { align-items: stretch; }
+    #macroGrid .ind-tile { display: flex; flex-direction: column; justify-content: center; min-height: 96px; padding: 12px 8px; }
+    #macroGrid .ind-label { min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
+    #macroGrid .ind-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    #macroGrid .ind-val { white-space: nowrap; }
+
     /* macro indicators (extended) */
     .indicators-grid {
       display: grid;
@@ -2614,41 +2621,35 @@
       <div class="card-label">Macro Indicators</div>
       <div class="indicators-grid" id="macroGrid">
         <div class="ind-tile"><div class="ind-label">Fear & Greed</div><div class="ind-val" id="fng">--</div><div class="ind-sub" id="fngLabel">--</div></div>
-        <div class="ind-tile"><div class="ind-label">BTC Dom</div><div class="ind-val" id="btcDom">--</div><div class="ind-sub">Dominance</div></div>
-        <div class="ind-tile"><div class="ind-label">Total MCap</div><div class="ind-val" id="totalMcap">--</div><div class="ind-sub">USD</div></div>
-        <div class="ind-tile"><div class="ind-label">DXY</div><div class="ind-val" id="dxy">--</div><div class="ind-sub">Dollar index</div></div>
+        <div class="ind-tile"><div class="ind-label">BTC Dom</div><div class="ind-val" id="btcDom">--</div><div class="ind-sub" id="btcDomSub">Dominance</div></div>
+        <div class="ind-tile"><div class="ind-label">Total MCap</div><div class="ind-val" id="totalMcap">--</div><div class="ind-sub" id="totalMcapSub">USD</div></div>
+        <div class="ind-tile"><div class="ind-label">DXY</div><div class="ind-val" id="dxy">--</div><div class="ind-sub" id="dxyChg">Dollar index</div></div>
         <div class="ind-tile"><div class="ind-label">Gold</div><div class="ind-val" id="gold">--</div><div class="ind-sub" id="goldChg">--</div></div>
         <div class="ind-tile"><div class="ind-label">Oil (WTI)</div><div class="ind-val" id="oil">--</div><div class="ind-sub" id="oilChg">--</div></div>
         <div class="ind-tile"><div class="ind-label">Silver</div><div class="ind-val" id="silver">--</div><div class="ind-sub" id="silverChg">--</div></div>
         <div class="ind-tile"><div class="ind-label">S&P 500</div><div class="ind-val" id="sp500">--</div><div class="ind-sub" id="sp500Chg">--</div></div>
-        <div class="ind-tile"><div class="ind-label">VIX</div><div class="ind-val" id="vix">--</div><div class="ind-sub">Fear index</div></div>
+        <div class="ind-tile"><div class="ind-label">VIX</div><div class="ind-val" id="vix">--</div><div class="ind-sub" id="vixChg">Fear index</div></div>
         <!-- Inflation: the 3m CHANGE, not the level. The level only goes up and means nothing. -->
         <div class="ind-tile"><div class="ind-label">Core CPI (3M)</div><div class="ind-val" id="cpiChg">--</div><div class="ind-sub" id="cpiRegime">Monthly print</div></div>
         <!-- NEW v2 indicators -->
         <div class="ind-tile"><div class="ind-label">Copper</div><div class="ind-val" id="copper">--</div><div class="ind-sub" id="copperChg">Industrial</div></div>
         <div class="ind-tile"><div class="ind-label">Uranium</div><div class="ind-val" id="uranium">--</div><div class="ind-sub" id="uraniumSub">URA ETF</div></div>
         <div class="ind-tile"><div class="ind-label">Fertilizer</div><div class="ind-val" id="fertilizer">--</div><div class="ind-sub" id="fertilizerSub">NTR Proxy</div></div>
-        <div class="ind-tile"><div class="ind-label">Nat Gas</div><div class="ind-val" id="natgas">--</div><div class="ind-sub">Henry Hub</div></div>
+        <div class="ind-tile"><div class="ind-label">Nat Gas</div><div class="ind-val" id="natgas">--</div><div class="ind-sub" id="natgasSub">Henry Hub</div></div>
         <div class="ind-tile"><div class="ind-label">10Y Yield</div><div class="ind-val" id="us10y">--</div><div class="ind-sub" id="yieldSpread">Spread --</div></div>
-        <div class="ind-tile"><div class="ind-label">MVRV Z</div><div class="ind-val" id="mvrv">--</div><div class="ind-sub">On-chain</div></div>
-        <div class="ind-tile"><div class="ind-label">MVRV</div><div class="ind-val" id="mvrvRaw">--</div><div class="ind-sub">Raw ratio</div></div>
+        <div class="ind-tile"><div class="ind-label">MVRV</div><div class="ind-val" id="mvrvRaw">--</div><div class="ind-sub" id="mvrvZSub">Z-score --</div></div>
         <div class="ind-tile"><div class="ind-label">Realized $</div><div class="ind-val" id="realizedPrice">--</div><div class="ind-sub" id="realizedSub">Cost basis</div></div>
         <!-- FC-134: top-weight live inputs that were missing from this card -->
-        <div class="ind-tile"><div class="ind-label">LTH Supply</div><div class="ind-val" id="lthSupply">--</div><div class="ind-sub" id="lthSupplySub">Long-term holders</div></div>
+        <div class="ind-tile"><div class="ind-label">Illiquid supply</div><div class="ind-val" id="lthSupply">--</div><div class="ind-sub" id="lthSupplySub">Long-term holders</div></div>
         <div class="ind-tile"><div class="ind-label">Drawdown</div><div class="ind-val" id="btcDrawdown">--</div><div class="ind-sub">BTC from ATH</div></div>
-        <div class="ind-tile"><div class="ind-label">Global M2</div><div class="ind-val" id="globalM2">--</div><div class="ind-sub" id="globalM2Sub">YoY change</div></div>
+        <div class="ind-tile"><div class="ind-label">M2 (US+EU+JP)</div><div class="ind-val" id="globalM2">--</div><div class="ind-sub" id="globalM2Sub">YoY change</div></div>
         <div class="ind-tile"><div class="ind-label">Futures Basis</div><div class="ind-val" id="futBasis">--</div><div class="ind-sub">BTC annualized</div></div>
         <div class="ind-tile"><div class="ind-label">Mayer Multiple</div><div class="ind-val" id="mayer">--</div><div class="ind-sub">BTC / 200D MA</div></div>
         <div class="ind-tile"><div class="ind-label">MSTR/BTC</div><div class="ind-val" id="mstrBtc">--</div><div class="ind-sub" id="mstrBtcSub">30d change</div></div>
-        <div class="ind-tile"><div class="ind-label">50W MA</div><div class="ind-val" id="ma50w">--</div><div class="ind-sub">BTC vs 50W MA</div></div>
         <div class="ind-tile"><div class="ind-label">USD/JPY</div><div class="ind-val" id="usdjpy">--</div><div class="ind-sub" id="usdjpySub">30d change</div></div>
+        <div class="ind-tile"><div class="ind-label">Stablecoins</div><div class="ind-val" id="stableSupply">--</div><div class="ind-sub" id="stableSupplySub">DefiLlama</div></div>
+        <div class="ind-tile"><div class="ind-label">Funding</div><div class="ind-val" id="fundingTile">--</div><div class="ind-sub" id="fundingTileSub">BTC per 8h</div></div>
       </div>
-      <details class="how-details">
-        <summary>How Macro Indicators works</summary>
-        <div class="how-details-body">
-          Collects crypto sentiment, currency, interest rate, commodity and stock market readings in one place. If a fresh reading is missing, the card shows the last available value and its date. Slower data, such as inflation, changes monthly and is best read as a longer-term trend.
-        </div>
-      </details>
     </div>
 
     <!-- FED NET LIQUIDITY (Wed-aligned WALCL - WDTGAL - RRPONTSYD) -->
@@ -5319,44 +5320,69 @@ async function fetchCrypto() {
   } catch (e) {}
 }
 
-// FC-134: when the browser CoinGecko global call fails or is rate-limited, use Flow's engine
-// macro.json values (btc_dom, total_mcap), then the browser's saved last-good value.
-async function _globalFallback() {
-  let dom = null, mc = null, note = '';
-  try {
-    const m = await fetch('data/macro.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
-    if (m) {
-      if (m.btc_dom != null && isFinite(m.btc_dom)) dom = Number(m.btc_dom);
-      if (m.total_mcap != null && isFinite(m.total_mcap)) mc = Number(m.total_mcap);
-      if (dom != null || mc != null) note = 'engine';
-    }
-  } catch (e) {}
-  try {
-    const saved = JSON.parse(localStorage.getItem('fci_global_last_good') || 'null');
-    if (saved) {
-      if (dom == null && saved.dom != null) { dom = saved.dom; note = 'last good'; }
-      if (mc == null && saved.mc != null) { mc = saved.mc; note = 'last good'; }
-    }
-  } catch (e) {}
-  const dEl = document.getElementById('btcDom'), mEl = document.getElementById('totalMcap');
-  if (dom != null && dEl) { dEl.textContent = dom.toFixed(1) + '%'; dEl.title = note; }
-  if (mc != null && mEl) { mEl.textContent = fmt(mc); mEl.title = note; }
-}
-async function fetchGlobal() {
-  try {
-    const payload = await cgFetch('https://api.coingecko.com/api/v3/global');
-    const data = payload && payload.data;
-    const dom = data && data.market_cap_percentage ? data.market_cap_percentage.btc : null;
-    const mc = data && data.total_market_cap ? data.total_market_cap.usd : null;
-    if (dom == null || mc == null || !isFinite(dom) || !isFinite(mc)) throw new Error('global payload empty');
-    document.getElementById('btcDom').textContent = Number(dom).toFixed(1) + '%';
-    document.getElementById('totalMcap').textContent = fmt(mc);
-    document.getElementById('btcDom').title = '';
-    document.getElementById('totalMcap').title = '';
-    try { localStorage.setItem('fci_global_last_good', JSON.stringify({ dom: Number(dom), mc: Number(mc), at: Date.now() })); } catch (e) {}
-  } catch(e) { await _globalFallback(); }
-}
-
+ // FC-134: when the browser CoinGecko global call fails or is rate-limited, use Flow's engine
+ // macro.json values (btc_dom, total_mcap), then the browser's saved last-good value.
+ // FC-275: each tile shows its source and time, and a saved value is labeled "Saved" on the tile.
+ function _fc275EtStamp(ms) {
+   const d = new Date(ms);
+   if (isNaN(d.getTime())) return '';
+   const tz = 'America/New_York';
+   const day = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(d);
+   const today = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(new Date());
+   const tm = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
+   return (day === today ? '' : day + ', ') + tm + ' ET';
+ }
+ function _fc275GlobalNote(text) {
+   for (const id of ['btcDomSub', 'totalMcapSub']) {
+     const el = document.getElementById(id);
+     if (el) el.textContent = text;
+   }
+ }
+ async function _globalFallback() {
+   let dom = null, mc = null, note = '';
+   let engineAt = null;
+   try {
+     const m = await fetch('data/macro.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
+     if (m) {
+       if (m.btc_dom != null && isFinite(m.btc_dom)) dom = Number(m.btc_dom);
+       if (m.total_mcap != null && isFinite(m.total_mcap)) mc = Number(m.total_mcap);
+       if (dom != null || mc != null) { note = 'engine'; engineAt = m._updated || null; }
+     }
+   } catch (e) {}
+   let savedAt = null;
+   try {
+     const saved = JSON.parse(localStorage.getItem('fci_global_last_good') || 'null');
+     if (saved) {
+       if (dom == null && saved.dom != null) { dom = saved.dom; note = 'last good'; savedAt = saved.at || null; }
+       if (mc == null && saved.mc != null) { mc = saved.mc; note = 'last good'; savedAt = saved.at || null; }
+     }
+   } catch (e) {}
+   const dEl = document.getElementById('btcDom'), mEl = document.getElementById('totalMcap');
+   if (dom != null && dEl) { dEl.textContent = dom.toFixed(1) + '%'; dEl.title = note; }
+   if (mc != null && mEl) { mEl.textContent = fmt(mc); mEl.title = note; }
+   if (dom != null || mc != null) {
+     const at = note === 'engine' ? engineAt : savedAt;
+     const stamp = at ? _fc275EtStamp(at) : '';
+     _fc275GlobalNote('Saved' + (stamp ? ' \u00b7 ' + stamp : ''));
+   }
+ }
+ async function fetchGlobal() {
+   try {
+     const payload = await cgFetch('https://api.coingecko.com/api/v3/global');
+     const data = payload && payload.data;
+     const dom = data && data.market_cap_percentage ? data.market_cap_percentage.btc : null;
+     const mc = data && data.total_market_cap ? data.total_market_cap.usd : null;
+     if (dom == null || mc == null || !isFinite(dom) || !isFinite(mc)) throw new Error('global payload empty');
+     document.getElementById('btcDom').textContent = Number(dom).toFixed(1) + '%';
+     document.getElementById('totalMcap').textContent = fmt(mc);
+     document.getElementById('btcDom').title = '';
+     document.getElementById('totalMcap').title = '';
+     const now = Date.now();
+     const srcT = data && data.updated_at ? Number(data.updated_at) * 1000 : now;
+     _fc275GlobalNote('CoinGecko \u00b7 ' + _fc275EtStamp(srcT));
+     try { localStorage.setItem('fci_global_last_good', JSON.stringify({ dom: Number(dom), mc: Number(mc), at: now })); } catch (e) {}
+   } catch(e) { await _globalFallback(); }
+ }
 async function fetchFearGreed() {
   try {
     const res = await fetch('https://api.alternative.me/fng/?limit=1');
@@ -5863,6 +5889,41 @@ function _miLastGood(data, key, subId, baseText) {
     el.title = '';
   }
 }
+ // FC-275: daily % change on Yahoo tiles, same field the other tiles use (macro.json <key>_chg).
+ function _fc275YahooChg(data, key, subId, baseText) {
+   const el = document.getElementById(subId);
+   if (!el) return;
+   const v = data[key + '_chg'];
+   if (v == null || !isFinite(Number(v))) { if (baseText) el.textContent = baseText; return; }
+   const n = Number(v);
+   el.innerHTML = (baseText ? baseText + ' \u00b7 ' : '') + chgHTML(n);
+ }
+ // FC-275: stablecoin supply and multi-venue funding, from files Flow already writes.
+ async function renderMacroLiquidity() {
+   const set = (id, txt) => { const el = document.getElementById(id); if (el && txt != null) el.textContent = txt; };
+   try {
+     const m = await fetch('data/macro.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
+     if (m && m.stablecoin_total != null) {
+       set('stableSupply', fmt(Number(m.stablecoin_total)));
+       const c = m.stablecoin_7d_chg;
+       const el = document.getElementById('stableSupplySub');
+       if (el) el.innerHTML = 'DefiLlama' + (c != null && isFinite(Number(c)) ? ' \u00b7 ' + chgHTML(Number(c)) + ' 7d' : '');
+     }
+   } catch (e) {}
+   try {
+     const o = await fetch('data/onchain.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
+     const fm = o && o.funding_multi_venue;
+     const v = fm && fm.coins && fm.coins.BTC && fm.coins.BTC.venues;
+     const rates = v ? Object.values(v).map(x => x && x.rate_pct).filter(x => x != null && isFinite(Number(x))).map(Number) : [];
+     if (rates.length) {
+       const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
+       set('fundingTile', (avg > 0 ? '+' : '') + avg.toFixed(4) + '%');
+       set('fundingTileSub', rates.length + ' venues \u00b7 8h');
+       const el = document.getElementById('fundingTile');
+       if (el) el.title = 'Average BTC funding across ' + Object.keys(v).join(', ') + (fm.as_of ? ', ' + _fc275EtStamp(fm.as_of) : '');
+     }
+   } catch (e) {}
+ }
 function renderMacroExtras(data) {
   try {
     const set = (id, txt) => { const el = document.getElementById(id); if (el && txt != null) el.textContent = txt; };
@@ -5874,12 +5935,14 @@ function renderMacroExtras(data) {
       const dt = _miShortDate(data.lth_supply_date);
       if (dt) bits.push(dt);
       if (bits.length) set('lthSupplySub', bits.join(' \u00b7 '));
+      const lt = document.getElementById('lthSupply');
+      if (lt) lt.title = 'BGeometrics illiquid supply' + (data.lth_supply_date ? ', ' + data.lth_supply_date : '');
     }
     if (data.btc_drawdown_ath != null) set('btcDrawdown', pct(Number(data.btc_drawdown_ath), 1));
     if (data.global_m2_yoy_pct != null) {
       set('globalM2', pct(Number(data.global_m2_yoy_pct)));
       const mo = _miMonth(data.global_m2_month);
-      set('globalM2Sub', 'YoY change' + (mo ? ' \u00b7 ' + mo : ''));
+      set('globalM2Sub', 'YoY' + (mo ? ' \u00b7 ' + mo : ''));
     }
     if (data.btc_futures_basis != null) set('futBasis', pct(Number(data.btc_futures_basis)));
     if (data.mayer_multiple != null) set('mayer', Number(data.mayer_multiple).toFixed(3));
@@ -5887,14 +5950,18 @@ function renderMacroExtras(data) {
       set('mstrBtc', Number(data.mstr_btc_ratio).toFixed(5));
       if (data.mstr_btc_ratio_chg_30d_pct != null) set('mstrBtcSub', pct(Number(data.mstr_btc_ratio_chg_30d_pct), 1) + ' 30d');
     }
-    if (data.ma_50w_ratio != null) set('ma50w', Number(data.ma_50w_ratio).toFixed(3) + 'x');
     if (data.usdjpy != null) {
       set('usdjpy', Number(data.usdjpy).toFixed(2));
       if (data.usdjpy_chg_30d_pct != null) set('usdjpySub', pct(Number(data.usdjpy_chg_30d_pct), 1) + ' 30d');
     }
     // last-good hints for Yahoo tiles
-    _miLastGood(data, 'uranium', 'uraniumSub', 'URA ETF');
-    _miLastGood(data, 'fertilizer', 'fertilizerSub', 'NTR Proxy');
+    _fc275YahooChg(data, 'uranium', 'uraniumSub', 'URA ETF');
+    _fc275YahooChg(data, 'fertilizer', 'fertilizerSub', 'NTR proxy');
+    _fc275YahooChg(data, 'natgas', 'natgasSub', 'Henry Hub');
+    _fc275YahooChg(data, 'dxy', 'dxyChg', 'Dollar index');
+    _fc275YahooChg(data, 'vix', 'vixChg', 'Fear index');
+    _miLastGood(data, 'uranium', 'uraniumSub', null);
+    _miLastGood(data, 'fertilizer', 'fertilizerSub', null);
     const lg = data.yahoo_last_good || {};
     [['gold', 'goldChg'], ['silver', 'silverChg'], ['oil', 'oilChg'], ['copper', 'copperChg'], ['sp500', 'sp500Chg']].forEach(([k, id]) => {
       if (lg[k]) _miLastGood(data, k, id, null);
@@ -6082,9 +6149,10 @@ async function fetchMacro() {
       if (ys && data.yield_curve_2s10s != null) ys.textContent = `2s10s ${data.yield_curve_2s10s >= 0 ? '+' : ''}${Number(data.yield_curve_2s10s).toFixed(2)}`;
       else if (ys && data.yield_spread_10_2 != null) ys.textContent = `10Y-3M ${Number(data.yield_spread_10_2).toFixed(2)}`;
     }
-    if (data.mvrv_zscore != null) document.getElementById('mvrv').textContent = data.mvrv_zscore.toFixed(2);
+    if (data.mvrv_zscore != null) { const zs = document.getElementById('mvrvZSub'); if (zs) zs.textContent = 'Z-score ' + Number(data.mvrv_zscore).toFixed(2); }
     if (data.mvrv != null) document.getElementById('mvrvRaw').textContent = data.mvrv.toFixed(2);
     renderMacroExtras(data);
+    renderMacroLiquidity();
 
     if (data.realized_price && data.realized_price.realized_price != null) {
       const rp = data.realized_price;
@@ -7577,8 +7645,8 @@ function renderInflation(m) {
   }
   el.textContent = (chg > 0 ? '+' : '') + Number(chg).toFixed(2) + '%';
   let regime, color;
-  if (chg > 0.6)      { regime = 'ACCELERATING · hawkish'; color = 'var(--red)'; }
-  else if (chg < 0.2) { regime = 'COOLING · pivot setup';  color = 'var(--green)'; }
+  if (chg > 0.6)      { regime = 'Rising · hawkish'; color = 'var(--red)'; }
+  else if (chg < 0.2) { regime = 'Cooling';  color = 'var(--green)'; }
   else                { regime = 'stable';                 color = 'var(--muted)'; }
   el.style.color = color;
   if (sub) {
@@ -9544,7 +9612,8 @@ async function fetchDataGaps() {
       backup:  {text:'Backup source', color:'#f5c518'},
       held:    {text:'Last saved', color:'#f5c518'},
       stale:   {text:'Out of date', color:'#ff8fa3'},
-      missing: {text:'Missing', color:'#ff8fa3'}
+      missing: {text:'Missing', color:'#ff8fa3'},
+      attention: {text:'Needs attention', color:'#ff8fa3'}
     };
     const pill = (status, overrideText) => {
       const s = STATUS[status] || {text:'Unknown', color:'#a0aec0'};
@@ -9560,7 +9629,8 @@ async function fetchDataGaps() {
     const checkedAt = (mon && mon.checked_at) || data.updated_at;
     const checkedDate = toDate(checkedAt);
     const staleMin = mon && Number.isFinite(Number(mon.card_stale_after_min)) ? Number(mon.card_stale_after_min) : 150;
-    const ageMin = checkedDate ? (Date.now() - checkedDate.getTime()) / 60000 : null;
+    const updatedDate = toDate(data.updated_at);
+    const ageMin = updatedDate ? (Date.now() - updatedDate.getTime()) / 60000 : null;
     const cardStale = ageMin == null || ageMin > staleMin;
 
     let live = 0, backup = 0, problem = 0;
@@ -9580,11 +9650,11 @@ async function fetchDataGaps() {
     } else if (cardStale) {
       headStatus = 'stale'; headText = 'Data Health is out of date. Flow has not checked in over 2 sweeps.'; headColor = '#ff8fa3';
     } else if (problem > 0) {
-      headStatus = 'stale'; headText = problem + (problem === 1 ? ' feed needs' : ' feeds need') + ' attention.'; headColor = '#ff8fa3';
+      headStatus = 'attention'; headText = problem + (problem === 1 ? ' feed needs' : ' feeds need') + ' attention.'; headColor = '#ff8fa3';
     } else if (backup > 0) {
       headStatus = 'backup'; headText = 'All feeds current. ' + backup + ' on a backup or saved source.'; headColor = '#f5c518';
     } else if (!legacy.length || legacyBad.length) {
-      headStatus = 'stale'; headText = 'Some checked feeds are not live.'; headColor = '#ff8fa3';
+      headStatus = 'attention'; headText = 'Some checked feeds are not live.'; headColor = '#ff8fa3';
     } else {
       headStatus = 'live'; headText = 'All checked data feeds are healthy.'; headColor = '#68d391';
     }
