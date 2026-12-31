@@ -1714,6 +1714,53 @@
     #hypothesesCard .hyp-details-body { margin-top: 7px; font-size: 12px; color: #94a3b8; line-height: 1.48; }
     #hypothesesCard .hyp-bt-row { margin-top: 4px; color: #cbd5e1; }
 
+    /* The Race: center and align score and date across Upcoming turns rows. */
+    #nextTurnsList .next-turn-label { display: contents; }
+    @media (min-width: 640px) {
+      #nextTurnsList .next-turn-row {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) 104px 140px minmax(0, 1fr);
+        column-gap: 8px;
+      }
+      #nextTurnsList .next-turn-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        text-align: left;
+      }
+      #nextTurnsList .next-turn-label > div:last-child {
+        min-width: 0 !important;
+        white-space: normal !important;
+      }
+      #nextTurnsList .next-turn-row > div:nth-child(2),
+      #nextTurnsList .next-turn-row > div:nth-child(3) {
+        min-width: 0 !important;
+        text-align: center;
+      }
+      #nextTurnsList .next-turn-row > div:nth-child(3) { white-space: nowrap; }
+      #nextTurnsList .next-turn-row > div:nth-child(4) { text-align: right; }
+    }
+
+    /* FC-273 Data Health card */
+    #dataGapsCard .dh-checked { font-size: 0.7em; color: var(--muted); margin-bottom: 8px; }
+    #dataGapsCard .dh-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.8em; min-height: 24px; }
+    #dataGapsCard .dh-pill { font-size: 0.7em; border: 1px solid; border-radius: 999px; padding: 2px 8px; white-space: nowrap; line-height: 1.4; }
+    #dataGapsCard .dh-counts { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; font-size: 0.78em; color: #cbd5e0; }
+    #dataGapsCard .dh-counts b { font-weight: 700; margin-right: 4px; }
+    #dataGapsCard .dh-total { color: var(--muted); }
+    #dataGapsCard .dh-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    #dataGapsCard .dh-meta { font-size: 0.68em; color: #a0aec0; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+    #dataGapsCard .dh-gaps { margin-top: 8px; }
+    #dataGapsCard .dh-gap { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border-left: 2px solid #ff8fa3; font-size: 0.8em; color: #e2e8f0; }
+    #dataGapsCard details.dh-all { margin-top: 16px; font-size: 0.72em; color: #a0aec0; line-height: 1.5; }
+    #dataGapsCard details.dh-all > summary { cursor: pointer; }
+    #dataGapsCard .dh-group { margin-top: 8px; font-size: 0.95em; font-weight: 700; color: #e2e8f0; letter-spacing: 0.04em; text-transform: uppercase; }
+    #dataGapsCard .dh-row { padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    #dataGapsCard .dh-row-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    #dataGapsCard .dh-name { color: #e2e8f0; overflow-wrap: anywhere; }
+    #dataGapsCard .dh-sub, #dataGapsCard .dh-note { color: #a0aec0; overflow-wrap: anywhere; }
+
     /* Shared collapsed explainers (FC-172) */
     body .card .how-details { margin-top: 10px; border: 1px solid rgba(255,255,255,0.09); border-radius: 6px; padding: 7px 10px; background: rgba(255,255,255,0.02); text-align: left; }
     body .card .how-details > summary { cursor: pointer; font-size: 12.5px; color: #8ec5ff; font-weight: 600; list-style: none; user-select: none; }
@@ -2555,17 +2602,11 @@
     <div class="card" id="dataGapsCard">
       <div class="card-label">Data Health</div>
       <div style="font-size:0.7em; color:var(--muted); margin-top:6px; line-height:1.4;">
-        Checking that the market data behind Flow is up to date.
+        Freshness of Flow's market data.
       </div>
       <div id="dataGapsList" style="margin-top:12px;">
         <div style="font-size:0.85em; color:#a0aec0; padding:10px;">Loading data health...</div>
       </div>
-      <details class="how-details">
-        <summary>How Data Health works</summary>
-        <div class="how-details-body">
-          Flow checks its market data on every update and lists any feeds that are missing or out of date. If a Bitcoin exchange reading fails, Flow can use a saved reading for up to three hours and marks it here. Open Technical details to see the source and what went wrong. Flow also watches outside markets for new links to Bitcoin. A link appears under Worth investigating only after it lasts two weeks and helps explain recent days. This watch does not change live scores.
-        </div>
-      </details>
     </div>
 
     <!-- Macro indicators (extended) -->
@@ -9470,236 +9511,151 @@ async function fetchDataGaps() {
     if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('Invalid data health response');
     if (!listEl) return;
 
-    const labels = {
-      exchange_reserves: 'Bitcoin on exchanges',
-      btc_exchange_reserves: 'Bitcoin on exchanges',
-      btc_exchange_reserves_pct_30d: 'Bitcoin on exchanges, 30-day rank',
-      exchange_netflow: 'Exchange net flow',
-      exchange_inflow: 'Exchange net flow',
-      exchange_netflow_24h_usd: 'Exchange net flow',
-      exchange_netflow_24h_pct: 'Exchange net flow',
-      retail_noise: 'Retail sentiment',
-      retail_noise_volume: 'Retail activity',
-      retail_noise_sentiment: 'Retail sentiment',
-      retail_noise_velocity: 'Retail activity change',
-      long_short_ratio: 'Long and short positions',
-      long_short_pct_30d: 'Long and short positions',
-      cvd_btc: 'Bitcoin buying and selling pressure',
-      cvd_btc_pct_30d: 'Bitcoin buying and selling pressure',
-      options_skew: 'Bitcoin options skew',
-      realized_vol_7d_30d: 'Bitcoin volatility',
-      copper_gold_ratio: 'Copper to gold ratio',
-      kalshi_poly_implied_probs: 'Prediction markets',
-      nasdaq: 'Nasdaq', oil: 'Oil', sp500: 'S&P 500',
-      us10y: '10-year Treasury yield', copper: 'Copper', silver: 'Silver',
-      vix: 'Stock market volatility', dxy: 'US dollar', gold: 'Gold',
-      active_addresses_24h: 'Active Bitcoin addresses',
-      etf_flows: 'Bitcoin ETF flows', etf_status: 'Bitcoin ETF flows',
-      etf_per_fund_lines: 'Individual Bitcoin ETF flows',
-      eth_etf_net_musd: 'ETH ETF flows', eth_etf_flows: 'ETH ETF flows',
-      sol_etf_net_musd: 'SOL ETF flows', sol_etf_flows: 'SOL ETF flows',
-      google_trends: 'Google search interest',
-      eth_btc_divergence_pct: 'Ethereum versus Bitcoin',
-      sol_btc_divergence_pct: 'Solana versus Bitcoin',
-      audit_error: 'Data check'
+    const esc = value => _escapeHtml(value == null ? '' : String(value));
+    const toDate = value => {
+      if (value == null || value === '') return null;
+      const s = String(value);
+      const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T00:00:00-05:00') : new Date(s);
+      return Number.isNaN(d.getTime()) ? null : d;
     };
-    const label = value => {
-      const raw = String(value == null ? '' : value).replace(/^(?:fingerprint_factor:|input:)+/, '');
-      if (Object.prototype.hasOwnProperty.call(labels, raw)) return labels[raw];
-      const words = raw.replace(/[_:]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-      const special = {btc:'Bitcoin', eth:'Ethereum', sol:'Solana', etf:'ETF', usd:'USD', cvd:'CVD'};
-      const text = words.map(w => Object.prototype.hasOwnProperty.call(special, w.toLowerCase()) ? special[w.toLowerCase()] : w).join(' ');
-      return text ? text.charAt(0).toUpperCase() + text.slice(1) : 'Market data';
-    };
-    const plain = value => String(value == null ? '' : value)
-      .replace(/(?:fingerprint_factor:|input:)?\b[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)+\b/g, m => label(m))
-      .replace(/_/g, ' ')
-      .replace(/\u2014/g, ', ');
-    const esc = value => _escapeHtml(value);
-    const safeText = value => esc(plain(value));
     const timeET = value => {
-      if (!value) return '';
-      const d = new Date(value);
-      if (Number.isNaN(d.getTime())) return '';
+      const d = toDate(value);
+      if (!d) return '';
       return new Intl.DateTimeFormat('en-US', {
         timeZone:'America/New_York', month:'short', day:'numeric',
         hour:'numeric', minute:'2-digit', hour12:true
       }).format(d) + ' ET';
     };
-    const pill = status => {
-      const saved = status === 'held' || status === 'last_saved';
-      const live = status === 'live';
-      const text = saved ? 'Last saved reading' : live ? 'Live' : 'Unavailable';
-      const color = saved ? '#f5c518' : live ? '#68d391' : '#ff8fa3';
-      return '<span style="font-size:0.7em; color:' + color + '; border:1px solid ' + color + '; border-radius:999px; padding:2px 8px; white-space:nowrap;">' + esc(text) + '</span>';
+    const dayET = value => {
+      const d = toDate(value);
+      if (!d) return '';
+      return new Intl.DateTimeFormat('en-US', { timeZone:'America/New_York', month:'short', day:'numeric' }).format(d);
+    };
+    const ageText = hours => {
+      if (hours == null || !Number.isFinite(Number(hours))) return '';
+      const h = Number(hours);
+      if (h < 1) return Math.max(0, Math.round(h * 60)) + ' min old';
+      if (h < 48) return (Math.round(h * 10) / 10) + 'h old';
+      return Math.round(h / 24) + ' days old';
+    };
+    const STATUS = {
+      live:    {text:'Live', color:'#68d391'},
+      reduced: {text:'Partial', color:'#68d391'},
+      backup:  {text:'Backup source', color:'#f5c518'},
+      held:    {text:'Last saved', color:'#f5c518'},
+      stale:   {text:'Out of date', color:'#ff8fa3'},
+      missing: {text:'Missing', color:'#ff8fa3'}
+    };
+    const pill = (status, overrideText) => {
+      const s = STATUS[status] || {text:'Unknown', color:'#a0aec0'};
+      return '<span class="dh-pill" style="color:' + s.color + '; border-color:' + s.color + ';">' + esc(overrideText || s.text) + '</span>';
     };
 
-    const sourceGaps = data.unknown_factors != null ? data.unknown_factors : data.gaps;
-    if (sourceGaps != null && !Array.isArray(sourceGaps)) throw new Error('Invalid data health list');
-    const gaps = [];
-    for (const item of (sourceGaps || [])) {
-      const g = item && typeof item === 'object' ? Object.assign({}, item) : {name:item};
-      g.affected_factors = Array.isArray(g.affected_factors) ? g.affected_factors.slice() : [];
-      const existing = gaps.find(x => x.name === g.name);
-      if (existing) continue;
-      gaps.push(g);
-    }
-    // Combine legacy duplicate rows until the next update writes the grouped list.
-    const reserve = gaps.find(g => g.name === 'exchange_reserves');
-    if (reserve) {
-      for (let i = gaps.length - 1; i >= 0; i--) {
-        if (gaps[i].name === 'fingerprint_factor:btc_exchange_reserves_pct_30d') {
-          if (!reserve.affected_factors.includes('btc_exchange_reserves_pct_30d'))
-            reserve.affected_factors.push('btc_exchange_reserves_pct_30d');
-          gaps.splice(i, 1);
-        }
-      }
-    }
-    const dry = Array.isArray(data.wired_but_dry) ? data.wired_but_dry : [];
-    for (const d of dry) {
-      if (d && typeof d === 'object' && !gaps.some(g => g.name === d.name ||
-          (Array.isArray(g.related_feeds) && g.related_feeds.includes(d.name)))) {
-        gaps.push({name:d.name, state:'wired_but_dry', description:d.note, affected_factors:[]});
-      }
-    }
-    if ((data.audit_error || data.audit_status === 'audit_error') && !gaps.some(g => g.name === 'audit_error')) {
-      gaps.push({name:'audit_error', state:'audit_error', error:data.audit_error, affected_factors:[]});
-    }
-    const feeds = Array.isArray(data.feed_status) ? data.feed_status.filter(f => f && typeof f === 'object') : [];
-    const held = feeds.filter(f => (f.status === 'held' || f.status === 'last_saved') && !gaps.some(g => g.name === f.name));
-    const live = feeds.filter(f => f.status === 'live');
-    const resolved = Array.isArray(data.resolved_now_live) ? data.resolved_now_live : [];
-    const orphan = Array.isArray(data.live_but_not_in_fingerprints) ? data.live_but_not_in_fingerprints : [];
+    const mon = data.monitor && typeof data.monitor === 'object' ? data.monitor : null;
+    const feeds = mon && Array.isArray(mon.feeds) ? mon.feeds.filter(f => f && typeof f === 'object') : [];
+    const gaps = Array.isArray(data.unknown_factors) ? data.unknown_factors.filter(g => g && typeof g === 'object') : [];
+    const legacy = Array.isArray(data.feed_status) ? data.feed_status.filter(f => f && typeof f === 'object') : [];
+    const legacyBad = legacy.filter(f => f.status !== 'live');
 
-    const row = (g, status) => {
-      const isAudit = g.name === 'audit_error' || g.state === 'audit_error';
-      const saved = status === 'held' || status === 'last_saved';
-      let summary = saved ? 'Using the last saved reading.' : 'Left out of this update.';
-      if (isAudit) summary = 'The data check did not finish.';
-      else if (g.name === 'exchange_reserves' && Array.isArray(g.related_feeds) && g.related_feeds.includes('exchange_netflow'))
-        summary = 'Exchange net flow is also unavailable.';
-      else if (g.state === 'stale') summary = 'This reading is out of date.';
-      const details = [];
-      if (g.priority) details.push('<div>Priority: ' + safeText(g.priority) + '</div>');
-      if (g.description) details.push('<div>' + safeText(g.description) + '</div>');
-      if (g.data_source_needed) details.push('<div>Source: ' + safeText(g.data_source_needed) + '</div>');
-      if (Array.isArray(g.affected_factors) && g.affected_factors.length)
-        details.push('<div>Affected readings: ' + g.affected_factors.map(f => safeText(label(f))).join(', ') + '</div>');
-      if (g.cause) details.push('<div>Cause: ' + safeText(g.cause) + '</div>');
-      if (g.error) details.push('<div>Error: ' + safeText(g.error) + '</div>');
-      if (g.held_from && timeET(g.held_from)) details.push('<div>Saved: ' + esc(timeET(g.held_from)) + '</div>');
-      const feed = feeds.find(f => f.name === g.name);
-      if (feed && feed.error && feed.error !== g.error) details.push('<div>Error: ' + safeText(feed.error) + '</div>');
-      const color = saved ? '#f5c518' : g.priority === 'HIGH' ? '#ff4d6a' : g.priority === 'MEDIUM' ? '#f5c518' : '#a0aec0';
-      return '<div style="margin-bottom:10px; padding:8px 10px; background:rgba(255,255,255,0.02); border-left:2px solid ' + color + ';">' +
-        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
-        '<span style="font-size:0.85em; color:#e2e8f0; word-break:normal; overflow-wrap:normal;">' + safeText(label(g.name)) + '</span>' +
-        pill(status) + '</div>' +
-        '<div style="font-size:0.78em; color:#cbd5e0; line-height:1.4;">' + esc(summary) + '</div>' +
-        (details.length ? '<details class="data-health-tech" data-health-key="' + esc(g.name) + '" style="margin-top:6px; font-size:0.72em; color:#a0aec0; line-height:1.5; overflow-wrap:break-word;"><summary style="cursor:pointer;">Technical details</summary>' + details.join('') + '</details>' : '') +
-        '</div>';
-    };
+    const checkedAt = (mon && mon.checked_at) || data.updated_at;
+    const checkedDate = toDate(checkedAt);
+    const staleMin = mon && Number.isFinite(Number(mon.card_stale_after_min)) ? Number(mon.card_stale_after_min) : 150;
+    const ageMin = checkedDate ? (Date.now() - checkedDate.getTime()) / 60000 : null;
+    const cardStale = ageMin == null || ageMin > staleMin;
+
+    let live = 0, backup = 0, problem = 0;
+    for (const f of feeds) {
+      if (f.status === 'live' || f.status === 'reduced') live++;
+      else if (f.status === 'backup' || f.status === 'held') backup++;
+      else problem++;
+    }
+    problem += gaps.length;
 
     let html = '';
-    const updated = timeET(data.updated_at);
-    if (updated) html += '<div style="font-size:0.7em; color:var(--muted); margin-bottom:10px;">Last updated ' + esc(updated) + '</div>';
-    if (!gaps.length && !held.length) {
-      html += '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:0.8em; color:var(--green);">' +
-        pill('live') + '<span>All checked data feeds are healthy.</span></div>';
-    }
-    for (const g of gaps) {
-      const status = g.status === 'held' || g.state === 'held' || g.held === true ? 'held' :
-                     g.status === 'live' ? 'live' : 'unavailable';
-      html += row(g, status);
-    }
-    for (const f of held) html += row({name:f.name, held_from:f.held_from, error:f.error}, 'held');
+    if (checkedDate) html += '<div class="dh-checked">Checked ' + esc(timeET(checkedAt)) + '</div>';
 
-    const liveNames = feeds.length ? live.map(f => f.name) : resolved;
-    if (liveNames.length || orphan.length) {
-      html += '<details class="data-health-tech" data-health-key="other-feeds" style="margin-top:8px; font-size:0.72em; color:#a0aec0; line-height:1.6;">' +
-        '<summary style="cursor:pointer;">Other checked feeds</summary>';
-      if (liveNames.length) html += '<div style="margin-top:6px;">' + pill('live') + ' ' + liveNames.map(n => safeText(label(n))).join(', ') + '</div>';
-      if (orphan.length) html += '<div style="margin-top:6px;">Available but not used in historical comparisons: ' + orphan.map(n => safeText(label(n))).join(', ') + '</div>';
-      html += '</details>';
+    let headStatus, headText, headColor;
+    if (!feeds.length) {
+      headStatus = 'missing'; headText = 'Feed check not available yet.'; headColor = '#a0aec0';
+    } else if (cardStale) {
+      headStatus = 'stale'; headText = 'Data Health is out of date. Flow has not checked in over 2 sweeps.'; headColor = '#ff8fa3';
+    } else if (problem > 0) {
+      headStatus = 'stale'; headText = problem + (problem === 1 ? ' feed needs' : ' feeds need') + ' attention.'; headColor = '#ff8fa3';
+    } else if (backup > 0) {
+      headStatus = 'backup'; headText = 'All feeds current. ' + backup + ' on a backup or saved source.'; headColor = '#f5c518';
+    } else if (!legacy.length || legacyBad.length) {
+      headStatus = 'stale'; headText = 'Some checked feeds are not live.'; headColor = '#ff8fa3';
+    } else {
+      headStatus = 'live'; headText = 'All checked data feeds are healthy.'; headColor = '#68d391';
     }
-    const shadowStatus = data.shadow_scanner_status && typeof data.shadow_scanner_status === 'object'
-      ? data.shadow_scanner_status : null;
-    const shadowCandidates = [];
-    const shadowGroups = new Set();
-    for (const c of (Array.isArray(data.discovered_candidates) ? data.discovered_candidates : [])) {
-      if (!c || typeof c !== 'object' || Array.isArray(c)) continue;
-      let group = String(c.group_id || c.lead_feed || c.label || '');
-      if (c.lead_feed === 'nasdaq' || c.lead_feed === 'sp500') group = 'us_equities';
-      if (!group || shadowGroups.has(group)) continue;
-      shadowGroups.add(group);
-      shadowCandidates.push(c);
-      if (shadowCandidates.length === 3) break;
+    html += '<div class="dh-head" style="color:' + headColor + ';">' +
+      (cardStale && feeds.length ? pill('stale') : pill(headStatus, headStatus === 'backup' ? 'Backup source' : undefined)) +
+      '<span>' + esc(headText) + '</span></div>';
+
+    if (feeds.length) {
+      html += '<div class="dh-counts">' +
+        '<span><b style="color:#68d391;">' + live + '</b> live</span>' +
+        '<span><b style="color:#f5c518;">' + backup + '</b> backup</span>' +
+        '<span><b style="color:' + (problem ? '#ff8fa3' : '#a0aec0') + ';">' + problem + '</b> ' + (problem === 1 ? 'problem' : 'problems') + '</span>' +
+        '<span class="dh-total">of ' + feeds.length + ' feeds</span></div>';
+      const pills = [];
+      if (mon.sweep_at && timeET(mon.sweep_at)) pills.push('Sweep ' + timeET(mon.sweep_at));
+      const cx = mon.crucix && typeof mon.crucix === 'object' ? mon.crucix : null;
+      if (cx && cx.healthy != null && cx.total != null) pills.push('Crucix ' + cx.healthy + '/' + cx.total);
+      if (mon.etf_backup) pills.push('ETF: backup source');
+      if (pills.length) html += '<div class="dh-pills">' + pills.map(t => '<span class="dh-meta">' + esc(t) + '</span>').join('') + '</div>';
     }
-    if (shadowStatus || shadowCandidates.length) {
-      const shadowText = value => _escapeHtml(plain(value).replace(/[\r\n]+/g, ' '));
-      const shadowNumber = (value, digits, suffix = '') => {
-        if (value == null || value === '' || !Number.isFinite(Number(value))) return 'Unavailable';
-        return _escapeHtml(Number(value).toFixed(digits) + suffix);
-      };
-      if (shadowCandidates.length) {
-        html += '<div class="data-health-shadow" style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">' +
-          '<div style="font-size:0.85em; color:#e2e8f0; font-weight:600; margin-bottom:8px;">Worth investigating</div>';
-        for (const c of shadowCandidates) {
-          html += '<div style="margin-bottom:10px; padding:8px 10px; background:rgba(255,255,255,0.02); border-left:2px solid #90cdf4;">' +
-            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">' +
-            '<span style="font-size:0.85em; color:#e2e8f0; word-break:normal; overflow-wrap:normal;">' + shadowText(c.label || label(c.lead_feed)) + '</span>' +
-            '<span style="font-size:0.7em; color:#90cdf4; border:1px solid #90cdf4; border-radius:999px; padding:2px 8px; white-space:nowrap;">Shadow watch</span></div>' +
-            '<div style="font-size:0.78em; color:#cbd5e0; line-height:1.4;">' + shadowText(c.summary) + '</div>' +
-            '</div>';
-        }
-        html += '</div>';
+
+    if (gaps.length) {
+      html += '<div class="dh-gaps">';
+      for (const g of gaps) {
+        const nm = String(g.name || '').replace(/^(?:fingerprint_factor:|input:)+/, '').replace(/_/g, ' ');
+        html += '<div class="dh-gap"><span>' + esc(nm.charAt(0).toUpperCase() + nm.slice(1)) + '</span>' + pill('missing') + '</div>';
       }
-      html += '<details class="data-health-tech" data-health-key="shadow-scanner" style="margin-top:8px; font-size:0.72em; color:#a0aec0; line-height:1.6;">' +
-        '<summary style="cursor:pointer;">Technical details</summary>';
-      if (shadowCandidates.length) {
-        for (const c of shadowCandidates) {
-          html += '<div style="margin-top:6px;"><strong>' + shadowText(c.label || label(c.lead_feed)) + '</strong>' +
-            '<div>Source: ' + shadowText(label(c.lead_feed)) + '</div>' +
-            '<div>60-day correlation: ' + shadowNumber(c.corr_60d, 2) +
-            '; increase over prior 120 days: ' + shadowNumber(c.corr_shift, 2) + '</div>' +
-            '<div>Error reduction on recent unseen days: ' + shadowNumber(c.oos_error_reduction_pct, 1, '%') + '</div>' +
-            '<div>Consecutive days meeting the test: ' + shadowNumber(c.sustained_days, 0) +
-            '; as of ' + shadowText(c.as_of) + '</div></div>';
+      html += '</div>';
+    }
+
+    if (feeds.length) {
+      const opened = listEl.querySelector('details.dh-all[open]') != null;
+      const groups = [['prices','Prices'], ['flows','Crypto flows'], ['macro','Macro'], ['news','News']];
+      html += '<details class="data-health-tech dh-all" data-health-key="all-feeds"' + (opened ? ' open' : '') + '>';
+      html += '<summary>All feeds</summary>';
+      for (const [gid, glabel] of groups) {
+        const rows = feeds.filter(f => f.group === gid);
+        if (!rows.length) continue;
+        html += '<div class="dh-group">' + esc(glabel) + '</div>';
+        for (const f of rows) {
+          const when = f.observed_at ? dayOrTime(f) : (f.fetched_at ? timeET(f.fetched_at) : '');
+          const bits = [];
+          if (f.source) bits.push(esc(f.source));
+          if (when) bits.push(esc(when));
+          if (f.age_h != null) bits.push(esc(ageText(f.age_h)));
+          html += '<div class="dh-row"><div class="dh-row-top"><span class="dh-name">' + esc(f.label || f.id) + '</span>' + pill(f.status) + '</div>' +
+            '<div class="dh-sub">' + bits.join(' &middot; ') + '</div>' +
+            (f.note ? '<div class="dh-note">' + esc(f.note) + '</div>' : '') + '</div>';
         }
-      } else if (shadowStatus && shadowStatus.status === 'active') {
-        html += '<div style="margin-top:6px;">Shadow scanner active: 0 new candidates.</div>';
+      }
+      const shadow = data.shadow_scanner_status && typeof data.shadow_scanner_status === 'object' ? data.shadow_scanner_status : null;
+      html += '<div class="dh-group">Research scan</div>';
+      if (shadow && shadow.status === 'active') {
+        const n = Array.isArray(data.discovered_candidates) ? data.discovered_candidates.length : 0;
+        html += '<div class="dh-note">Watch only. ' + n + ' new candidate' + (n === 1 ? '' : 's') + '.' +
+          (shadow.as_of ? ' As of ' + esc(dayET(shadow.as_of)) + '.' : '') + ' Does not affect live scores.</div>';
+        const sup = Array.isArray(shadow.suppressed_feeds) ? shadow.suppressed_feeds : [];
+        for (const s of sup) {
+          if (s && typeof s === 'object') html += '<div class="dh-note">Skipped ' + esc(String(s.feed || '').replace(/_/g, ' ')) + ': ' + esc(String(s.reason || '').replace(/_/g, ' ')) + '.</div>';
+        }
       } else {
-        html += '<div style="margin-top:6px;">Shadow scanner could not complete this check.</div>';
-      }
-      if (shadowStatus) {
-        const suppressed = Array.isArray(shadowStatus.suppressed_feeds) ? shadowStatus.suppressed_feeds : [];
-        const reasons = {
-          insufficient_data: 'not enough history',
-          stale: 'out of date',
-          stale_history: 'market history out of date',
-          repeated_values: 'repeated readings',
-          unit_jump: 'sudden change in scale'
-        };
-        for (const item of suppressed) {
-          if (!item || typeof item !== 'object') continue;
-          const reason = Object.prototype.hasOwnProperty.call(reasons, item.reason) ? reasons[item.reason] : item.reason;
-          html += '<div>Shadow check skipped ' + shadowText(label(item.feed)) + ': ' + shadowText(reason) + '.</div>';
-        }
-        if (shadowStatus.as_of) html += '<div>Shadow check as of ' + shadowText(shadowStatus.as_of) + '. Watch only; does not affect live scores.</div>';
+        html += '<div class="dh-note">Research scan did not complete this check.</div>';
       }
       html += '</details>';
     }
 
-    const opened = new Set();
-    if (typeof listEl.querySelectorAll === 'function') {
-      listEl.querySelectorAll('details.data-health-tech[open]').forEach(el => opened.add(el.getAttribute('data-health-key')));
-    }
     if (cardEl) cardEl.style.display = '';
     listEl.innerHTML = html;
-    if (opened.size && typeof listEl.querySelectorAll === 'function') {
-      listEl.querySelectorAll('details.data-health-tech').forEach(el => {
-        if (opened.has(el.getAttribute('data-health-key'))) el.open = true;
-      });
+    function dayOrTime(f) {
+      const s = String(f.observed_at || '');
+      return /T00:00:00/.test(s) ? dayET(s) : timeET(s);
     }
   } catch(e) {
     console.log('data health fetch failed', e);
@@ -9970,6 +9926,7 @@ function updateNextTurnsPanel(events) {
       border-bottom: 1px solid var(--border);
       font-size: 0.72em;
     ">
+      <div class="next-turn-label">
       <div style="
         width: 6px; height: 6px;
         border-radius: 50%;
@@ -9982,6 +9939,7 @@ function updateNextTurnsPanel(events) {
         min-width: 138px;
         white-space: nowrap;
       ">${_turnLabel(e.label)}</div>
+      </div>
       <div style="
         color: var(--text);
         min-width: 64px;
