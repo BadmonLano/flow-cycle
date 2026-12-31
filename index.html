@@ -1675,7 +1675,10 @@
     #newsCard .news-auto-item { padding: 7px 0; border-top: 1px solid rgba(255,255,255,0.06); }
     #newsCard .news-auto-item:first-child { padding-top: 2px; border-top: none; }
     #newsCard .news-auto-hl { font-size: 13px; font-weight: 500; color: #e2e8f0; line-height: 1.4; }
-    #newsCard .news-chip { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 11px; font-weight: 600; margin-right: 6px; vertical-align: middle; background: rgba(142,197,255,0.14); color: #8ec5ff; }
+    #newsCard .card-label { font-size: 12px; color: #a0aec0; }
+    #newsCard .news-now-line { font-size: 13px; color: #cbd5e1; line-height: 1.4; margin: 0 0 10px; }
+    #newsCard .news-meta-line a, #newsCard .news-feed-line a { color: #8ec5ff; text-decoration: none; border-bottom: 1px solid rgba(142,197,255,0.42); }
+    #newsCard .news-chip { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; font-weight: 600; margin-right: 6px; vertical-align: middle; background: rgba(142,197,255,0.14); color: #8ec5ff; }
     #newsCard .news-chip-regulation { background: rgba(245,197,24,0.15); color: #f5c518; }
     #newsCard .news-chip-fed { background: rgba(167,139,250,0.16); color: #c4b5fd; }
     #newsCard .news-chip-macro { background: rgba(148,163,184,0.18); color: #cbd5e1; }
@@ -2806,7 +2809,7 @@
       <details class="how-details">
         <summary>How News works</summary>
         <div class="how-details-body">
-          Headline Claim vs What the Money Actually Did checks each story against ETF flows, exchange transfers and other money movement, and flags stories the money does not support. Editorial stories lead for 72 hours; automatic headlines appear only after that, or when there are no Editorial stories. Feed details shows whether the news feed is active, when it last checked, and the latest sourced headline.
+          Editorial stories stay until a new Editorial update. The Now line shows live BTC, 24h exchange flow and the latest ETF day. Automatic headlines appear only after 72 hours, or when there are no Editorial stories. Feed details shows whether the news feed is active, when it last checked, and the latest sourced headline.
         </div>
       </details>
     </div>
@@ -4002,6 +4005,9 @@ function _newsCategoryChip(cat, tag, headline) {
     world: 'World',
   };
   let label = map[raw] || '';
+  if (label === 'Regulation' && /\b(hack|hacked|hacker|hackers|hacking|exploit|exploits|exploited|breach|breached|stolen|stole)\b/i.test(String(headline || ''))) {
+    label = 'Crypto';
+  }
   if (!label) {
     const hl = String(headline || '').toLowerCase();
     if (/\b(btc|bitcoin|eth|ethereum|sol|solana|crypto|etf|coinbase|binance|stablecoin|defi)\b/i.test(hl)) label = 'Crypto';
@@ -4044,6 +4050,52 @@ function _formatUpdatedTag(ageH) {
   return 'Updated ' + Math.round(h / 24) + 'd ago';
 }
 
+function _formatStoriesFrom(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York', month: 'short', day: 'numeric',
+    hour: 'numeric', minute: '2-digit', hour12: true
+  }).formatToParts(d);
+  const get = (t) => (parts.find(p => p.type === t) || {}).value || '';
+  return 'Stories from ' + get('month') + ' ' + get('day') + ', ' + get('hour') + ':' + get('minute') + ' ' + get('dayPeriod');
+}
+
+function _newsFlowUsd(n) {
+  if (typeof n !== 'number' || !isFinite(n)) return '';
+  const sign = n < 0 ? '-' : (n > 0 ? '+' : '');
+  const a = Math.abs(n);
+  if (a >= 1e9) return sign + '$' + (a / 1e9).toFixed(2) + 'B';
+  if (a >= 1e6) return sign + '$' + Math.round(a / 1e6) + 'M';
+  return sign + '$' + Math.round(a).toLocaleString('en-US');
+}
+
+function _newsNowLine(mfc) {
+  if (!mfc || typeof mfc !== 'object') return '';
+  const bits = [];
+  if (typeof mfc.btc_price === 'number') {
+    const px = mfc.btc_price;
+    bits.push('BTC ' + (px >= 1000 ? (px / 1000).toFixed(1) + 'k' : px.toFixed(0)));
+  }
+  if (typeof mfc.exchange_netflow_24h_usd === 'number' && mfc.exchange_netflow_status !== 'unavailable') {
+    bits.push('exchanges ' + _newsFlowUsd(mfc.exchange_netflow_24h_usd) + ' 24h');
+  }
+  if (mfc.etf_as_of && typeof mfc.btc_etf_1d_musd === 'number') {
+    const day = String(mfc.etf_as_of);
+    let label = day;
+    const m = day.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (m) {
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      label = months[Number(m[2]) - 1] + ' ' + String(Number(m[3]));
+    }
+    const v = mfc.btc_etf_1d_musd;
+    const sign = v > 0 ? '+' : (v < 0 ? '-' : '');
+    bits.push(label + ' ETFs ' + sign + '$' + Math.abs(v).toFixed(1) + 'M BTC');
+  }
+  if (!bits.length) return '';
+  return '<div class="news-now-line">Now: ' + _escapeHtml(bits.join(' · ')) + '</div>';
+}
+
 async function fetchNews() {
   const el = document.getElementById('newsBody');
   try {
@@ -4084,7 +4136,7 @@ async function fetchNews() {
       return _escapeHtml(cleaned);
     };
 
-    const drawAutoDrawer = () => {
+    const drawAutoDrawer = (expanded) => {
       if (!draft || !Array.isArray(draft.items) || !draft.items.length) return '';
       const rows = draft.items.slice(0, 3).map(item => {
         const stripped = _stripNewsPrefix(item.headline || '');
@@ -4104,7 +4156,7 @@ async function fetchNews() {
           + (metaParts.length ? '<div class="news-meta-line">' + metaParts.join(' · ') + '</div>' : '')
           + '</div>';
       }).join('');
-      return '<details class="news-details">'
+      return '<details class="news-details"' + (expanded ? ' open' : '') + '>'
         + '<summary>Latest headlines (auto)</summary>'
         + '<div class="news-details-body">' + rows + '</div>'
         + '</details>';
@@ -4135,20 +4187,25 @@ async function fetchNews() {
     };
 
     if (!publicItems.length) {
-      el.innerHTML = '<div class="news-empty">Market news updates as Editorial curates.</div>'
-        + drawAutoDrawer()
+      const emptyMfc = (nr && nr.money_flow_context) || d.money_flow_context;
+      el.innerHTML = '<div class="news-empty">No Editorial stories yet. Automatic headlines show here.</div>'
+        + _newsNowLine(emptyMfc)
+        + drawAutoDrawer(true)
         + drawFeedDetails();
       return;
     }
 
     let html = '';
-    const updatedTag = _formatUpdatedTag(ageH);
+    const storyStamp = (nr && nr.called_at) || '';
+    const updatedTag = storyStamp ? _formatStoriesFrom(storyStamp) : _formatUpdatedTag(ageH);
     if (updatedTag) {
       html += '<div class="news-meta-bar"><span class="news-updated-tag">' + _escapeHtml(updatedTag) + '</span></div>';
     }
-    if (ageH != null && ageH >= MECH_MIN_H) {
+    if (ageH != null && ageH >= 24 && ageH < MECH_MIN_H) {
+      html += '<div class="news-stale-note">These stories are a day old. The Now line has the live numbers.</div>';
+    } else if (ageH != null && ageH >= MECH_MIN_H) {
       const days = Math.max(3, Math.floor(ageH / 24));
-      html += '<div class="news-stale-note">Editorial is ' + days + 'd old. Recent headlines are available below.</div>';
+      html += '<div class="news-stale-note">These stories are ' + days + 'd old. Recent headlines are open below.</div>';
     }
 
     for (const it of publicItems.slice(0, 3)) {
@@ -4156,13 +4213,15 @@ async function fetchNews() {
       const eff = String(it.effect || '').trim();
       const effCls = _newsEffectClass(eff);
       html += '<div class="news-item">'
-        + '<div class="news-headline">' + hlHtml + '</div>'
-        + (eff ? '<div class="news-effect ' + effCls + '">' + _escapeHtml(eff) + '</div>' : '')
+        + '<div class="news-headline">' + hlHtml
+        + (eff ? ' <span class="news-effect ' + effCls + '">' + _escapeHtml(eff) + '</span>' : '')
+        + '</div>'
         + '</div>';
     }
+    html += _newsNowLine((nr && nr.money_flow_context) || d.money_flow_context);
 
     if (ageH != null && ageH >= MECH_MIN_H) {
-      html += drawAutoDrawer();
+      html += drawAutoDrawer(true);
     }
     html += drawFeedDetails();
 
