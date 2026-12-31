@@ -1,9 +1,9 @@
 {
-  "_updated": "2026-12-31T09:52:07.283950-05:00",
+  "_updated": "2026-12-31T10:53:39.500460-05:00",
   "_doctrine": "Read forward-prediction record. DIRECTION = did up/down/hold call match the 12h score move (2pt noise band). TRANSITION = when a rung CHANGE was predicted, did that exact rung get reached (harder, graded separately). Misses carry an autopsy naming which live signal misled. The SITE shows the 7-day rolling rate (what to trust now); full history is stored + all-time rates kept. Rides into the trading packets so editorial reasons against the reads' actual forward track record.",
   "open": [
     {
-      "made_at": "2026-12-30T22:34:42.900760-05:00",
+      "made_at": "2026-12-31T10:53:39.996469-05:00",
       "score_at_call": 38,
       "phase_at_call": "Depression",
       "phase_source_at_call": "editorial",
@@ -11,18 +11,18 @@
       "predicted_phase_raw": "Depression",
       "direction": "HOLD",
       "conviction": "medium",
-      "consensus_confidence": 0.53,
+      "consensus_confidence": 0.5,
       "brains_snapshot": {
         "analyst_dir": "HOLD",
         "narrative_dir": "HOLD",
         "judge_dir": "HOLD",
-        "analyst_conf": 0.52,
+        "analyst_conf": 0.48,
         "narrative_conf": 0.55,
-        "judge_conf": 0.53
+        "judge_conf": 0.5
       },
-      "reasoning": "Weighted toward Analyst (7.67) with Narrative (6.00) in full phase agreement: score ticked up to 34 inside the Depression read (Anger causal anchor) as spot outflows (-667.1M) and calm funding (+0.0044%) lifted BTC back to 50.0k, but USDC outflows (-179.6M) and DXY (106.98) cap a clean breakout above 52k.",
-      "confirmed_if": "BTC holds inside 46.5k to 52k with score remaining in Depression and funding staying calm through year-end close",
-      "invalidated_if": "BTC closes below 46.5k or above 52k, fear_greed drops below 8, or raw VIX rises above 18",
+      "reasoning": "Both reads agree on Depression HOLD; outflows and confirmed ETF inflows support the base, but stablecoins are flat, the OUT vol gate is active, sentiment sits at 19 and 52k is unbroken, so there is no confirmed score or momentum break under the always-Hold doctrine.",
+      "confirmed_if": "BTC holds inside 46.5k to 52k with the score staying in the Depression read through the year-end close",
+      "invalidated_if": "BTC closes below 46.5k or above 52k, fear_greed drops under 8, or raw VIX rises above 18",
       "invalidated_if_spec": [
         {
           "metric": "btc_price",
@@ -47,13 +47,13 @@
       ],
       "signals_at_call": {
         "fear_greed": 19,
-        "btc_funding": 0.0099,
+        "btc_funding": 0.01,
         "mvrv_zscore": -0.0062,
         "net_liquidity_chg_4w": 75942.0,
-        "btc_dom": null,
-        "etf_net_total_musd": 3.0,
-        "etf_flows_score": 56,
-        "vix": 16.82
+        "btc_dom": 54.692970336520666,
+        "etf_net_total_musd": 53.15,
+        "etf_flows_score": 57,
+        "vix": 18.42
       }
     }
   ],
@@ -1189,35 +1189,107 @@
       "forward_path_class": "missed_break",
       "score_travel": 3.0,
       "honest_coil": false
+    },
+    {
+      "made_at": "2026-12-30T22:34:42.900760-05:00",
+      "score_at_call": 38,
+      "phase_at_call": "Depression",
+      "phase_source_at_call": "editorial",
+      "predicted_phase": "Depression",
+      "predicted_phase_raw": "Depression",
+      "direction": "HOLD",
+      "conviction": "medium",
+      "consensus_confidence": 0.53,
+      "brains_snapshot": {
+        "analyst_dir": "HOLD",
+        "narrative_dir": "HOLD",
+        "judge_dir": "HOLD",
+        "analyst_conf": 0.52,
+        "narrative_conf": 0.55,
+        "judge_conf": 0.53
+      },
+      "reasoning": "Weighted toward Analyst (7.67) with Narrative (6.00) in full phase agreement: score ticked up to 34 inside the Depression read (Anger causal anchor) as spot outflows (-667.1M) and calm funding (+0.0044%) lifted BTC back to 50.0k, but USDC outflows (-179.6M) and DXY (106.98) cap a clean breakout above 52k.",
+      "confirmed_if": "BTC holds inside 46.5k to 52k with score remaining in Depression and funding staying calm through year-end close",
+      "invalidated_if": "BTC closes below 46.5k or above 52k, fear_greed drops below 8, or raw VIX rises above 18",
+      "invalidated_if_spec": [
+        {
+          "metric": "btc_price",
+          "op": "<",
+          "threshold": 46500.0
+        },
+        {
+          "metric": "btc_price",
+          "op": ">",
+          "threshold": 52000.0
+        },
+        {
+          "metric": "fear_greed",
+          "op": "<",
+          "threshold": 8.0
+        },
+        {
+          "metric": "vix",
+          "op": ">",
+          "threshold": 18.0
+        }
+      ],
+      "signals_at_call": {
+        "fear_greed": 19,
+        "btc_funding": 0.0099,
+        "mvrv_zscore": -0.0062,
+        "net_liquidity_chg_4w": 75942.0,
+        "btc_dom": null,
+        "etf_net_total_musd": 3.0,
+        "etf_flows_score": 56,
+        "vix": 16.82
+      },
+      "graded_at": "2026-12-31T10:53:39.500460-05:00",
+      "score_at_horizon": 38.0,
+      "score_at_grade": 38,
+      "score_delta": 1.0,
+      "score_at_call_robust": 37.0,
+      "factor_moves": [],
+      "realized_dir": "HOLD",
+      "realized_phase": "Depression",
+      "realized_phase_source": "editorial",
+      "direction_hit": true,
+      "contradicted_by_prose": false,
+      "contradiction_note": null,
+      "transition_predicted": false,
+      "transition_hit": null,
+      "autopsy": "",
+      "forward_path_class": "clean_hit",
+      "score_travel": 1.0,
+      "honest_coil": false
     }
   ],
   "tally": {
     "direction": {
-      "hit": 25,
-      "total": 26
+      "hit": 26,
+      "total": 27
     },
     "transition": {
       "hit": 0,
       "total": 0
     }
   },
-  "direction_hit_rate_pct": 96.2,
-  "direction_record": "25/26",
+  "direction_hit_rate_pct": 96.3,
+  "direction_record": "26/27",
   "transition_hit_rate_pct": null,
   "transition_record": "0/0",
-  "direction_hit_rate_7d_pct": 91.7,
-  "direction_record_7d": "11/12",
+  "direction_hit_rate_7d_pct": 92.3,
+  "direction_record_7d": "12/13",
   "transition_hit_rate_7d_pct": null,
   "transition_record_7d": "0/0",
   "splits_7d": {
-    "hold_record": "11/12",
+    "hold_record": "12/13",
     "move_record": "0/0",
     "when_they_said_move_it_moved_pct": null,
     "mover_windows_7d": 1,
-    "windows_7d": 12,
-    "hold_baseline_pct": 91.7,
+    "windows_7d": 13,
+    "hold_baseline_pct": 92.3,
     "skill_vs_baseline": 0.0,
-    "regime_note": "score actually moved in 1 of 12 graded windows this week - a coil; HOLD is the honest default and a directional call is a breaker claim"
+    "regime_note": "score actually moved in 1 of 13 graded windows this week - a coil; HOLD is the honest default and a directional call is a breaker claim"
   },
   "superseded": [],
   "superseded_tally": {
@@ -1468,19 +1540,19 @@
   },
   "by_brain": {
     "analyst": {
-      "hits": 0,
-      "total": 0,
-      "hit_rate": null
+      "hits": 1,
+      "total": 1,
+      "hit_rate": 100.0
     },
     "narrative": {
-      "hits": 0,
-      "total": 0,
-      "hit_rate": null
+      "hits": 1,
+      "total": 1,
+      "hit_rate": 100.0
     },
     "review": {
-      "hits": 25,
-      "total": 26,
-      "hit_rate": 96.2
+      "hits": 26,
+      "total": 27,
+      "hit_rate": 96.3
     }
   },
   "by_conviction": {
@@ -1490,9 +1562,9 @@
       "hit_rate": null
     },
     "medium": {
-      "hits": 20,
-      "total": 21,
-      "hit_rate": 95.2
+      "hits": 21,
+      "total": 22,
+      "hit_rate": 95.5
     },
     "low": {
       "hits": 5,
@@ -1507,9 +1579,9 @@
       "hit_rate": null
     },
     "0.45-0.60": {
-      "hits": 0,
-      "total": 0,
-      "hit_rate": null
+      "hits": 1,
+      "total": 1,
+      "hit_rate": 100.0
     },
     ">=0.60": {
       "hits": 0,
