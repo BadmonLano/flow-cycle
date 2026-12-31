@@ -2055,7 +2055,7 @@
       <details class="how-details">
         <summary>How The Race works</summary>
         <div class="how-details-body">
-          Ranks Forecast, Devil's Advocate and J6 by how closely each line has tracked the actual market. The line with the smallest average miss leads the race. Below the standings, you can see the upcoming tops and bottoms each line expects.
+          Ranks Forecast, Devil's Advocate and J6 by lowest Cycle avg error, with medals following Cycle avg (tied averages share the same medal) and Today's miss plus daily wins shown beside it. Below the standings, Upcoming turns read the live turn-state ledger so once a bottom or top is forming or behind us, each line advances to its next future turn (or shows Next &gt;2y when beyond the 2-year horizon) with a 2-day hold on large date jumps.
         </div>
       </details>
     </div>
@@ -2407,46 +2407,46 @@
         <div class="how-details-body">
           <div class="blowoff-footnote" id="blowoffAlarmConditions">The alarm fires only when BTC reaches the cycle's alarm level, alts are leading hard, and BTC is off its floor.</div>
           Primary alarm watches BTC stretch above its 200-week average alongside altcoin rotation (hit 6/6 past cycle peaks). Cycle tops confirms when price rolls over 10% below the 50-day average. The 6 tiles track background heat only.
-          <!-- 6 signature tiles: background heat, kept in the footnote (FC-248) -->
-      <div class="sig-grid">
-        <div class="sig-tile" data-sig="parabolic">
-          <div class="sig-name">Parabolic</div>
-          <div class="sig-score" id="sig_parabolic_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_parabolic_bar"></div></div>
-          <div class="sig-status" id="sig_parabolic_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="magnitude">
-          <div class="sig-name">Magnitude</div>
-          <div class="sig-score" id="sig_magnitude_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_magnitude_bar"></div></div>
-          <div class="sig-status" id="sig_magnitude_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="retail">
-          <div class="sig-name">Retail Mania</div>
-          <div class="sig-score" id="sig_retail_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_retail_bar"></div></div>
-          <div class="sig-status" id="sig_retail_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="macro">
-          <div class="sig-name">Macro Align</div>
-          <div class="sig-score" id="sig_macro_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_macro_bar"></div></div>
-          <div class="sig-status" id="sig_macro_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="breadth">
-          <div class="sig-name">Mania Breadth</div>
-          <div class="sig-score" id="sig_breadth_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_breadth_bar"></div></div>
-          <div class="sig-status" id="sig_breadth_status">--</div>
-        </div>
-        <div class="sig-tile" data-sig="shape">
-          <div class="sig-name">Shape Match</div>
-          <div class="sig-score" id="sig_shape_score">--</div>
-          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_shape_bar"></div></div>
-          <div class="sig-status" id="sig_shape_status">--</div>
-        </div>
-      </div>
-
+          <!-- 6 signature tiles: background heat, kept in the footnote (FC-248) -->
+      <div class="sig-grid">
+        <div class="sig-tile" data-sig="parabolic">
+          <div class="sig-name">Parabolic</div>
+          <div class="sig-score" id="sig_parabolic_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_parabolic_bar"></div></div>
+          <div class="sig-status" id="sig_parabolic_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="magnitude">
+          <div class="sig-name">Magnitude</div>
+          <div class="sig-score" id="sig_magnitude_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_magnitude_bar"></div></div>
+          <div class="sig-status" id="sig_magnitude_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="retail">
+          <div class="sig-name">Retail Mania</div>
+          <div class="sig-score" id="sig_retail_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_retail_bar"></div></div>
+          <div class="sig-status" id="sig_retail_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="macro">
+          <div class="sig-name">Macro Align</div>
+          <div class="sig-score" id="sig_macro_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_macro_bar"></div></div>
+          <div class="sig-status" id="sig_macro_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="breadth">
+          <div class="sig-name">Mania Breadth</div>
+          <div class="sig-score" id="sig_breadth_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_breadth_bar"></div></div>
+          <div class="sig-status" id="sig_breadth_status">--</div>
+        </div>
+        <div class="sig-tile" data-sig="shape">
+          <div class="sig-name">Shape Match</div>
+          <div class="sig-score" id="sig_shape_score">--</div>
+          <div class="sig-bar-wrap"><div class="sig-bar" id="sig_shape_bar"></div></div>
+          <div class="sig-status" id="sig_shape_status">--</div>
+        </div>
+      </div>
+
         </div>
       </details>
     </div>
@@ -9937,37 +9937,35 @@ function updateNextTurnsPanel(events) {
   _lastTurnEvents = sorted;
   try { _renderTurnSummary(); } catch (e) {}
 
-  // v5.47.1: ONE bottom per line. While the current bottom is active (bottom forming, or a
-  // confirmed low the cycle has not moved away from yet), the Forecast and J6 show that single
-  // bottom with the recent low's score and past date, and their future bottom row is hidden.
-  // Otherwise each line shows only its future forecasted bottom, as before.
-  // FC-205: Forecast and J6 always render as separate singular rows, each with that
-  // line's own predicted bottom date and score. No merged 'Forecast & J6' row and no
-  // shared recent-low substitution.
+  // FC-266: Turn-state-aware Upcoming Turns. Each line shows its real next future top/bottom
+  // from the published 104-week curve (or an honest state like Next >2y / Already rising when
+  // no turn falls inside the 2-year horizon). Never fabricates a week-1 bottom.
   const _rows = [];
   for (const e of sorted) {
     _rows.push({ e });
   }
   if (!sorted.some(e => _whoOf(e) === 'DA')) {
-    // FC-205: Devil's Advocate always shows a score + date (never a bare range).
-    // Derive DA's own top and bottom from its curve when the 6-point walk found none.
     const _daSrc = (typeof daPoints !== 'undefined' && Array.isArray(daPoints) && daPoints.length)
       ? daPoints
       : ((typeof devilsAdvocate !== 'undefined' && Array.isArray(devilsAdvocate)) ? devilsAdvocate : []);
     const _daT = _daDisplayTurns(_daSrc);
-    if (_daT.top) _rows.push({ e: { label: 'DA TOP', score: Math.round(_daT.top.value), date: _formatPeakDate(_daT.top.date), weeksOut: _daT.top.weeks, color: '#a855f7' } });
-    if (_daT.bottom) _rows.push({ e: { label: 'DA BOTTOM', score: Math.round(_daT.bottom.value), date: _formatPeakDate(_daT.bottom.date), weeksOut: _daT.bottom.weeks, color: '#a855f7' } });
+    if (_daT.top) _rows.push({ e: { label: 'DA TOP', score: Math.round(_daT.top.value), date: _formatPeakDate(_daT.top.date), weeksOut: _daT.top.weeks, color: '#ff4d6a' } });
+    if (_daT.bottom) _rows.push({ e: { label: 'DA BOTTOM', score: Math.round(_daT.bottom.value), date: _formatPeakDate(_daT.bottom.date), weeksOut: _daT.bottom.weeks, color: '#00e5a0' } });
   }
-  host.innerHTML = _rows.map(r => {
+  const _ctxStrip = (typeof _turnStateContextHtml === 'function') ? _turnStateContextHtml() : '';
+  host.innerHTML = _ctxStrip + _rows.map(r => {
     if (typeof r === 'string') return r;
     const e = r.e;
-    const isTop = /TOP/i.test(String(e.label || ''));
-    // v5.47.1: exact predicted score on every row (no 'Near' and no band range).
-    const scoreTxt = `Score <span style="font-weight: 700;">${e.score}</span>`;
+    const isStatusOnly = e.statusOnly || e.score == null;
+    const scoreTxt = isStatusOnly
+      ? '<span style="color:var(--muted);">--</span>'
+      : `Score <span style="font-weight: 700;">${e.score}</span>`;
+    const rightTxt = isStatusOnly ? (e.rightTag || 'Beyond 2y') : _weeksOutText(e.weeksOut);
     return `
     <div class="next-turn-row" style="
       display: flex; flex-wrap: wrap;
       align-items: center;
+      gap: 4px 10px;
       padding: 8px 4px;
       border-bottom: 1px solid var(--border);
       font-size: 0.72em;
@@ -9976,24 +9974,21 @@ function updateNextTurnsPanel(events) {
         width: 6px; height: 6px;
         border-radius: 50%;
         background: ${e.color};
-        margin-right: 10px;
         flex-shrink: 0;
       "></div>
       <div style="
         font-weight: 700;
         color: ${e.color};
-        min-width: 150px;
-        margin-right: 12px;
+        min-width: 138px;
         white-space: nowrap;
       ">${_turnLabel(e.label)}</div>
       <div style="
         color: var(--text);
-        margin-right: 12px;
-        min-width: 70px;
+        min-width: 64px;
         white-space: nowrap;
       ">${scoreTxt}</div>
-      <div style="color: var(--text); margin-right: 12px; flex: 1;">${e.date}</div>
-      <div style="color: var(--muted); font-family: var(--font-mono);">${_weeksOutText(e.weeksOut)}</div>
+      <div style="color: var(--text); flex: 1; min-width: 88px;">${e.date}</div>
+      <div style="color: var(--muted); font-family: var(--font-mono); white-space: nowrap;">${rightTxt}</div>
     </div>
   `;
   }).join('');
@@ -10044,104 +10039,42 @@ function _fmtDay(iso) {
   try { return new Date(String(iso).slice(0, 10) + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); }
   catch (e) { return String(iso); }
 }
-function _bottomStateRow(who, color) {
-  // v5.34.0: three states from the existing detector (cycle_turns.json + cycle alert stage).
-  //   forming   -> "Bottom forming"
-  //   confirmed -> "Bottom in . <date> at <score>" until the next top is confirmed (then it drops off)
-  //   none/failed (stage left bottom_watch, no confirmed low) -> no row
-  const st = _currentBottomState();
-  let text;
-  if (st.key === 'in') {
-    const ls = _bottomStateData.lowScore;
-    text = 'Bottom in \u00b7 ' + _fmtDay(st.low.date) + ((ls && ls.date === st.low.date && ls.index != null) ? ' at ' + ls.index : '');
-  } else if (st.key === 'forming') {
-    text = 'Bottom forming';
-  } else {
-    return '';
-  }
-  return '<div class="next-turn-row bottom-state-row" data-bottom-state="' + st.key + '" style="display:flex;flex-wrap:wrap;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.72em;">' +
-    '<div style="width:6px;height:6px;border-radius:50%;background:' + color + ';margin-right:10px;flex-shrink:0;"></div>' +
-    '<div style="font-weight:700;color:' + color + ';min-width:150px;margin-right:12px;white-space:nowrap;">' + who + ' \u00b7 Current bottom</div>' +
-    '<div style="color:var(--text);margin-right:12px;font-weight:700;">' + text + '</div>' +
-    '</div>';
+// FC-266: Live turn-state context strip for Upcoming Turns (reads cycle_turns.json turn_state,
+// falling back to current_bottom_state before the first post-upgrade sweep lands).
+function _turnStateLabel(st) {
+  if (st === 'formed') return 'Behind us';
+  if (st === 'forming') return 'Forming';
+  if (st === 'about_to_form') return 'Watch';
+  return 'Ahead';
 }
-
-// v5.47.1 RECENT LOW + ONE BOTTOM PER LINE (display only).
-// Recent low = the lowest chart_history.json index on or after the latest confirmed top in
-// cycle_turns.json (ties: first date). Falls back to cycle_turns.json current_bottom_* written by
-// flow_cycle.py when chart_history is not loaded. Nothing is hardcoded.
-function _recentLow() {
-  const chart = _bottomStateData.chart;
-  if (Array.isArray(chart) && chart.length) {
-    const turns = ((_bottomStateData.turns || {}).turns || []).filter(x => x && x.date);
-    const lastTop = turns.filter(x => x.type === 'top').map(x => String(x.date).slice(0, 10)).sort().pop() || null;
-    let best = null;
-    for (const x of chart) {
-      if (!x || x.index == null || !x.date) continue;
-      const d = String(x.date).slice(0, 10);
-      if (lastTop && d < lastTop) continue;
-      const v = Number(x.index);
-      if (!isFinite(v)) continue;
-      if (!best || v < best.score) best = { date: d, score: v, source: 'chart_history.json' };
-    }
-    if (best) return best;
-  }
+function _turnStateContextHtml() {
   const td = _bottomStateData.turns || {};
-  if (td.current_bottom_date && td.current_bottom_score != null && isFinite(Number(td.current_bottom_score))) {
-    return { date: String(td.current_bottom_date).slice(0, 10), score: Number(td.current_bottom_score), source: 'cycle_turns.json' };
+  const ts = td.turn_state;
+  const bits = [];
+  if (ts && ts.bottom && ts.top) {
+    const bs = ts.bottom.state;
+    const tp = ts.top.state;
+    if (bs === 'forming' || bs === 'formed') {
+      const bDate = ts.bottom.candidate_date ? (' (' + _fmtDay(ts.bottom.candidate_date) + ')') : '';
+      bits.push('<span style="color:#00e5a0;font-weight:600;">Bottom: ' + _turnStateLabel(bs) + '</span>' + bDate);
+    } else if (bs === 'about_to_form') {
+      bits.push('<span style="color:#f5c518;font-weight:600;">Bottom: Watch</span>');
+    }
+    if (tp === 'forming' || tp === 'formed') {
+      const tDate = ts.top.candidate_date ? (' (' + _fmtDay(ts.top.candidate_date) + ')') : '';
+      bits.push('<span style="color:#ff4d6a;font-weight:600;">Top: ' + _turnStateLabel(tp) + '</span>' + tDate);
+    } else if (tp === 'about_to_form') {
+      bits.push('<span style="color:#f5c518;font-weight:600;">Top: Watch</span>');
+    }
+  } else {
+    const st = _currentBottomState();
+    if (st.key === 'forming') bits.push('<span style="color:#00e5a0;font-weight:600;">Bottom: Forming</span>');
+    else if (st.key === 'in' && st.low) bits.push('<span style="color:#00e5a0;font-weight:600;">Bottom: Behind us</span> (' + _fmtDay(st.low.date) + ')');
   }
-  return null;
-}
-function _latestChartRow() {
-  const chart = _bottomStateData.chart;
-  if (!Array.isArray(chart)) return null;
-  let last = null;
-  for (const x of chart) {
-    if (!x || !x.date) continue;
-    if (!last || String(x.date).slice(0, 10) > String(last.date).slice(0, 10)) last = x;
-  }
-  return last;
-}
-// Active = "Bottom forming" (cycle alert stage bottom_watch, no confirmed low after the latest top),
-// or a confirmed low after the latest top that the cycle has not moved away from yet
-// (moved away = 42+ days since the low AND the score 8+ points above the recent low).
-function _currentBottomActive() {
-  const st = _currentBottomState();
-  let active = false;
-  if (st.key === 'forming') active = true;
-  else if (st.key === 'in' && st.low) {
-    const last = _latestChartRow();
-    const today = last ? String(last.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
-    const days = Math.round((new Date(today + 'T00:00:00') - new Date(String(st.low.date).slice(0, 10) + 'T00:00:00')) / 86400000);
-    const low = _recentLow();
-    const rise = (last && last.index != null && low) ? Number(last.index) - Number(low.score) : 0;
-    active = !(days >= 42 && rise >= 8);
-  }
-  return active && !!_recentLow();
-}
-function _agoText(iso) {
-  const last = _latestChartRow();
-  const today = last ? String(last.date).slice(0, 10) : new Date().toISOString().slice(0, 10);
-  const days = Math.round((new Date(today + 'T00:00:00') - new Date(String(iso).slice(0, 10) + 'T00:00:00')) / 86400000);
-  if (!isFinite(days)) return '';
-  if (days <= 0) return 'Today';
-  if (days < 7) return days + (days === 1 ? ' day ago' : ' days ago');
-  const w = Math.round(days / 7);
-  return w + (w === 1 ? ' week ago' : ' weeks ago');
-}
-function _recentBottomRow(who, color) {
-  const low = _recentLow();
-  if (!low) return '';
-  const st = _currentBottomState();
-  const tag = (st.key === 'in') ? 'Bottom in' : 'Recent low';
-  const ago = _agoText(low.date);
-  return '<div class="next-turn-row bottom-state-row" data-bottom-state="recent" data-low-source="' + low.source + '" style="display:flex;flex-wrap:wrap;align-items:center;padding:8px 4px;border-bottom:1px solid var(--border);font-size:0.72em;">' +
-    '<div style="width:6px;height:6px;border-radius:50%;background:' + color + ';margin-right:10px;flex-shrink:0;"></div>' +
-    '<div style="font-weight:700;color:' + color + ';min-width:150px;margin-right:12px;white-space:nowrap;">' + who + ' \u00b7 Bottom</div>' +
-    '<div style="color:var(--text);margin-right:12px;min-width:70px;white-space:nowrap;">Score <span style="font-weight:700;">' + Math.round(low.score) + '</span></div>' +
-    '<div style="color:var(--text);margin-right:12px;flex:1;">' + _fmtDay(low.date) + '</div>' +
-    '<div style="color:var(--muted);font-family:var(--font-mono);">' + (ago ? ago + ' \u00b7 ' : '') + tag + '</div>' +
-    '</div>';
+  if (!bits.length) return '';
+  return '<div id="turnStateStrip" style="font-size:0.68em;color:var(--muted);padding:6px 8px;margin-bottom:6px;border-radius:6px;background:rgba(255,255,255,0.03);border:1px solid var(--border);line-height:1.45;">' +
+    bits.join(' \u00b7 ') + ' \u00b7 Showing next future turns' +
+  '</div>';
 }
 // Range for a next top from that line's own confidence band at the top's week. Point only if missing.
 function _topRangeText(who, weeksOut) {
@@ -10280,10 +10213,8 @@ function _daDisplayTurns(arr) {
       if (nm.value <= s0 - 0.5 && after.length && (Math.max(...after) - nm.value) >= 3.0) bot = nm;
     }
   }
-  if (!bot) {
-    const mn = fwd.reduce((a, b) => (b.value < a.value ? b : a));
-    if (mn.idx < s[s.length - 1].idx || mn.value < s0) bot = mn;
-  }
+  // FC-266: Never fabricate a week-1 bottom when DA is already rising from start.
+  // Only accept an interior dip that actually drops below start (s0 - 0.5) and rebounds.
   let top = ctp ? ctp.p : null;
   if (!top) {
     const from = bot ? bot.idx : 1;
@@ -10475,77 +10406,106 @@ function renderNextPeakMarkers(_legacyForecastArr, _legacyDaArr, startIdx) {
   const weeksFor = (peakIdx) => Math.max(0, peakIdx - (startIdx || 0));
   const dateFor = (weeks) => new Date(anchorDate.getTime() + weeks * 7 * 24 * 3600 * 1000);
 
-  // Forecast turns (real interior extrema - not the rising-edge "now")
-  const fcMax = findTurnMax(forecastArr, startIdx);
-  const fcMin = findTurnMin(forecastArr, startIdx);
-  if (fcMax) {
-    const peakDate = fcMax.date || dateFor(weeksFor(fcMax.idx));
-    const peakValue = fcMax.value;
-    const w = fcMax.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fcMax.idx);
-    const dateStr = _formatPeakDate(peakDate);
-    ann.forecast_next_top = _peakDotAnnotation(`Forecast · Top ${Math.round(peakValue)}`, peakDate, peakValue, RED, -16, dateStr, w);
-    events.push({ label: 'Forecast TOP', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: RED });
-    console.log(`[peaks] forecast absolute top: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
-  }
-  const _fcEng = _engineBottomOnCurve(forecastArr, _engineTurns && _engineTurns.forecast, anchorDate);
-  if (_fcEng || fcMin) {
-    const peakDate = _fcEng ? _fcEng.date : (fcMin.date || dateFor(weeksFor(fcMin.idx)));
-    const peakValue = _fcEng ? _fcEng.value : fcMin.value;
-    const w = _fcEng ? _fcEng.weeks : (fcMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fcMin.idx));
-    const dateStr = _formatPeakDate(peakDate);
-    const rowScore = _fcEng ? Math.round(_fcEng.score) : Math.round(peakValue);
-    ann.forecast_next_bottom = _peakDotAnnotation(`Forecast · Bottom ${rowScore}`, peakDate, peakValue, GREEN, 16, dateStr, w);
-    events.push({ label: 'Forecast BOTTOM', score: rowScore, date: dateStr, weeksOut: w, color: GREEN });
-  }
+  // FC-266: Unified engine-turn helper for both tops and bottoms so chart dots and Race card
+  // rows share the exact same published-curve date and score, and never fabricate fake turns.
+  const _engTurnPoint = (arr, turnObj, kind) => {
+    if (!turnObj) return null;
+    const dKey = kind === 'top' ? 'top_date' : 'bottom_date';
+    const sKey = kind === 'top' ? 'top_score' : 'bottom_score';
+    const mKey = kind === 'top' ? 'top_mode' : 'bottom_mode';
+    const mode = turnObj[mKey] || null;
+    if (!turnObj[dKey]) {
+      if (mode === 'next_beyond_horizon') return { statusOnly: true, dateText: 'Next >2y', rightTag: 'Beyond 2y', mode };
+      if (mode === 'already_rising_from_start') return { statusOnly: true, dateText: 'Already rising', rightTag: 'Forming / in', mode };
+      if (mode === 'already_falling_from_start') return { statusOnly: true, dateText: 'Already falling', rightTag: 'Forming / in', mode };
+      return null;
+    }
+    const fakeTurn = { bottom_date: turnObj[dKey], bottom_score: turnObj[sKey] };
+    const pt = _engineBottomOnCurve(arr, fakeTurn, anchorDate);
+    if (!pt) return null;
+    return { date: pt.date, value: pt.value, score: Math.round(pt.value), weeks: pt.weeks, mode };
+  };
 
-  // DA turns (real interior extrema). FC-205: when the 6-point walk confirms no DA
-  // turn, use DA's own dated extremes so DA keeps its top and bottom circle markers.
+  const _emitLineTurns = (cfg) => {
+    const { arr, eng, fallbackTop, fallbackBot, annTopKey, annBotKey, dotName, topLabel, botLabel, topColor, botColor, topOff, botOff } = cfg;
+    const engTop = _engTurnPoint(arr, eng, 'top');
+    if (engTop && engTop.statusOnly) {
+      events.push({ label: topLabel, score: null, date: engTop.dateText, weeksOut: 999, color: topColor, statusOnly: true, rightTag: engTop.rightTag });
+    } else if (engTop || fallbackTop) {
+      const peakDate = engTop ? engTop.date : (fallbackTop.date || dateFor(weeksFor(fallbackTop.idx)));
+      const peakValue = engTop ? engTop.value : fallbackTop.value;
+      const w = engTop ? engTop.weeks : (fallbackTop.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fallbackTop.idx));
+      const dateStr = _formatPeakDate(peakDate);
+      const rowScore = Math.round(peakValue);
+      ann[annTopKey] = _peakDotAnnotation(`${dotName} · Top ${rowScore}`, peakDate, peakValue, topColor, topOff, dateStr, w);
+      events.push({ label: topLabel, score: rowScore, date: dateStr, weeksOut: w, color: topColor });
+    }
+
+    const engBot = _engTurnPoint(arr, eng, 'bottom');
+    if (engBot && engBot.statusOnly) {
+      events.push({ label: botLabel, score: null, date: engBot.dateText, weeksOut: 999, color: botColor, statusOnly: true, rightTag: engBot.rightTag });
+    } else if (engBot || fallbackBot) {
+      const peakDate = engBot ? engBot.date : (fallbackBot.date || dateFor(weeksFor(fallbackBot.idx)));
+      const peakValue = engBot ? engBot.value : fallbackBot.value;
+      const w = engBot ? engBot.weeks : (fallbackBot.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(fallbackBot.idx));
+      const dateStr = _formatPeakDate(peakDate);
+      const rowScore = Math.round(peakValue);
+      ann[annBotKey] = _peakDotAnnotation(`${dotName} · Bottom ${rowScore}`, peakDate, peakValue, botColor, botOff, dateStr, w);
+      events.push({ label: botLabel, score: rowScore, date: dateStr, weeksOut: w, color: botColor });
+    }
+  };
+
+  _emitLineTurns({
+    arr: forecastArr,
+    eng: _engineTurns && _engineTurns.forecast,
+    fallbackTop: findTurnMax(forecastArr, startIdx),
+    fallbackBot: findTurnMin(forecastArr, startIdx),
+    annTopKey: 'forecast_next_top',
+    annBotKey: 'forecast_next_bottom',
+    dotName: 'Forecast',
+    topLabel: 'Forecast TOP',
+    botLabel: 'Forecast BOTTOM',
+    topColor: RED,
+    botColor: GREEN,
+    topOff: -16,
+    botOff: 16,
+  });
+
   const _daDisp = _daDisplayTurns(daArr);
   const _daPt = (t) => t ? { idx: t.idx, value: t.value, date: t.date } : null;
-  const daMax = findTurnMax(daArr, startIdx) || _daPt(_daDisp.top);
-  const daMin = findTurnMin(daArr, startIdx) || _daPt(_daDisp.bottom);
-  if (daMax) {
-    const peakDate = daMax.date || dateFor(weeksFor(daMax.idx));
-    const peakValue = daMax.value;
-    const w = daMax.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(daMax.idx);
-    const dateStr = _formatPeakDate(peakDate);
-    ann.da_next_top = _peakDotAnnotation(`Devil's Advocate · Top ${Math.round(peakValue)}`, peakDate, peakValue, RED, -16, dateStr, w);
-    events.push({ label: 'DA TOP', score: Math.round(peakValue), date: dateStr, weeksOut: w, color: RED });
-    console.log(`[peaks] DA absolute top: ${peakDate.toISOString().split('T')[0]} score=${peakValue} (${w}w out)`);
-  }
-  const _daEng = _engineBottomOnCurve(daArr, _engineTurns && _engineTurns.da_real, anchorDate);
-  if (_daEng || daMin) {
-    const peakDate = _daEng ? _daEng.date : (daMin.date || dateFor(weeksFor(daMin.idx)));
-    const peakValue = _daEng ? _daEng.value : daMin.value;
-    const w = _daEng ? _daEng.weeks : (daMin.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(daMin.idx));
-    const dateStr = _formatPeakDate(peakDate);
-    const rowScore = _daEng ? Math.round(_daEng.score) : Math.round(peakValue);
-    ann.da_next_bottom = _peakDotAnnotation(`Devil's Advocate · Bottom ${rowScore}`, peakDate, peakValue, GREEN, 16, dateStr, w);
-    events.push({ label: 'DA BOTTOM', score: rowScore, date: dateStr, weeksOut: w, color: GREEN });
-  }
+  _emitLineTurns({
+    arr: daArr,
+    eng: _engineTurns && _engineTurns.da_real,
+    fallbackTop: findTurnMax(daArr, startIdx) || _daPt(_daDisp.top),
+    fallbackBot: findTurnMin(daArr, startIdx) || _daPt(_daDisp.bottom),
+    annTopKey: 'da_next_top',
+    annBotKey: 'da_next_bottom',
+    dotName: "Devil's Advocate",
+    topLabel: 'DA TOP',
+    botLabel: 'DA BOTTOM',
+    topColor: RED,
+    botColor: GREEN,
+    topOff: -16,
+    botOff: 16,
+  });
 
   const J6C = '#00e5a0';
   if (typeof j6Line !== 'undefined' && Array.isArray(j6Line) && j6Line.some(v => v !== null && v !== undefined)) {
-    const j6Max = findTurnMax(j6Line, startIdx);
-    const j6Min = findTurnMin(j6Line, startIdx);
-    if (j6Max) {
-      const peakDate = j6Max.date || dateFor(weeksFor(j6Max.idx));
-      const peakValue = j6Max.value;
-      const w = j6Max.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Max.idx);
-      const j6MaxDate = _formatPeakDate(peakDate);
-      ann.j6_next_top = _peakDotAnnotation(`J6 · Top ${Math.round(peakValue)}`, peakDate, peakValue, RED, -28, j6MaxDate, w);
-      events.push({ label: 'J6 TOP', score: Math.round(peakValue), date: j6MaxDate, weeksOut: w, color: RED });
-    }
-    const _j6Eng = _engineBottomOnCurve(j6Line, _engineTurns && _engineTurns.j6, anchorDate);
-    if (_j6Eng || j6Min) {
-      const peakDate = _j6Eng ? _j6Eng.date : (j6Min.date || dateFor(weeksFor(j6Min.idx)));
-      const peakValue = _j6Eng ? _j6Eng.value : j6Min.value;
-      const w = _j6Eng ? _j6Eng.weeks : (j6Min.date ? Math.round((peakDate - anchorDate) / (7*24*3600*1000)) : weeksFor(j6Min.idx));
-      const j6MinDate = _formatPeakDate(peakDate);
-      const rowScore = _j6Eng ? Math.round(_j6Eng.score) : Math.round(peakValue);
-      ann.j6_next_bottom = _peakDotAnnotation(`J6 · Bottom ${rowScore}`, peakDate, peakValue, J6C, 28, j6MinDate, w);
-      events.push({ label: 'J6 BOTTOM', score: rowScore, date: j6MinDate, weeksOut: w, color: J6C });
-    }
+    _emitLineTurns({
+      arr: j6Line,
+      eng: _engineTurns && _engineTurns.j6,
+      fallbackTop: findTurnMax(j6Line, startIdx),
+      fallbackBot: findTurnMin(j6Line, startIdx),
+      annTopKey: 'j6_next_top',
+      annBotKey: 'j6_next_bottom',
+      dotName: 'J6',
+      topLabel: 'J6 TOP',
+      botLabel: 'J6 BOTTOM',
+      topColor: RED,
+      botColor: J6C,
+      topOff: -28,
+      botOff: 28,
+    });
   }
 
   // regenerated dots must start hidden too (otherwise a sweep re-reveals them
@@ -10858,12 +10818,37 @@ function _empireReadText(data, jCall, editorialCalls) {
   }
   return _empireShortSummary(mech || 'No reasoning provided.');
 }
+function _exitMacroSignal(s) {
+  if (s === null || s === undefined) return null;
+  const t = String(s).replace(/\[[a-z0-9_]+:[a-z0-9_]+\]\s*/gi, '').replace(/\s+/g, ' ').trim();
+  const m = t.match(/^Critical cross-source signal:\s*(.+?)\s+persistent across\s+(\d+)\s+sweeps?\s*\(\s*max strength\s+(\d+(?:\.\d+)?)\/10\s*,\s*current\s+(\d+(?:\.\d+)?)\/10\s*\)\.?$/i);
+  if (!m) return null;
+  return { topic: m[1].replace(/_/g, ' '), sweeps: m[2], current: m[4] };
+}
 function _cleanExitText(s) {
   if (s === null || s === undefined) return '';
   let t = String(s).replace(/\[[a-z0-9_]+:[a-z0-9_]+\]\s*/gi, '').replace(/\s+/g, ' ').trim();
   if (!t) return '';
+  if (_exitMacroSignal(t) || /keywords?\s*[=:]|strength\s*=|oil spike\s*=|war narrative\s*=|geo tokens|SOL perp watch|\b[\w-]+\s*=[^=]*\s*=/i.test(t)) return '';
   t = humanize(t);
   return t.replace(/\bpolymarket\b/gi, 'Polymarket');
+}
+function _exitMacroSummary(signals) {
+  const topics = new Map();
+  for (const s of signals) {
+    const m = _exitMacroSignal(s);
+    if (m && Number(m.current) > 0 && !topics.has(m.topic.toLowerCase())) topics.set(m.topic.toLowerCase(), m);
+  }
+  const list = [...topics.values()];
+  if (!list.length) return '';
+  const same = list.every(function (m) { return m.sweeps === list[0].sweeps; });
+  const items = list.map(function (m) {
+    const sweeps = m.sweeps + (m.sweeps === '1' ? ' sweep' : ' sweeps');
+    return m.topic + ' (' + m.current + '/10' + (same ? '' : ', ' + sweeps) + ')';
+  });
+  const joined = items.length > 1 ? items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1] : items[0];
+  const duration = same ? ' across ' + list[0].sweeps + (list[0].sweeps === '1' ? ' sweep' : ' sweeps') : '';
+  return 'Macro watch: ' + joined + ' risk elevated' + duration + '.';
 }
 // v5.34.0: Forecast vs J6 (J6 is the line that has to beat the Forecast). Both are Flow Cycle scores.
 function _outlookHtml(fc) {
@@ -10890,7 +10875,9 @@ function _renderExitBlock(data, jCall) {
   const el = document.getElementById('empireReadExitSignals');
   if (!el) return;
   const tr = data.trade_recommendation || {};
-  const exits = (tr.exit_priority_signals || []).map(_cleanExitText).filter(Boolean);
+  const rawExits = Array.isArray(tr.exit_priority_signals) ? tr.exit_priority_signals : [];
+  const exits = rawExits.map(_cleanExitText).filter(Boolean);
+  const macroSummary = _exitMacroSummary(rawExits);
   const side = _leverageSide(tr.perps, jCall);
   const titleStyle = 'color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 2px; font-size: 0.9em;';
   const row = function (s, muted) { return '<div style="color: ' + (muted ? 'var(--muted)' : 'var(--text)') + '; margin: 3px 0;">' + _escapeHtml(s) + '</div>'; };
@@ -10902,7 +10889,8 @@ function _renderExitBlock(data, jCall) {
   } else {
     html = '<div style="' + titleStyle + '">Exit Trigger</div>' +
       '<div style="color: var(--muted); font-size: 0.82em; margin-bottom: 6px;">What we\'re watching to get out</div>' +
-      (exits.length ? exits.map(function (s) { return row(s, false); }).join('') : row('No clear exit signal yet', true));
+      (exits.length ? exits.map(function (s) { return row(s, false); }).join('') : row('No clear exit signal yet', true)) +
+        (macroSummary ? row(macroSummary, true) : '');
   }
   el.innerHTML = html;
   el.style.display = 'block';
@@ -10990,19 +10978,15 @@ function _renderEmpireAbortBanner(data, jCall) {
   }
   abortBanner.style.display = 'block';
 }
-// Phase tile: editorial phase and the live score band, labeled when they differ.
+// Phase tile: current phase and the recent Cycle Score trend.
 function _fc157PhaseTile(data) {
   data = data || {};
-  const ed = data.current_phase || '?';
-  const leg = data.phase_leg ? ' (' + _escapeHtml(data.phase_leg) + ')' : '';
-  const band = data.phase_suggestion || data.mechanical_rung || '';
-  const src = String(data.phase_source || '').toLowerCase();
-  const editorial = src === 'editorial' || src === 'jordan';
-  if (band && String(band) !== String(ed)) {
-    const head = editorial ? 'Editorial' : 'Phase';
-    return head + ': ' + _escapeHtml(ed) + leg + ' &middot; Score band: ' + _escapeHtml(band);
-  }
-  return _escapeHtml(ed) + leg;
+  const phase = data.current_phase || '?';
+  const leg = String(data.phase_leg || '').trim().toLowerCase();
+  const trends = { flat: 'Sideways', sideways: 'Sideways', rising: 'Rising', up: 'Rising', ascending: 'Rising', falling: 'Falling', down: 'Falling', descending: 'Falling' };
+  const trend = Object.prototype.hasOwnProperty.call(trends, leg) ? trends[leg] : '';
+  return '<span style="display:block;font-weight:700;">' + _escapeHtml(phase) + '</span>' +
+    (trend ? '<span style="display:block;color:var(--muted);font-size:0.8em;margin-top:3px;white-space:nowrap;">Score trend: ' + trend + '</span>' : '');
 }
 
 // Helpers for the Empire Read panel
@@ -12106,14 +12090,21 @@ async function fetchRaceStandings() {
     const _today = (d.today_off_pct && typeof d.today_off_pct === 'object') ? d.today_off_pct : null;
     const _avg = (d.cycle_avg_off_pct && typeof d.cycle_avg_off_pct === 'object') ? d.cycle_avg_off_pct : null;
     const lines = [
-      { key: 'forecast', dk: 'forecast', label: 'Forecast', plainLabel: 'Forecast', color: 'rgba(245,197,24,0.95)', resid: _today ? _today.forecast : d.forecast_off_pct },
-      { key: 'j6',       dk: 'j6', label: 'J6 (Editorial)', plainLabel: 'J6 (Editorial)', color: '#00e5a0',            resid: _today ? _today.j6 : d.j6_off_pct },
-      { key: 'devils_advocate', dk: 'devils', label: "Devil's Advocate", plainLabel: "Devil's Advocate", color: '#a855f7', resid: _today ? _today.devils : d.devils_off_pct },
+      { key: 'forecast', dk: 'forecast', label: 'Forecast', plainLabel: 'Forecast', color: 'rgba(245,197,24,0.95)',
+        resid: _today ? _today.forecast : d.forecast_off_pct, avg: (_avg && _avg.forecast != null) ? Number(_avg.forecast) : null },
+      { key: 'j6', dk: 'j6', label: 'J6 (Editorial)', plainLabel: 'J6 (Editorial)', color: '#00e5a0',
+        resid: _today ? _today.j6 : d.j6_off_pct, avg: (_avg && _avg.j6 != null) ? Number(_avg.j6) : null },
+      { key: 'devils_advocate', dk: 'devils', label: "Devil's Advocate", plainLabel: "Devil's Advocate", color: '#a855f7',
+        resid: _today ? _today.devils : d.devils_off_pct, avg: (_avg && _avg.devils != null) ? Number(_avg.devils) : null },
     ];
+    // FC-266: Rank standings & medals by Cycle avg (lowest error first), falling back to Today only when avg is missing.
     const ranked = lines.slice().sort((a, b) => {
-      if (a.resid == null) return 1;
-      if (b.resid == null) return -1;
-      return a.resid - b.resid;
+      const av = (a.avg != null && isFinite(a.avg)) ? a.avg : ((a.resid != null && isFinite(Number(a.resid))) ? Number(a.resid) : Infinity);
+      const bv = (b.avg != null && isFinite(b.avg)) ? b.avg : ((b.resid != null && isFinite(Number(b.resid))) ? Number(b.resid) : Infinity);
+      if (av !== bv) return av - bv;
+      const ar = (a.resid != null && isFinite(Number(a.resid))) ? Number(a.resid) : Infinity;
+      const br = (b.resid != null && isFinite(Number(b.resid))) ? Number(b.resid) : Infinity;
+      return ar - br;
     });
     const medals = ['🥇', '🥈', '🥉'];
     const _names = { forecast: 'Forecast', j6: 'J6', devils: "Devil's Advocate", tie: 'Tie' };
@@ -12134,29 +12125,39 @@ async function fetchRaceStandings() {
     if (host) {
       const _w = d.daily_wins || {};
       const _days = Number(d.days_tracked || 0);
+      // Honest tie handling: lines with the exact same displayed Cycle avg share the same medal.
+      const _rankKey = l => (l.avg != null && isFinite(l.avg)) ? _pct(l.avg) : null;
+      let _prevKey = null, _prevRank = 0;
       const _rowsHtml = ranked.map((l, i) => {
-        const medal = (l.resid == null || !_days) ? '' : (medals[i] || '');
+        const rk = _rankKey(l);
+        const rankIdx = (rk != null && rk === _prevKey) ? _prevRank : i;
+        if (rk != null) { _prevKey = rk; _prevRank = rankIdx; }
+        const medal = (rk == null || !_days) ? '' : (medals[rankIdx] || '');
         const isLeader = _days > 0 && d.cycle_leader && d.cycle_leader === l.dk;
         const leaderPill = isLeader
-          ? '<span style="display:inline-block;margin-left:7px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(245,197,24,0.14);color:#f5c518;border:1px solid rgba(245,197,24,0.35);vertical-align:middle;">Cycle leader</span>'
+          ? '<span style="display:inline-block;margin-top:2px;padding:1px 5px;border-radius:999px;font-size:10px;font-weight:600;background:rgba(245,197,24,0.14);color:#f5c518;border:1px solid rgba(245,197,24,0.35);line-height:1.25;">Cycle leader</span>'
           : '';
         const todayTxt = (l.resid == null)
           ? '<span style="color:var(--muted);">--</span>'
-          : '<span style="font-weight:700;">' + _pct(l.resid) + '%</span>';
-        const avgTxt = (_avg && _avg[l.dk] != null)
-          ? _pct(_avg[l.dk]) + '%'
+          : _pct(l.resid) + '%';
+        const avgTxt = (l.avg != null && isFinite(l.avg))
+          ? '<span style="font-weight:700;">' + _pct(l.avg) + '%</span>'
           : '<span style="color:var(--muted);">--</span>';
         const winsTxt = _days > 0 ? String(_w[l.dk] || 0) : '<span style="color:var(--muted);">0</span>';
         return '<tr style="border-bottom:1px solid var(--border);">' +
-          '<td style="padding:8px 6px 8px 2px;white-space:nowrap;">' +
-            (medal ? '<span style="display:inline-block;width:20px;">' + medal + '</span>' : '') +
-            '<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:' + l.color + ';margin-right:8px;vertical-align:middle;"></span>' +
-            '<span style="font-weight:700;color:' + l.color + ';vertical-align:middle;">' + l.label + '</span>' +
-            leaderPill +
+          '<td style="padding:7px 4px 7px 0;vertical-align:middle;">' +
+            '<div style="display:flex;align-items:center;gap:5px;min-width:0;">' +
+              (medal ? '<span style="flex-shrink:0;width:16px;text-align:center;">' + medal + '</span>' : '') +
+              '<span style="flex-shrink:0;width:7px;height:7px;border-radius:50%;background:' + l.color + ';"></span>' +
+              '<div style="min-width:0;line-height:1.25;">' +
+                '<div style="font-weight:700;color:' + l.color + ';word-break:break-word;">' + l.label + '</div>' +
+                leaderPill +
+              '</div>' +
+            '</div>' +
           '</td>' +
-          '<td style="padding:8px 6px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;">' + todayTxt + '</td>' +
-          '<td style="padding:8px 6px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;">' + avgTxt + '</td>' +
-          '<td style="padding:8px 2px 8px 6px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;">' + winsTxt + '</td>' +
+          '<td style="padding:7px 4px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;vertical-align:middle;">' + todayTxt + '</td>' +
+          '<td style="padding:7px 4px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;vertical-align:middle;">' + avgTxt + '</td>' +
+          '<td style="padding:7px 0 7px 4px;text-align:right;font-family:var(--font-mono);color:var(--text);white-space:nowrap;vertical-align:middle;">' + winsTxt + '</td>' +
         '</tr>';
       }).join('');
       let _foot = '';
@@ -12168,13 +12169,19 @@ async function fetchRaceStandings() {
         _foot = '<div style="font-size:12px;color:var(--muted);margin-top:8px;">' + _escapeHtml(_footBits.join(' \u00b7 ')) + '</div>';
       }
       host.innerHTML =
-        '<div style="overflow-x:auto;">' +
-        '<table style="width:100%;border-collapse:collapse;font-size:13px;">' +
-          '<thead><tr style="border-bottom:1px solid var(--border);color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;">' +
-            '<th style="text-align:left;padding:4px 6px 6px 2px;font-weight:600;">Line</th>' +
-            '<th style="text-align:right;padding:4px 6px 6px;font-weight:600;white-space:nowrap;">Today</th>' +
-            '<th style="text-align:right;padding:4px 6px 6px;font-weight:600;white-space:nowrap;">Cycle avg</th>' +
-            '<th style="text-align:right;padding:4px 2px 6px 6px;font-weight:600;white-space:nowrap;">Daily wins</th>' +
+        '<div style="width:100%;overflow-x:hidden;">' +
+        '<table id="raceStandingsTable" style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;">' +
+          '<colgroup>' +
+            '<col style="width:44%;">' +
+            '<col style="width:18%;">' +
+            '<col style="width:22%;">' +
+            '<col style="width:16%;">' +
+          '</colgroup>' +
+          '<thead><tr style="border-bottom:1px solid var(--border);color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:0.04em;">' +
+            '<th style="text-align:left;padding:4px 4px 6px 0;font-weight:600;">Line</th>' +
+            '<th style="text-align:right;padding:4px 4px 6px;font-weight:600;white-space:nowrap;">Today</th>' +
+            '<th style="text-align:right;padding:4px 4px 6px;font-weight:600;white-space:nowrap;">Cycle avg</th>' +
+            '<th style="text-align:right;padding:4px 0 6px 4px;font-weight:600;white-space:nowrap;">Wins</th>' +
           '</tr></thead>' +
           '<tbody>' + _rowsHtml + '</tbody>' +
         '</table></div>' + _foot;
