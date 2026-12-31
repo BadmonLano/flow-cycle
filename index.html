@@ -878,8 +878,7 @@
     .fear { color: var(--yellow); } /* FC-134: Fear tone (amber) */
 
     /* FC-275 Macro Indicators: even tiles, one-line subtitles */
-    #macroGrid { align-items: stretch; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    @media (max-width: 700px) { #macroGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    #macroGrid { align-items: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     #macroGrid .ind-tile { min-width: 0; }
     #macroGrid .ind-tile { display: flex; flex-direction: column; justify-content: center; min-height: 96px; padding: 12px 8px; }
     #macroGrid .ind-label { min-height: 2.4em; display: flex; align-items: center; justify-content: center; }
@@ -2649,7 +2648,7 @@
         <div class="ind-tile"><div class="ind-label">Mayer Multiple</div><div class="ind-val" id="mayer">--</div><div class="ind-sub">BTC / 200D MA</div></div>
         <div class="ind-tile"><div class="ind-label">MSTR/BTC</div><div class="ind-val" id="mstrBtc">--</div><div class="ind-sub" id="mstrBtcSub">30d change</div></div>
         <div class="ind-tile"><div class="ind-label">USD/JPY</div><div class="ind-val" id="usdjpy">--</div><div class="ind-sub" id="usdjpySub">30d change</div></div>
-        <div class="ind-tile"><div class="ind-label">Stablecoins</div><div class="ind-val" id="stableSupply">--</div><div class="ind-sub" id="stableSupplySub">DefiLlama</div></div>
+        <div class="ind-tile"><div class="ind-label">Stablecoins</div><div class="ind-val" id="macroStableSupply">--</div><div class="ind-sub" id="stableSupplySub">DefiLlama</div></div>
         <div class="ind-tile"><div class="ind-label">Funding</div><div class="ind-val" id="fundingTile">--</div><div class="ind-sub" id="fundingTileSub">BTC per 8h</div></div>
       </div>
     </div>
@@ -5906,7 +5905,7 @@ function _miLastGood(data, key, subId, baseText) {
    try {
      const m = await fetch('data/macro.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
      if (m && m.stablecoin_total != null) {
-       set('stableSupply', fmt(Number(m.stablecoin_total)));
+       set('macroStableSupply', fmt(Number(m.stablecoin_total)));
        const c = m.stablecoin_7d_chg;
        const el = document.getElementById('stableSupplySub');
        if (el) el.innerHTML = 'DefiLlama' + (c != null && isFinite(Number(c)) ? ' \u00b7 ' + chgHTML(Number(c)) + ' 7d' : '');
@@ -5920,7 +5919,7 @@ function _miLastGood(data, key, subId, baseText) {
      if (rates.length) {
        const avg = rates.reduce((a, b) => a + b, 0) / rates.length;
        set('fundingTile', (avg > 0 ? '+' : '') + avg.toFixed(4) + '%');
-       set('fundingTileSub', rates.length + ' venues \u00b7 8h');
+       set('fundingTileSub', 'Avg \u00b7 ' + rates.length + ' venues');
        const el = document.getElementById('fundingTile');
        if (el) el.title = 'Average BTC funding across ' + Object.keys(v).join(', ') + (fm.as_of ? ', ' + _fc275EtStamp(fm.as_of) : '');
      }
@@ -5933,7 +5932,7 @@ function renderMacroExtras(data) {
     if (data.lth_supply != null) {
       set('lthSupply', (Number(data.lth_supply) / 1e6).toFixed(2) + 'M BTC');
       const bits = [];
-      if (data.illiquid_supply_share_pct != null) bits.push(Number(data.illiquid_supply_share_pct).toFixed(1) + '% of supply');
+      if (data.illiquid_supply_share_pct != null) bits.push(Number(data.illiquid_supply_share_pct).toFixed(1) + '%');
       const dt = _miShortDate(data.lth_supply_date);
       if (dt) bits.push(dt);
       if (bits.length) set('lthSupplySub', bits.join(' \u00b7 '));
@@ -7653,7 +7652,7 @@ function renderInflation(m) {
   el.style.color = color;
   if (sub) {
     const mo = (typeof _miMonth === 'function') ? _miMonth(m.core_cpi_date) : '';
-    sub.textContent = regime + (mo ? ' · ' + mo + ' print' : '');
+    sub.textContent = regime + (mo ? ' · ' + mo : '');
   }
 }
 
