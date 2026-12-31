@@ -885,6 +885,17 @@
     #macroGrid .ind-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
     #macroGrid .ind-val { white-space: nowrap; }
 
+    /* Fed Net Liquidity: same two-column grid as Macro */
+    #netLiqGrid { align-items: stretch; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+    #netLiqGrid .ind-tile { min-width: 0; display: flex; flex-direction: column; justify-content: center; min-height: 96px; padding: 12px 8px; }
+    #netLiqGrid .ind-label { min-height: 2.4em; display: flex; align-items: center; justify-content: center; text-align: center; overflow-wrap: anywhere; }
+    #netLiqGrid .ind-sub { min-height: 1.5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    #netLiqGrid .ind-val { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    #netLiqStatus { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; min-width: 0; }
+    #netLiqCard #netLiqAsOf, #netLiqSaved { font-size: 0.7rem; color: var(--muted); background: rgba(255,255,255,0.06); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; white-space: normal; }
+    #netLiqCard #netLiqAsOf[data-stale="true"], #netLiqSaved { color: var(--yellow); }
+    #netLiqSaved[hidden] { display: none; }
+
     /* macro indicators (extended) */
     .indicators-grid {
       display: grid;
@@ -2653,24 +2664,23 @@
       </div>
     </div>
 
-    <!-- FED NET LIQUIDITY (Wed-aligned WALCL - WDTGAL - RRPONTSYD) -->
-    <div class="card">
+    <!-- FED NET LIQUIDITY (WALCL - WDTGAL - RRPONTSYD) -->
+    <div class="card" id="netLiqCard" data-jos-region="fed-net-liquidity" data-jos-state="idle">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
         <div class="card-label" style="margin:0;">Fed Net Liquidity</div>
-        <span id="netLiqAsOf" style="font-size:0.7rem;color:var(--muted);background:rgba(255,255,255,0.06);border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap;">--</span>
+        <div id="netLiqStatus"><span id="netLiqAsOf">--</span><span id="netLiqSaved" hidden></span></div>
       </div>
       <div style="display:flex;align-items:baseline;gap:6px 12px;flex-wrap:wrap;margin:4px 0 10px;">
         <div id="netLiqRegime" style="font-size:1.4rem;font-weight:700;letter-spacing:1px;white-space:nowrap;">--</div>
         <div id="netLiqChg" style="font-size:0.95rem;font-weight:600;white-space:nowrap;">--</div>
       </div>
-      <div class="indicators-grid">
-        <div class="ind-tile"><div class="ind-label">Net Liquidity</div><div class="ind-val" id="netLiq">--</div><div class="ind-sub">Trillions</div></div>
-        <div class="ind-tile"><div class="ind-label">4-Week Change</div><div class="ind-val" id="netLiq4w">--</div><div class="ind-sub">The signal</div></div>
-        <div class="ind-tile" id="netLiq12wTile"><div class="ind-label">12-Week Change</div><div class="ind-val" id="netLiq12w">--</div><div class="ind-sub" id="netLiq12wSub">12-week trend</div></div>
+      <div class="indicators-grid" id="netLiqGrid">
+        <div class="ind-tile"><div class="ind-label">Net Liquidity</div><div class="ind-val" id="netLiq">--</div><div class="ind-sub" id="netLiqSub"></div></div>
+        <div class="ind-tile" id="netLiq12wTile"><div class="ind-label">12-Week Change</div><div class="ind-val" id="netLiq12w">--</div><div class="ind-sub" id="netLiq12wSub"></div></div>
         <div class="ind-tile"><div class="ind-label">Fed Balance Sheet</div><div class="ind-val" id="walclBn">--</div><div class="ind-sub">Assets</div></div>
-        <div class="ind-tile"><div class="ind-label">Treasury Cash (TGA)</div><div class="ind-val" id="tgaBn">--</div><div class="ind-sub">Wed level</div></div>
-        <div class="ind-tile"><div class="ind-label">Reverse Repo</div><div class="ind-val" id="rrpBn">--</div><div class="ind-sub">Overnight RRP</div></div>
-        <div class="ind-tile"><div class="ind-label">Liquidity Score</div><div class="ind-val" id="fedLiqFactor">--</div><div class="ind-sub">0-100</div></div>
+        <div class="ind-tile"><div class="ind-label">Treasury cash</div><div class="ind-val" id="tgaBn">--</div><div class="ind-sub"></div></div>
+        <div class="ind-tile"><div class="ind-label">Reverse Repo</div><div class="ind-val" id="rrpBn">--</div><div class="ind-sub" id="rrpBnSub">Overnight RRP</div></div>
+        <div class="ind-tile"><div class="ind-label">Liquidity Score</div><div class="ind-val" id="fedLiqFactor">--</div><div class="ind-sub" id="fedLiqFactorSub">From 4w change</div></div>
       </div>
       <details class="how-details" id="netLiqDetails">
         <summary>Details</summary>
@@ -6162,88 +6172,121 @@ async function fetchMacro() {
     // ── Fed Net Liquidity (WALCL − TGA − RRP) ──────────────────────────────
     // net_liquidity_bn is in $B; show level in $T. The 4w change ($M) is the signal.
     (function renderNetLiq() {
-      const regimeEl = document.getElementById('netLiqRegime');
-      const colorFor = (r) => r === 'expanding' ? 'var(--green)' : (r === 'draining' ? 'var(--red)' : 'var(--muted)');
-      if (data.liquidity_regime != null && regimeEl) {
-        regimeEl.textContent = data.liquidity_regime.toUpperCase();
-        regimeEl.style.color = colorFor(data.liquidity_regime);
-      }
-      if (data.net_liquidity_bn != null) {
-        document.getElementById('netLiq').textContent = '$' + (data.net_liquidity_bn / 1000).toFixed(2) + 'T';
-      }
-      if (data.net_liquidity_chg_4w != null) {
-        const bn = data.net_liquidity_chg_4w / 1000; // $M -> $B
-        const sign = bn >= 0 ? '+' : '-';
-        const txt = sign + '$' + Math.abs(bn).toFixed(1) + 'B';
-        const el4 = document.getElementById('netLiq4w');
-        el4.textContent = txt;
-        el4.style.color = bn >= 0 ? 'var(--green)' : 'var(--red)';
-        const chgEl = document.getElementById('netLiqChg');
+      const set = (id, text) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+        return el;
+      };
+      const num = v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v));
+      const day = v => {
+        if (!v || typeof v !== 'string') return '';
+        let d;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(v)) d = new Date(v + 'T12:00:00Z');
+        else d = new Date(v);
+        if (Number.isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(v) ? 'UTC' : 'America/New_York' });
+      };
+      const pct = (v, digits) => (Number(v) >= 0 ? '+' : '') + Number(v).toFixed(digits) + '%';
+      const colorFor = r => r === 'expanding' ? 'var(--green)' : (r === 'draining' ? 'var(--red)' : 'var(--muted)');
+      const hasLevel = num(data.net_liquidity_bn);
+      const missing = !hasLevel && (data.liquidity_missing === true || Object.prototype.hasOwnProperty.call(data, 'liquidity_cached'));
+      const regime = set('netLiqRegime', data.liquidity_regime != null ? String(data.liquidity_regime).toUpperCase() : (missing ? 'Unavailable' : '--'));
+      if (regime) regime.style.color = colorFor(data.liquidity_regime);
+
+      set('netLiq', hasLevel ? '$' + (Number(data.net_liquidity_bn) / 1000).toFixed(2) + 'T' : (missing ? 'Unavailable' : '--'));
+      const chgEl = document.getElementById('netLiqChg');
+      if (num(data.net_liquidity_chg_4w)) {
+        const bn = Number(data.net_liquidity_chg_4w) / 1000;
+        const txt = (bn >= 0 ? '+' : '-') + '$' + Math.abs(bn).toFixed(1) + 'B';
         if (chgEl) {
-          chgEl.textContent = txt + ' / 4w' + (data.net_liquidity_chg_4w_pct != null ? ' (' + (data.net_liquidity_chg_4w_pct >= 0 ? '+' : '') + data.net_liquidity_chg_4w_pct.toFixed(2) + '%)' : '');
+          chgEl.textContent = txt + ' / 4w' + (num(data.net_liquidity_chg_4w_pct) ? ' (' + pct(data.net_liquidity_chg_4w_pct, 2) + ')' : '');
           chgEl.style.color = bn >= 0 ? 'var(--green)' : 'var(--red)';
         }
+      } else if (chgEl) {
+        chgEl.textContent = data.liquidity_missing ? '4w unavailable' : '--';
+        chgEl.style.color = 'var(--muted)';
       }
+
       const el12 = document.getElementById('netLiq12w');
-      if (el12 && data.net_liquidity_delta_12w_bn != null) {
-        const bn12 = Number(data.net_liquidity_delta_12w_bn);
-        el12.textContent = (bn12 >= 0 ? '+' : '-') + '$' + Math.abs(bn12).toFixed(1) + 'B';
-        const tr12 = String(data.net_liquidity_trend_12w || '').toUpperCase();
-        el12.style.color = tr12 === 'EXPANDING' ? 'var(--green)' : (tr12 === 'DRAINING' ? 'var(--red)' : 'var(--yellow)');
-        const sub12 = document.getElementById('netLiq12wSub');
-        if (sub12) {
-          const p12 = data.net_liquidity_delta_12w_pct;
-          const word = tr12 === 'EXPANDING' ? 'Expanding' : (tr12 === 'DRAINING' ? 'Draining' : (tr12 === 'NEUTRAL' ? 'Neutral' : ''));
-          const parts = [];
-          if (p12 != null) parts.push((Number(p12) >= 0 ? '+' : '') + Number(p12).toFixed(2) + '%');
-          if (word) parts.push(word);
-          sub12.textContent = parts.length ? parts.join(' · ') : '12-week trend';
+      if (el12) {
+        if (num(data.net_liquidity_delta_12w_bn)) {
+          const bn12 = Number(data.net_liquidity_delta_12w_bn);
+          el12.textContent = (bn12 >= 0 ? '+' : '-') + '$' + Math.abs(bn12).toFixed(1) + 'B';
+          const tr12 = String(data.net_liquidity_trend_12w || '').toUpperCase();
+          el12.style.color = tr12 === 'EXPANDING' ? 'var(--green)' : (tr12 === 'DRAINING' ? 'var(--red)' : 'var(--yellow)');
+          set('netLiq12wSub', num(data.net_liquidity_delta_12w_pct) ? pct(data.net_liquidity_delta_12w_pct, 2) : '');
+        } else {
+          el12.textContent = data.liquidity_missing ? 'Unavailable' : '--';
+          el12.style.color = 'var(--muted)';
+          set('netLiq12wSub', '');
         }
       }
+
       const dip = data.liquidity_dip_filter;
-      const dipEl = document.getElementById('netLiqDetailDip');
-      const dipSub = document.getElementById('netLiqDetailBtc');
       const st = dip && typeof dip === 'object' && dip.state ? String(dip.state).toUpperCase() : '';
       let dipText = '';
       if (st === 'LIQUIDITY_BACKED') dipText = 'BTC fell while Fed liquidity rose';
       else if (st === 'LIQUIDITY_DRAINING') dipText = 'BTC fell while Fed liquidity did not rise';
       else if (st === 'NO_DIP') dipText = 'BTC is flat or up over 12 weeks';
-      if (dipEl) {
-        dipEl.textContent = dipText;
-        dipEl.style.display = dipText ? '' : 'none';
-      }
+      else if (st === 'UNAVAILABLE') dipText = dip.liquidity_missing ? 'Dip filter unavailable: liquidity missing' : 'Dip filter unavailable: BTC missing';
+      const dipEl = set('netLiqDetailDip', dipText);
+      if (dipEl) dipEl.style.display = dipText ? '' : 'none';
+
+      const hasBtc = dip && typeof dip === 'object' && num(dip.btc_12w_pct);
+      const dipSub = set('netLiqDetailBtc', hasBtc ? 'BTC ' + pct(dip.btc_12w_pct, 1) + ' over 12w' : '');
       if (dipSub) {
-        const hasBtc = dip && typeof dip === 'object' && dip.btc_12w_pct != null && Number.isFinite(Number(dip.btc_12w_pct));
-        dipSub.textContent = hasBtc ? ('BTC ' + (Number(dip.btc_12w_pct) >= 0 ? '+' : '') + Number(dip.btc_12w_pct).toFixed(1) + '% over 12w') : '';
         dipSub.style.display = hasBtc ? '' : 'none';
+        if (hasBtc && dip.btc_12w_from && dip.btc_12w_to) dipSub.title = day(dip.btc_12w_from) + ' to ' + day(dip.btc_12w_to);
       }
+
       const c = data.net_liquidity_components || {};
       const asOf = data.net_liquidity_as_of || c.as_of;
-      const sourceEl = document.getElementById('netLiqDetailSource');
-      if (sourceEl) {
-        const valid = asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf);
-        const day = valid ? new Date(asOf + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
-        sourceEl.textContent = 'Fed H.4.1 · weekly' + (day ? ' · as of ' + day : '');
+      const valid = asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf);
+      let stale = false;
+      if (valid) {
+        const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+        const part = type => (parts.find(x => x.type === type) || {}).value;
+        const today = part('year') + '-' + part('month') + '-' + part('day');
+        const age = Math.round((Date.parse(today + 'T00:00:00Z') - Date.parse(asOf + 'T00:00:00Z')) / 86400000);
+        stale = age > 10;
       }
+      const cached = data.liquidity_cached === true;
+      const savedDay = day(data.cached_at) || (valid ? day(asOf) : '');
+      const savedText = cached ? ('Saved' + (savedDay ? ' · ' + savedDay : '')) : '';
+
+      set('netLiqDetailSource', 'Fed H.4.1 · weekly' + (valid ? ' · as of ' + day(asOf) : '') + (stale ? ' · Out of date' : '') + (cached ? ' · ' + savedText : ''));
       const asOfEl = document.getElementById('netLiqAsOf');
       if (asOfEl) {
-        if (asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
-          const dt = new Date(asOf + 'T12:00:00Z');
-          const fmtDate = dt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '');
-          asOfEl.textContent = 'As of ' + fmtDate;
+        asOfEl.dataset.stale = stale ? 'true' : 'false';
+        if (valid) {
+          asOfEl.textContent = (stale ? 'Out of date · ' : 'As of ') + day(asOf);
           asOfEl.style.display = '';
         } else {
           asOfEl.style.display = 'none';
         }
       }
-      if (c.walcl_bn != null) document.getElementById('walclBn').textContent = '$' + (c.walcl_bn / 1000).toFixed(2) + 'T';
-      if (c.tga_bn != null)   document.getElementById('tgaBn').textContent   = '$' + c.tga_bn.toFixed(0) + 'B';
-      if (c.rrp_bn != null) {
+      const savedEl = set('netLiqSaved', savedText);
+      if (savedEl) savedEl.hidden = !cached;
+      const card = document.getElementById('netLiqCard');
+      if (card) card.dataset.josState = !hasLevel ? (missing ? 'empty' : 'idle') : (stale ? 'stale' : (cached ? 'saved' : 'ready'));
+
+      set('walclBn', num(c.walcl_bn) ? '$' + (Number(c.walcl_bn) / 1000).toFixed(2) + 'T' : '--');
+      set('tgaBn', num(c.tga_bn) ? '$' + Number(c.tga_bn).toFixed(0) + 'B' : '--');
+      if (num(c.rrp_bn)) {
         const rrpVal = Number(c.rrp_bn);
         const rrpFmt = Math.abs(rrpVal) < 10 ? rrpVal.toFixed(2) : (Math.abs(rrpVal) < 100 ? rrpVal.toFixed(1) : rrpVal.toFixed(0));
-        document.getElementById('rrpBn').textContent = '$' + rrpFmt + 'B';
+        set('rrpBn', '$' + rrpFmt + 'B');
+      } else {
+        set('rrpBn', missing ? 'Unavailable' : '--');
       }
-      if (data.fed_liquidity_factor != null) document.getElementById('fedLiqFactor').textContent = data.fed_liquidity_factor;
+      const heldDay = day(c.rrp_as_of);
+      const heldText = data.liquidity_rrp_held
+        ? (c.rrp_held ? 'Held' + (heldDay ? ' · ' + heldDay : '') : 'Prior value held')
+        : 'Overnight RRP';
+      set('rrpBnSub', missing && !num(c.rrp_bn) ? 'Missing' : heldText);
+
+      set('fedLiqFactor', num(data.fed_liquidity_factor) ? data.fed_liquidity_factor : (data.fed_liquidity_status === 'missing' ? 'Unavailable' : '--'));
+      set('fedLiqFactorSub', data.fed_liquidity_status === 'missing' ? '4w change missing' : 'From 4w change');
     })();
 
     function fmtOrdinal(n) {
