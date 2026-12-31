@@ -2672,18 +2672,12 @@
         <div class="ind-tile"><div class="ind-label">Reverse Repo</div><div class="ind-val" id="rrpBn">--</div><div class="ind-sub">Overnight RRP</div></div>
         <div class="ind-tile"><div class="ind-label">Liquidity Score</div><div class="ind-val" id="fedLiqFactor">--</div><div class="ind-sub">0-100</div></div>
       </div>
-      <div id="netLiqDipRow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
-        <span style="font-size:0.75rem;color:var(--muted);">Dip Filter</span>
-        <span id="netLiqDip" style="font-size:0.75rem;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:2px 8px;white-space:nowrap;">--</span>
-        <span id="netLiqDipSub" style="font-size:0.72rem;color:var(--muted);"></span>
-      </div>
-      <div style="font-size:0.75rem;color:var(--muted);margin-top:8px;line-height:1.4;">
-        Expanding adds tailwind; draining adds headwind. Updated weekly from Thursday Fed H.4.1 data.
-      </div>
-      <details class="how-details">
-        <summary>How Fed Net Liquidity works</summary>
+      <details class="how-details" id="netLiqDetails">
+        <summary>Details</summary>
         <div class="how-details-body">
-          Starts with the Federal Reserve's balance sheet and subtracts Treasury cash and money parked in overnight reverse repos. Rising liquidity tends to support crypto, while falling liquidity tends to weigh on it. The dip filter checks whether a Bitcoin decline over 12 weeks happened while liquidity was growing or draining.
+          <div id="netLiqDetailDip" style="display:none;"></div>
+          <div id="netLiqDetailBtc" style="display:none;"></div>
+          <div id="netLiqDetailSource">Fed H.4.1 · weekly</div>
         </div>
       </details>
     </div>
@@ -6207,25 +6201,30 @@ async function fetchMacro() {
         }
       }
       const dip = data.liquidity_dip_filter;
-      const dipRow = document.getElementById('netLiqDipRow');
-      const dipEl = document.getElementById('netLiqDip');
-      if (dipRow && dipEl && dip && typeof dip === 'object' && dip.state) {
-        const st = String(dip.state).toUpperCase();
-        let txt = dip.label || '';
-        if (st === 'LIQUIDITY_BACKED') txt = 'Liquidity-Backed';
-        else if (st === 'LIQUIDITY_DRAINING') txt = 'Draining Dip';
-        else if (st === 'NO_DIP') txt = 'Not in 12w Dip';
-        else if (st === 'UNAVAILABLE') txt = 'Unavailable';
-        dipEl.textContent = txt || '--';
-        if (st === 'LIQUIDITY_BACKED') { dipEl.style.color = 'var(--green)'; dipEl.style.borderColor = 'rgba(0,229,160,0.45)'; }
-        else if (st === 'LIQUIDITY_DRAINING') { dipEl.style.color = 'var(--yellow)'; dipEl.style.borderColor = 'rgba(245,197,24,0.45)'; }
-        else { dipEl.style.color = 'var(--muted)'; dipEl.style.borderColor = 'var(--border)'; }
-        const dipSub = document.getElementById('netLiqDipSub');
-        if (dipSub) dipSub.textContent = dip.btc_12w_pct != null ? ('BTC ' + (Number(dip.btc_12w_pct) >= 0 ? '+' : '') + Number(dip.btc_12w_pct).toFixed(1) + '% over 12w') : '';
-        dipRow.style.display = 'flex';
+      const dipEl = document.getElementById('netLiqDetailDip');
+      const dipSub = document.getElementById('netLiqDetailBtc');
+      const st = dip && typeof dip === 'object' && dip.state ? String(dip.state).toUpperCase() : '';
+      let dipText = '';
+      if (st === 'LIQUIDITY_BACKED') dipText = 'BTC fell while Fed liquidity rose';
+      else if (st === 'LIQUIDITY_DRAINING') dipText = 'BTC fell while Fed liquidity did not rise';
+      else if (st === 'NO_DIP') dipText = 'BTC is flat or up over 12 weeks';
+      if (dipEl) {
+        dipEl.textContent = dipText;
+        dipEl.style.display = dipText ? '' : 'none';
+      }
+      if (dipSub) {
+        const hasBtc = dip && typeof dip === 'object' && dip.btc_12w_pct != null && Number.isFinite(Number(dip.btc_12w_pct));
+        dipSub.textContent = hasBtc ? ('BTC ' + (Number(dip.btc_12w_pct) >= 0 ? '+' : '') + Number(dip.btc_12w_pct).toFixed(1) + '% over 12w') : '';
+        dipSub.style.display = hasBtc ? '' : 'none';
       }
       const c = data.net_liquidity_components || {};
       const asOf = data.net_liquidity_as_of || c.as_of;
+      const sourceEl = document.getElementById('netLiqDetailSource');
+      if (sourceEl) {
+        const valid = asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf);
+        const day = valid ? new Date(asOf + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }) : '';
+        sourceEl.textContent = 'Fed H.4.1 · weekly' + (day ? ' · as of ' + day : '');
+      }
       const asOfEl = document.getElementById('netLiqAsOf');
       if (asOfEl) {
         if (asOf && /^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
