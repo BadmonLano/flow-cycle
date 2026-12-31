@@ -5504,6 +5504,69 @@ async function fetchCrypto() {
   }
 }
 
+ // FC-134: when the browser CoinGecko global call fails or is rate-limited, use Flow's engine
+ // macro.json values (btc_dom, total_mcap), then the browser's saved last-good value.
+ // FC-275: each tile shows its source and time, and a saved value is labeled "Saved" on the tile.
+ function _fc275EtStamp(ms) {
+   const d = new Date(ms);
+   if (isNaN(d.getTime())) return '';
+   const tz = 'America/New_York';
+   const day = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(d);
+   const today = new Intl.DateTimeFormat('en-US', { timeZone: tz, month: 'short', day: 'numeric' }).format(new Date());
+   const tm = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric', minute: '2-digit', hour12: true }).format(d);
+   return (day === today ? '' : day + ', ') + tm + ' ET';
+ }
+ function _fc275GlobalNote(text) {
+   for (const id of ['btcDomSub', 'totalMcapSub']) {
+     const el = document.getElementById(id);
+     if (el) el.textContent = text;
+   }
+ }
+ async function _globalFallback() {
+   let dom = null, mc = null, note = '';
+   let engineAt = null;
+   try {
+     const m = await fetch('data/macro.json?t=' + Date.now()).then(r => r.ok ? r.json() : null);
+     if (m) {
+       if (m.btc_dom != null && isFinite(m.btc_dom)) dom = Number(m.btc_dom);
+       if (m.total_mcap != null && isFinite(m.total_mcap)) mc = Number(m.total_mcap);
+       if (dom != null || mc != null) { note = 'engine'; engineAt = m._updated || null; }
+     }
+   } catch (e) {}
+   let savedAt = null;
+   try {
+     const saved = JSON.parse(localStorage.getItem('fci_global_last_good') || 'null');
+     if (saved) {
+       if (dom == null && saved.dom != null) { dom = saved.dom; note = 'last good'; savedAt = saved.at || null; }
+       if (mc == null && saved.mc != null) { mc = saved.mc; note = 'last good'; savedAt = saved.at || null; }
+     }
+   } catch (e) {}
+   const dEl = document.getElementById('btcDom'), mEl = document.getElementById('totalMcap');
+   if (dom != null && dEl) { dEl.textContent = dom.toFixed(1) + '%'; dEl.title = note; }
+   if (mc != null && mEl) { mEl.textContent = fmt(mc); mEl.title = note; }
+   if (dom != null || mc != null) {
+     const at = note === 'engine' ? engineAt : savedAt;
+     const stamp = at ? _fc275EtStamp(at) : '';
+     _fc275GlobalNote('Saved' + (stamp ? ' \u00b7 ' + stamp : ''));
+   }
+ }
+ async function fetchGlobal() {
+   try {
+     const payload = await cgFetch('https://api.coingecko.com/api/v3/global');
+     const data = payload && payload.data;
+     const dom = data && data.market_cap_percentage ? data.market_cap_percentage.btc : null;
+     const mc = data && data.total_market_cap ? data.total_market_cap.usd : null;
+     if (dom == null || mc == null || !isFinite(dom) || !isFinite(mc)) throw new Error('global payload empty');
+     document.getElementById('btcDom').textContent = Number(dom).toFixed(1) + '%';
+     document.getElementById('totalMcap').textContent = fmt(mc);
+     document.getElementById('btcDom').title = '';
+     document.getElementById('totalMcap').title = '';
+     const now = Date.now();
+     const srcT = data && data.updated_at ? Number(data.updated_at) * 1000 : now;
+     _fc275GlobalNote('CoinGecko \u00b7 ' + _fc275EtStamp(srcT));
+     try { localStorage.setItem('fci_global_last_good', JSON.stringify({ dom: Number(dom), mc: Number(mc), at: now })); } catch (e) {}
+   } catch(e) { await _globalFallback(); }
+ }
 async function fetchFearGreed() {
   try {
     const res = await fetch('https://api.alternative.me/fng/?limit=1');
