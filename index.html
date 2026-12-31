@@ -1803,6 +1803,7 @@
     #dataGapsCard .dh-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
     #dataGapsCard .dh-meta { font-size: 0.68em; color: #a0aec0; border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
     #dataGapsCard .dh-gaps { margin-top: 8px; }
+    #dataGapsCard .dh-gap.dh-info { border-left-color: #f5c518; flex-wrap: wrap; }
     #dataGapsCard .dh-gap { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px; border-left: 2px solid #ff8fa3; font-size: 0.8em; color: #e2e8f0; }
     #dataGapsCard details.dh-all { margin-top: 16px; font-size: 0.72em; color: #a0aec0; line-height: 1.5; }
     #dataGapsCard details.dh-all > summary { cursor: pointer; }
@@ -9988,11 +9989,35 @@ async function fetchDataGaps() {
       if (pills.length) html += '<div class="dh-pills">' + pills.map(t => '<span class="dh-meta">' + esc(t) + '</span>').join('') + '</div>';
     }
 
+    const acronyms = {
+      etf:'ETF', etfs:'ETFs', btc:'BTC', eth:'ETH', sol:'SOL', xrp:'XRP', bnb:'BNB',
+      usd:'USD', us:'US', cvd:'CVD', mvrv:'MVRV', vix:'VIX', dxy:'DXY',
+      sp500:'S&P 500', us10y:'US 10-year', ibit:'IBIT', fbtc:'FBTC', arkb:'ARKB', bitb:'BITB',
+      cmc:'CMC', tftc:'TFTC', okx:'OKX', fred:'FRED', tvl:'TVL', oi:'OI'
+    };
+    const fixAcronyms = value => String(value == null ? '' : value).replace(/\b[A-Za-z][A-Za-z0-9]*\b/g,
+      w => Object.prototype.hasOwnProperty.call(acronyms, w.toLowerCase()) ? acronyms[w.toLowerCase()] : w);
+    const gapLabel = value => {
+      const raw = String(value || '').replace(/^(?:fingerprint_factor:|input:)+/, '');
+      if (raw === 'etf_per_fund_lines') return 'ETF per-fund lines';
+      const nm = fixAcronyms(raw.replace(/_/g, ' '));
+      return nm.charAt(0).toUpperCase() + nm.slice(1);
+    };
+    const informational = Array.isArray(data.informational)
+      ? data.informational.filter(g => g && typeof g === 'object') : [];
+
     if (gaps.length) {
       html += '<div class="dh-gaps">';
       for (const g of gaps) {
-        const nm = String(g.name || '').replace(/^(?:fingerprint_factor:|input:)+/, '').replace(/_/g, ' ');
-        html += '<div class="dh-gap"><span>' + esc(nm.charAt(0).toUpperCase() + nm.slice(1)) + '</span>' + pill('missing') + '</div>';
+        html += '<div class="dh-gap"><span>' + esc(gapLabel(g.name)) + '</span>' + pill('missing') + '</div>';
+      }
+      html += '</div>';
+    }
+    if (informational.length) {
+      html += '<div class="dh-gaps">';
+      for (const g of informational) {
+        html += '<div class="dh-gap dh-info"><span>' + esc(gapLabel(g.name)) + '</span>' +
+          pill('backup', 'Totals only · backup source') + '</div>';
       }
       html += '</div>';
     }
@@ -10012,7 +10037,7 @@ async function fetchDataGaps() {
           if (f.source) bits.push(esc(f.source));
           if (when) bits.push(esc(when));
           if (f.age_h != null) bits.push(esc(ageText(f.age_h)));
-          html += '<div class="dh-row"><div class="dh-row-top"><span class="dh-name">' + esc(f.label || f.id) + '</span>' + pill(f.status) + '</div>' +
+          html += '<div class="dh-row"><div class="dh-row-top"><span class="dh-name">' + esc(fixAcronyms(f.label || gapLabel(f.id))) + '</span>' + pill(f.status) + '</div>' +
             '<div class="dh-sub">' + bits.join(' &middot; ') + '</div>' +
             (f.note ? '<div class="dh-note">' + esc(f.note) + '</div>' : '') + '</div>';
         }
@@ -10025,7 +10050,7 @@ async function fetchDataGaps() {
           (shadow.as_of ? ' As of ' + esc(dayET(shadow.as_of)) + '.' : '') + ' Does not affect live scores.</div>';
         const sup = Array.isArray(shadow.suppressed_feeds) ? shadow.suppressed_feeds : [];
         for (const s of sup) {
-          if (s && typeof s === 'object') html += '<div class="dh-note">Skipped ' + esc(String(s.feed || '').replace(/_/g, ' ')) + ': ' + esc(String(s.reason || '').replace(/_/g, ' ')) + '.</div>';
+          if (s && typeof s === 'object') html += '<div class="dh-note">Skipped ' + esc(gapLabel(s.feed || '')) + ': ' + esc(String(s.reason || '').replace(/_/g, ' ')) + '.</div>';
         }
       } else {
         html += '<div class="dh-note">Research scan did not complete this check.</div>';
