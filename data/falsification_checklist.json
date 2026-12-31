@@ -1,23 +1,23 @@
 {
-  "updated_at": "2026-12-31T12:20:45.194506-05:00",
+  "updated_at": "2026-12-31T12:23:33.402447-05:00",
   "current_verdict": "HOLD",
   "current_phase": "Depression",
   "current_signal": "HOLD",
   "falsification_conditions": [
     {
       "id": 1,
-      "condition": "The S&P 500 index rises by 5% or more within the next 14 days",
-      "what_it_would_mean": "A significant upward move in a major index would contradict the current HOLD verdict and suggest a potential reversal out of the Depression phase."
+      "condition": "The S&P 500 Index rises by 5% or more within the next 14 days",
+      "what_it_would_mean": "A significant upward move in a major index would contradict the current HOLD verdict and indicate a potential reversal from the Depression phase."
     },
     {
       "id": 2,
-      "condition": "The VIX volatility index drops below 15 within the next 14 days",
-      "what_it_would_mean": "A sharp decline in market volatility would indicate reduced fear and increased confidence, invalidating the current bearish signal and suggesting a move away from the Depression phase."
+      "condition": "The VIX Volatility Index drops below 15 within the next 14 days",
+      "what_it_would_mean": "A sharp decline in volatility would suggest reduced fear in the market, which would contradict the expectation of continued depression and invalidate the HOLD signal."
     },
     {
       "id": 3,
-      "condition": "The 200-day moving average of the Nasdaq Composite is crossed above by the price within the next 14 days",
-      "what_it_would_mean": "A breakout above the 200-day moving average would signal a potential shift from a downtrend to an uptrend, directly contradicting the current HOLD and Depression phase verdict."
+      "condition": "The USD Index falls by 3% or more against a basket of major currencies within the next 14 days",
+      "what_it_would_mean": "A significant depreciation of the US dollar would indicate a shift in global capital flows and market sentiment, invalidating the current HOLD verdict and suggesting a potential reversal in the macro trend."
     }
   ],
   "confirmed_if_prose": "BTC holds above 46.5k and the score stays in the Depression read through the year-end close",
@@ -37,13 +37,21 @@
     }
   ],
   "prior_trigger_evaluation": {
-    "evaluated_at": "2026-12-31T12:20:45.192938-05:00",
-    "status": "pending",
-    "confirmed_hits": [],
+    "evaluated_at": "2026-12-31T12:23:33.400869-05:00",
+    "status": "confirmed",
+    "confirmed_hits": [
+      {
+        "metric": "btc_price",
+        "op": ">=",
+        "threshold": 46500.0,
+        "current": 49159,
+        "status": "hit"
+      }
+    ],
     "invalidated_hits": [],
     "pending_count": 1,
     "metrics_snapshot": {
-      "btc_price": 49120,
+      "btc_price": 49159,
       "cycle_score": 38,
       "fear_greed": 19
     }
